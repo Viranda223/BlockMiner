@@ -34,7 +34,10 @@
 
 ## Запуск в Telegram (в процессе)
 - Хостинг: GitHub Pages из ветки `main`, корень репозитория → `https://viranda223.github.io/BlockMiner/`.
-- Бот создаётся владельцем в @BotFather; имя `Block_Miner_bot` занято, предложены варианты вроде `BlockMinerGame_bot`.
+- Бот: **@MineTheBlock_bot** (имя Block Miner). Создан владельцем в @BotFather.
+- Сделано вручную владельцем в @BotFather (через Bot API это недоступно):
+  аватарка (`bot/avatar.png`), картинка описания (`bot/banner.png`, /setdescriptionpic),
+  Main Mini App включён (кнопка «Открыть» в шапке/профиле) → URL GitHub Pages.
   About (рус.): «⛏ Майни блоки, а не нервы! Головоломка: собирай линии, копи сатоши, побей рекорд друзей.»
 - Кнопка меню бота (Menu Button) должна вести на адрес GitHub Pages.
 - Токен бота владелец никому не отправляет и в репозиторий его не кладём.
