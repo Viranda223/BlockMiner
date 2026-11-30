@@ -50,7 +50,7 @@
   и кнопки «▶ Играть» (web_app) и «👥 Позвать друга» (t.me/share).
   Деплой — `.github/workflows/deploy-worker.yml` (при push в `worker/**` или вручную), он же ставит webhook
   с secret_token = первые 48 hex sha256(BOT_TOKEN). Нужны секреты `CLOUDFLARE_API_TOKEN`, `BOT_TOKEN`; Cloudflare Account ID (не секрет) — в `worker/wrangler.toml`.
-  Владелец уже зарегистрирован на Cloudflare.
+  Адрес воркера: https://blockminer-bot.borzzz7007.workers.dev (задеплоен 01.12.2026, webhook подключён).
 
 ## План
 1. Довести запуск в Telegram (Pages + Menu Button), проверить на телефоне.
