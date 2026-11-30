@@ -84,8 +84,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <div class="big" id="final">0</div>
     <div class="rec" id="newrec"></div>
     <button class="primary" id="restart">Майнить заново</button>
-    <button class="secondary" id="revive">▶ Продолжить за рекламу</button>
-    <div class="hint">В прототипе реклама не показывается: кнопка сразу расчищает центр поля</div>
+    <button class="secondary" id="revive">▶ Второй шанс</button>
+    <div class="hint" id="revhint">1 раз за игру</div>
   </div>
 </div>
 <script>
@@ -189,12 +189,28 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;
  $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain)}
 function after(){if(tray.every(p=>!p))tray=[rnd(),rnd(),rnd()];drawTray();if(!tray.some(p=>p&&fitsAny(p.shape)))setTimeout(gameOver,350)}
 
+/* «Второй шанс»: 1 раз за игру. Пока реклама не подключена (ADS_ENABLED=false) — бесплатно.
+   Когда подключим рекламу: ADS_ENABLED=true и показать ролик перед secondChance(). */
+const ADS_ENABLED=false;
 function gameOver(){sfx.over();buzz('err');$('final').textContent=score.toLocaleString('ru-RU')+' сат';$('newrec').textContent=score>startBest&&score>0?'Новый рекорд!':'';
- $('revive').disabled=revived;$('over').classList.add('show');$('restart').focus()}
+ const b=$('revive');b.disabled=revived;
+ b.textContent=revived?'Второй шанс уже использован':(ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс');
+ $('revhint').textContent=revived?'Он даётся только один раз за игру':'Сгорят 3 самые заполненные линии и придут фигуры, которые точно влезут. 1 раз за игру';
+ $('over').classList.add('show');$('restart').focus()}
+function fullestLines(k){const L=[];
+ for(let r=0;r<N;r++){let f=0;for(let c=0;c<N;c++)if(grid[r*N+c])f++;L.push({f,cells:[...Array(N)].map((_,c)=>r*N+c)})}
+ for(let c=0;c<N;c++){let f=0;for(let r=0;r<N;r++)if(grid[r*N+c])f++;L.push({f,cells:[...Array(N)].map((_,r)=>r*N+c)})}
+ L.sort((a,b)=>b.f-a.f||Math.random()-.5);const set=new Set();L.slice(0,k).forEach(l=>{if(l.f)l.cells.forEach(i=>{if(grid[i])set.add(i)})});return set}
+function fittingPieces(){const ok=SHAPES.filter(s=>fitsAny(s)),cnt=s=>s.flat().filter(Boolean).length;
+ const small=ok.filter(s=>cnt(s)<=4),pool=small.length?small:ok;
+ return[0,1,2].map(()=>({shape:pool[Math.floor(Math.random()*pool.length)]||[[1]],color:COLORS[Math.floor(Math.random()*COLORS.length)]}))}
+function secondChance(){revived=true;$('over').classList.remove('show');
+ const del=fullestLines(3);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
+ sfx.revive();sfx.clear(3,1);buzz('heavy');toast('Второй шанс!');
+ setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();tray=fittingPieces();drawTray()},340)}
 function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;setScore(0);$('combo').textContent='';drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
-$('revive').onclick=()=>{revived=true;sfx.revive();for(let r=2;r<6;r++)for(let c=2;c<6;c++)grid[r*N+c]=null;
- $('over').classList.remove('show');drawBoard();if(!tray.some(p=>p&&fitsAny(p.shape)))tray=[rnd(),rnd(),rnd()];drawTray()};
+$('revive').onclick=()=>{if(revived)return;secondChance()};
 window.addEventListener('resize',()=>drawTray());
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 start();
