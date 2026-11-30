@@ -46,7 +46,11 @@
   Workflow `.github/workflows/bot-setup.yml` применяет их через Telegram Bot API при push этого файла
   или вручную (workflow_dispatch: `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/bot-setup.yml/dispatches -f ref=main`).
   Чтобы поменять что-то в боте — правь `bot/settings.json` и пушь.
-- Сервера у бота пока нет: на /start он сам не отвечает, но кнопка «Играть» работает.
+- Сервер бота — Cloudflare Worker `blockminer-bot` (папка `worker/`): на /start шлёт баннер, приветствие по имени
+  и кнопки «▶ Играть» (web_app) и «👥 Позвать друга» (t.me/share).
+  Деплой — `.github/workflows/deploy-worker.yml` (при push в `worker/**` или вручную), он же ставит webhook
+  с secret_token = первые 48 hex sha256(BOT_TOKEN). Нужны секреты `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `BOT_TOKEN`.
+  Владелец уже зарегистрирован на Cloudflare.
 
 ## План
 1. Довести запуск в Telegram (Pages + Menu Button), проверить на телефоне.

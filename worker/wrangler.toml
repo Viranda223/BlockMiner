@@ -1,0 +1,9 @@
+name = "blockminer-bot"
+main = "index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+GAME_URL = "https://viranda223.github.io/BlockMiner/"
+BANNER_URL = "https://viranda223.github.io/BlockMiner/bot/banner.png"
+BOT_USERNAME = "MineTheBlock_bot"

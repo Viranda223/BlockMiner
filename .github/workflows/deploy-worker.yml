@@ -1,0 +1,65 @@
+# Деплоит сервер бота (папка worker/) на Cloudflare Workers и подключает webhook Telegram.
+# Нужны секреты репозитория: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, BOT_TOKEN.
+name: Деплой сервера бота
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - ".github/workflows/deploy-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверить секреты
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          miss=""
+          [ -z "$CF_TOKEN" ] && miss="$miss CLOUDFLARE_API_TOKEN"
+          [ -z "$CF_ACC" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"
+          [ -z "$BOT_TOKEN" ] && miss="$miss BOT_TOKEN"
+          if [ -n "$miss" ]; then echo "::error::Не хватает секретов:$miss"; exit 1; fi
+
+      - name: Деплой на Cloudflare
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+          secrets: |
+            BOT_TOKEN
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+
+      - name: Подключить webhook Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+          OUT: ${{ steps.deploy.outputs.command-output }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ]; then
+            URL=$(echo "$OUT" | grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' | head -1 || true)
+          fi
+          if [ -z "$URL" ]; then
+            echo "::error::Не удалось узнать адрес воркера. Возможно, в Cloudflare не выбран поддомен workers.dev (Workers & Pages → откройте один раз)."
+            exit 1
+          fi
+          echo "Адрес сервера: $URL"
+          SECRET=$(printf '%s' "$BOT_TOKEN" | sha256sum | cut -c1-48)
+          BODY=$(jq -nc --arg u "$URL" --arg s "$SECRET" '{url:$u, secret_token:$s, allowed_updates:["message"], drop_pending_updates:true}')
+          RES=$(curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" -H "Content-Type: application/json" -d "$BODY")
+          if [ "$(echo "$RES" | jq -r .ok)" = "true" ]; then echo "✅ setWebhook"; else echo "::error::setWebhook: $(echo "$RES" | jq -r .description)"; exit 1; fi
