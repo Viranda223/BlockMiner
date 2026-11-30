@@ -1,0 +1,55 @@
+# Настраивает Telegram-бота по файлу bot/settings.json:
+# кнопка «Играть», описание, короткое описание (About), команды.
+# Токен берётся из секрета репозитория BOT_TOKEN и нигде не выводится.
+name: Настройка Telegram-бота
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bot/settings.json"
+      - ".github/workflows/bot-setup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверить, что токен добавлен
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "::error::Секрет BOT_TOKEN не найден. Добавьте его в Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Применить настройки
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          S=bot/settings.json
+          call() {
+            local method="$1" body="$2"
+            local res
+            res=$(curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/${method}" \
+              -H "Content-Type: application/json" -d "$body")
+            if [ "$(echo "$res" | jq -r '.ok')" = "true" ]; then
+              echo "✅ ${method}"
+            else
+              echo "::error::${method}: $(echo "$res" | jq -r '.description')"
+              exit 1
+            fi
+          }
+
+          call getMe '{}'
+          call setChatMenuButton "$(jq -c '{menu_button:{type:"web_app",text:.menu_button_text,web_app:{url:.game_url}}}' $S)"
+          call setMyShortDescription "$(jq -c '{short_description:.short_description}' $S)"
+          call setMyDescription "$(jq -c '{description:.description}' $S)"
+          call setMyCommands "$(jq -c '{commands:.commands}' $S)"

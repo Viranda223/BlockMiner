@@ -38,6 +38,12 @@
   About (рус.): «⛏ Майни блоки, а не нервы! Головоломка: собирай линии, копи сатоши, побей рекорд друзей.»
 - Кнопка меню бота (Menu Button) должна вести на адрес GitHub Pages.
 - Токен бота владелец никому не отправляет и в репозиторий его не кладём.
+- Токен хранится в секрете репозитория `BOT_TOKEN` (GitHub Actions secrets).
+- Настройки бота (кнопка «Играть», описание, About, команды) — в `bot/settings.json`.
+  Workflow `.github/workflows/bot-setup.yml` применяет их через Telegram Bot API при push этого файла
+  или вручную (workflow_dispatch: `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/bot-setup.yml/dispatches -f ref=main`).
+  Чтобы поменять что-то в боте — правь `bot/settings.json` и пушь.
+- Сервера у бота пока нет: на /start он сам не отвечает, но кнопка «Играть» работает.
 
 ## План
 1. Довести запуск в Telegram (Pages + Menu Button), проверить на телефоне.
