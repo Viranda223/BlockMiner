@@ -1,5 +1,5 @@
 # Деплоит сервер бота (папка worker/) на Cloudflare Workers и подключает webhook Telegram.
-# Нужны секреты репозитория: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, BOT_TOKEN.
+# Нужны секреты репозитория: CLOUDFLARE_API_TOKEN, BOT_TOKEN. Account ID — в worker/wrangler.toml.
 name: Деплой сервера бота
 
 on:
@@ -22,12 +22,10 @@ jobs:
       - name: Проверить секреты
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
         run: |
           miss=""
           [ -z "$CF_TOKEN" ] && miss="$miss CLOUDFLARE_API_TOKEN"
-          [ -z "$CF_ACC" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"
           [ -z "$BOT_TOKEN" ] && miss="$miss BOT_TOKEN"
           if [ -n "$miss" ]; then echo "::error::Не хватает секретов:$miss"; exit 1; fi
 
@@ -36,7 +34,6 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
           command: deploy
           secrets: |

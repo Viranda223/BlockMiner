@@ -2,6 +2,7 @@ name = "blockminer-bot"
 main = "index.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
+account_id = "345f2a2813cc9ba08b1a9446e5cf0502"
 
 [vars]
 GAME_URL = "https://viranda223.github.io/BlockMiner/"
