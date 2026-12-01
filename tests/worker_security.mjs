@@ -194,20 +194,17 @@ check("GET / отвечает", g.status === 200);
 
 // ---------- «Поделиться» красивой карточкой ----------
 fresh();
-r = await call("/api/share", { score: 455 });
+r = await call("/api/share", {});
 check("карточка «Поделиться» без подписи — отказ", r.status === 401 && tgCalls.length === 0, r);
-r = await call("/api/share", { score: 455, initData: initData(alice) });
+r = await call("/api/share", { initData: initData(alice) });
 const sc = tgCalls.find((c) => c.url.includes("savePreparedInlineMessage"));
 check("карточка подготовлена: id вернулся", r.status === 200 && r.j.id === "PREP123", r);
 check("карточка — для того, кто делится (настоящий Telegram id)", sc?.body.user_id === alice.id, sc?.body.user_id);
-check("в карточке рекорд, объяснение игры и кнопка «Играть», без ссылки в тексте",
-  sc?.body.result.caption.includes("455") && sc?.body.result.caption.includes("Играется прямо в Telegram") && !/https?:\/\//.test(sc?.body.result.caption)
+check("в карточке объяснение игры и приглашение, без очков и без ссылки в тексте, кнопка «Играть»",
+  !/\d|рекорд/i.test(sc?.body.result.caption) && sc?.body.result.caption.includes("Попробуй") && sc?.body.result.caption.includes("Играется прямо в Telegram") && !/https?:\/\//.test(sc?.body.result.caption)
   && sc?.body.result.reply_markup.inline_keyboard[0][0].url.includes("startapp"), sc?.body.result);
-r = await call("/api/share", { score: 455, initData: initData(alice) });
+r = await call("/api/share", { initData: initData(alice) });
 check("частые нажатия «Поделиться» ограничены", r.status === 429, r);
-clock += 5000;
-r = await call("/api/share", { score: "1e999<script>", initData: initData(alice) });
-check("мусор вместо счёта не попадает в карточку", r.status === 200 && !tgCalls.at(-1).body.result.caption.includes("script"), tgCalls.at(-1).body.result.caption);
 
 // ---------- ночная очистка ----------
 fresh();

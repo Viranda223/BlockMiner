@@ -245,12 +245,11 @@ async function prepareShare(req, env) {
     const t = now(), last = recentShares.get(user.uid);
     if (last && t - last < 3) return json(env, { error: "too often" }, 429);
     recentShares.set(user.uid, t); if (recentShares.size > 20000) recentShares.clear();
-    const score = Math.max(0, Math.min(1e9, Math.round(Number(d.score) || 0)));
     const caption =
       "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
       "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
       "Играется прямо в Telegram, ничего скачивать не надо.\n\n" +
-      (score > 0 ? `Мой рекорд — ${score.toLocaleString("ru-RU")} очков. Сможешь больше? 👇` : "Попробуй побить мой рекорд 👇");
+      "Попробуй — затягивает с первой партии! 👇"; // без очков — просто приглашение (решение владельца)
     const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/savePreparedInlineMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
