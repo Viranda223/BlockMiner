@@ -99,17 +99,20 @@ async function getStats(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
-    const user = await userInfo(env, d.initData);
-    const total = await cachedPlayers(env);
+    // Всё, что не зависит друг от друга, — параллельно (быстрее ответ).
+    const [user, total] = await Promise.all([userInfo(env, d.initData), cachedPlayers(env)]);
     const from = parseInt(env.RATING_DAILY_FROM || "300", 10);
     const mode = total >= from ? "periods" : "all";
     let period = mode === "all" ? "all" : ["day", "week", "all"].includes(d.period) ? d.period : "day";
 
     const myUid = user && user.uid;
-    const top = (await cachedTop(env, period)).map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
+    const [topRaw, p] = await Promise.all([
+      cachedTop(env, period),
+      user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first() : null,
+    ]);
+    const top = topRaw.map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
     let me = null, personal = null;
     if (user) {
-      const p = await env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first();
       if (p) {
         personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
         const myScore = period === "all" ? p.best : await periodBest(env, user.uid, period);

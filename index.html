@@ -267,7 +267,7 @@ const pb={combo:0,lines:0};
 try{pb.combo=+localStorage.getItem('bm_pb_combo')||0;pb.lines=+localStorage.getItem('bm_pb_lines')||0}catch(e){}
 const fmtTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let lastResult=null;
-function gameOver(){report('no_moves');sfx.over();buzz('err');
+function gameOver(){const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
  const dur=Math.round((Date.now()-st.t0)/1000),isRec=score>startBest&&score>0;
  $('final').textContent=score.toLocaleString('ru-RU');
  $('finsub').textContent='сатоши добыто'+(isRec?'':' · рекорд '+best.toLocaleString('ru-RU'));
@@ -311,7 +311,7 @@ function report(reason){
  const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:Math.round((Date.now()-st.t0)/1000),
   revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER,initData});
  try{if(reason==='quit'&&navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
-  fetch(STATS_URL,{method:'POST',body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
+  return fetch(STATS_URL,{method:'POST',body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')report('quit')});
 
 function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';drawBoard();drawTray()}
@@ -330,11 +330,23 @@ function fillPersonal(p){$('p-best').textContent=Number(p.best||0).toLocaleStrin
 function localPersonal(){let g=0,t=0;try{g=+localStorage.getItem('bm_games')||0;t=+localStorage.getItem('bm_total')||0}catch(e){}
  return{best,games:g,avg:g?Math.round(t/g):0,bestCombo:pb.combo}}
 async function openStats(){$('stats').classList.add('show');fillPersonal(localPersonal());await loadRating()}
-async function loadRating(){const id=++statsReq,list=$('rlist');list.textContent='';list.append(el('div','dots','Загрузка…'));$('rnote').textContent='';
- const init=tgInit();$('hideRow').hidden=!init;
- let d;try{d=await post('/api/stats',{initData:init,period:ratingPeriod})}catch(e){d=null}
- if(id!==statsReq)return;list.textContent='';
- if(!d||d.error){list.append(el('div','dots','Не удалось загрузить рейтинг. Проверьте интернет.'));return}
+/* Рейтинг показывается сразу из кэша (загружается заранее), свежие данные тихо подменяют его */
+let ratingCache={};try{ratingCache=JSON.parse(localStorage.getItem('bm_rc')||'{}')||{}}catch(e){}
+function cacheRating(req,d){ratingCache[req]=d;ratingCache[d.period]=d;try{localStorage.setItem('bm_rc',JSON.stringify(ratingCache))}catch(e){}}
+let prefetching=null;
+function prefetchStats(){const init=tgInit();if(!init)return Promise.resolve(null);
+ const req=ratingPeriod;prefetching=post('/api/stats',{initData:init,period:req}).then(d=>{if(d&&!d.error){cacheRating(req,d);syncRecord(d);return d}return null}).catch(()=>null).finally(()=>{prefetching=null});return prefetching}
+function syncRecord(d){if(!d||!d.personal)return;const sb=d.personal.best||0;
+ if(sb>best){best=sb;try{localStorage.setItem('bm_best',best)}catch(e){}}if(score===0)startBest=best;$('best').textContent=best.toLocaleString('ru-RU');
+ if((d.personal.bestCombo||0)>pb.combo)pb.combo=d.personal.bestCombo}
+async function loadRating(){const id=++statsReq,list=$('rlist'),init=tgInit();$('hideRow').hidden=!init;
+ const cached=ratingCache[ratingPeriod];
+ if(cached)renderRating(cached);else{list.textContent='';list.append(el('div','dots','Загрузка…'));$('rnote').textContent=''}
+ const req=ratingPeriod;let d;try{d=await post('/api/stats',{initData:init,period:req})}catch(e){d=null}
+ if(id!==statsReq||!$('stats').classList.contains('show'))return;
+ if(!d||d.error){if(!cached){list.textContent='';list.append(el('div','dots','Не удалось загрузить рейтинг. Проверьте интернет.'))}return}
+ cacheRating(req,d);syncRecord(d);renderRating(d)}
+function renderRating(d){const list=$('rlist'),init=tgInit();list.textContent='';
  if(d.personal){fillPersonal(d.personal);$('showMe').checked=!d.personal.hidden}
  $('rtabs').hidden=d.mode!=='periods';ratingPeriod=d.period;
  document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
@@ -362,11 +374,8 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  if(v('8.0')&&mobile){W.requestFullscreen();try{W.lockOrientation()}catch(e){}}
 }catch(e){}}
 start();
-/* рекорд в шапке — с сервера (как в статистике), чтобы цифры не расходились между устройствами */
-if(tgInit())post('/api/stats',{initData:tgInit(),period:'all'}).then(d=>{if(!d||!d.personal)return;
- const sb=d.personal.best||0;if(sb>best){best=sb;try{localStorage.setItem('bm_best',best)}catch(e){}}
- if(score===0)startBest=best;$('best').textContent=best.toLocaleString('ru-RU');
- if((d.personal.bestCombo||0)>pb.combo)pb.combo=d.personal.bestCombo}).catch(()=>{});
+/* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг */
+prefetchStats();
 }
 </script>
 </body>
