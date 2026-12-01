@@ -183,11 +183,17 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
  if(cnt){combo++;gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
-  setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();after()},320);
+  /* линии убираются из поля СРАЗУ (анимация — только картинка), чтобы проверка конца игры
+     не видела «ещё не сгоревшие» линии, если игрок быстро ставит следующую фигуру */
+  del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
   toast(cnt>1?`Мульти-блок ×${cnt}! +${gain}`:`Блок добыт! +${gain}`);sfx.drop();sfx.clear(cnt,combo);buzz('heavy');
- }else{combo=0;drawBoard();sfx.drop();buzz();setTimeout(after,0)}
- $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain)}
-function after(){if(tray.every(p=>!p))tray=[rnd(),rnd(),rnd()];drawTray();if(!tray.some(p=>p&&fitsAny(p.shape)))setTimeout(gameOver,350)}
+ }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz()}
+ $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain);after()}
+let boardVer=0;
+function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
+function after(){if(tray.every(p=>!p))tray=[rnd(),rnd(),rnd()];drawTray();
+ /* конец игры показываем, только если и через паузу ходов действительно нет */
+ if(noMoves())setTimeout(()=>{if(noMoves()&&!$('over').classList.contains('show'))gameOver()},350)}
 
 /* «Второй шанс»: 1 раз за игру. Пока реклама не подключена (ADS_ENABLED=false) — бесплатно.
    Когда подключим рекламу: ADS_ENABLED=true и показать ролик перед secondChance(). */
