@@ -19,9 +19,7 @@ export default {
 
     const update = await req.json().catch(() => null);
     const msg = update && update.message;
-    const iq = update && update.inline_query;
     try {
-      if (iq && typeof iq.id === "string") await inlineInvite(env, iq);
       if (msg && typeof msg.text === "string" && msg.text.startsWith("/start")) {
         await welcome(env, msg);
       }
@@ -238,7 +236,7 @@ const cachedBoard = (env, period) => cached(env, "board-" + period + (period ===
 // «Поделиться результатом»: готовим красивую карточку от имени бота (баннер + текст + кнопка «Играть»),
 // игра показывает её через Telegram.WebApp.shareMessage — без голой ссылки в тексте.
 const recentShares = new Map();
-// Одна и та же карточка для «Поделиться» после игры и «Позвать друга» из приветствия (inline-режим).
+// Карточка-приглашение: «Поделиться» после игры и «Позвать друга» из приветствия бота (оба через игру: shareMessage).
 const inviteCaption = () =>
   "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
   "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
@@ -330,25 +328,9 @@ async function welcome(env, msg) {
     reply_markup: {
       inline_keyboard: [
         [{ text: "▶ Играть", web_app: { url: env.GAME_URL } }],
-        [{ text: "👥 Позвать друга", switch_inline_query_chosen_chat: { query: "invite", allow_user_chats: true, allow_group_chats: true, allow_channel_chats: true } }],
+        [{ text: "👥 Позвать друга", web_app: { url: env.GAME_URL + (env.GAME_URL.includes("?") ? "&" : "?") + "invite=1" } }],
       ],
     },
-  });
-}
-
-// «Позвать друга»: кнопка в приветствии открывает выбор чата и вставляет @бота — Telegram присылает сюда inline_query,
-// а бот отвечает той же карточкой (баннер + текст + «Играть»), без голой ссылки. Нужен /setinline в @BotFather.
-async function inlineInvite(env, iq) {
-  const pic = env.BANNER_JPG_URL || env.BANNER_URL;
-  await tg(env, "answerInlineQuery", {
-    inline_query_id: iq.id,
-    cache_time: 3600, is_personal: false,
-    results: [{
-      type: "photo", id: "invite",
-      photo_url: pic, thumbnail_url: pic, photo_width: 640, photo_height: 360,
-      title: "Пригласить в Block Miner", description: "Карточка с кнопкой «Играть»",
-      caption: inviteCaption(), reply_markup: inviteMarkup(env),
-    }],
   });
 }
 
