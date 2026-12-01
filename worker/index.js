@@ -236,7 +236,7 @@ const cachedBoard = (env, period) => cached(env, "board-" + period + (period ===
 // «Поделиться результатом»: готовим красивую карточку от имени бота (баннер + текст + кнопка «Играть»),
 // игра показывает её через Telegram.WebApp.shareMessage — без голой ссылки в тексте.
 const recentShares = new Map();
-// Карточка-приглашение: «Поделиться» после игры и «Позвать друга» из приветствия бота (оба через игру: shareMessage).
+// Карточка-приглашение: кнопка «Пригласить друга» на экране итогов (через игру: shareMessage).
 const inviteCaption = () =>
   "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
   "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
@@ -328,7 +328,6 @@ async function welcome(env, msg) {
     reply_markup: {
       inline_keyboard: [
         [{ text: "▶ Играть", web_app: { url: env.GAME_URL } }],
-        [{ text: "👥 Позвать друга", web_app: { url: env.GAME_URL + (env.GAME_URL.includes("?") ? "&" : "?") + "invite=1" } }],
       ],
     },
   });
