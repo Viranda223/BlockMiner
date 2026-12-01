@@ -20,6 +20,7 @@ global.document = { getElementById: (id) => els[id] || (els[id] = mk()), createE
 global.window = { addEventListener() {}, AudioContext: null };
 global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 global.navigator = {};
+global.getComputedStyle = () => ({ paddingLeft: "5px", paddingTop: "5px", paddingRight: "5px" });
 global.Blob = class {};
 let sent = [];
 global.fetch = (url, opt) => { sent.push(JSON.parse(opt.body)); return Promise.resolve({ json: () => Promise.resolve({}) }); };

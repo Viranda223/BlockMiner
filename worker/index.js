@@ -64,23 +64,29 @@ async function saveGame(req, env) {
     const score = int(d.score, 1e9), moves = int(d.moves, 1e6), lines = int(d.lines, 1e6),
       combo = int(d.maxCombo, 1e4), dur = int(d.dur, 864000), t = now();
 
-    // 2) Не чаще одной партии в MIN_GAME_GAP секунд с одного аккаунта (защита от спама скриптом).
+    // 2) Не чаще одной партии в MIN_GAME_GAP секунд с одного аккаунта — проверка в памяти воркера,
+    //    без лишнего обращения к базе (под пиковой нагрузкой база — узкое место).
     const gap = parseInt(env.MIN_GAME_GAP || "8", 10);
-    const prev = await env.DB.prepare("SELECT last_ts FROM players WHERE uid=?").bind(user.uid).first();
-    if (prev && prev.last_ts && t - prev.last_ts < gap) return json(env, { error: "too often" }, 429);
+    const last = recentGames.get(user.uid);
+    if (last && t - last < gap) return json(env, { error: "too often" }, 429);
+    recentGames.set(user.uid, t);
+    if (recentGames.size > 20000) recentGames.clear();
 
-    // 3) Общий дневной потолок записей (контроль места в базе).
+    // 3) Общий дневной потолок записей (контроль места). Счётчик читается из базы не чаще раза в 30 с.
     const day = new Date().toISOString().slice(0, 10);
     const cap = parseInt(env.STATS_DAILY_CAP || "12000", 10);
-    const row = await env.DB.prepare(
-      "INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1 RETURNING n"
-    ).bind(day).first();
-    if (row && row.n > cap) return json(env, { ok: true, capped: true });
+    const used = await cached(env, "counter-" + day, 30, async () => {
+      const r = await env.DB.prepare("SELECT n FROM daily_counter WHERE day=?").bind(day).first();
+      return r ? r.n : 0;
+    });
+    if (used >= cap) return json(env, { ok: true, capped: true });
 
     // 4) Проверка правдоподобия: очки не могут быть больше, чем позволяют правила игры.
     const flag = plausible({ score, moves, lines, combo, dur }) ? 0 : 1;
 
+    // Всё одной пачкой — одно обращение к базе на партию.
     const stmts = [
+      env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
       env.DB.prepare(
         "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver,flag) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
       ).bind(
@@ -138,12 +144,13 @@ async function getStats(req, env) {
     const myUid = user && user.uid;
     const [board, p] = await Promise.all([
       period === "all" ? all : cachedBoard(env, period),
-      user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first() : null,
+      // при перегрузке базы личные данные пропускаем, но рейтинг всё равно отдаём
+      user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first().catch(() => null) : null,
     ]);
     let me = null, personal = null, myScore = null;
     if (user && p) {
       personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
-      if (p.games > 0) myScore = period === "all" ? p.best : await periodBest(env, user.uid, period);
+      if (p.games > 0) myScore = period === "all" ? p.best : await periodBest(env, user.uid, period).catch(() => null);
     }
     // свой свежий результат подмешиваем сразу (таблица в памяти может отставать до минуты)
     let rows = board.rows;
@@ -200,6 +207,7 @@ async function periodBest(env, uid, period) {
 // Кэш в памяти воркера (до 60 секунд), чтобы частые открытия рейтинга не тратили лимит чтений базы.
 // (Cache API на адресах *.workers.dev не работает, поэтому кэш — в памяти.)
 const memCache = new Map();
+const recentGames = new Map(); // uid → время последней партии (ограничение частоты)
 const cacheKey = (env, k) => k;
 async function cached(env, k, ttl, fn) {
   const hit = memCache.get(k);

@@ -349,7 +349,19 @@ function report(reason){
  const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
   revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER,initData});
  try{if(reason==='quit'&&navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
-  return fetch(STATS_URL,{method:'POST',body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
+  return sendReport(body)}catch(e){}}
+/* отправка с повтором: если сервер не ответил (нет сети, перегрузка), партия ждёт в очереди на телефоне
+   и досылается при следующей возможности; 401/429 (подпись устарела / слишком часто) — не повторяем */
+const PENDING_KEY='bm_pending';
+function pendingList(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')||[]}catch(e){return[]}}
+function pendingSave(l){try{localStorage.setItem(PENDING_KEY,JSON.stringify(l.slice(-10)))}catch(e){}}
+async function postOnce(body){try{const r=await fetch(STATS_URL,{method:'POST',body,keepalive:true,headers:{'Content-Type':'text/plain'}});
+ return r.ok||r.status===401||r.status===429||r.status===413?'done':'retry'}catch(e){return'retry'}}
+async function sendReport(body){for(const wait of [0,2000,5000]){if(wait)await new Promise(r=>setTimeout(r,wait));if(await postOnce(body)==='done'){flushPending();return}}
+ const l=pendingList();l.push(body);pendingSave(l)}
+let flushing=false;
+async function flushPending(){if(flushing)return;const l=pendingList();if(!l.length)return;flushing=true;const keep=[];
+ for(const b of l){if(await postOnce(b)!=='done')keep.push(b)}pendingSave(keep);flushing=false}
 /* ---------- Пауза и автосохранение (в памяти телефона, сервер не нагружается) ---------- */
 const SAVE_KEY='bm_save';
 const anyModal=()=>!!document.querySelector('.modal.show');
@@ -440,6 +452,7 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  if(tray.every(p=>!p)||noMoves()){after()}else{drawTray();openPause(true)}})();
 /* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг */
 prefetchStats();
+setTimeout(flushPending,3000);
 }
 </script>
 </body>

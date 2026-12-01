@@ -163,13 +163,13 @@ check("свой новый рекорд виден в рейтинге сраз�
 // ---------- дневной потолок ----------
 fresh({ STATS_DAILY_CAP: "50" });
 let capped = 0;
-for (let i = 0; i < 70; i++) { const rr = await call("/api/game", game({ initData: initData({ id: 5000 + i, first_name: "И" + i }) })); if (rr.j?.capped) capped++; }
+for (let i = 0; i < 70; i++) { clock += 31000; /* счётчик потолка перечитывается раз в 30 с */ const rr = await call("/api/game", game({ initData: initData({ id: 5000 + i, first_name: "И" + i }) })); if (rr.j?.capped) capped++; }
 check("дневной потолок: записано ровно 50, остальные пропущены", q("SELECT count(*) c FROM games")[0].c === 50 && capped === 20, { games: q("SELECT count(*) c FROM games")[0].c, capped });
 
 // ---------- одновременные запросы ----------
 fresh();
 const par = await Promise.all(Array.from({ length: 300 }, (_, i) => call("/api/game", game({ initData: initData({ id: 9000 + i, first_name: "П" + i }) }))));
-check("300 одновременных партий: все приняты и записаны без потерь", par.every((x) => x.status === 200) && q("SELECT count(*) c FROM games")[0].c === 300 && q("SELECT count(*) c FROM players")[0].c === 300 && q("SELECT n FROM daily_counter")[0].n === 300);
+check("300 одновременных партий (одна пачка на партию): все приняты и записаны без потерь", par.every((x) => x.status === 200) && q("SELECT count(*) c FROM games")[0].c === 300 && q("SELECT count(*) c FROM players")[0].c === 300 && q("SELECT n FROM daily_counter")[0].n === 300);
 
 // ---------- webhook бота ----------
 fresh();
