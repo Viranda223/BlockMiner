@@ -49,6 +49,7 @@ function fresh(extra = {}) {
 }
 globalThis.fetch = async (url, opt) => {
   tgCalls.push({ url: String(url), body: JSON.parse(opt.body) });
+  if (globalThis.__send403 && String(url).includes("/sendMessage")) return new Response('{"ok":false,"error_code":403}', { status: 403 });
   if (String(url).includes("savePreparedInlineMessage")) return new Response(JSON.stringify({ ok: true, result: { id: "PREP123", expiration_date: 0 } }), { status: 200 });
   return new Response("{}", { status: 200 });
 };
@@ -199,6 +200,28 @@ r = await call("/", "{мусор", { "X-Telegram-Bot-Api-Secret-Token": secret }
 check("мусор в webhook не роняет сервер", r.status === 200);
 const g = await worker.fetch(new Request("https://w.example/"), env);
 check("GET / отвечает", g.status === 200);
+
+// ---------- первое сообщение после разрешения писать ----------
+fresh();
+r = await call("/api/welcome", {});
+check("welcome без подписи — отказ, бот молчит", r.status === 401 && tgCalls.length === 0, r);
+r = await call("/api/welcome", { initData: initData(alice) });
+const wc = tgCalls.find((c) => c.url.includes("/sendMessage"));
+check("welcome: отправлено первое сообщение с кнопкой «Играть»", r.status === 200 && r.j.sent === true && wc?.body.chat_id === alice.id && wc.body.reply_markup.inline_keyboard[0][0].web_app?.url === "https://x/", wc?.body);
+check("welcome: игрок записан с pm=1, в рейтинг не попал (0 партий)", q("SELECT pm, games FROM players")[0]?.pm === 1 && q("SELECT games FROM players")[0].games === 0);
+clock += 11000; tgCalls.length = 0;
+r = await call("/api/welcome", { initData: initData(alice) });
+check("welcome: повторно не шлём (уже pm=1)", r.status === 200 && r.j.sent === false && tgCalls.length === 0, r);
+clock += 11000; tgCalls.length = 0;
+r = await call("/api/welcome", { initData: initData(alice) });
+r = await call("/api/welcome", { initData: initData(alice) });
+check("welcome: чаще раза в 10 с — 429", r.status === 429, r);
+
+fresh();
+globalThis.__send403 = true;
+r = await call("/api/welcome", { initData: initData(bob) });
+check("welcome без разрешения (Telegram 403): не отправлено, ничего не записано", r.status === 200 && r.j.sent === false && q("SELECT count(*) c FROM players")[0].c === 0, r);
+globalThis.__send403 = false;
 
 // ---------- «Поделиться» красивой карточкой ----------
 fresh();

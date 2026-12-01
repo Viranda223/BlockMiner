@@ -9,6 +9,7 @@ export default {
     if (url.pathname === "/api/stats") return getStats(req, env);
     if (url.pathname === "/api/settings") return saveSettings(req, env);
     if (url.pathname === "/api/share") return prepareShare(req, env);
+    if (url.pathname === "/api/welcome") return welcomePm(req, env);
     if (req.method !== "POST") return new Response("Block Miner bot is running");
 
     // Проверяем, что запрос действительно от Telegram (секрет задаётся при setWebhook).
@@ -269,6 +270,35 @@ async function prepareShare(req, env) {
     const j = await r.json().catch(() => ({}));
     if (!j.ok || !j.result || !j.result.id) { console.log("share", j.description); return json(env, { error: "telegram" }, 502); }
     return json(env, { id: j.result.id });
+  } catch (e) {
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
+// Игрок разрешил боту писать (штатное окно Telegram): присылаем первое сообщение — так в списке чатов появляется чат с ботом.
+// Без разрешения Telegram не даст боту написать (ошибка 403) — тогда ничего не записываем. Один раз на игрока.
+const recentWelcome = new Map();
+async function welcomePm(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await userInfo(env, d.initData);
+    if (!user) return json(env, { error: "auth" }, 401);
+    const t = now(), last = recentWelcome.get(user.uid);
+    if (last && t - last < 10) return json(env, { error: "too often" }, 429);
+    recentWelcome.set(user.uid, t); if (recentWelcome.size > 20000) recentWelcome.clear();
+    const row = await env.DB.prepare("SELECT pm FROM players WHERE uid=?").bind(user.uid).first().catch(() => null);
+    if (row && row.pm === 1) return json(env, { ok: true, sent: false });
+    const r = await tg(env, "sendMessage", {
+      chat_id: user.tgId,
+      text: "Готово! ✅ Игра теперь в списке ваших чатов — жмите «Играть», когда захотите вернуться.\n\nЕсли сообщения не нужны, просто выключите звук этого чата.",
+      reply_markup: { inline_keyboard: [[{ text: "▶ Играть", web_app: { url: env.GAME_URL } }]] },
+    });
+    if (!r.ok) return json(env, { ok: true, sent: false });
+    await env.DB.prepare(
+      "INSERT INTO players(uid,name,first_ts,last_ts,pm) VALUES(?,?,?,?,1) ON CONFLICT(uid) DO UPDATE SET pm=1"
+    ).bind(user.uid, user.name, t, t).run().catch(() => {});
+    return json(env, { ok: true, sent: true });
   } catch (e) {
     return json(env, { error: "bad" }, 400);
   }
