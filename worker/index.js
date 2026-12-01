@@ -128,26 +128,38 @@ async function getStats(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
-    // Всё, что не зависит друг от друга, — параллельно (быстрее ответ).
-    const [user, total] = await Promise.all([userInfo(env, d.initData), cachedPlayers(env)]);
+    // Таблица мест собирается раз в минуту и раздаётся из памяти: открытие рейтинга почти не тратит лимит базы.
+    const [user, all] = await Promise.all([userInfo(env, d.initData), cachedBoard(env, "all")]);
+    const total = all.players;
     const from = parseInt(env.RATING_DAILY_FROM || "300", 10);
     const mode = total >= from ? "periods" : "all";
     let period = mode === "all" ? "all" : ["day", "week", "all"].includes(d.period) ? d.period : "day";
 
     const myUid = user && user.uid;
-    const [topRaw, p] = await Promise.all([
-      cachedTop(env, period),
+    const [board, p] = await Promise.all([
+      period === "all" ? all : cachedBoard(env, period),
       user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first() : null,
     ]);
-    const top = topRaw.map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
-    let me = null, personal = null;
-    if (user) {
-      if (p) {
-        personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
-        const myScore = period === "all" ? p.best : await periodBest(env, user.uid, period);
-        if (myScore != null) me = { score: myScore, place: await placeOf(env, period, myScore) };
+    let me = null, personal = null, myScore = null;
+    if (user && p) {
+      personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
+      if (p.games > 0) myScore = period === "all" ? p.best : await periodBest(env, user.uid, period);
+    }
+    // свой свежий результат подмешиваем сразу (таблица в памяти может отставать до минуты)
+    let rows = board.rows;
+    if (myUid) {
+      rows = rows.filter((r) => r.uid !== myUid);
+      if (myScore != null && p && !p.hidden && p.games > 0) {
+        const mine = { uid: myUid, name: p.name || "Игрок", score: myScore };
+        let i = 0; while (i < rows.length && rows[i].score >= myScore) i++;
+        rows = rows.slice(0, i).concat([mine], rows.slice(i));
       }
     }
+    if (myScore != null) {
+      let above = 0; for (const r of rows) { if (r.uid !== myUid && r.score > myScore) above++; else if (r.score <= myScore) break; }
+      me = { score: myScore, place: above + 1 };
+    }
+    const top = rows.slice(0, 10).map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
     return json(env, { mode, period, players: total, threshold: from, top, me, personal });
   } catch (e) {
     console.log("getStats", e && e.message);
@@ -184,19 +196,8 @@ async function periodBest(env, uid, period) {
   return r && r.m != null ? r.m : null;
 }
 
-async function placeOf(env, period, score) {
-  if (period === "all") {
-    const r = await env.DB.prepare("SELECT count(*) c FROM players WHERE hidden=0 AND best>?").bind(score).first();
-    return (r ? r.c : 0) + 1;
-  }
-  const r = await env.DB.prepare(
-    `SELECT count(*) c FROM (SELECT g.uid, max(g.score) m FROM games g JOIN players p ON p.uid=g.uid
-       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid) WHERE m>?`
-  ).bind(periodStart(period), score).first();
-  return (r ? r.c : 0) + 1;
-}
 
-// Кэш в памяти воркера на 30 секунд, чтобы частые открытия рейтинга не тратили лимит чтений базы.
+// Кэш в памяти воркера (до 60 секунд), чтобы частые открытия рейтинга не тратили лимит чтений базы.
 // (Cache API на адресах *.workers.dev не работает, поэтому кэш — в памяти.)
 const memCache = new Map();
 const cacheKey = (env, k) => k;
@@ -204,23 +205,23 @@ async function cached(env, k, ttl, fn) {
   const hit = memCache.get(k);
   if (hit && hit.exp > Date.now()) return hit.val;
   const val = await fn();
-  memCache.set(k, { val, exp: Date.now() + Math.min(ttl, 30) * 1000 });
+  memCache.set(k, { val, exp: Date.now() + ttl * 1000 });
   if (memCache.size > 50) memCache.delete(memCache.keys().next().value);
   return val;
 }
-const cachedPlayers = (env) => cached(env, "players", 60, async () => {
-  const r = await env.DB.prepare("SELECT count(*) c FROM players WHERE games>0").first();
-  return r ? r.c : 0;
-});
-const cachedTop = (env, period) => cached(env, "top-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
-  const q = period === "all"
-    ? env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score FROM players WHERE hidden=0 AND games>0 ORDER BY best DESC LIMIT 10")
-    : env.DB.prepare(
-        `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
-           WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC LIMIT 10`
-      ).bind(periodStart(period));
-  const r = await q.all();
-  return r.results || [];
+// Полная таблица мест (по убыванию счёта). Для «за всё время» — из players (там же число игроков),
+// для дня/недели — лучшие партии периода. Обновляется не чаще раза в минуту на копию воркера.
+const cachedBoard = (env, period) => cached(env, "board-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
+  if (period === "all") {
+    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden FROM players WHERE games>0 ORDER BY best DESC").all();
+    const res = r.results || [];
+    return { players: res.length, rows: res.filter((x) => !x.hidden).map(({ uid, name, score }) => ({ uid, name, score })) };
+  }
+  const r = await env.DB.prepare(
+    `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
+       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC`
+  ).bind(periodStart(period)).all();
+  return { players: 0, rows: r.results || [] };
 });
 
 // Проверяем подпись Telegram initData. Возвращает { uid, name } или null.

@@ -43,6 +43,7 @@ function initData(user, { authDate = nowS(), tamper = null } = {}) {
 let env, tgCalls;
 function fresh(extra = {}) {
   tgCalls = [];
+  clock += 61000; // кэш рейтинга в памяти воркера живёт 60 с — каждый сценарий начинаем с чистого
   env = { DB: makeD1(), BOT_TOKEN: TOKEN, GAME_ORIGIN: "https://viranda223.github.io", STATS_DAILY_CAP: "12000", MIN_GAME_GAP: "8",
     INITDATA_MAX_AGE_H: "48", RATING_DAILY_FROM: "300", BOT_USERNAME: "MineTheBlock_bot", GAME_URL: "https://x/", BANNER_URL: "https://x/b.png", ...extra };
 }
@@ -141,6 +142,23 @@ await call("/api/game", game({ initData: initData(bob), score: 9e8, moves: 5, li
 r = await call("/api/stats", { period: "day", initData: initData(bob) });
 check("с порога появляются вкладки «Сегодня/Неделя»", r.j.mode === "periods" && r.j.period === "day", r.j);
 check("накрученная партия не попала в рейтинг дня", r.j.top[0]?.score === 300 && r.j.me?.score === 200, r.j);
+
+// ---------- места в рейтинге совпадают с честным пересчётом ----------
+fresh();
+const scores = [];
+for (let i = 0; i < 60; i++) { const sc = 250 + Math.floor(Math.random() * 750); scores.push(sc); await call("/api/game", game({ initData: initData({ id: 7000 + i, first_name: "Р" + i }), score: sc, moves: 200, lines: 40, maxCombo: 3 })); }
+let placesOk = 0;
+for (const i of [0, 7, 19, 33, 59]) {
+  clock += 9000;
+  const rr = await call("/api/stats", { period: "all", initData: initData({ id: 7000 + i, first_name: "Р" + i }) });
+  const expected = 1 + scores.filter((x) => x > scores[i]).length;
+  if (rr.j.me?.place === expected) placesOk++; else console.log("место:", i, scores[i], "ожидалось", expected, "получено", rr.j.me);
+}
+check("место игрока считается правильно (5 проверок на 60 игроках)", placesOk === 5, { placesOk });
+clock += 9000;
+const fastRec = await call("/api/game", game({ initData: initData({ id: 7000, first_name: "Р0" }), score: 5000, moves: 300, lines: 90, maxCombo: 5, dur: 400 }));
+const rr2 = await call("/api/stats", { period: "all", initData: initData({ id: 7000, first_name: "Р0" }) });
+check("свой новый рекорд виден в рейтинге сразу, без минутной задержки", rr2.j.me?.place === 1 && rr2.j.top[0]?.me === true && rr2.j.top[0]?.score === 5000, rr2.j.top[0]);
 
 // ---------- дневной потолок ----------
 fresh({ STATS_DAILY_CAP: "50" });
