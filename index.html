@@ -456,15 +456,15 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});
  setScore(d.score||0);$('combo').textContent=combo>1?`Комбо ×${combo}`:'';drawBoard();
  if(tray.every(p=>!p)||noMoves()){after()}else{drawTray();openPause(true)}})();
-/* Разрешение боту писать: при входе показываем штатное окно Telegram, но только тем, у кого разрешения ещё нет
-   (у кого чат с ботом уже есть, признак allows_write_to_pm уже true). Отказ — спросим снова не раньше чем через 3 дня, всего до 3 раз. */
+/* Разрешение боту писать: при входе показываем штатное окно Telegram ОДИН раз — при первом запуске, и только тем,
+   у кого разрешения ещё нет (у кого чат с ботом уже есть, признак allows_write_to_pm уже true). Отказ запоминаем и больше не спрашиваем. */
 (()=>{const W=window.Telegram&&Telegram.WebApp;
  if(!W||!W.initData||!W.requestWriteAccess||!(W.isVersionAtLeast&&W.isVersionAtLeast('6.9')))return;
  let u=null;try{u=W.initDataUnsafe&&W.initDataUnsafe.user}catch(e){}
  if(!u||u.allows_write_to_pm===true)return;
  let a={n:0,t:0};try{a=JSON.parse(localStorage.getItem('bm_pmask')||'')||a}catch(e){}
- const t0=Date.now();if(a.n>=3||(a.n&&t0-a.t<3*864e5))return;
- setTimeout(()=>{try{W.requestWriteAccess(ok=>{try{localStorage.setItem('bm_pmask',JSON.stringify({n:ok?9:a.n+1,t:t0}))}catch(e){}
+ const t0=Date.now();if(a.n)return;
+ setTimeout(()=>{try{W.requestWriteAccess(ok=>{try{localStorage.setItem('bm_pmask',JSON.stringify({n:ok?9:1,t:t0}))}catch(e){}
   if(ok)post('/api/welcome',{initData:tgInit()}).catch(()=>{})})}catch(e){}},1200)})();
 /* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг */
 prefetchStats();

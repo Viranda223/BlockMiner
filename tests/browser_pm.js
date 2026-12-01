@@ -40,12 +40,8 @@ async function run(b, { allows, version = '8.0', answer = true, storage = null, 
   check('разрешение уже есть (чат с ботом): окно НЕ показывается', r.asked === 0 && r.welcome === 0, r);
   r = await run(b, { allows: false, answer: false });
   check('отказ: /api/welcome не вызывается, отказ запомнен', r.asked === 1 && r.welcome === 0 && JSON.parse(r.saved).n === 1, r);
-  r = await run(b, { allows: false, answer: false, storage: JSON.stringify({ n: 1, t: Date.now() - 3600e3 }) });
-  check('после отказа час назад — не спрашиваем снова', r.asked === 0, r);
-  r = await run(b, { allows: false, answer: false, storage: JSON.stringify({ n: 1, t: Date.now() - 4 * 86400e3 }) });
-  check('после отказа 4 дня назад — спрашиваем снова', r.asked === 1 && JSON.parse(r.saved).n === 2, r);
-  r = await run(b, { allows: false, answer: false, storage: JSON.stringify({ n: 3, t: Date.now() - 30 * 86400e3 }) });
-  check('после трёх отказов — больше не спрашиваем', r.asked === 0, r);
+  r = await run(b, { allows: false, answer: false, storage: JSON.stringify({ n: 1, t: Date.now() - 30 * 86400e3 }) });
+  check('после отказа (даже месяц назад) больше не спрашиваем: только первый запуск', r.asked === 0 && r.welcome === 0, r);
   r = await run(b, { allows: false, answer: true, storage: JSON.stringify({ n: 9, t: Date.now() - 30 * 86400e3 }) });
   check('уже согласился раньше — не спрашиваем', r.asked === 0, r);
   r = await run(b, { allows: false, version: '6.0' });
