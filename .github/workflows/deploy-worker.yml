@@ -79,7 +79,7 @@ jobs:
           fi
           echo "Адрес сервера: $URL"
           SECRET=$(printf '%s' "$BOT_TOKEN" | sha256sum | cut -c1-48)
-          BODY=$(jq -nc --arg u "$URL" --arg s "$SECRET" '{url:$u, secret_token:$s, allowed_updates:["message"], drop_pending_updates:true}')
+          BODY=$(jq -nc --arg u "$URL" --arg s "$SECRET" '{url:$u, secret_token:$s, allowed_updates:["message","inline_query"], drop_pending_updates:true}')
           # До 6 попыток: у Telegram бывают временные сбои DNS. Прежняя привязка при ошибке не сбрасывается.
           for i in 1 2 3 4 5 6; do
             RES=$(curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" -H "Content-Type: application/json" -d "$BODY")

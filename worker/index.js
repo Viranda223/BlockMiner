@@ -19,7 +19,9 @@ export default {
 
     const update = await req.json().catch(() => null);
     const msg = update && update.message;
+    const iq = update && update.inline_query;
     try {
+      if (iq && typeof iq.id === "string") await inlineInvite(env, iq);
       if (msg && typeof msg.text === "string" && msg.text.startsWith("/start")) {
         await welcome(env, msg);
       }
@@ -236,6 +238,13 @@ const cachedBoard = (env, period) => cached(env, "board-" + period + (period ===
 // «Поделиться результатом»: готовим красивую карточку от имени бота (баннер + текст + кнопка «Играть»),
 // игра показывает её через Telegram.WebApp.shareMessage — без голой ссылки в тексте.
 const recentShares = new Map();
+// Одна и та же карточка для «Поделиться» после игры и «Позвать друга» из приветствия (inline-режим).
+const inviteCaption = () =>
+  "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
+  "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
+  "Играется прямо в Telegram, ничего скачивать не надо.\n\n" +
+  "Попробуй — затягивает с первой партии! 👇"; // без очков — просто приглашение (решение владельца)
+const inviteMarkup = (env) => ({ inline_keyboard: [[{ text: "▶ Играть в Block Miner", url: "https://t.me/" + env.BOT_USERNAME + "?startapp=share" }]] });
 async function prepareShare(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
@@ -245,11 +254,7 @@ async function prepareShare(req, env) {
     const t = now(), last = recentShares.get(user.uid);
     if (last && t - last < 3) return json(env, { error: "too often" }, 429);
     recentShares.set(user.uid, t); if (recentShares.size > 20000) recentShares.clear();
-    const caption =
-      "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
-      "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
-      "Играется прямо в Telegram, ничего скачивать не надо.\n\n" +
-      "Попробуй — затягивает с первой партии! 👇"; // без очков — просто приглашение (решение владельца)
+    const caption = inviteCaption();
     const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/savePreparedInlineMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -257,7 +262,7 @@ async function prepareShare(req, env) {
         result: {
           type: "photo", id: "s" + t.toString(36) + Math.random().toString(36).slice(2, 8),
           photo_url: env.BANNER_URL, thumbnail_url: env.BANNER_URL, caption,
-          reply_markup: { inline_keyboard: [[{ text: "▶ Играть в Block Miner", url: "https://t.me/" + env.BOT_USERNAME + "?startapp=share" }]] },
+          reply_markup: inviteMarkup(env),
         },
         allow_user_chats: true, allow_bot_chats: false, allow_group_chats: true, allow_channel_chats: true,
       }),
@@ -312,17 +317,6 @@ const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<"
 
 async function welcome(env, msg) {
   const name = esc(msg.from && msg.from.first_name) || "майнер";
-  // Текст приглашения объясняет новичку, что это за игра; ссылка ?startapp сразу открывает игру.
-  const share =
-    "https://t.me/share/url?url=" +
-    encodeURIComponent("https://t.me/" + env.BOT_USERNAME + "?startapp=invite") +
-    "&text=" +
-    encodeURIComponent(
-      "🎮 Смотри, какая игра есть прямо в Telegram — Block Miner ⛏\n\n" +
-      "Головоломка с блоками: ставишь фигуры на поле, собираешь целые линии и набираешь очки. " +
-      "Ничего скачивать не надо — открывается за секунду.\n\nПопробуй побить мой рекорд 👇"
-    );
-
   const caption =
     `Привет, <b>${name}</b>! ⛏\n\n` +
     `Добро пожаловать в <b>Block Miner</b> — ставь блоки, собирай линии и добывай сатоши.\n\n` +
@@ -336,9 +330,25 @@ async function welcome(env, msg) {
     reply_markup: {
       inline_keyboard: [
         [{ text: "▶ Играть", web_app: { url: env.GAME_URL } }],
-        [{ text: "👥 Позвать друга", url: share }],
+        [{ text: "👥 Позвать друга", switch_inline_query_chosen_chat: { query: "invite", allow_user_chats: true, allow_group_chats: true, allow_channel_chats: true } }],
       ],
     },
+  });
+}
+
+// «Позвать друга»: кнопка в приветствии открывает выбор чата и вставляет @бота — Telegram присылает сюда inline_query,
+// а бот отвечает той же карточкой (баннер + текст + «Играть»), без голой ссылки. Нужен /setinline в @BotFather.
+async function inlineInvite(env, iq) {
+  const pic = env.BANNER_JPG_URL || env.BANNER_URL;
+  await tg(env, "answerInlineQuery", {
+    inline_query_id: iq.id,
+    cache_time: 3600, is_personal: false,
+    results: [{
+      type: "photo", id: "invite",
+      photo_url: pic, thumbnail_url: pic, photo_width: 640, photo_height: 360,
+      title: "Пригласить в Block Miner", description: "Карточка с кнопкой «Играть»",
+      caption: inviteCaption(), reply_markup: inviteMarkup(env),
+    }],
   });
 }
 

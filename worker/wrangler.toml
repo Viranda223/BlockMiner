@@ -7,6 +7,7 @@ account_id = "345f2a2813cc9ba08b1a9446e5cf0502"
 [vars]
 GAME_URL = "https://viranda223.github.io/BlockMiner/"
 BANNER_URL = "https://viranda223.github.io/BlockMiner/bot/banner.png"
+BANNER_JPG_URL = "https://viranda223.github.io/BlockMiner/bot/banner.jpg"
 BOT_USERNAME = "MineTheBlock_bot"
 GAME_ORIGIN = "https://viranda223.github.io"
 STATS_DAILY_CAP = "12000"
