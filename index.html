@@ -51,7 +51,14 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center}
 .card h2{font-size:22px}
 .card p{color:var(--muted);font-size:14px;margin-top:4px}
 .big{font-size:40px;font-weight:700;color:var(--btc);margin:12px 0 0}
-.rec{font-size:14px;color:#2ee6a6;height:20px;margin-bottom:6px}
+.rec{display:inline-block;font-size:13px;color:#2ee6a6;background:#173d30;border-radius:8px;padding:3px 10px;margin-top:8px}
+.rec:empty{display:none}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.scell{background:#12151d;border-radius:12px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.scell b{font-size:19px;font-variant-numeric:tabular-nums}
+.scell span{font-size:12px;color:var(--muted)}
+.scell i{font-style:normal;font-size:11px;color:#2ee6a6;min-height:14px}
+[hidden]{display:none!important}
 button{font:inherit;width:100%;min-height:48px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .primary{background:var(--btc);color:#241300}
@@ -80,13 +87,20 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="float"></div>
 <div class="modal" id="over" role="dialog" aria-modal="true" aria-labelledby="ovt">
   <div class="card">
-    <h2 id="ovt">Майнинг остановлен</h2>
-    <p>Нет места для новых блоков</p>
+    <h2 id="ovt">Итоги партии</h2>
     <div class="big" id="final">0</div>
+    <p id="finsub">сатоши добыто</p>
     <div class="rec" id="newrec"></div>
+    <div class="sgrid">
+      <div class="scell"><b id="s-lines">0</b><span>линии</span><i id="b-lines"></i></div>
+      <div class="scell"><b id="s-combo">×0</b><span>лучшее комбо</span><i id="b-combo"></i></div>
+      <div class="scell"><b id="s-time">0:00</b><span>время</span><i></i></div>
+    </div>
     <button class="primary" id="restart">Майнить заново</button>
-    <button class="secondary" id="revive">▶ Второй шанс</button>
-    <div class="hint" id="revhint">1 раз за игру</div>
+    <button class="secondary" id="share">Поделиться результатом</button>
+    <div class="hint" id="sharehint"></div>
+    <button class="secondary" id="revive" hidden>▶ Второй шанс</button>
+    <div class="hint" id="revhint" hidden></div>
   </div>
 </div>
 <script>
@@ -199,11 +213,35 @@ function after(){if(tray.every(p=>!p))tray=[rnd(),rnd(),rnd()];drawTray();
 /* «Второй шанс»: 1 раз за игру. Пока реклама не подключена (ADS_ENABLED=false) — бесплатно.
    Когда подключим рекламу: ADS_ENABLED=true и показать ролик перед secondChance(). */
 const ADS_ENABLED=false;
-function gameOver(){report('no_moves');sfx.over();buzz('err');$('final').textContent=score.toLocaleString('ru-RU')+' сат';$('newrec').textContent=score>startBest&&score>0?'Новый рекорд!':'';
- const b=$('revive');b.disabled=revived;
- b.textContent=revived?'Второй шанс уже использован':(ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс');
- $('revhint').textContent=revived?'Он даётся только один раз за игру':'Сгорят 3 самые заполненные линии и придут фигуры, которые точно влезут. 1 раз за игру';
- $('over').classList.add('show');$('restart').focus()}
+/* Второй шанс выключен по решению владельца: «одна игра — один результат». Код оставлен, включается флагом. */
+const SECOND_CHANCE=false;
+/* личные лучшие показатели (пока в памяти устройства, позже — на сервере) */
+const pb={combo:0,lines:0};
+try{pb.combo=+localStorage.getItem('bm_pb_combo')||0;pb.lines=+localStorage.getItem('bm_pb_lines')||0}catch(e){}
+const fmtTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let lastResult=null;
+function gameOver(){report('no_moves');sfx.over();buzz('err');
+ const dur=Math.round((Date.now()-st.t0)/1000),isRec=score>startBest&&score>0;
+ $('final').textContent=score.toLocaleString('ru-RU');
+ $('finsub').textContent='сатоши добыто'+(isRec?'':' · рекорд '+best.toLocaleString('ru-RU'));
+ $('newrec').textContent=isRec?'Новый рекорд!':'';
+ $('s-lines').textContent=st.lines;$('s-combo').textContent='×'+st.maxCombo;$('s-time').textContent=fmtTime(dur);
+ const bl=st.lines>pb.lines&&pb.lines>0,bc=st.maxCombo>pb.combo&&pb.combo>0&&st.maxCombo>1;
+ $('b-lines').textContent=bl?'лучшее!':'';$('b-combo').textContent=bc?'лучшее!':'';
+ pb.lines=Math.max(pb.lines,st.lines);pb.combo=Math.max(pb.combo,st.maxCombo);
+ try{localStorage.setItem('bm_pb_lines',pb.lines);localStorage.setItem('bm_pb_combo',pb.combo)}catch(e){}
+ lastResult={score,lines:st.lines,combo:st.maxCombo};$('sharehint').textContent='';
+ const b=$('revive'),showRev=SECOND_CHANCE&&!revived;b.hidden=!showRev;$('revhint').hidden=!showRev;
+ if(showRev){b.disabled=false;b.textContent=ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс';$('revhint').textContent='1 раз за игру'}
+ $('over').classList.add('show')}
+/* «Поделиться»: в Telegram — окно выбора чата, иначе системное «Поделиться» или копирование */
+const BOT_LINK='https://t.me/MineTheBlock_bot';
+$('share').onclick=async()=>{if(!lastResult)return;const r=lastResult;
+ const text=`Я добыл ${r.score.toLocaleString('ru-RU')} сатоши в Block Miner ⛏ (${r.lines} линий, комбо ×${r.combo}). Сможешь больше?`;
+ const tgUrl='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK)+'&text='+encodeURIComponent(text);
+ try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.platform&&W.platform!=='unknown'){W.openTelegramLink(tgUrl);return}}catch(e){}
+ try{if(navigator.share){await navigator.share({text,url:BOT_LINK});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+BOT_LINK);$('sharehint').textContent='Текст скопирован — вставьте его в чат'}catch(e){$('sharehint').textContent=BOT_LINK}};
 function fullestLines(k){const L=[];
  for(let r=0;r<N;r++){let f=0;for(let c=0;c<N;c++)if(grid[r*N+c])f++;L.push({f,cells:[...Array(N)].map((_,c)=>r*N+c)})}
  for(let c=0;c<N;c++){let f=0;for(let r=0;r<N;r++)if(grid[r*N+c])f++;L.push({f,cells:[...Array(N)].map((_,r)=>r*N+c)})}
@@ -230,7 +268,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
-$('revive').onclick=()=>{if(revived)return;secondChance()};
+$('revive').onclick=()=>{if(revived||!SECOND_CHANCE)return;secondChance()};
 window.addEventListener('resize',()=>drawTray());
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 start();
