@@ -30,7 +30,7 @@
   - звуки (синтез через Web Audio, без файлов): взял, поставил, линия (аккорд растёт с комбо), ошибка, конец, продолжение;
   - кнопка вкл/выкл звука (запоминается);
   - вибрация: Telegram.WebApp.HapticFeedback, иначе navigator.vibrate;
-  - если открыто в Telegram — вызываются Telegram.WebApp.ready() и expand().
+  - подключён telegram-web-app.js; в Telegram вызываются Telegram.WebApp.ready() и expand().
 - Владельцу очень понравились геймплей и звуки — их стиль не ломать.
 - Превью-артефакт в claude.ai: https://claude.ai/artifact/3YjM1epdYYQYo6dwXwqUUm (старая копия, основной код теперь здесь).
 
@@ -53,6 +53,14 @@
   Деплой — `.github/workflows/deploy-worker.yml` (при push в `worker/**` или вручную), он же ставит webhook
   с secret_token = первые 48 hex sha256(BOT_TOKEN). Нужны секреты `CLOUDFLARE_API_TOKEN`, `BOT_TOKEN`; Cloudflare Account ID (не секрет) — в `worker/wrangler.toml`.
   Адрес воркера: https://blockminer-bot.borzzz7007.workers.dev (задеплоен 01.12.2026, webhook подключён).
+- Статистика партий: игра при конце партии (`no_moves`) и при сворачивании (`quit`) шлёт POST text/plain JSON
+  на `/api/game` воркера → таблица `games` в Cloudflare D1 (база `blockminer`, схема `worker/migrations/`).
+  Без имён: uid = хэш от проверенного Telegram user.id. Поля: счёт, ходы, линии, макс. комбо, длительность,
+  второй шанс, причина, поле в конце (64×0/1), оставшиеся фигуры, версия игры (`GAME_VER` в index.html).
+  Контроль места (владелец просил): дневной потолок `STATS_DAILY_CAP`=20000 партий, cron раз в сутки удаляет
+  записи старше `STATS_KEEP_DAYS`=60 дней. Лимиты D1 Free: 500 МБ на базу, 100k записей строк/день.
+- Читать статистику: workflow `stats-query.yml` (только SELECT), результат в логе:
+  `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/stats-query.yml/dispatches -f ref=main -f "inputs[sql]=SELECT ..."`
 
 ## План
 1. Довести запуск в Telegram (Pages + Menu Button), проверить на телефоне.

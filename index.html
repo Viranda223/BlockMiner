@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Block Miner</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +125,7 @@ const sfx={
  over(){[392,330,262,196].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.12))},
  revive(){[262,392,523].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.12))}
 };
-function buzz(kind){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;
+function buzz(kind){try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
  if(h){kind==='heavy'?h.impactOccurred('heavy'):kind==='err'?h.notificationOccurred('error'):h.impactOccurred('light');return}
  if(navigator.vibrate)navigator.vibrate(kind==='heavy'?[30,20,40]:kind==='err'?60:12)}catch(e){}}
 function setMute(m){muted=m;$('snd').textContent=m?'🔇':'🔊';$('snd').classList.toggle('off',m);try{localStorage.setItem('bm_mute',m?'1':'0')}catch(e){}}
@@ -179,10 +180,10 @@ function end(){if(!drag)return;const{i,ok,pos}=drag;floatEl.style.display='none'
  if(ok)place(i,pos.r,pos.c);else if(overBoard)sfx.bad()}
 window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
 
-function place(i,r,c){const{shape,color}=tray[i];let n=0;
+function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
- if(cnt){combo++;gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
+ if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
   /* линии убираются из поля СРАЗУ (анимация — только картинка), чтобы проверка конца игры
      не видела «ещё не сгоревшие» линии, если игрок быстро ставит следующую фигуру */
   del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
@@ -198,7 +199,7 @@ function after(){if(tray.every(p=>!p))tray=[rnd(),rnd(),rnd()];drawTray();
 /* «Второй шанс»: 1 раз за игру. Пока реклама не подключена (ADS_ENABLED=false) — бесплатно.
    Когда подключим рекламу: ADS_ENABLED=true и показать ролик перед secondChance(). */
 const ADS_ENABLED=false;
-function gameOver(){sfx.over();buzz('err');$('final').textContent=score.toLocaleString('ru-RU')+' сат';$('newrec').textContent=score>startBest&&score>0?'Новый рекорд!':'';
+function gameOver(){report('no_moves');sfx.over();buzz('err');$('final').textContent=score.toLocaleString('ru-RU')+' сат';$('newrec').textContent=score>startBest&&score>0?'Новый рекорд!':'';
  const b=$('revive');b.disabled=revived;
  b.textContent=revived?'Второй шанс уже использован':(ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс');
  $('revhint').textContent=revived?'Он даётся только один раз за игру':'Сгорят 3 самые заполненные линии и придут фигуры, которые точно влезут. 1 раз за игру';
@@ -210,11 +211,24 @@ function fullestLines(k){const L=[];
 function fittingPieces(){const ok=SHAPES.filter(s=>fitsAny(s)),cnt=s=>s.flat().filter(Boolean).length;
  const small=ok.filter(s=>cnt(s)<=4),pool=small.length?small:ok;
  return[0,1,2].map(()=>({shape:pool[Math.floor(Math.random()*pool.length)]||[[1]],color:COLORS[Math.floor(Math.random()*COLORS.length)]}))}
-function secondChance(){revived=true;$('over').classList.remove('show');
+function secondChance(){revived=true;st.over=false;st.quit=false;$('over').classList.remove('show');
  const del=fullestLines(3);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
  sfx.revive();sfx.clear(3,1);buzz('heavy');toast('Второй шанс!');
  setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();tray=fittingPieces();drawTray()},340)}
-function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;setScore(0);$('combo').textContent='';drawBoard();drawTray()}
+/* ---------- статистика партий (уходит на наш сервер, без имён) ---------- */
+const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-01';
+let st={};
+function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t0:Date.now(),moves:0,lines:0,maxCombo:0,over:false,quit:false}}
+function report(reason){
+ if(reason==='no_moves'){if(st.over)return;st.over=true}else{if(st.quit||st.over||!st.moves)return;st.quit=true}
+ let initData='';try{initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){}
+ const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:Math.round((Date.now()-st.t0)/1000),
+  revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER,initData});
+ try{if(reason==='quit'&&navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
+  fetch(STATS_URL,{method:'POST',body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')report('quit')});
+
+function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
 $('revive').onclick=()=>{if(revived)return;secondChance()};
 window.addEventListener('resize',()=>drawTray());

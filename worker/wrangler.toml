@@ -8,3 +8,17 @@ account_id = "345f2a2813cc9ba08b1a9446e5cf0502"
 GAME_URL = "https://viranda223.github.io/BlockMiner/"
 BANNER_URL = "https://viranda223.github.io/BlockMiner/bot/banner.png"
 BOT_USERNAME = "MineTheBlock_bot"
+GAME_ORIGIN = "https://viranda223.github.io"
+STATS_DAILY_CAP = "20000"
+STATS_KEEP_DAYS = "60"
+
+# Раз в сутки (03:17 UTC) — удаление статистики старше 60 дней
+[triggers]
+crons = ["17 3 * * *"]
+
+# База статистики. database_id подставляет workflow деплоя (создаёт базу, если её нет).
+[[d1_databases]]
+binding = "DB"
+database_name = "blockminer"
+database_id = "__D1_ID__"
+migrations_dir = "migrations"

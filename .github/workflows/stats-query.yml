@@ -1,0 +1,36 @@
+# Запрос к статистике партий (для Claude). Запуск вручную, результат — в логе.
+# gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/stats-query.yml/dispatches -f ref=main -f "inputs[sql]=SELECT ..."
+name: Запрос статистики
+
+on:
+  workflow_dispatch:
+    inputs:
+      sql:
+        description: "SQL-запрос (только чтение)"
+        required: true
+        default: "SELECT date(ts,'unixepoch') d, count(*) games, round(avg(score)) avg_score, max(score) best FROM games GROUP BY d ORDER BY d DESC LIMIT 14"
+
+permissions:
+  contents: read
+
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Выполнить запрос
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SQL: ${{ inputs.sql }}
+        run: |
+          set -euo pipefail
+          if echo "$SQL" | grep -qiE '\b(insert|update|delete|drop|alter|create|replace|attach|pragma)\b'; then
+            echo "::error::Разрешены только запросы на чтение"; exit 1
+          fi
+          ID=$(npx --yes wrangler@4 d1 list --json | jq -r '.[] | select(.name=="blockminer") | .uuid' | head -1)
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          npx --yes wrangler@4 d1 execute blockminer --remote --json --command "$SQL" | jq -c '.[0].results[]'

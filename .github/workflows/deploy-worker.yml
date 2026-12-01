@@ -29,6 +29,28 @@ jobs:
           [ -z "$BOT_TOKEN" ] && miss="$miss BOT_TOKEN"
           if [ -n "$miss" ]; then echo "::error::Не хватает секретов:$miss"; exit 1; fi
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: База статистики (D1) — найти или создать, применить схему
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          W="npx --yes wrangler@4"
+          ID=$($W d1 list --json | jq -r '.[] | select(.name=="blockminer") | .uuid' | head -1)
+          if [ -z "$ID" ] || [ "$ID" = "null" ]; then
+            echo "Создаю базу blockminer…"
+            $W d1 create blockminer >/dev/null
+            ID=$($W d1 list --json | jq -r '.[] | select(.name=="blockminer") | .uuid' | head -1)
+          fi
+          [ -n "$ID" ] && [ "$ID" != "null" ] || { echo "::error::Не удалось получить id базы D1 (нет прав D1 у ключа Cloudflare?)"; exit 1; }
+          echo "База D1: $ID"
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          $W d1 migrations apply blockminer --remote
+
       - name: Деплой на Cloudflare
         id: deploy
         uses: cloudflare/wrangler-action@v3
