@@ -98,16 +98,16 @@ async function saveGame(req, env) {
     ];
     if (!flag) {
       stmts.push(env.DB.prepare(
-        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts) VALUES(?,?,?,1,?,?,?,?,?)
-         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, best=max(best,excluded.best), games=games+1,
+        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm) VALUES(?,?,?,1,?,?,?,?,?,?)
+         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, best=max(best,excluded.best), games=games+1,
            total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
            best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
-      ).bind(user.uid, user.name, score, score, combo, lines, t, t));
+      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm));
     } else {
       // подозрительная партия: в рейтинг не идёт, но время фиксируем (ограничение частоты работает и для них)
       stmts.push(env.DB.prepare(
-        "INSERT INTO players(uid,name,first_ts,last_ts) VALUES(?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts"
-      ).bind(user.uid, user.name, t, t));
+        "INSERT INTO players(uid,name,first_ts,last_ts,pm) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm"
+      ).bind(user.uid, user.name, t, t, user.pm));
     }
     await env.DB.batch(stmts);
     return json(env, { ok: true });
@@ -149,6 +149,7 @@ async function getStats(req, env) {
       user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first().catch(() => null) : null,
     ]);
     let me = null, personal = null, myScore = null;
+    if (user && p && p.pm !== user.pm) await env.DB.prepare("UPDATE players SET pm=? WHERE uid=?").bind(user.pm, user.uid).run().catch(() => {});
     if (user && p) {
       personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
       if (p.games > 0) myScore = period === "all" ? p.best : await periodBest(env, user.uid, period).catch(() => null);
@@ -300,7 +301,8 @@ async function userInfo(env, initData) {
     const uid = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
     // имя без управляющих, невидимых и «переворачивающих текст» символов
     const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
-    return { uid, name, tgId: user.id }; // tgId нужен только для подготовки «Поделиться», не сохраняется
+    const pm = user.allows_write_to_pm === true ? 1 : 0; // разрешил ли игрок боту писать ему (чат с ботом есть)
+    return { uid, name, pm, tgId: user.id }; // tgId нужен только для подготовки «Поделиться», не сохраняется
   } catch {
     return null;
   }

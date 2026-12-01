@@ -83,6 +83,13 @@ r = await call("/api/game", game({ initData: initData(alice) }));
 check("честная партия принята", r.status === 200 && r.j.ok, r);
 check("игрок появился в рейтинге", q("SELECT best FROM players")[0]?.best === 300);
 
+// ---------- признак «боту можно писать» (чат с ботом) ----------
+check("признак чата: без allows_write_to_pm записан 0", q("SELECT pm FROM players")[0]?.pm === 0, q("SELECT pm FROM players"));
+r = await call("/api/stats", { initData: initData({ ...alice, allows_write_to_pm: true }) });
+check("открытие игры с allows_write_to_pm=true обновляет признак на 1", r.status === 200 && q("SELECT pm FROM players")[0]?.pm === 1, q("SELECT pm FROM players"));
+r = await call("/api/stats", { initData: initData({ ...alice, allows_write_to_pm: "yes" }) });
+check("allows_write_to_pm не булев (подделка формата) не считается разрешением", q("SELECT pm FROM players")[0]?.pm === 0);
+
 // ---------- частота ----------
 clock += 3000;
 r = await call("/api/game", game({ initData: initData(alice) }));
