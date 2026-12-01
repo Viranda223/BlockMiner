@@ -41,7 +41,9 @@
   - звуки (синтез через Web Audio, без файлов): взял, поставил, линия (аккорд растёт с комбо), ошибка, конец, продолжение;
   - кнопка вкл/выкл звука (запоминается);
   - вибрация: Telegram.WebApp.HapticFeedback, иначе navigator.vibrate;
-  - подключён telegram-web-app.js; в Telegram вызываются Telegram.WebApp.ready() и expand().
+  - подключён telegram-web-app.js; в Telegram: ready(), expand(), на телефонах requestFullscreen() (Bot API 8.0+)
+    + lockOrientation(), disableVerticalSwipes() (чтобы свайп вниз при перетаскивании не закрывал игру), тёмные
+    цвета шапки/фона; отступы под системные кнопки через CSS-переменные --tg-(content-)safe-area-inset-*.
 - Владельцу очень понравились геймплей и звуки — их стиль не ломать.
 - Превью-артефакт в claude.ai: https://claude.ai/artifact/3YjM1epdYYQYo6dwXwqUUm (старая копия, основной код теперь здесь).
 
