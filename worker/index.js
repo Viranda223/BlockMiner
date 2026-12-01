@@ -302,6 +302,13 @@ async function tg(env, method, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  // Telegram ограничивает частоту сообщений бота: при 429 ждём, сколько он просит (до 3 с), и пробуем ещё раз
+  if (r.status === 429) {
+    const j = await r.json().catch(() => ({}));
+    const wait = Math.min(3, (j.parameters && j.parameters.retry_after) || 1);
+    await new Promise((res) => setTimeout(res, wait * 1000));
+    return fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
   if (!r.ok) console.log(method, r.status, await r.text());
   return r;
 }

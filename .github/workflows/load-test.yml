@@ -1,0 +1,48 @@
+# Нагрузочный тест боевого сервера + удаление тестовых данных + сведения о базе.
+# gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/load-test.yml/dispatches -f ref=main -f "inputs[stages]=100,300,1000"
+name: Нагрузочный тест
+
+on:
+  workflow_dispatch:
+    inputs:
+      stages:
+        description: "Сколько игроков одновременно (через запятую)"
+        required: true
+        default: "100,300,1000"
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Нагрузка
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BASE: https://blockminer-bot.borzzz7007.workers.dev
+          STAGES: ${{ inputs.stages }}
+        run: node tests/loadtest.mjs
+
+      - name: Удалить тестовые данные
+        if: always()
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          W="npx --yes wrangler@4"
+          ID=$($W d1 list --json | jq -r '.[] | select(.name=="blockminer") | .uuid' | head -1)
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          $W d1 execute blockminer --remote --command "
+            DELETE FROM players WHERE uid IN (SELECT DISTINCT uid FROM games WHERE ver='loadtest')
+              AND uid NOT IN (SELECT DISTINCT uid FROM games WHERE ver<>'loadtest' AND uid IS NOT NULL);
+            UPDATE daily_counter SET n = max(0, n - (SELECT count(*) FROM games WHERE ver='loadtest' AND date(ts,'unixepoch')=daily_counter.day));
+            DELETE FROM games WHERE ver='loadtest';" > /dev/null
+          echo "Осталось тестовых партий:"; $W d1 execute blockminer --remote --json --command "SELECT count(*) c FROM games WHERE ver='loadtest'" | jq -c '.[0].results[0]'
+          echo "Сведения о базе:"; $W d1 info blockminer --json | jq -c '{size_bytes:(.database_size // .file_size), tables:.num_tables, read_queries_24h:.read_queries_24h, write_queries_24h:.write_queries_24h, rows_read_24h:.rows_read_24h, rows_written_24h:.rows_written_24h}' || $W d1 info blockminer
