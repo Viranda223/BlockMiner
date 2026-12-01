@@ -254,7 +254,25 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;
  $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain);after()}
 let boardVer=0;
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
-function after(){if(tray.every(p=>!p))tray=[rnd(),rnd(),rnd()];drawTray();
+/* ---------- «Честный рандом» (решение владельца 01.12.2026) ----------
+   Фигуры случайные (все 29 видов с равными шансами), но набор из трёх ВСЕГДА можно поставить целиком
+   в каком-то порядке (с учётом сгорающих линий). Без подстройки под игрока — правила одинаковые для всех. */
+function simPlace(g,s,r,c){const h=g.slice();s.forEach((row,y)=>row.forEach((v,x)=>{if(v)h[(r+y)*N+c+x]=1}));
+ lineCells(lines(h)).forEach(k=>h[k]=0);return h}
+function fitsOn(g,s,r,c){for(let y=0;y<s.length;y++)for(let x=0;x<s[0].length;x++){if(!s[y][x])continue;const R=r+y,C=c+x;if(R>=N||C>=N||g[R*N+C])return false}return true}
+function solvable(g,shapes){if(!shapes.length)return true;
+ for(let i=0;i<shapes.length;i++){const s=shapes[i],rest=shapes.filter((_,j)=>j!==i);
+  for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c)&&solvable(simPlace(g,s,r,c),rest))return true}
+ return false}
+function fairTray(){const g=grid.map(v=>v?1:0);
+ for(let t=0;t<40;t++){const set=[rnd(),rnd(),rnd()];if(solvable(g,set.map(p=>p.shape)))return set}
+ /* запасной путь: собираем набор по одной фигуре, каждая влезает после предыдущих */
+ let h=g;const out=[];for(let k=0;k<3;k++){let p,spot=null;
+  for(let t=0;t<60&&!spot;t++){p=rnd();for(let r=0;r<=N-p.shape.length&&!spot;r++)for(let c=0;c<=N-p.shape[0].length&&!spot;c++)if(fitsOn(h,p.shape,r,c))spot=[r,c]}
+  if(!spot){p={shape:[[1]],color:COLORS[0]};for(let i=0;i<N*N&&!spot;i++)if(!h[i])spot=[Math.floor(i/N),i%N]}
+  if(spot)h=simPlace(h,p.shape,spot[0],spot[1]);out.push(p)}
+ return out}
+function after(){if(tray.every(p=>!p))tray=fairTray();drawTray();
  /* конец игры показываем, только если и через паузу ходов действительно нет */
  if(noMoves())setTimeout(()=>{if(noMoves()&&!$('over').classList.contains('show'))gameOver()},350)}
 
@@ -303,7 +321,7 @@ function secondChance(){revived=true;st.over=false;st.quit=false;$('over').class
  sfx.revive();sfx.clear(3,1);buzz('heavy');toast('Второй шанс!');
  setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();tray=fittingPieces();drawTray()},340)}
 /* ---------- статистика партий (уходит на наш сервер, без имён) ---------- */
-const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-01';
+const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-01-fair';
 let st={};
 function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t0:Date.now(),moves:0,lines:0,maxCombo:0,over:false,quit:false}}
 function report(reason){
