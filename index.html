@@ -18,12 +18,12 @@
 html,body{height:100%;background:radial-gradient(120% 70% at 50% 0%,#2a1d0c 0%,var(--bg) 55%);color:var(--ink);font-family:"Chakra Petch",system-ui,sans-serif;overflow:hidden;touch-action:none}
 .app{display:flex;flex-direction:column;align-items:center;height:100%;gap:12px;max-width:460px;margin:0 auto;
  padding:calc(14px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 12px calc(16px + var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px))}
-header{width:100%;display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:700;font-size:20px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
-.logo svg{width:26px;height:26px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:700;font-size:clamp(15px,4.6vw,20px);letter-spacing:.02em;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.logo svg{width:clamp(20px,6vw,26px);height:clamp(20px,6vw,26px);flex:none}
 .logo span{color:var(--btc)}
-.hdr-r{display:flex;align-items:center;gap:8px}
-.snd{width:44px;min-height:44px;margin:0;padding:0;border-radius:12px;background:#222734;font-size:18px;line-height:44px}
+.hdr-r{display:flex;align-items:center;gap:6px}
+.snd{width:42px;min-height:42px;margin:0;padding:0;border-radius:12px;background:#222734;color:var(--ink);font-size:17px;line-height:42px;flex:none}
 .snd.off{opacity:.45}
 .best{font-size:13px;color:var(--muted);text-align:right;line-height:1.2}
 .best b{color:var(--ink);display:block;font-size:16px}
@@ -100,6 +100,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       Block<span>Miner</span>
     </div>
     <div class="hdr-r">
+      <button class="snd" id="pauseBtn" aria-label="Пауза"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
       <button class="snd" id="statsBtn" aria-label="Статистика и рейтинг">🏆</button>
       <button class="snd" id="snd" aria-label="Звук">🔊</button>
       <div class="best">Рекорд<b id="best">0</b></div>
@@ -127,6 +128,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <button class="linkbtn" id="toRating">🏆 Рейтинг майнеров</button>
     <button class="secondary" id="revive" hidden>▶ Второй шанс</button>
     <div class="hint" id="revhint" hidden></div>
+  </div>
+</div>
+<div class="modal" id="pause" role="dialog" aria-modal="true" aria-labelledby="pst">
+  <div class="card">
+    <h2 id="pst">Пауза</h2>
+    <p id="psub">Партия сохранена — можно закрыть игру и вернуться позже</p>
+    <div class="big" id="pscore">0</div>
+    <p id="pinfo">сатоши · 0:00</p>
+    <button class="primary" id="resume">▶ Продолжить</button>
+    <button class="secondary" id="newgame">Начать заново</button>
+    <div class="hint" id="newhint"></div>
   </div>
 </div>
 <div class="modal" id="stats" role="dialog" aria-modal="true" aria-labelledby="stt">
@@ -251,7 +263,7 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;
   del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
   toast(cnt>1?`Мульти-блок ×${cnt}! +${gain}`:`Блок добыт! +${gain}`);sfx.drop();sfx.clear(cnt,combo);buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz()}
- $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain);after()}
+ $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain);after();saveGame()}
 let boardVer=0;
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- «Честный рандом» (решение владельца 01.12.2026) ----------
@@ -286,8 +298,8 @@ const pb={combo:0,lines:0};
 try{pb.combo=+localStorage.getItem('bm_pb_combo')||0;pb.lines=+localStorage.getItem('bm_pb_lines')||0}catch(e){}
 const fmtTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let lastResult=null;
-function gameOver(){const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
- const dur=Math.round((Date.now()-st.t0)/1000),isRec=score>startBest&&score>0;
+function gameOver(){clearSave();const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
+ const dur=st.active,isRec=score>startBest&&score>0;
  $('final').textContent=score.toLocaleString('ru-RU');
  $('finsub').textContent='сатоши добыто'+(isRec?'':' · рекорд '+best.toLocaleString('ru-RU'));
  $('newrec').textContent=isRec?'Новый рекорд!':'';
@@ -302,9 +314,11 @@ function gameOver(){const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats(
  if(showRev){b.disabled=false;b.textContent=ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс';$('revhint').textContent='1 раз за игру'}
  $('over').classList.add('show')}
 /* «Поделиться»: в Telegram — окно выбора чата, иначе системное «Поделиться» или копирование */
-const BOT_LINK='https://t.me/MineTheBlock_bot';
+/* ссылка ?startapp сразу открывает игру (Main Mini App), без захода в чат с ботом */
+const BOT_LINK='https://t.me/MineTheBlock_bot?startapp=share';
 $('share').onclick=async()=>{if(!lastResult)return;const r=lastResult;
- const text=`Я добыл ${r.score.toLocaleString('ru-RU')} сатоши в Block Miner ⛏ (${r.lines} линий, комбо ×${r.combo}). Сможешь больше?`;
+ /* текст объясняет новичку, что это за игра и что делать (идея владельца) */
+ const text=`🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\nСтавишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. Играется прямо в Telegram, ничего скачивать не надо.\n\nМой рекорд — ${r.score.toLocaleString('ru-RU')} очков. Сможешь больше? 👇`;
  const tgUrl='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK)+'&text='+encodeURIComponent(text);
  try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.platform&&W.platform!=='unknown'){W.openTelegramLink(tgUrl);return}}catch(e){}
  try{if(navigator.share){await navigator.share({text,url:BOT_LINK});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -323,15 +337,34 @@ function secondChance(){revived=true;st.over=false;st.quit=false;$('over').class
 /* ---------- статистика партий (уходит на наш сервер, без имён) ---------- */
 const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-01-fair';
 let st={};
-function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t0:Date.now(),moves:0,lines:0,maxCombo:0,over:false,quit:false}}
+function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false}}
 function report(reason){
  if(reason==='no_moves'){if(st.over)return;st.over=true}else{if(st.quit||st.over||!st.moves)return;st.quit=true}
  let initData='';try{initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){}
- const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:Math.round((Date.now()-st.t0)/1000),
+ const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
   revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER,initData});
  try{if(reason==='quit'&&navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
   return fetch(STATS_URL,{method:'POST',body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')report('quit')});
+/* ---------- Пауза и автосохранение (в памяти телефона, сервер не нагружается) ---------- */
+const SAVE_KEY='bm_save';
+const anyModal=()=>!!document.querySelector('.modal.show');
+/* таймер считает только время игры: вкладка видна и не открыто ни одно окно (пауза, статистика, итоги) */
+setInterval(()=>{if(document.visibilityState==='visible'&&!anyModal()&&!st.over&&st.moves>0)st.active++},1000);
+function saveGame(){if(st.over||!st.moves)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,grid,tray,score,combo,startBest,st}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+ if(!d||d.v!==1||!Array.isArray(d.grid)||d.grid.length!==N*N||!Array.isArray(d.tray)||d.tray.length!==3||!d.st)return null;
+ if(!d.tray.every(p=>p===null||(p&&Array.isArray(p.shape)&&typeof p.color==='string')))return null;return d}catch(e){return null}}
+function openPause(restored){$('psub').textContent=restored?'Вы остановились здесь. Продолжим?':'Партия сохранена — можно закрыть игру и вернуться позже';
+ $('pscore').textContent=score.toLocaleString('ru-RU');$('pinfo').textContent='сатоши · '+fmtTime(st.active);
+ $('newhint').textContent='';$('newgame').dataset.sure='';$('pause').classList.add('show');saveGame()}
+$('pauseBtn').onclick=()=>{if(!anyModal())openPause(false)};
+$('resume').onclick=()=>$('pause').classList.remove('show');
+$('newgame').onclick=()=>{const b=$('newgame');
+ if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';$('newhint').textContent='Нажмите ещё раз — текущая партия будет потеряна';return}
+ report('quit');clearSave();$('pause').classList.remove('show');start()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame()});
+window.addEventListener('pagehide',saveGame);
 
 function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
@@ -395,7 +428,11 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  if(v('7.7'))W.disableVerticalSwipes();
  if(v('8.0')&&mobile){W.requestFullscreen();try{W.lockOrientation()}catch(e){}}
 }catch(e){}}
-start();
+/* при открытии — продолжаем сохранённую партию, если она есть */
+(()=>{const d=loadSave();if(!d){start();return}
+ grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});
+ setScore(d.score||0);$('combo').textContent=combo>1?`Комбо ×${combo}`:'';drawBoard();
+ if(tray.every(p=>!p)||noMoves()){after()}else{drawTray();openPause(true)}})();
 /* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг */
 prefetchStats();
 }

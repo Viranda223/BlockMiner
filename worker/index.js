@@ -230,11 +230,16 @@ const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<"
 
 async function welcome(env, msg) {
   const name = esc(msg.from && msg.from.first_name) || "майнер";
+  // Текст приглашения объясняет новичку, что это за игра; ссылка ?startapp сразу открывает игру.
   const share =
     "https://t.me/share/url?url=" +
-    encodeURIComponent("https://t.me/" + env.BOT_USERNAME) +
+    encodeURIComponent("https://t.me/" + env.BOT_USERNAME + "?startapp=invite") +
     "&text=" +
-    encodeURIComponent("Сможешь побить мой рекорд в Block Miner? ⛏");
+    encodeURIComponent(
+      "🎮 Смотри, какая игра есть прямо в Telegram — Block Miner ⛏\n\n" +
+      "Головоломка с блоками: ставишь фигуры на поле, собираешь целые линии и набираешь очки. " +
+      "Ничего скачивать не надо — открывается за секунду.\n\nПопробуй побить мой рекорд 👇"
+    );
 
   const caption =
     `Привет, <b>${name}</b>! ⛏\n\n` +
