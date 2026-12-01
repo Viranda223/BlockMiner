@@ -75,7 +75,8 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center}
 .rrow{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #232837;font-size:15px}
 .rrow .n{width:24px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .rrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rrow .sc{font-weight:700;font-variant-numeric:tabular-nums}
+.rrow .sc{font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.rrow .you{flex:none;font-size:11px;background:var(--btc);color:#241300;border-radius:6px;padding:1px 7px}
 .rrow.me{background:#2a1e0b;border-radius:10px;border-bottom:0;margin-top:4px}.rrow.me .nm{color:#ffc06b}
 .rrow.top1 .n{color:#ffd23f}.rrow.top2 .n{color:#c9d1e0}.rrow.top3 .n{color:#e09a5a}
 .dots{text-align:center;color:#5b6275;font-size:13px}
@@ -324,7 +325,10 @@ const tgInit=()=>{try{return(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.i
 const post=(path,data)=>fetch(API+path,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'text/plain'}}).then(r=>r.json());
 let ratingPeriod='day',statsReq=0;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function rrow(n,name,sc,extra){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n),el('span','nm',name),el('span','sc',Number(sc).toLocaleString('ru-RU')));return r}
+/* имя в рейтинге: только первое слово, не длиннее 12 символов */
+function shortName(n){const w=String(n||'Игрок').trim().split(/\s+/)[0]||'Игрок';return w.length>12?w.slice(0,11)+'…':w}
+function rrow(n,name,sc,extra,you){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n),el('span','nm',name));
+ if(you)r.append(el('span','you','вы'));r.append(el('span','sc',Number(sc).toLocaleString('ru-RU')));return r}
 function fillPersonal(p){$('p-best').textContent=Number(p.best||0).toLocaleString('ru-RU');$('p-games').textContent=p.games||0;
  $('p-avg').textContent=Number(p.avg||0).toLocaleString('ru-RU');$('p-combo').textContent='×'+(p.bestCombo||0)}
 function localPersonal(){let g=0,t=0;try{g=+localStorage.getItem('bm_games')||0;t=+localStorage.getItem('bm_total')||0}catch(e){}
@@ -352,7 +356,7 @@ function renderRating(d){const list=$('rlist'),init=tgInit();list.textContent=''
  document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
  $('rtitle').textContent=d.mode==='periods'?'Рейтинг майнеров':'Рейтинг майнеров · за всё время';
  if(!d.top.length)list.append(el('div','dots',d.period==='day'?'Сегодня ещё никто не играл — будьте первым!':'Пока пусто — сыграйте партию!'));
- d.top.forEach((r,i)=>list.append(rrow(i+1,r.me?r.name+' (вы)':r.name,r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''))));
+ d.top.forEach((r,i)=>list.append(rrow(i+1,shortName(r.name),r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''),r.me)));
  const hidden=d.personal&&d.personal.hidden;
  if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,'Вы',d.me.score,'me'))}
  let note=`Игроков: ${d.players.toLocaleString('ru-RU')}.`;
