@@ -80,5 +80,13 @@ jobs:
           echo "Адрес сервера: $URL"
           SECRET=$(printf '%s' "$BOT_TOKEN" | sha256sum | cut -c1-48)
           BODY=$(jq -nc --arg u "$URL" --arg s "$SECRET" '{url:$u, secret_token:$s, allowed_updates:["message"], drop_pending_updates:true}')
-          RES=$(curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" -H "Content-Type: application/json" -d "$BODY")
-          if [ "$(echo "$RES" | jq -r .ok)" = "true" ]; then echo "✅ setWebhook"; else echo "::error::setWebhook: $(echo "$RES" | jq -r .description)"; exit 1; fi
+          # До 6 попыток: у Telegram бывают временные сбои DNS. Прежняя привязка при ошибке не сбрасывается.
+          for i in 1 2 3 4 5 6; do
+            RES=$(curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" -H "Content-Type: application/json" -d "$BODY")
+            if [ "$(echo "$RES" | jq -r .ok)" = "true" ]; then echo "✅ setWebhook"; break; fi
+            echo "Попытка $i: $(echo "$RES" | jq -r .description)"; sleep 20
+          done
+          INFO=$(curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo")
+          echo "Текущая привязка: $(echo "$INFO" | jq -c '{url:.result.url, pending:.result.pending_update_count, last_error:.result.last_error_message, last_error_date:.result.last_error_date}')"
+          if [ "$(echo "$INFO" | jq -r .result.url)" != "$URL" ]; then echo "::error::Webhook не указывает на воркер"; exit 1; fi
+          if [ "$(echo "$RES" | jq -r .ok)" != "true" ]; then echo "::warning::setWebhook не прошёл, но прежняя привязка к воркеру на месте"; fi
