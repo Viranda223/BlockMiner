@@ -8,6 +8,7 @@ export default {
     if (url.pathname === "/api/game") return saveGame(req, env);
     if (url.pathname === "/api/stats") return getStats(req, env);
     if (url.pathname === "/api/settings") return saveSettings(req, env);
+    if (url.pathname === "/api/share") return prepareShare(req, env);
     if (req.method !== "POST") return new Response("Block Miner bot is running");
 
     // Проверяем, что запрос действительно от Telegram (секрет задаётся при setWebhook).
@@ -232,6 +233,44 @@ const cachedBoard = (env, period) => cached(env, "board-" + period + (period ===
   return { players: 0, rows: r.results || [] };
 });
 
+// «Поделиться результатом»: готовим красивую карточку от имени бота (баннер + текст + кнопка «Играть»),
+// игра показывает её через Telegram.WebApp.shareMessage — без голой ссылки в тексте.
+const recentShares = new Map();
+async function prepareShare(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await userInfo(env, d.initData);
+    if (!user) return json(env, { error: "auth" }, 401);
+    const t = now(), last = recentShares.get(user.uid);
+    if (last && t - last < 3) return json(env, { error: "too often" }, 429);
+    recentShares.set(user.uid, t); if (recentShares.size > 20000) recentShares.clear();
+    const score = Math.max(0, Math.min(1e9, Math.round(Number(d.score) || 0)));
+    const caption =
+      "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
+      "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
+      "Играется прямо в Telegram, ничего скачивать не надо.\n\n" +
+      (score > 0 ? `Мой рекорд — ${score.toLocaleString("ru-RU")} очков. Сможешь больше? 👇` : "Попробуй побить мой рекорд 👇");
+    const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/savePreparedInlineMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: user.tgId,
+        result: {
+          type: "photo", id: "s" + t.toString(36) + Math.random().toString(36).slice(2, 8),
+          photo_url: env.BANNER_URL, thumbnail_url: env.BANNER_URL, caption,
+          reply_markup: { inline_keyboard: [[{ text: "▶ Играть в Block Miner", url: "https://t.me/" + env.BOT_USERNAME + "?startapp=share" }]] },
+        },
+        allow_user_chats: true, allow_bot_chats: false, allow_group_chats: true, allow_channel_chats: true,
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok || !j.result || !j.result.id) { console.log("share", j.description); return json(env, { error: "telegram" }, 502); }
+    return json(env, { id: j.result.id });
+  } catch (e) {
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
 // Проверяем подпись Telegram initData. Возвращает { uid, name } или null.
 // uid — обезличенный хэш от user.id; name — first_name (до 20 символов) для рейтинга.
 async function userInfo(env, initData) {
@@ -259,7 +298,7 @@ async function userInfo(env, initData) {
     const uid = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
     // имя без управляющих, невидимых и «переворачивающих текст» символов
     const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
-    return { uid, name };
+    return { uid, name, tgId: user.id }; // tgId нужен только для подготовки «Поделиться», не сохраняется
   } catch {
     return null;
   }

@@ -320,7 +320,13 @@ function gameOver(){clearSave();const rp=report('no_moves');if(rp)rp.then(()=>pr
 /* «Поделиться»: в Telegram — окно выбора чата, иначе системное «Поделиться» или копирование */
 /* ссылка ?startapp сразу открывает игру (Main Mini App), без захода в чат с ботом */
 const BOT_LINK='https://t.me/MineTheBlock_bot?startapp=share';
+/* сначала — красивая карточка от бота (Telegram 8.0+: баннер, текст, кнопка «Играть», без голой ссылки);
+   если не вышло — запасной вариант со ссылкой */
+async function shareCard(score){const W=window.Telegram&&Telegram.WebApp;
+ if(!W||!W.initData||!W.shareMessage||!(W.isVersionAtLeast&&W.isVersionAtLeast('8.0')))return false;
+ try{const d=await post('/api/share',{initData:W.initData,score});if(!d||!d.id)return false;W.shareMessage(d.id);return true}catch(e){return false}}
 $('share').onclick=async()=>{if(!lastResult)return;const r=lastResult;
+ if(await shareCard(r.score))return;
  /* текст объясняет новичку, что это за игра и что делать (идея владельца) */
  const text=`🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\nСтавишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. Играется прямо в Telegram, ничего скачивать не надо.\n\nМой рекорд — ${r.score.toLocaleString('ru-RU')} очков. Сможешь больше? 👇`;
  const tgUrl='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK)+'&text='+encodeURIComponent(text);

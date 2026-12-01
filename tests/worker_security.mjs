@@ -47,7 +47,11 @@ function fresh(extra = {}) {
   env = { DB: makeD1(), BOT_TOKEN: TOKEN, GAME_ORIGIN: "https://viranda223.github.io", STATS_DAILY_CAP: "12000", MIN_GAME_GAP: "8",
     INITDATA_MAX_AGE_H: "48", RATING_DAILY_FROM: "300", BOT_USERNAME: "MineTheBlock_bot", GAME_URL: "https://x/", BANNER_URL: "https://x/b.png", ...extra };
 }
-globalThis.fetch = async (url, opt) => { tgCalls.push({ url: String(url), body: JSON.parse(opt.body) }); return new Response("{}", { status: 200 }); };
+globalThis.fetch = async (url, opt) => {
+  tgCalls.push({ url: String(url), body: JSON.parse(opt.body) });
+  if (String(url).includes("savePreparedInlineMessage")) return new Response(JSON.stringify({ ok: true, result: { id: "PREP123", expiration_date: 0 } }), { status: 200 });
+  return new Response("{}", { status: 200 });
+};
 
 const call = async (p, body, headers = {}) => {
   const res = await worker.fetch(new Request("https://w.example" + p, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "Content-Type": "text/plain", ...headers } }), env);
@@ -187,6 +191,23 @@ r = await call("/", "{мусор", { "X-Telegram-Bot-Api-Secret-Token": secret }
 check("мусор в webhook не роняет сервер", r.status === 200);
 const g = await worker.fetch(new Request("https://w.example/"), env);
 check("GET / отвечает", g.status === 200);
+
+// ---------- «Поделиться» красивой карточкой ----------
+fresh();
+r = await call("/api/share", { score: 455 });
+check("карточка «Поделиться» без подписи — отказ", r.status === 401 && tgCalls.length === 0, r);
+r = await call("/api/share", { score: 455, initData: initData(alice) });
+const sc = tgCalls.find((c) => c.url.includes("savePreparedInlineMessage"));
+check("карточка подготовлена: id вернулся", r.status === 200 && r.j.id === "PREP123", r);
+check("карточка — для того, кто делится (настоящий Telegram id)", sc?.body.user_id === alice.id, sc?.body.user_id);
+check("в карточке рекорд, объяснение игры и кнопка «Играть», без ссылки в тексте",
+  sc?.body.result.caption.includes("455") && sc?.body.result.caption.includes("Играется прямо в Telegram") && !/https?:\/\//.test(sc?.body.result.caption)
+  && sc?.body.result.reply_markup.inline_keyboard[0][0].url.includes("startapp"), sc?.body.result);
+r = await call("/api/share", { score: 455, initData: initData(alice) });
+check("частые нажатия «Поделиться» ограничены", r.status === 429, r);
+clock += 5000;
+r = await call("/api/share", { score: "1e999<script>", initData: initData(alice) });
+check("мусор вместо счёта не попадает в карточку", r.status === 200 && !tgCalls.at(-1).body.result.caption.includes("script"), tgCalls.at(-1).body.result.caption);
 
 // ---------- ночная очистка ----------
 fresh();
