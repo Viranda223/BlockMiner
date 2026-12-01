@@ -163,6 +163,9 @@ const $=id=>document.getElementById(id);
 const boardEl=$('board'),trayEl=$('tray'),floatEl=$('float');
 const slots=[...trayEl.children];
 let grid,tray,score,best=0,combo,revived;
+/* DATA_EPOCH: при смене номера локальные рекорды на устройстве один раз обнуляются (сброс 01.12.2026 вместе с сервером) */
+const DATA_EPOCH='2';
+try{if(localStorage.getItem('bm_epoch')!==DATA_EPOCH){['bm_best','bm_pb_lines','bm_pb_combo','bm_games','bm_total'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('bm_epoch',DATA_EPOCH)}}catch(e){}
 try{best=+localStorage.getItem('bm_best')||0}catch(e){}
 
 /* sound: synthesized with Web Audio, no files */
@@ -351,6 +354,11 @@ $('showMe').onchange=async e=>{const want=e.target.checked;try{await post('/api/
 window.addEventListener('resize',()=>drawTray());
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 start();
+/* рекорд в шапке — с сервера (как в статистике), чтобы цифры не расходились между устройствами */
+if(tgInit())post('/api/stats',{initData:tgInit(),period:'all'}).then(d=>{if(!d||!d.personal)return;
+ const sb=d.personal.best||0;if(sb>best){best=sb;try{localStorage.setItem('bm_best',best)}catch(e){}}
+ if(score===0)startBest=best;$('best').textContent=best.toLocaleString('ru-RU');
+ if((d.personal.bestCombo||0)>pb.combo)pb.combo=d.personal.bestCombo}).catch(()=>{});
 }
 </script>
 </body>
