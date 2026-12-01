@@ -55,6 +55,21 @@ async function saveGame(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
+    // 1) Только с настоящей подписью Telegram (анонимные запросы не тратят лимиты).
+    const user = await userInfo(env, d.initData);
+    if (!user) return json(env, { error: "auth" }, 401);
+
+    const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+    const str = (v, max, re) => (typeof v === "string" && re.test(v) ? v.slice(0, max) : null);
+    const score = int(d.score, 1e9), moves = int(d.moves, 1e6), lines = int(d.lines, 1e6),
+      combo = int(d.maxCombo, 1e4), dur = int(d.dur, 864000), t = now();
+
+    // 2) Не чаще одной партии в MIN_GAME_GAP секунд с одного аккаунта (защита от спама скриптом).
+    const gap = parseInt(env.MIN_GAME_GAP || "8", 10);
+    const prev = await env.DB.prepare("SELECT last_ts FROM players WHERE uid=?").bind(user.uid).first();
+    if (prev && prev.last_ts && t - prev.last_ts < gap) return json(env, { error: "too often" }, 429);
+
+    // 3) Общий дневной потолок записей (контроль места в базе).
     const day = new Date().toISOString().slice(0, 10);
     const cap = parseInt(env.STATS_DAILY_CAP || "12000", 10);
     const row = await env.DB.prepare(
@@ -62,28 +77,30 @@ async function saveGame(req, env) {
     ).bind(day).first();
     if (row && row.n > cap) return json(env, { ok: true, capped: true });
 
-    const user = await userInfo(env, d.initData);
-    const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
-    const str = (v, max, re) => (typeof v === "string" && re.test(v) ? v.slice(0, max) : null);
-    const score = int(d.score, 1e9), lines = int(d.lines, 1e6), combo = int(d.maxCombo, 1e4), t = now();
+    // 4) Проверка правдоподобия: очки не могут быть больше, чем позволяют правила игры.
+    const flag = plausible({ score, moves, lines, combo, dur }) ? 0 : 1;
 
     const stmts = [
       env.DB.prepare(
-        "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver,flag) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
       ).bind(
-        t, str(d.gid, 16, /^[a-z0-9]+$/), user && user.uid,
-        score, int(d.moves, 1e6), lines, combo, int(d.dur, 864000),
+        t, str(d.gid, 16, /^[a-z0-9]+$/), user.uid, score, moves, lines, combo, dur,
         d.revived ? 1 : 0, d.reason === "quit" ? "quit" : "no_moves",
-        str(d.board, 64, /^[01]{64}$/), str(d.tray, 200, /^[01,;|]*$/), str(d.ver, 20, /^[\w.-]+$/)
+        str(d.board, 64, /^[01]{64}$/), str(d.tray, 200, /^[01,;|]*$/), str(d.ver, 24, /^[\w.-]+$/), flag
       ),
     ];
-    if (user) {
+    if (!flag) {
       stmts.push(env.DB.prepare(
         `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts) VALUES(?,?,?,1,?,?,?,?,?)
          ON CONFLICT(uid) DO UPDATE SET name=excluded.name, best=max(best,excluded.best), games=games+1,
            total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
            best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
       ).bind(user.uid, user.name, score, score, combo, lines, t, t));
+    } else {
+      // подозрительная партия: в рейтинг не идёт, но время фиксируем (ограничение частоты работает и для них)
+      stmts.push(env.DB.prepare(
+        "INSERT INTO players(uid,name,first_ts,last_ts) VALUES(?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts"
+      ).bind(user.uid, user.name, t, t));
     }
     await env.DB.batch(stmts);
     return json(env, { ok: true });
@@ -91,6 +108,18 @@ async function saveGame(req, env) {
     console.log("saveGame", e && e.message);
     return json(env, { error: "bad" }, 400);
   }
+}
+
+// Верхняя граница очков по правилам: за ход максимум 9 клеток; за ход с линиями cnt²·10·комбо,
+// а cnt² ≤ 6·cnt (максимум 6 линий за ход) → сумма за линии ≤ 60·комбо·линии.
+function plausible({ score, moves, lines, combo, dur }) {
+  if (moves < 1) return score === 0;
+  if (score < moves) return false;                 // каждый ход даёт минимум 1 очко
+  if (lines > moves * 6) return false;             // не больше 6 линий за ход
+  if (combo > lines || combo > moves) return false;
+  if (score > 9 * moves + 60 * combo * lines) return false;
+  if (dur + 5 < moves * 0.25) return false;        // ход занимает хотя бы четверть секунды
+  return true;
 }
 
 // Личная статистика + рейтинг. period: day | week | all.
@@ -135,7 +164,7 @@ async function saveSettings(req, env) {
     await env.DB.prepare(
       "INSERT INTO players(uid,name,hidden,first_ts,last_ts) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET hidden=excluded.hidden"
     ).bind(user.uid, user.name, d.hidden ? 1 : 0, now(), now()).run();
-    await caches.default.delete(cacheKey(env, "top-all")).catch(() => {});
+    memCache.clear();
     return json(env, { ok: true, hidden: !!d.hidden });
   } catch (e) {
     return json(env, { error: "bad" }, 400);
@@ -151,7 +180,7 @@ function periodStart(period) {
 }
 
 async function periodBest(env, uid, period) {
-  const r = await env.DB.prepare("SELECT max(score) m FROM games WHERE uid=? AND ts>=?").bind(uid, periodStart(period)).first();
+  const r = await env.DB.prepare("SELECT max(score) m FROM games WHERE uid=? AND ts>=? AND flag=0").bind(uid, periodStart(period)).first();
   return r && r.m != null ? r.m : null;
 }
 
@@ -162,19 +191,21 @@ async function placeOf(env, period, score) {
   }
   const r = await env.DB.prepare(
     `SELECT count(*) c FROM (SELECT g.uid, max(g.score) m FROM games g JOIN players p ON p.uid=g.uid
-       WHERE g.ts>=? AND p.hidden=0 GROUP BY g.uid) WHERE m>?`
+       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid) WHERE m>?`
   ).bind(periodStart(period), score).first();
   return (r ? r.c : 0) + 1;
 }
 
-// Кэш на 60 секунд, чтобы частые открытия рейтинга не тратили лимит чтений базы.
-const cacheKey = (env, k) => new Request("https://cache.blockminer/" + k);
+// Кэш в памяти воркера на 30 секунд, чтобы частые открытия рейтинга не тратили лимит чтений базы.
+// (Cache API на адресах *.workers.dev не работает, поэтому кэш — в памяти.)
+const memCache = new Map();
+const cacheKey = (env, k) => k;
 async function cached(env, k, ttl, fn) {
-  const key = cacheKey(env, k);
-  const hit = await caches.default.match(key).catch(() => null);
-  if (hit) return hit.json();
+  const hit = memCache.get(k);
+  if (hit && hit.exp > Date.now()) return hit.val;
   const val = await fn();
-  await caches.default.put(key, new Response(JSON.stringify(val), { headers: { "Cache-Control": "max-age=" + ttl } })).catch(() => {});
+  memCache.set(k, { val, exp: Date.now() + Math.min(ttl, 30) * 1000 });
+  if (memCache.size > 50) memCache.delete(memCache.keys().next().value);
   return val;
 }
 const cachedPlayers = (env) => cached(env, "players", 60, async () => {
@@ -186,7 +217,7 @@ const cachedTop = (env, period) => cached(env, "top-" + period + (period === "al
     ? env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score FROM players WHERE hidden=0 AND games>0 ORDER BY best DESC LIMIT 10")
     : env.DB.prepare(
         `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
-           WHERE g.ts>=? AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC LIMIT 10`
+           WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC LIMIT 10`
       ).bind(periodStart(period));
   const r = await q.all();
   return r.results || [];
@@ -210,11 +241,15 @@ async function userInfo(env, initData) {
     const secret = await hmac(enc.encode("WebAppData"), env.BOT_TOKEN);
     const sig = [...(await hmac(secret, check))].map((b) => b.toString(16).padStart(2, "0")).join("");
     if (sig !== hash) return null;
+    // подпись старше INITDATA_MAX_AGE часов не принимаем (защита от повторного использования перехваченных данных)
+    const age = now() - parseInt(p.get("auth_date") || "0", 10);
+    if (!(age >= -300 && age <= parseInt(env.INITDATA_MAX_AGE_H || "48", 10) * 3600)) return null;
     const user = JSON.parse(p.get("user") || "{}");
     if (!user.id) return null;
     const d = await crypto.subtle.digest("SHA-256", enc.encode("bm:" + user.id + ":" + env.BOT_TOKEN));
     const uid = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
-    const name = String(user.first_name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20) || null;
+    // имя без управляющих, невидимых и «переворачивающих текст» символов
+    const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
     return { uid, name };
   } catch {
     return null;

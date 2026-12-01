@@ -219,7 +219,11 @@ function drawBoard(){cells.forEach((d,i)=>{d.className='cell';d.removeAttribute(
 function rnd(){return{shape:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)]}}
 function fits(s,r,c){for(let y=0;y<s.length;y++)for(let x=0;x<s[0].length;x++){if(!s[y][x])continue;const R=r+y,C=c+x;if(R<0||C<0||R>=N||C>=N||grid[R*N+C])return false}return true}
 function fitsAny(s){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false}
-function cellSize(){return cells[0].getBoundingClientRect().width}
+/* геометрия поля считается по самому полю, а не по клетке: клетка во время анимации сгорания сжимается,
+   и расчёт по ней сбивал место установки фигуры при быстрой игре */
+function geom(){const b=boardEl.getBoundingClientRect(),cs=getComputedStyle(boardEl),pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0,pr=parseFloat(cs.paddingRight)||0;
+ const size=(b.width-pl-pr-GAP*(N-1))/N;return{size,x0:b.left+pl,y0:b.top+pt}}
+function cellSize(){return geom().size}
 
 function pieceEl(p,size,gap){const el=document.createElement('div');el.className='piece';
  el.style.gridTemplateColumns=`repeat(${p.shape[0].length},${size}px)`;el.style.gridAutoRows=size+'px';el.style.gap=gap+'px';
@@ -237,7 +241,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* drag */
 let drag=null,startBest=0;
-function target(e){const cs=cellSize(),step=cs+GAP,b=cells[0].getBoundingClientRect();
+function target(e){const G=geom(),cs=G.size,step=cs+GAP,b={top:G.y0,left:G.x0};
  const r=Math.round((drag.top-b.top)/step),c=Math.round((drag.left-b.left)/step);return{r,c}}
 function clearPrev(){cells.forEach((d,i)=>{d.classList.remove('prev','hit');if(!grid[i]){d.style.removeProperty('--p')}})}
 function showPrev(){clearPrev();if(!drag.ok)return;const{shape,color}=tray[drag.i],{r,c}=drag.pos;const g=grid.slice();
@@ -341,6 +345,7 @@ function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36)
 function report(reason){
  if(reason==='no_moves'){if(st.over)return;st.over=true}else{if(st.quit||st.over||!st.moves)return;st.quit=true}
  let initData='';try{initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){}
+ if(!initData)return; /* вне Telegram статистика не пишется: сервер принимает только подписанные запросы */
  const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
   revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER,initData});
  try{if(reason==='quit'&&navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}

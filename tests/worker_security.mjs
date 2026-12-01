@@ -1,0 +1,183 @@
+// Тесты сервера бота (worker/index.js) с настоящей SQLite вместо Cloudflare D1.
+// Проверяет защиту: подписи Telegram, накрутку очков, спам, лимиты, инъекции, webhook.
+// Запуск: node --no-warnings tests/worker_security.mjs
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, readdirSync } from "node:fs";
+import { createHmac } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const worker = (await import(pathToFileURL(path.join(ROOT, "worker/index.js")).href)).default;
+
+// ---------- D1 поверх SQLite ----------
+function makeD1() {
+  const db = new DatabaseSync(":memory:");
+  for (const f of readdirSync(path.join(ROOT, "worker/migrations")).sort()) db.exec(readFileSync(path.join(ROOT, "worker/migrations", f), "utf8"));
+  const stmt = (sql) => {
+    const o = { args: [], bind(...a) { o.args = a.map((v) => (v === undefined ? null : v)); return o; },
+      async first() { return db.prepare(sql).get(...o.args) ?? null; },
+      async all() { return { results: db.prepare(sql).all(...o.args) }; },
+      async run() { db.prepare(sql).run(...o.args); return { success: true }; },
+      _sync() { db.prepare(sql).run(...o.args); } };
+    return o;
+  };
+  return { db, prepare: stmt, async batch(list) { db.exec("BEGIN"); try { for (const s of list) s._sync(); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; } } };
+}
+
+const TOKEN = "123456:TEST_TOKEN";
+let clock = Date.parse("2026-12-01T12:00:00Z");
+Date.now = () => clock;
+const nowS = () => Math.floor(clock / 1000);
+
+function initData(user, { authDate = nowS(), tamper = null } = {}) {
+  const params = { auth_date: String(authDate), query_id: "AAE" + user.id, user: JSON.stringify(user) };
+  const dcs = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join("\n");
+  const secret = createHmac("sha256", "WebAppData").update(TOKEN).digest();
+  const hash = createHmac("sha256", secret).update(dcs).digest("hex");
+  const p = new URLSearchParams({ ...params, hash });
+  if (tamper) tamper(p);
+  return p.toString();
+}
+
+let env, tgCalls;
+function fresh(extra = {}) {
+  tgCalls = [];
+  env = { DB: makeD1(), BOT_TOKEN: TOKEN, GAME_ORIGIN: "https://viranda223.github.io", STATS_DAILY_CAP: "12000", MIN_GAME_GAP: "8",
+    INITDATA_MAX_AGE_H: "48", RATING_DAILY_FROM: "300", BOT_USERNAME: "MineTheBlock_bot", GAME_URL: "https://x/", BANNER_URL: "https://x/b.png", ...extra };
+}
+globalThis.fetch = async (url, opt) => { tgCalls.push({ url: String(url), body: JSON.parse(opt.body) }); return new Response("{}", { status: 200 }); };
+
+const call = async (p, body, headers = {}) => {
+  const res = await worker.fetch(new Request("https://w.example" + p, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "Content-Type": "text/plain", ...headers } }), env);
+  let j = null; try { j = await res.clone().json(); } catch {}
+  return { status: res.status, j };
+};
+const q = (sql, ...a) => env.DB.db.prepare(sql).all(...a);
+const game = (o = {}) => ({ gid: "g" + Math.random().toString(36).slice(2, 8), score: 300, moves: 40, lines: 12, maxCombo: 3, dur: 120, reason: "no_moves", board: "0".repeat(64), tray: "111", ver: "test", ...o });
+
+let pass = 0; const failed = [];
+const check = (name, cond, info = "") => { if (cond) pass++; else failed.push(name + (info ? " — " + JSON.stringify(info) : "")); };
+const alice = { id: 1001, first_name: "Алиса" }, bob = { id: 1002, first_name: "Боб" };
+
+// ---------- подписи ----------
+fresh();
+let r = await call("/api/game", game());
+check("без подписи Telegram — отказ 401", r.status === 401, r);
+r = await call("/api/game", game({ initData: initData(alice).replace(/hash=[0-9a-f]+/, "hash=" + "0".repeat(64)) }));
+check("поддельная подпись — отказ", r.status === 401, r);
+r = await call("/api/game", game({ initData: initData(alice, { tamper: (p) => p.set("user", JSON.stringify({ id: 999, first_name: "Хакер" })) }) }));
+check("подменённый игрок после подписи — отказ", r.status === 401, r);
+r = await call("/api/game", game({ initData: initData(alice, { authDate: nowS() - 3 * 86400 }) }));
+check("подпись старше 48 часов — отказ", r.status === 401, r);
+r = await call("/api/game", game({ initData: initData(alice, { authDate: nowS() + 3600 }) }));
+check("подпись «из будущего» — отказ", r.status === 401, r);
+check("ни одной записи от отклонённых запросов", q("SELECT count(*) c FROM games")[0].c === 0 && q("SELECT count(*) c FROM daily_counter")[0].c === 0);
+
+r = await call("/api/game", game({ initData: initData(alice) }));
+check("честная партия принята", r.status === 200 && r.j.ok, r);
+check("игрок появился в рейтинге", q("SELECT best FROM players")[0]?.best === 300);
+
+// ---------- частота ----------
+clock += 3000;
+r = await call("/api/game", game({ initData: initData(alice) }));
+check("вторая партия через 3 с — отказ 429", r.status === 429, r);
+clock += 9000;
+r = await call("/api/game", game({ initData: initData(alice), score: 500 }));
+check("через 12 с — принята", r.status === 200, r);
+
+// ---------- накрутка ----------
+clock += 10000;
+r = await call("/api/game", game({ initData: initData(alice), score: 999999999, moves: 10, lines: 5, maxCombo: 2 }));
+check("невозможный счёт помечен и не попал в рейтинг", r.status === 200 && q("SELECT best FROM players WHERE name='Алиса'")[0].best === 500 && q("SELECT flag FROM games ORDER BY id DESC LIMIT 1")[0].flag === 1);
+clock += 10000;
+r = await call("/api/game", game({ initData: initData(alice), score: 400, moves: 10, lines: 70, maxCombo: 3 }));
+check("слишком много линий — помечено", q("SELECT flag FROM games ORDER BY id DESC LIMIT 1")[0].flag === 1);
+clock += 10000;
+r = await call("/api/game", game({ initData: initData(alice), score: 4000, moves: 300, lines: 80, maxCombo: 4, dur: 10 }));
+check("300 ходов за 10 секунд — помечено", q("SELECT flag FROM games ORDER BY id DESC LIMIT 1")[0].flag === 1);
+clock += 10000;
+r = await call("/api/game", game({ initData: initData(alice), score: -50, moves: "abc", lines: null, maxCombo: {}, dur: "1e99" }));
+check("мусорные числа не роняют сервер", r.status === 200 || r.status === 400, r);
+
+// ---------- мусор и инъекции ----------
+clock += 10000;
+r = await call("/api/game", "x".repeat(7000));
+check("огромный запрос — отказ", r.status === 400, r);
+r = await call("/api/game", "{не json");
+check("битый JSON — отказ", r.status === 400, r);
+clock += 10000;
+r = await call("/api/game", game({ initData: initData(bob), gid: "x'); DROP TABLE players;--", ver: "1; DELETE FROM games", board: "<script>", tray: "'; --" }));
+const lastG = q("SELECT gid, ver, board, tray FROM games ORDER BY id DESC LIMIT 1")[0];
+check("SQL-инъекции не проходят, таблицы целы", r.status === 200 && lastG.gid === null && lastG.ver === null && lastG.board === null && lastG.tray === null && q("SELECT count(*) c FROM players")[0].c >= 2, lastG);
+
+clock += 10000;
+const evil = { id: 1003, first_name: "<img src=x onerror=alert(1)>‮Ева​\u0007" };
+r = await call("/api/game", game({ initData: initData(evil) }));
+const evName = q("SELECT name FROM players WHERE uid IN (SELECT uid FROM games ORDER BY id DESC LIMIT 1)")[0]?.name || "";
+check("имя очищено от HTML и невидимых символов", !/[<>‮​\u0007]/.test(evName), evName);
+
+// ---------- рейтинг и скрытие ----------
+r = await call("/api/stats", { period: "all" });
+check("рейтинг без подписи — только общий топ", r.status === 200 && Array.isArray(r.j.top) && r.j.me === null && r.j.personal === null, r.j);
+check("в ответе нет внутренних id игроков", r.status === 200 && r.j.top.every((x) => !("uid" in x)), r.j.top);
+r = await call("/api/stats", { period: "all", initData: initData(alice) });
+check("рейтинг с подписью — личные данные и место", r.j.personal?.best === 500 && r.j.me?.place >= 1, r.j);
+r = await call("/api/settings", { hidden: true });
+check("настройки без подписи — отказ", r.status === 401, r);
+r = await call("/api/settings", { hidden: true, initData: initData(alice) });
+r = await call("/api/stats", { period: "all" });
+check("скрытый игрок пропал из топа", r.j.top.every((x) => x.name !== "Алиса"), r.j.top);
+await call("/api/settings", { hidden: false, initData: initData(alice) });
+r = await call("/api/stats", { period: "week", initData: initData(alice) });
+check("при < 300 игроков вкладки недели нет (только «за всё время»)", r.j.mode === "all" && r.j.period === "all", r.j);
+
+// ---------- адаптивный рейтинг и помеченные партии ----------
+fresh({ RATING_DAILY_FROM: "2" });
+await call("/api/game", game({ initData: initData(alice), score: 300 }));
+await call("/api/game", game({ initData: initData(bob), score: 200 }));
+clock += 10000;
+await call("/api/game", game({ initData: initData(bob), score: 9e8, moves: 5, lines: 2, maxCombo: 1 }));
+r = await call("/api/stats", { period: "day", initData: initData(bob) });
+check("с порога появляются вкладки «Сегодня/Неделя»", r.j.mode === "periods" && r.j.period === "day", r.j);
+check("накрученная партия не попала в рейтинг дня", r.j.top[0]?.score === 300 && r.j.me?.score === 200, r.j);
+
+// ---------- дневной потолок ----------
+fresh({ STATS_DAILY_CAP: "50" });
+let capped = 0;
+for (let i = 0; i < 70; i++) { const rr = await call("/api/game", game({ initData: initData({ id: 5000 + i, first_name: "И" + i }) })); if (rr.j?.capped) capped++; }
+check("дневной потолок: записано ровно 50, остальные пропущены", q("SELECT count(*) c FROM games")[0].c === 50 && capped === 20, { games: q("SELECT count(*) c FROM games")[0].c, capped });
+
+// ---------- одновременные запросы ----------
+fresh();
+const par = await Promise.all(Array.from({ length: 300 }, (_, i) => call("/api/game", game({ initData: initData({ id: 9000 + i, first_name: "П" + i }) }))));
+check("300 одновременных партий: все приняты и записаны без потерь", par.every((x) => x.status === 200) && q("SELECT count(*) c FROM games")[0].c === 300 && q("SELECT count(*) c FROM players")[0].c === 300 && q("SELECT n FROM daily_counter")[0].n === 300);
+
+// ---------- webhook бота ----------
+fresh();
+const secret = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+const upd = { message: { text: "/start", chat: { id: 77 }, from: { id: 77, first_name: "<b>Жук</b>" } } };
+r = await call("/", upd);
+check("webhook без секрета — 403, бот молчит", r.status === 403 && tgCalls.length === 0, r);
+r = await call("/", upd, { "X-Telegram-Bot-Api-Secret-Token": "wrong" });
+check("webhook с неверным секретом — 403", r.status === 403 && tgCalls.length === 0);
+r = await call("/", upd, { "X-Telegram-Bot-Api-Secret-Token": secret });
+check("/start с верным секретом — приветствие отправлено", r.status === 200 && tgCalls.length === 1 && tgCalls[0].url.includes("/sendPhoto"));
+check("имя в приветствии экранировано", tgCalls[0]?.body.caption.includes("&lt;b&gt;Жук&lt;/b&gt;"), tgCalls[0]?.body.caption);
+check("кнопка «Играть» открывает игру", tgCalls[0]?.body.reply_markup.inline_keyboard[0][0].web_app?.url === "https://x/");
+r = await call("/", "{мусор", { "X-Telegram-Bot-Api-Secret-Token": secret });
+check("мусор в webhook не роняет сервер", r.status === 200);
+const g = await worker.fetch(new Request("https://w.example/"), env);
+check("GET / отвечает", g.status === 200);
+
+// ---------- ночная очистка ----------
+fresh();
+await call("/api/game", game({ initData: initData(alice) }));
+env.DB.db.prepare("INSERT INTO games(ts,uid,score) VALUES(?,?,?)").run(nowS() - 70 * 86400, "old", 1);
+await worker.scheduled({}, env);
+check("очистка удаляет партии старше 60 дней, свежие оставляет", q("SELECT count(*) c FROM games WHERE uid='old'")[0].c === 0 && q("SELECT count(*) c FROM games")[0].c === 1);
+check("рейтинг «за всё время» очистка не трогает", q("SELECT count(*) c FROM players")[0].c === 1);
+
+console.log(`Пройдено: ${pass} из ${pass + failed.length}`);
+if (failed.length) { console.log("НЕ ПРОЙДЕНО:\n- " + failed.join("\n- ")); process.exit(1); }
+console.log("ВСЕ ПРОВЕРКИ БЕЗОПАСНОСТИ ПРОЙДЕНЫ");
