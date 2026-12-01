@@ -9,7 +9,8 @@ GAME_URL = "https://viranda223.github.io/BlockMiner/"
 BANNER_URL = "https://viranda223.github.io/BlockMiner/bot/banner.png"
 BOT_USERNAME = "MineTheBlock_bot"
 GAME_ORIGIN = "https://viranda223.github.io"
-STATS_DAILY_CAP = "20000"
+STATS_DAILY_CAP = "12000"
+RATING_DAILY_FROM = "300"
 STATS_KEEP_DAYS = "60"
 
 # Раз в сутки (03:17 UTC) — удаление статистики старше 60 дней

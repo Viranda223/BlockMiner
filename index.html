@@ -21,7 +21,7 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center}
 .logo{font-weight:700;font-size:20px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
 .logo svg{width:26px;height:26px}
 .logo span{color:var(--btc)}
-.hdr-r{display:flex;align-items:center;gap:10px}
+.hdr-r{display:flex;align-items:center;gap:8px}
 .snd{width:44px;min-height:44px;margin:0;padding:0;border-radius:12px;background:#222734;font-size:18px;line-height:44px}
 .snd.off{opacity:.45}
 .best{font-size:13px;color:var(--muted);text-align:right;line-height:1.2}
@@ -59,6 +59,28 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center}
 .scell span{font-size:12px;color:var(--muted)}
 .scell i{font-style:normal;font-size:11px;color:#2ee6a6;min-height:14px}
 [hidden]{display:none!important}
+.linkbtn{background:none;color:var(--muted);font-size:14px;min-height:40px;margin-top:6px}
+.scard{max-height:88vh;overflow-y:auto;text-align:left;padding:18px 16px}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.xbtn{width:40px;min-height:40px;margin:0;background:#262b38;color:var(--ink);font-size:15px}
+.ssec{font-size:13px;color:var(--muted);margin:14px 0 6px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pcell{background:#12151d;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column}
+.pcell b{font-size:19px;font-variant-numeric:tabular-nums}.pcell span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;background:#12151d;border-radius:12px;padding:3px;gap:3px;margin-bottom:6px}
+.tab{flex:1;min-height:38px;margin:0;font-size:14px;background:transparent;color:var(--muted);border-radius:9px}
+.tab.on{background:var(--btc);color:#241300}
+.rlist{display:flex;flex-direction:column}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #232837;font-size:15px}
+.rrow .n{width:24px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.rrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .sc{font-weight:700;font-variant-numeric:tabular-nums}
+.rrow.me{background:#2a1e0b;border-radius:10px;border-bottom:0;margin-top:4px}.rrow.me .nm{color:#ffc06b}
+.rrow.top1 .n{color:#ffd23f}.rrow.top2 .n{color:#c9d1e0}.rrow.top3 .n{color:#e09a5a}
+.dots{text-align:center;color:#5b6275;font-size:13px}
+.tgl{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;min-height:44px;cursor:pointer}
+.tgl input{width:22px;height:22px;accent-color:var(--btc)}
+
 button{font:inherit;width:100%;min-height:48px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .primary{background:var(--btc);color:#241300}
@@ -76,6 +98,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       Block<span>Miner</span>
     </div>
     <div class="hdr-r">
+      <button class="snd" id="statsBtn" aria-label="Статистика и рейтинг">🏆</button>
       <button class="snd" id="snd" aria-label="Звук">🔊</button>
       <div class="best">Рекорд<b id="best">0</b></div>
     </div>
@@ -99,8 +122,28 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <button class="primary" id="restart">Майнить заново</button>
     <button class="secondary" id="share">Поделиться результатом</button>
     <div class="hint" id="sharehint"></div>
+    <button class="linkbtn" id="toRating">🏆 Рейтинг майнеров</button>
     <button class="secondary" id="revive" hidden>▶ Второй шанс</button>
     <div class="hint" id="revhint" hidden></div>
+  </div>
+</div>
+<div class="modal" id="stats" role="dialog" aria-modal="true" aria-labelledby="stt">
+  <div class="card scard">
+    <div class="shead"><h2 id="stt">Статистика</h2><button class="xbtn" id="statsClose" aria-label="Закрыть">✕</button></div>
+    <div class="ssec">Ваши показатели за всё время</div>
+    <div class="pgrid">
+      <div class="pcell"><b id="p-best">0</b><span>рекорд</span></div>
+      <div class="pcell"><b id="p-games">0</b><span>сыграно партий</span></div>
+      <div class="pcell"><b id="p-avg">0</b><span>средний счёт</span></div>
+      <div class="pcell"><b id="p-combo">×0</b><span>лучшее комбо</span></div>
+    </div>
+    <div class="ssec" id="rtitle">Рейтинг майнеров</div>
+    <div class="tabs" id="rtabs" hidden>
+      <button class="tab" data-p="day">Сегодня</button><button class="tab" data-p="week">Неделя</button><button class="tab" data-p="all">Всё время</button>
+    </div>
+    <div id="rlist" class="rlist"></div>
+    <div class="hint" id="rnote"></div>
+    <label class="tgl" id="hideRow" hidden><input type="checkbox" id="showMe" checked><span>Показывать меня в рейтинге</span></label>
   </div>
 </div>
 <script>
@@ -230,6 +273,7 @@ function gameOver(){report('no_moves');sfx.over();buzz('err');
  $('b-lines').textContent=bl?'лучшее!':'';$('b-combo').textContent=bc?'лучшее!':'';
  pb.lines=Math.max(pb.lines,st.lines);pb.combo=Math.max(pb.combo,st.maxCombo);
  try{localStorage.setItem('bm_pb_lines',pb.lines);localStorage.setItem('bm_pb_combo',pb.combo)}catch(e){}
+ try{localStorage.setItem('bm_games',(+localStorage.getItem('bm_games')||0)+1);localStorage.setItem('bm_total',(+localStorage.getItem('bm_total')||0)+score)}catch(e){}
  lastResult={score,lines:st.lines,combo:st.maxCombo};$('sharehint').textContent='';
  const b=$('revive'),showRev=SECOND_CHANCE&&!revived;b.hidden=!showRev;$('revhint').hidden=!showRev;
  if(showRev){b.disabled=false;b.textContent=ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс';$('revhint').textContent='1 раз за игру'}
@@ -269,6 +313,41 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
 $('revive').onclick=()=>{if(revived||!SECOND_CHANCE)return;secondChance()};
+
+/* ---------- Статистика и рейтинг ---------- */
+const API='https://blockminer-bot.borzzz7007.workers.dev';
+const tgInit=()=>{try{return(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){return''}};
+const post=(path,data)=>fetch(API+path,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'text/plain'}}).then(r=>r.json());
+let ratingPeriod='day',statsReq=0;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function rrow(n,name,sc,extra){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n),el('span','nm',name),el('span','sc',Number(sc).toLocaleString('ru-RU')));return r}
+function fillPersonal(p){$('p-best').textContent=Number(p.best||0).toLocaleString('ru-RU');$('p-games').textContent=p.games||0;
+ $('p-avg').textContent=Number(p.avg||0).toLocaleString('ru-RU');$('p-combo').textContent='×'+(p.bestCombo||0)}
+function localPersonal(){let g=0,t=0;try{g=+localStorage.getItem('bm_games')||0;t=+localStorage.getItem('bm_total')||0}catch(e){}
+ return{best,games:g,avg:g?Math.round(t/g):0,bestCombo:pb.combo}}
+async function openStats(){$('stats').classList.add('show');fillPersonal(localPersonal());await loadRating()}
+async function loadRating(){const id=++statsReq,list=$('rlist');list.textContent='';list.append(el('div','dots','Загрузка…'));$('rnote').textContent='';
+ const init=tgInit();$('hideRow').hidden=!init;
+ let d;try{d=await post('/api/stats',{initData:init,period:ratingPeriod})}catch(e){d=null}
+ if(id!==statsReq)return;list.textContent='';
+ if(!d||d.error){list.append(el('div','dots','Не удалось загрузить рейтинг. Проверьте интернет.'));return}
+ if(d.personal){fillPersonal(d.personal);$('showMe').checked=!d.personal.hidden}
+ $('rtabs').hidden=d.mode!=='periods';ratingPeriod=d.period;
+ document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
+ $('rtitle').textContent=d.mode==='periods'?'Рейтинг майнеров':'Рейтинг майнеров · за всё время';
+ if(!d.top.length)list.append(el('div','dots',d.period==='day'?'Сегодня ещё никто не играл — будьте первым!':'Пока пусто — сыграйте партию!'));
+ d.top.forEach((r,i)=>list.append(rrow(i+1,r.me?r.name+' (вы)':r.name,r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''))));
+ const hidden=d.personal&&d.personal.hidden;
+ if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,'Вы',d.me.score,'me'))}
+ let note=`Игроков: ${d.players.toLocaleString('ru-RU')}.`;
+ if(hidden)note+=' Вы скрыты из рейтинга.';else if(d.me)note+=` Ваше место: ${d.me.place}.`;else if(!init)note+=' Откройте игру через Telegram-бота, чтобы попасть в рейтинг.';
+ if(d.mode==='periods')note+=d.period==='day'?' Обнуляется каждый день.':d.period==='week'?' Обнуляется по понедельникам.':'';
+ $('rnote').textContent=note}
+document.querySelectorAll('#rtabs .tab').forEach(t=>t.onclick=()=>{ratingPeriod=t.dataset.p;loadRating()});
+$('statsBtn').onclick=openStats;$('statsClose').onclick=()=>$('stats').classList.remove('show');
+$('toRating').onclick=()=>{$('over').classList.remove('show');openStats().then(()=>{})};
+$('statsClose').addEventListener('click',()=>{if(st.over)$('over').classList.add('show')});
+$('showMe').onchange=async e=>{const want=e.target.checked;try{await post('/api/settings',{initData:tgInit(),hidden:!want})}catch(err){e.target.checked=!want;return}loadRating()};
 window.addEventListener('resize',()=>drawTray());
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 start();

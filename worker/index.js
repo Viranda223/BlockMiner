@@ -6,6 +6,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/api/game") return saveGame(req, env);
+    if (url.pathname === "/api/stats") return getStats(req, env);
+    if (url.pathname === "/api/settings") return saveSettings(req, env);
     if (req.method !== "POST") return new Response("Block Miner bot is running");
 
     // Проверяем, что запрос действительно от Telegram (секрет задаётся при setWebhook).
@@ -36,52 +38,160 @@ export default {
   },
 };
 
-/* ---------- Статистика партий ---------- */
-// Игра шлёт сюда итог партии (text/plain JSON, без CORS-предзапроса).
-// Защита места: дневной потолок записей STATS_DAILY_CAP, автоочистка в scheduled().
-async function saveGame(req, env) {
-  const cors = { "Access-Control-Allow-Origin": env.GAME_ORIGIN || "*" };
-  if (req.method === "OPTIONS") return new Response(null, { headers: { ...cors, "Access-Control-Allow-Headers": "content-type" } });
-  if (req.method !== "POST") return new Response("method", { status: 405, headers: cors });
-  try {
-    const raw = await req.text();
-    if (raw.length > 4000) return new Response("too big", { status: 413, headers: cors });
-    const d = JSON.parse(raw);
+/* ---------- Статистика партий и рейтинг ---------- */
+// Все запросы от игры — POST text/plain JSON (без CORS-предзапроса), ответ читается благодаря Allow-Origin.
+const corsH = (env) => ({ "Access-Control-Allow-Origin": env.GAME_ORIGIN || "*", "Content-Type": "application/json; charset=utf-8" });
+const json = (env, data, status = 200) => new Response(JSON.stringify(data), { status, headers: corsH(env) });
+const now = () => Math.floor(Date.now() / 1000);
 
+async function readBody(req) {
+  const raw = await req.text();
+  if (raw.length > 6000) throw new Error("too big");
+  return JSON.parse(raw || "{}");
+}
+
+// Итог партии. Защита места: дневной потолок записей STATS_DAILY_CAP, автоочистка в scheduled().
+async function saveGame(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
     const day = new Date().toISOString().slice(0, 10);
-    const cap = parseInt(env.STATS_DAILY_CAP || "20000", 10);
+    const cap = parseInt(env.STATS_DAILY_CAP || "12000", 10);
     const row = await env.DB.prepare(
       "INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1 RETURNING n"
     ).bind(day).first();
-    if (row && row.n > cap) return new Response("cap", { headers: cors });
+    if (row && row.n > cap) return json(env, { ok: true, capped: true });
 
-    const uid = await userHash(env, d.initData);
+    const user = await userInfo(env, d.initData);
     const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
     const str = (v, max, re) => (typeof v === "string" && re.test(v) ? v.slice(0, max) : null);
+    const score = int(d.score, 1e9), lines = int(d.lines, 1e6), combo = int(d.maxCombo, 1e4), t = now();
 
-    await env.DB.prepare(
-      "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"
-    ).bind(
-      Math.floor(Date.now() / 1000),
-      str(d.gid, 16, /^[a-z0-9]+$/),
-      uid,
-      int(d.score, 1e9), int(d.moves, 1e6), int(d.lines, 1e6), int(d.maxCombo, 1e4), int(d.dur, 864000),
-      d.revived ? 1 : 0,
-      d.reason === "quit" ? "quit" : "no_moves",
-      str(d.board, 64, /^[01]{64}$/),
-      str(d.tray, 200, /^[01,;|]*$/),
-      str(d.ver, 20, /^[\w.-]+$/)
-    ).run();
-    return new Response("ok", { headers: cors });
+    const stmts = [
+      env.DB.prepare(
+        "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)"
+      ).bind(
+        t, str(d.gid, 16, /^[a-z0-9]+$/), user && user.uid,
+        score, int(d.moves, 1e6), lines, combo, int(d.dur, 864000),
+        d.revived ? 1 : 0, d.reason === "quit" ? "quit" : "no_moves",
+        str(d.board, 64, /^[01]{64}$/), str(d.tray, 200, /^[01,;|]*$/), str(d.ver, 20, /^[\w.-]+$/)
+      ),
+    ];
+    if (user) {
+      stmts.push(env.DB.prepare(
+        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts) VALUES(?,?,?,1,?,?,?,?,?)
+         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, best=max(best,excluded.best), games=games+1,
+           total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
+           best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
+      ).bind(user.uid, user.name, score, score, combo, lines, t, t));
+    }
+    await env.DB.batch(stmts);
+    return json(env, { ok: true });
   } catch (e) {
     console.log("saveGame", e && e.message);
-    return new Response("err", { status: 400, headers: cors });
+    return json(env, { error: "bad" }, 400);
   }
 }
 
-// Обезличенный id игрока: проверяем подпись Telegram initData и берём хэш от user.id.
-// Если подписи нет или она неверна — NULL (партия всё равно записывается).
-async function userHash(env, initData) {
+// Личная статистика + рейтинг. period: day | week | all.
+// Пока игроков меньше RATING_DAILY_FROM — только постоянный рейтинг «за всё время» (mode: "all").
+async function getStats(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await userInfo(env, d.initData);
+    const total = await cachedPlayers(env);
+    const from = parseInt(env.RATING_DAILY_FROM || "300", 10);
+    const mode = total >= from ? "periods" : "all";
+    let period = mode === "all" ? "all" : ["day", "week", "all"].includes(d.period) ? d.period : "day";
+
+    const myUid = user && user.uid;
+    const top = (await cachedTop(env, period)).map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
+    let me = null, personal = null;
+    if (user) {
+      const p = await env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first();
+      if (p) {
+        personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
+        const myScore = period === "all" ? p.best : await periodBest(env, user.uid, period);
+        if (myScore != null) me = { score: myScore, place: await placeOf(env, period, myScore) };
+      }
+    }
+    return json(env, { mode, period, players: total, threshold: from, top, me, personal });
+  } catch (e) {
+    console.log("getStats", e && e.message);
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
+async function saveSettings(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await userInfo(env, d.initData);
+    if (!user) return json(env, { error: "auth" }, 401);
+    await env.DB.prepare(
+      "INSERT INTO players(uid,name,hidden,first_ts,last_ts) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET hidden=excluded.hidden"
+    ).bind(user.uid, user.name, d.hidden ? 1 : 0, now(), now()).run();
+    await caches.default.delete(cacheKey(env, "top-all")).catch(() => {});
+    return json(env, { ok: true, hidden: !!d.hidden });
+  } catch (e) {
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
+function periodStart(period) {
+  const n = new Date();
+  if (period === "day") return Math.floor(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()) / 1000);
+  // неделя с понедельника (UTC)
+  const dow = (n.getUTCDay() + 6) % 7;
+  return Math.floor(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() - dow) / 1000);
+}
+
+async function periodBest(env, uid, period) {
+  const r = await env.DB.prepare("SELECT max(score) m FROM games WHERE uid=? AND ts>=?").bind(uid, periodStart(period)).first();
+  return r && r.m != null ? r.m : null;
+}
+
+async function placeOf(env, period, score) {
+  if (period === "all") {
+    const r = await env.DB.prepare("SELECT count(*) c FROM players WHERE hidden=0 AND best>?").bind(score).first();
+    return (r ? r.c : 0) + 1;
+  }
+  const r = await env.DB.prepare(
+    `SELECT count(*) c FROM (SELECT g.uid, max(g.score) m FROM games g JOIN players p ON p.uid=g.uid
+       WHERE g.ts>=? AND p.hidden=0 GROUP BY g.uid) WHERE m>?`
+  ).bind(periodStart(period), score).first();
+  return (r ? r.c : 0) + 1;
+}
+
+// Кэш на 60 секунд, чтобы частые открытия рейтинга не тратили лимит чтений базы.
+const cacheKey = (env, k) => new Request("https://cache.blockminer/" + k);
+async function cached(env, k, ttl, fn) {
+  const key = cacheKey(env, k);
+  const hit = await caches.default.match(key).catch(() => null);
+  if (hit) return hit.json();
+  const val = await fn();
+  await caches.default.put(key, new Response(JSON.stringify(val), { headers: { "Cache-Control": "max-age=" + ttl } })).catch(() => {});
+  return val;
+}
+const cachedPlayers = (env) => cached(env, "players", 60, async () => {
+  const r = await env.DB.prepare("SELECT count(*) c FROM players WHERE games>0").first();
+  return r ? r.c : 0;
+});
+const cachedTop = (env, period) => cached(env, "top-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
+  const q = period === "all"
+    ? env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score FROM players WHERE hidden=0 AND games>0 ORDER BY best DESC LIMIT 10")
+    : env.DB.prepare(
+        `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
+           WHERE g.ts>=? AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC LIMIT 10`
+      ).bind(periodStart(period));
+  const r = await q.all();
+  return r.results || [];
+});
+
+// Проверяем подпись Telegram initData. Возвращает { uid, name } или null.
+// uid — обезличенный хэш от user.id; name — first_name (до 20 символов) для рейтинга.
+async function userInfo(env, initData) {
   if (typeof initData !== "string" || !initData || initData.length > 4000) return null;
   try {
     const p = new URLSearchParams(initData);
@@ -100,7 +210,9 @@ async function userHash(env, initData) {
     const user = JSON.parse(p.get("user") || "{}");
     if (!user.id) return null;
     const d = await crypto.subtle.digest("SHA-256", enc.encode("bm:" + user.id + ":" + env.BOT_TOKEN));
-    return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    const uid = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    const name = String(user.first_name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20) || null;
+    return { uid, name };
   } catch {
     return null;
   }
