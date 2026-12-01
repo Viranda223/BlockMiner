@@ -73,6 +73,8 @@
   `/api/settings` {initData, hidden}; топ и число игроков кэшируются на 60 с (caches.default).
   Контроль места (владелец просил): дневной потолок `STATS_DAILY_CAP`=12000 партий (≈5–6 записей строк на партию с индексами), cron раз в сутки удаляет
   записи старше `STATS_KEEP_DAYS`=60 дней. Лимиты D1 Free: 500 МБ на базу, 100k записей строк/день.
+- 01.12.2026 по просьбе владельца сброшены тестовые данные: миграция `0003_reset_test_data.sql` (сервер) +
+  `DATA_EPOCH='2'` в index.html (один раз чистит локальные рекорды). Рекорд в шапке подтягивается с сервера (max с локальным).
 - Читать статистику: workflow `stats-query.yml` (только SELECT), результат в логе:
   `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/stats-query.yml/dispatches -f ref=main -f "inputs[sql]=SELECT ..."`
 
