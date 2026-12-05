@@ -254,6 +254,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <label class="tgl" id="hideRow" hidden><input type="checkbox" id="showMe" checked><span>Показывать меня в рейтинге</span></label>
     <div class="hint" id="noRate" hidden>Рейтинг доступен при игре через Telegram.</div>
     <div class="ssec">Об игре</div>
+    <button class="mrow" id="setHome" hidden><span>📲 Добавить на экран телефона</span><span>›</span></button>
+    <div class="hint" id="homeNote" hidden>Игра уже на экране вашего телефона ✓</div>
     <button class="mrow" id="setHow"><span>📖 Как играть</span><span>›</span></button>
     <div class="hint" id="setVer"></div>
   </div>
@@ -607,11 +609,17 @@ $('mRate').onclick=()=>{hide('sheet');openStats()};
 $('mInvite').onclick=()=>{hide('sheet');invite(flash)};
 $('mSet').onclick=()=>{hide('sheet');openSettings()};
 async function openSettings(){$('setSnd').checked=!muted;$('setVib').checked=vib;$('setVer').textContent='Версия '+GAME_VER;
- const init=tgInit();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');
+ const init=tgInit();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
  if(init){try{const d=await post('/api/stats',{initData:init,period:'all'});if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
 $('setClose').onclick=()=>hide('settings');
 $('setSnd').onchange=e=>{setMute(!e.target.checked);if(!muted)sfx.pick()};
 $('setVib').onchange=e=>{vib=e.target.checked;try{localStorage.setItem('bm_vib',vib?'1':'0')}catch(err){}if(vib)buzz('light')};
+/* ярлык на рабочий стол телефона (Telegram 8.0+): кнопка только если функция есть и ярлыка ещё нет */
+function homeStatus(){const W=window.Telegram&&Telegram.WebApp,b=$('setHome'),n=$('homeNote');b.hidden=true;n.hidden=true;
+ if(!W||!W.initData||!W.addToHomeScreen||!W.checkHomeScreenStatus||!(W.isVersionAtLeast&&W.isVersionAtLeast('8.0')))return;
+ try{W.checkHomeScreenStatus(r=>{if(!$('settings').classList.contains('show'))return;if(r==='added')n.hidden=false;else if(r==='missed'||r==='unknown')b.hidden=false})}catch(e){}}
+$('setHome').onclick=()=>{try{Telegram.WebApp.addToHomeScreen()}catch(e){}};
+try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.onEvent)W.onEvent('homeScreenAdded',()=>{$('setHome').hidden=true;$('homeNote').hidden=false})}catch(e){}
 $('setHow').onclick=()=>show('how');$('howClose').onclick=()=>hide('how');
 window.addEventListener('resize',()=>drawTray());
 /* Telegram: полный экран (Bot API 8.0+) на телефонах, тёмные цвета панелей, запрет закрытия свайпом вниз при перетаскивании фигур */
