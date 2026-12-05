@@ -100,6 +100,20 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .setc .tgl span{flex:1}
 .flash{position:fixed;left:50%;bottom:calc(var(--tg-safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);background:#2a2f3d;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;max-width:88vw;text-align:center}
 .howp{font-size:15px;line-height:1.5;color:#c9cfdf;margin:10px 0 0}
+/* ===== ЭФФЕКТЫ (набор «средний», 05.12.2026, на пробу). Убрать: FX=false в скрипте или удалить блоки «ЭФФЕКТЫ» ===== */
+.shard{position:absolute;width:var(--sz);height:var(--sz);border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c);pointer-events:none;z-index:3;animation:shard .65s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes shard{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.3);opacity:0}}
+.fxbig{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:4;white-space:nowrap;font-weight:700;line-height:1.05;animation:fxbig 1s ease-out forwards}
+.fxbig b{display:block;font-size:clamp(30px,9vw,40px);color:var(--fc);text-shadow:0 0 18px var(--fc),0 3px 0 rgba(0,0,0,.45)}
+.fxbig i{display:block;font-style:normal;font-size:clamp(16px,4.6vw,20px);color:#fff;text-shadow:0 0 10px var(--fc)}
+.fxbig.rainbow b{background:linear-gradient(90deg,#ff5c8a,#ffd23f,#2ee6a6,#5b8cff,#b86bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.45))}
+@keyframes fxbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+.rig.glow{box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 2px var(--gc),0 0 26px var(--gc);animation:rigpulse 1.1s ease-in-out infinite}
+@keyframes rigpulse{50%{box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 2px var(--gc),0 0 44px var(--gc)}}
+.confetti{position:fixed;top:-20px;width:9px;height:12px;border-radius:2px;pointer-events:none;z-index:15;animation:conf var(--t) linear forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){.shard,.confetti{display:none}.rig.glow{animation:none}.fxbig{animation-duration:.6s}}
+/* ===== /ЭФФЕКТЫ ===== */
 [hidden]{display:none!important}
 .linkbtn{background:none;color:var(--muted);font-size:14px;min-height:40px;margin-top:6px}
 .scard{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:18px 16px}
@@ -339,8 +353,8 @@ const sfx={
 };
 let vib=true;try{vib=localStorage.getItem('bm_vib')!=='0'}catch(e){}
 function buzz(kind){if(!vib)return;try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
- if(h){kind==='heavy'?h.impactOccurred('heavy'):kind==='err'?h.notificationOccurred('error'):h.impactOccurred('light');return}
- if(navigator.vibrate)navigator.vibrate(kind==='heavy'?[30,20,40]:kind==='err'?60:12)}catch(e){}}
+ if(h){kind==='heavy'?h.impactOccurred('heavy'):kind==='medium'?h.impactOccurred('medium'):kind==='ok'?h.notificationOccurred('success'):kind==='err'?h.notificationOccurred('error'):h.impactOccurred('light');return}
+ if(navigator.vibrate)navigator.vibrate(kind==='heavy'?[30,20,40]:kind==='ok'?[20,40,20,40,60]:kind==='medium'?25:kind==='err'?60:12)}catch(e){}}
 function setMute(m){muted=m;$('snd').textContent=m?'🔇':'🔊';$('snd').classList.toggle('off',m);$('setSnd').checked=!m;try{localStorage.setItem('bm_mute',m?'1':'0')}catch(e){}}
 setMute(muted);
 $('snd').onclick=()=>{setMute(!muted);if(!muted)sfx.pick()};
@@ -397,16 +411,50 @@ function end(){if(!drag)return;const{i,ok,pos}=drag;floatEl.style.display='none'
  if(ok)place(i,pos.r,pos.c);else if(overBoard)sfx.bad()}
 window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
 
+
+/* ===== ЭФФЕКТЫ (набор «средний», 05.12.2026, на пробу). Выключить всё: FX=false ===== */
+const FX=true;
+const FXC=['#f7931a','#f7931a','#2ee6a6','#b86bff','#5b8cff'];/* цвет по уровню комбо: 1–2 оранжевый, 3 зелёный, 4 фиолетовый, 5 синий, 6+ радуга */
+const fxCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const fx={
+ shards(del,cols){if(fxCalm())return;let made=0;const max=48,per=del.length>16?1:2;
+  del.forEach((k,j)=>{const c=cells[k];if(!c)return;const x=c.offsetLeft+c.offsetWidth/2,y=c.offsetTop+c.offsetHeight/2;
+   for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');d.className='shard';const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=5+Math.random()*7;
+    d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${cols[j]||'#f7931a'};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-25}px;--rot:${(Math.random()*540-270)|0}deg`;
+    boardEl.appendChild(d);setTimeout(()=>d.remove(),700)}})},
+ big(cnt,cb){const multi=['','','ДВОЙНОЙ БЛОК!','ТРОЙНОЙ БЛОК!','×4 БЛОКА!','×5 БЛОКОВ!','×6 БЛОКОВ!'];
+  let top='',sub='';if(cb>=2){top=`КОМБО ×${cb}!`;if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
+  if(!top)return;boardEl.querySelectorAll('.fxbig').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='fxbig'+(cb>=6?' rainbow':'');d.style.setProperty('--fc',FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');
+  const b=document.createElement('b');b.textContent=top;d.appendChild(b);if(sub){const i=document.createElement('i');i.textContent=sub;d.appendChild(i)}
+  boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)},
+ glow(cb){const r=document.querySelector('.rig');if(!r)return;if(cb<2){r.classList.remove('glow');return}
+  r.style.setProperty('--gc',cb>=6?'#ff5c8a':FXC[Math.min(cb,5)-1]);r.classList.add('glow')},
+ sparkle(cb){const n=Math.min(cb,5)+1,F=[1568,1760,2093,2349,2637,3136];for(let i=0;i<n;i++)tone(F[i],.12+i*.045,.09,'sine',.045)},
+ haptic(cnt,cb){if(cb>=4){buzz('heavy');setTimeout(()=>buzz('heavy'),110);setTimeout(()=>buzz('heavy'),220)}
+  else if(cb>=3||cnt>=3){buzz('heavy');setTimeout(()=>buzz('heavy'),110)}else if(cb>=2||cnt>=2){buzz('heavy');setTimeout(()=>buzz('medium'),90)}else buzz('heavy')},
+ record(){const d=document.createElement('div');d.className='fxbig';d.style.cssText='--fc:#ffd23f;top:40%';
+  const b=document.createElement('b');b.textContent='НОВЫЙ РЕКОРД!';d.appendChild(b);boardEl.appendChild(d);setTimeout(()=>d.remove(),1000);
+  [523,659,784].forEach((f,i)=>tone(f,.25+i*.1,.16,'triangle',.11));[1047,1319,1568].forEach(f=>tone(f,.55,.5,'triangle',.06));
+  setTimeout(()=>buzz('ok'),250);if(fxCalm())return;
+  const C=['#ffd23f','#f7931a','#ffc06b','#fff3c4'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='confetti';
+   c.style.cssText=`left:${Math.random()*100}vw;background:${C[i%4]};--t:${1.4+Math.random()*1.2}s;--dx:${(Math.random()*120-60)|0}px;--rot:${(Math.random()*900)|0}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s`;
+   document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+};
+/* ===== /ЭФФЕКТЫ ===== */
 function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
  if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
   /* линии убираются из поля СРАЗУ (анимация — только картинка), чтобы проверка конца игры
      не видела «ещё не сгоревшие» линии, если игрок быстро ставит следующую фигуру */
-  del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
-  toast(cnt>1?`Мульти-блок ×${cnt}! +${gain}`:`Блок добыт! +${gain}`);sfx.drop();sfx.clear(cnt,combo);buzz('heavy');
- }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz()}
- $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain);after();saveGame()}
+  const fxDel=[...del],fxCols=fxDel.map(k=>grid[k]);del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
+  toast(cnt>1?`Мульти-блок ×${cnt}! +${gain}`:`Блок добыт! +${gain}`);sfx.drop();sfx.clear(cnt,combo);
+  if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
+ }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
+ $('combo').textContent=combo>1?`Комбо ×${combo}`:'';setScore(score+gain);
+ if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
+ after();saveGame()}
 let boardVer=0;
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- «Честный рандом» (решение владельца 01.12.2026) ----------
@@ -530,7 +578,7 @@ $('newgame').onclick=()=>{const b=$('newgame');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame()});
 window.addEventListener('pagehide',saveGame);
 
-function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';drawBoard();drawTray()}
+function start(){grid=Array(N*N).fill(null);tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;statsReset();setScore(0);$('combo').textContent='';if(FX)try{fx.glow(0)}catch(e){}drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
 $('revive').onclick=()=>{if(revived||!SECOND_CHANCE)return;secondChance()};
 
@@ -637,7 +685,7 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});
  setScore(d.score||0);$('combo').textContent=combo>1?`Комбо ×${combo}`:'';drawBoard();
  if(tray.every(p=>!p)||noMoves()){after();return}
- drawTray();if(direct)openPause(true);else showHome(true)})();
+ drawTray();if(FX)try{fx.glow(combo)}catch(e){}if(direct)openPause(true);else showHome(true)})();
 /* Разрешение боту писать: при ПЕРВОМ запуске показываем свой экран «Разреши боту писать тебе» и по кнопке — штатное окно Telegram.
    Только тем, у кого разрешения ещё нет (у кого чат с ботом уже есть, allows_write_to_pm уже true). Крестик в углу — пропустить; больше не спрашиваем. */
 (()=>{const W=window.Telegram&&Telegram.WebApp;
