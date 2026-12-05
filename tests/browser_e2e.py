@@ -86,9 +86,9 @@ with sync_playwright() as p:
             restored = pg.is_visible("#home") and pg.inner_text("#homePlay") == "▶ Продолжить" and pg.evaluate("__T.get().score") == sc
             pg.click("#homePlay"); pg.wait_for_timeout(100)
             # меню ☰: открывается, звук/вибрация/настройки работают
+            pg.click("#snd"); muted = pg.evaluate("localStorage.getItem('bm_mute')") == "1"; pg.click("#snd")
             pg.click("#menuBtn"); pg.wait_for_timeout(150)
             menu_ok = pg.is_visible("#sheet")
-            pg.click("#snd"); muted = pg.evaluate("localStorage.getItem('bm_mute')") == "1"; pg.click("#snd")
             pg.click("#mSet"); pg.wait_for_timeout(150)
             set_ok = pg.is_visible("#settings") and not pg.is_visible("#sheet") and pg.is_checked("#setSnd")
             pg.evaluate("document.getElementById('setVib').click()")
