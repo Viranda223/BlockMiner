@@ -114,6 +114,15 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 @keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.shard,.confetti{display:none}.rig.glow{animation:none}.fxbig{animation-duration:.6s}}
 /* ===== /ЭФФЕКТЫ ===== */
+/* конец игры: перед итогами показываем фигуры, которым некуда встать */
+.piece.nofit{opacity:1;filter:saturate(.35) brightness(.9) drop-shadow(0 0 10px rgba(255,70,90,.85));animation:nofit .5s ease-in-out 3}
+.piece.nofit>div:not([style*="hidden"]){box-shadow:inset 0 0 0 2px rgba(255,80,100,.95)}
+@keyframes nofit{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-3deg)}40%{transform:translateX(7px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.nomove{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,10,14,.88);border:1px solid #ff5c70;color:#ffd0d6;border-radius:14px;padding:12px 18px;font-weight:700;font-size:clamp(18px,5.4vw,22px);white-space:nowrap;z-index:5;pointer-events:none;box-shadow:0 0 24px rgba(255,70,90,.45);animation:nomove .35s ease-out}
+@keyframes nomove{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#endBlock{position:fixed;inset:0;z-index:18;display:none}
+#endBlock.on{display:block}
+@media (prefers-reduced-motion:reduce){.piece.nofit{animation:none}}
 [hidden]{display:none!important}
 .linkbtn{background:none;color:var(--muted);font-size:14px;min-height:40px;margin-top:6px}
 .scard{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:18px 16px}
@@ -165,6 +174,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="tray" id="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 </div>
 <div id="float"></div>
+<div id="endBlock" aria-hidden="true"></div>
 <div class="modal home" id="home" role="dialog" aria-modal="true" aria-label="Главный экран">
   <div class="hchip">Рекорд<b id="hbest">0</b></div>
   <svg class="pmart" viewBox="0 0 240 240" aria-hidden="true">
@@ -503,7 +513,12 @@ function gameOver(){clearSave();const rp=report('no_moves');if(rp)rp.then(()=>pr
  lastResult={score,lines:st.lines,combo:st.maxCombo};$('sharehint').textContent='';
  const b=$('revive'),showRev=SECOND_CHANCE&&!revived;b.hidden=!showRev;$('revhint').hidden=!showRev;
  if(showRev){b.disabled=false;b.textContent=ADS_ENABLED?'▶ Второй шанс за рекламу':'▶ Второй шанс';$('revhint').textContent='1 раз за игру'}
- $('over').classList.add('show')}
+ showNoMove()}
+/* пауза перед итогами: «Некуда поставить» + трясём фигуры, которые не влезли; тап по экрану — сразу итоги */
+let endT=0;
+function showNoMove(){const blk=$('endBlock');let m=null;const done=()=>{clearTimeout(endT);blk.classList.remove('on');try{if(m)m.remove()}catch(e){}m=null;if(st.over)$('over').classList.add('show')};
+ try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')});m=document.createElement('div');m.className='nomove';m.textContent='Некуда поставить';boardEl.appendChild(m)}catch(e){}
+ blk.classList.add('on');blk.onclick=done;endT=setTimeout(done,1900)}
 /* «Пригласить друга» (итоги партии): в Telegram — окно выбора чата, иначе системное «Поделиться» или копирование */
 /* ссылка ?startapp сразу открывает игру (Main Mini App), без захода в чат с ботом */
 const BOT_LINK='https://t.me/MineTheBlock_bot?startapp=share';
