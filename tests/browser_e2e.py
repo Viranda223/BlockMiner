@@ -53,6 +53,9 @@ with sync_playwright() as p:
                 return rt.abort()
             pg.route("**/*", route)
             pg.goto("file:///tmp/e2e.html"); pg.wait_for_timeout(300)
+            home_ok = pg.is_visible("#home") and pg.inner_text("#homePlay") == "▶ Играть"
+            pg.click("#homePlay"); pg.wait_for_timeout(100)
+            home_ok = home_ok and not pg.is_visible("#home")
             name = f"{vw}x{vh} {'сервер OK' if api_ok else 'сервер недоступен'}"
             placed, misses = 0, 0
             for _ in range(400):
@@ -80,25 +83,42 @@ with sync_playwright() as p:
             pg.click("#pauseBtn"); pg.wait_for_timeout(150)
             paused = pg.is_visible("#pause")
             pg.reload(); pg.wait_for_timeout(400)
-            restored = pg.is_visible("#pause") and pg.evaluate("__T.get().score") == sc
-            pg.click("#resume")
-            # рейтинг
-            pg.click("#statsBtn"); pg.wait_for_timeout(500)
+            restored = pg.is_visible("#home") and pg.inner_text("#homePlay") == "▶ Продолжить" and pg.evaluate("__T.get().score") == sc
+            pg.click("#homePlay"); pg.wait_for_timeout(100)
+            # меню ☰: открывается, звук/вибрация/настройки работают
+            pg.click("#menuBtn"); pg.wait_for_timeout(150)
+            menu_ok = pg.is_visible("#sheet")
+            pg.click("#snd"); muted = pg.evaluate("localStorage.getItem('bm_mute')") == "1"; pg.click("#snd")
+            pg.click("#mSet"); pg.wait_for_timeout(150)
+            set_ok = pg.is_visible("#settings") and not pg.is_visible("#sheet") and pg.is_checked("#setSnd")
+            pg.evaluate("document.getElementById('setVib').click()")
+            vib_ok = pg.evaluate("localStorage.getItem('bm_vib')") == "0"
+            pg.evaluate("document.getElementById('setVib').click()")
+            pg.click("#setHow"); how_ok = pg.is_visible("#how"); pg.click("#howClose")
+            pg.click("#setClose"); set_ok = set_ok and not pg.is_visible("#settings")
+            menu_ok = menu_ok and muted and vib_ok and how_ok
+            # «Новая игра» из меню: двойное нажатие
+            pg.click("#menuBtn"); pg.click("#mNew"); first = pg.evaluate("__T.get().score") == sc and pg.is_visible("#sheet")
+            pg.click("#mNew"); pg.wait_for_timeout(150)
+            newg = first and pg.inner_text("#score") == "0" and not pg.is_visible("#sheet")
+            menu_ok = menu_ok and newg
+            # рейтинг через меню
+            pg.click("#menuBtn"); pg.click("#mRate"); pg.wait_for_timeout(500)
             rtext = pg.inner_text("#rlist")
             stats_ok = ("Тест" in rtext) if api_ok else ("Не удалось" in rtext or "Тест" in rtext)
             pg.click("#statsClose")
             # шапка не вылезает за экран
             hdr = pg.evaluate("(()=>{const h=document.querySelector('header');return h.scrollWidth<=h.clientWidth+1})()")
             row = {"экран": name, "ходов_мышью": placed, "промахов": misses, "конец_игры": over, "итог": final,
-                   "заново": ok_restart, "пауза": paused, "восстановление": restored, "рейтинг": stats_ok, "шапка_влезает": hdr, "ошибки_js": errs[:3]}
+                   "заново": ok_restart, "пауза": paused, "восстановление": restored, "главный_экран": home_ok, "меню": menu_ok, "настройки": set_ok, "рейтинг": stats_ok, "шапка_влезает": hdr, "ошибки_js": errs[:3]}
             results.append(row)
-            if not (over and ok_restart and paused and restored and stats_ok and hdr) or errs or misses:
+            if not (over and ok_restart and paused and restored and stats_ok and hdr and home_ok and menu_ok and set_ok) or errs or misses:
                 problems.append(row)
             ctx.close()
     # регрессия: быстрая установка сразу после сгорания линии через угловую клетку
     ctx = b.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2); pg = ctx.new_page()
     pg.route("**/*", lambda rt, req=None: rt.continue_() if rt.request.url.startswith("file:") else rt.abort())
-    pg.goto("file:///tmp/e2e.html"); pg.wait_for_timeout(200)
+    pg.goto("file:///tmp/e2e.html"); pg.wait_for_timeout(200); pg.click("#homePlay")
     fast_ok = 0
     for k in range(10):
         pg.evaluate("""()=>{const g=Array(64).fill(null);for(let c=1;c<8;c++)g[c]='#f7931a';__T.load(g,[{shape:[[1]],color:'#5b8cff'},{shape:[[1,1],[1,1]],color:'#2ee6a6'},{shape:[[1,1,1]],color:'#ff5c8a'}])}""")

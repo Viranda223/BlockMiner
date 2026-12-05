@@ -194,7 +194,7 @@ async function saveSettings(req, env) {
 }
 
 function periodStart(period) {
-  const n = new Date();
+  const n = new Date(Date.now());
   if (period === "day") return Math.floor(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()) / 1000);
   // неделя с понедельника (UTC)
   const dow = (n.getUTCDay() + 6) % 7;
@@ -349,7 +349,7 @@ async function welcome(env, msg) {
   const name = esc(msg.from && msg.from.first_name) || "майнер";
   const caption =
     `Привет, <b>${name}</b>! ⛏\n\n` +
-    `Добро пожаловать в <b>Block Miner</b> — ставь блоки, собирай линии и добывай сатоши.\n\n` +
+    `Добро пожаловать в <b>Block Miner</b> — ставь фигуры, собирай линии и добывай блоки.\n\n` +
     `Жми «Играть» и попробуй побить рекорд!`;
 
   await tg(env, "sendPhoto", {

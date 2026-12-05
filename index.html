@@ -71,6 +71,35 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .scell b{font-size:19px;font-variant-numeric:tabular-nums}
 .scell span{font-size:12px;color:var(--muted)}
 .scell i{font-style:normal;font-size:11px;color:#2ee6a6;min-height:14px}
+
+/* стартовый экран, меню ☰, настройки */
+.home{z-index:19;flex-direction:column;backdrop-filter:none;background:radial-gradient(120% 70% at 50% 0%,#3a2410 0%,#171a24 55%,#0b0d14 100%);
+ padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 14px) 22px calc(var(--tg-safe-area-inset-bottom,0px) + 14px);overflow-y:auto;justify-content:center}
+.home>*{flex:none}
+.hchip{position:absolute;right:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 14px);background:#222734;border-radius:12px;padding:6px 12px;font-size:12px;color:var(--muted);text-align:right;line-height:1.2}
+.hchip b{display:block;font-size:17px;color:#ffc06b}
+.home .pmart{width:min(220px,28vh);height:min(220px,28vh)}
+.htitle{font-size:clamp(32px,10vw,40px);font-weight:700;line-height:1;margin-top:4px}.htitle span{color:var(--btc)}
+.hsub{color:var(--muted);font-size:15px;margin:8px 0 22px;text-align:center}
+.home .pmbtn{margin:0;width:100%;max-width:300px}
+.hnew{width:100%;max-width:300px;margin-top:10px;background:#1a1d27;border:1px solid #2a2f3d;color:#e1e6f2;font-weight:600}
+.hrow{display:flex;gap:10px;width:100%;max-width:300px;margin-top:14px}
+.tile{flex:1;min-height:0;margin:0;padding:12px 2px;background:#1a1d27;border:1px solid #2a2f3d;border-radius:14px;font-size:12px;font-weight:600;color:#c9cfdf}
+.tile i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
+.sheet{align-items:flex-end}
+.sheetc{width:100%;max-width:520px;background:#1a1d27;border-top:1px solid #2a2f3d;border-radius:22px 22px 0 0;padding:12px 20px calc(var(--tg-safe-area-inset-bottom,0px) + 22px);position:relative}
+.grip{width:44px;height:4px;background:#3a4052;border-radius:2px;margin:0 auto 12px}
+.shd{display:flex;justify-content:space-between;align-items:center}.shd h2{font-size:20px}
+.shd .snd{margin:0}
+.mrow{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;margin:0;border-radius:0;background:none;border-top:1px solid #262b39;color:#e6eaf5;font-weight:500;padding:0 4px;text-align:left}
+.mrow span:last-child{color:#6c7388;font-size:20px}
+.setc{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:18px 16px}
+.setc .tgl{margin:0;border-top:1px solid #262b39;justify-content:space-between;font-size:16px;flex-direction:row-reverse;padding:2px 4px}
+.setc .tgl:first-of-type{border-top:0}
+.setc .tgl input{width:24px;height:24px}
+.setc .tgl span{flex:1}
+.flash{position:fixed;left:50%;bottom:calc(var(--tg-safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);background:#2a2f3d;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;max-width:88vw;text-align:center}
+.howp{font-size:15px;line-height:1.5;color:#c9cfdf;margin:10px 0 0}
 [hidden]{display:none!important}
 .linkbtn{background:none;color:var(--muted);font-size:14px;min-height:40px;margin-top:6px}
 .scard{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:18px 16px}
@@ -113,21 +142,53 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     </div>
     <div class="hdr-r">
       <button class="snd" id="pauseBtn" aria-label="Пауза"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
-      <button class="snd" id="statsBtn" aria-label="Статистика и рейтинг">🏆</button>
-      <button class="snd" id="snd" aria-label="Звук">🔊</button>
+      <button class="snd" id="menuBtn" aria-label="Меню"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><rect x="4" y="6" width="16" height="2.4" rx="1.2" fill="currentColor"/><rect x="4" y="11" width="16" height="2.4" rx="1.2" fill="currentColor"/><rect x="4" y="16" width="16" height="2.4" rx="1.2" fill="currentColor"/></svg></button>
       <div class="best">Рекорд<b id="best">0</b></div>
     </div>
   </header>
-  <div class="score"><div class="val" id="score">0</div><div class="unit">сатоши добыто</div><div class="combo" id="combo"></div></div>
+  <div class="score"><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="combo" id="combo"></div></div>
   <div class="rig"><div id="board"></div></div>
   <div class="tray" id="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 </div>
 <div id="float"></div>
+<div class="modal home" id="home" role="dialog" aria-modal="true" aria-label="Главный экран">
+  <div class="hchip">Рекорд<b id="hbest">0</b></div>
+  <svg class="pmart" viewBox="0 0 240 240" aria-hidden="true">
+    <defs>
+      <linearGradient id="hgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878"/><stop offset="1" stop-color="#f7931a"/></linearGradient>
+      <linearGradient id="hgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7af5cd"/><stop offset="1" stop-color="#1fc98f"/></linearGradient>
+      <linearGradient id="hgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb0ff"/><stop offset="1" stop-color="#4a79f0"/></linearGradient>
+      <linearGradient id="hgp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d09bff"/><stop offset="1" stop-color="#9a55f0"/></linearGradient>
+      <linearGradient id="hgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fae"/><stop offset="1" stop-color="#f0446f"/></linearGradient>
+      <radialGradient id="hgl"><stop offset="0" stop-color="#ffb04a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="120" cy="120" r="115" fill="url(#hgl)"/>
+    <g stroke="#0b0d14" stroke-width="3" stroke-linejoin="round">
+      <rect x="34" y="52" width="38" height="38" rx="9" fill="url(#hgb)"/><rect x="74" y="52" width="38" height="38" rx="9" fill="url(#hgb)"/>
+      <rect x="74" y="92" width="38" height="38" rx="9" fill="url(#hgp)"/>
+      <rect x="154" y="52" width="38" height="38" rx="9" fill="url(#hgg)"/><rect x="154" y="92" width="38" height="38" rx="9" fill="url(#hgg)"/>
+      <rect x="34" y="132" width="38" height="38" rx="9" fill="url(#hgo)"/><rect x="74" y="132" width="38" height="38" rx="9" fill="url(#hgo)"/>
+      <rect x="114" y="132" width="38" height="38" rx="9" fill="url(#hgo)"/><rect x="154" y="132" width="38" height="38" rx="9" fill="url(#hgo)"/>
+      <rect x="114" y="172" width="38" height="38" rx="9" fill="url(#hgr)"/><rect x="154" y="172" width="38" height="38" rx="9" fill="url(#hgr)"/>
+    </g>
+    <rect x="30" y="128" width="166" height="46" rx="11" fill="none" stroke="#ffe3b0" stroke-width="2.5" opacity=".9"/>
+    </svg>
+  <div class="htitle">Block<span>Miner</span></div>
+  <div class="hsub" id="hsub">Майни блоки, а не нервы</div>
+  <button class="pmbtn" id="homePlay">▶ Играть</button>
+  <button class="hnew" id="homeNew" hidden>Новая игра</button>
+  <div class="hrow">
+    <button class="tile" id="homeRate"><i>🏆</i>Рейтинг</button>
+    <button class="tile" id="homeInvite"><i>👥</i>Пригласить</button>
+    <button class="tile" id="homeSet"><i>⚙️</i>Настройки</button>
+  </div>
+  <button class="linkbtn" id="homeExit" hidden>Выйти из игры</button>
+</div>
 <div class="modal" id="over" role="dialog" aria-modal="true" aria-labelledby="ovt">
   <div class="card">
     <h2 id="ovt">Итоги партии</h2>
     <div class="big" id="final">0</div>
-    <p id="finsub">сатоши добыто</p>
+    <p id="finsub">блоков добыто</p>
     <div class="rec" id="newrec"></div>
     <div class="sgrid">
       <div class="scell"><b id="s-lines">0</b><span>линии</span><i id="b-lines"></i></div>
@@ -147,7 +208,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <h2 id="pst">Пауза</h2>
     <p id="psub">Партия сохранена — можно закрыть игру и вернуться позже</p>
     <div class="big" id="pscore">0</div>
-    <p id="pinfo">сатоши · 0:00</p>
+    <p id="pinfo">блоков · 0:00</p>
     <button class="primary" id="resume">▶ Продолжить</button>
     <button class="secondary" id="newgame">Начать заново</button>
     <div class="hint" id="newhint"></div>
@@ -169,7 +230,39 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     </div>
     <div id="rlist" class="rlist"></div>
     <div class="hint" id="rnote"></div>
+  </div>
+</div>
+<div class="modal sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht">
+  <div class="sheetc">
+    <div class="grip"></div>
+    <div class="shd"><h2 id="sht">Меню</h2><button class="snd" id="snd" aria-label="Звук">🔊</button></div>
+    <button class="primary" id="mContinue" style="margin:10px 0 6px;min-height:52px;font-size:18px">▶ Продолжить</button>
+    <button class="mrow" id="mNew"><span>🔄 Новая игра</span><span>›</span></button>
+    <div class="hint" id="mNewHint" style="margin:0 4px 6px"></div>
+    <button class="mrow" id="mRate"><span>🏆 Рейтинг майнеров</span><span>›</span></button>
+    <button class="mrow" id="mInvite"><span>👥 Пригласить друга</span><span>›</span></button>
+    <button class="mrow" id="mSet"><span>⚙️ Настройки</span><span>›</span></button>
+  </div>
+</div>
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="sett">
+  <div class="card setc">
+    <div class="shead"><h2 id="sett">Настройки</h2><button class="xbtn" id="setClose" aria-label="Закрыть">✕</button></div>
+    <div class="ssec">Игра</div>
+    <label class="tgl"><input type="checkbox" id="setSnd"><span>🔊 Звук</span></label>
+    <label class="tgl"><input type="checkbox" id="setVib"><span>📳 Вибрация</span></label>
+    <div class="ssec">Рейтинг</div>
     <label class="tgl" id="hideRow" hidden><input type="checkbox" id="showMe" checked><span>Показывать меня в рейтинге</span></label>
+    <div class="hint" id="noRate" hidden>Рейтинг доступен при игре через Telegram.</div>
+    <div class="ssec">Об игре</div>
+    <button class="mrow" id="setHow"><span>📖 Как играть</span><span>›</span></button>
+    <div class="hint" id="setVer"></div>
+  </div>
+</div>
+<div class="modal" id="how" role="dialog" aria-modal="true" aria-labelledby="hwt">
+  <div class="card">
+    <h2 id="hwt">Как играть</h2>
+    <p class="howp">Перетаскивай фигуры снизу на поле 8×8. Ряд или столбец, заполненный до конца, сгорает — это добытый блок.<br><br>Сжигай линии подряд — растёт комбо и очки. Игра кончается, когда фигуры негде поставить.</p>
+    <button class="primary" id="howClose">Понятно</button>
   </div>
 </div>
 <div class="modal pmg" id="pmgate" role="dialog" aria-modal="true" aria-labelledby="pmt">
@@ -242,10 +335,11 @@ const sfx={
  over(){[392,330,262,196].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.12))},
  revive(){[262,392,523].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.12))}
 };
-function buzz(kind){try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
+let vib=true;try{vib=localStorage.getItem('bm_vib')!=='0'}catch(e){}
+function buzz(kind){if(!vib)return;try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
  if(h){kind==='heavy'?h.impactOccurred('heavy'):kind==='err'?h.notificationOccurred('error'):h.impactOccurred('light');return}
  if(navigator.vibrate)navigator.vibrate(kind==='heavy'?[30,20,40]:kind==='err'?60:12)}catch(e){}}
-function setMute(m){muted=m;$('snd').textContent=m?'🔇':'🔊';$('snd').classList.toggle('off',m);try{localStorage.setItem('bm_mute',m?'1':'0')}catch(e){}}
+function setMute(m){muted=m;$('snd').textContent=m?'🔇':'🔊';$('snd').classList.toggle('off',m);$('setSnd').checked=!m;try{localStorage.setItem('bm_mute',m?'1':'0')}catch(e){}}
 setMute(muted);
 $('snd').onclick=()=>{setMute(!muted);if(!muted)sfx.pick()};
 
@@ -348,7 +442,7 @@ let lastResult=null;
 function gameOver(){clearSave();const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
  const dur=st.active,isRec=score>startBest&&score>0;
  $('final').textContent=score.toLocaleString('ru-RU');
- $('finsub').textContent='сатоши добыто'+(isRec?'':' · рекорд '+best.toLocaleString('ru-RU'));
+ $('finsub').textContent='блоков добыто'+(isRec?'':' · рекорд '+best.toLocaleString('ru-RU'));
  $('newrec').textContent=isRec?'Новый рекорд!':'';
  $('s-lines').textContent=st.lines;$('s-combo').textContent='×'+st.maxCombo;$('s-time').textContent=fmtTime(dur);
  const bl=st.lines>pb.lines&&pb.lines>0,bc=st.maxCombo>pb.combo&&pb.combo>0&&st.maxCombo>1;
@@ -368,14 +462,16 @@ const BOT_LINK='https://t.me/MineTheBlock_bot?startapp=share';
 async function shareCard(){const W=window.Telegram&&Telegram.WebApp;
  if(!W||!W.initData||!W.shareMessage||!(W.isVersionAtLeast&&W.isVersionAtLeast('8.0')))return false;
  try{const d=await post('/api/share',{initData:W.initData});if(!d||!d.id)return false;W.shareMessage(d.id);return true}catch(e){return false}}
-$('share').onclick=async()=>{if(!lastResult)return;const r=lastResult;
+async function invite(hint){
  if(await shareCard())return;
  /* текст объясняет новичку, что это за игра и что делать (идея владельца) */
  const text=`🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\nСтавишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. Играется прямо в Telegram, ничего скачивать не надо.\n\nПопробуй — затягивает с первой партии! 👇`;
  const tgUrl='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK)+'&text='+encodeURIComponent(text);
  try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.platform&&W.platform!=='unknown'){W.openTelegramLink(tgUrl);return}}catch(e){}
  try{if(navigator.share){await navigator.share({text,url:BOT_LINK});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+' '+BOT_LINK);$('sharehint').textContent='Текст скопирован — вставьте его в чат'}catch(e){$('sharehint').textContent=BOT_LINK}};
+ try{await navigator.clipboard.writeText(text+' '+BOT_LINK);hint('Текст скопирован — вставьте его в чат')}catch(e){hint(BOT_LINK)}}
+$('share').onclick=()=>invite(t=>{$('sharehint').textContent=t});
+function flash(t){const d=el('div','flash',t);document.body.append(d);setTimeout(()=>d.remove(),3000)}
 function fullestLines(k){const L=[];
  for(let r=0;r<N;r++){let f=0;for(let c=0;c<N;c++)if(grid[r*N+c])f++;L.push({f,cells:[...Array(N)].map((_,c)=>r*N+c)})}
  for(let c=0;c<N;c++){let f=0;for(let r=0;r<N;r++)if(grid[r*N+c])f++;L.push({f,cells:[...Array(N)].map((_,r)=>r*N+c)})}
@@ -422,7 +518,7 @@ function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null
  if(!d||d.v!==1||!Array.isArray(d.grid)||d.grid.length!==N*N||!Array.isArray(d.tray)||d.tray.length!==3||!d.st)return null;
  if(!d.tray.every(p=>p===null||(p&&Array.isArray(p.shape)&&typeof p.color==='string')))return null;return d}catch(e){return null}}
 function openPause(restored){$('psub').textContent=restored?'Вы остановились здесь. Продолжим?':'Партия сохранена — можно закрыть игру и вернуться позже';
- $('pscore').textContent=score.toLocaleString('ru-RU');$('pinfo').textContent='сатоши · '+fmtTime(st.active);
+ $('pscore').textContent=score.toLocaleString('ru-RU');$('pinfo').textContent='блоков · '+fmtTime(st.active);
  $('newhint').textContent='';$('newgame').dataset.sure='';$('pause').classList.add('show');saveGame()}
 $('pauseBtn').onclick=()=>{if(!anyModal())openPause(false)};
 $('resume').onclick=()=>$('pause').classList.remove('show');
@@ -481,10 +577,42 @@ function renderRating(d){const list=$('rlist'),init=tgInit();list.textContent=''
  if(d.mode==='periods')note+=d.period==='day'?' Обнуляется каждый день.':d.period==='week'?' Обнуляется по понедельникам.':'';
  $('rnote').textContent=note}
 document.querySelectorAll('#rtabs .tab').forEach(t=>t.onclick=()=>{ratingPeriod=t.dataset.p;loadRating()});
-$('statsBtn').onclick=openStats;$('statsClose').onclick=()=>$('stats').classList.remove('show');
+$('statsClose').onclick=()=>$('stats').classList.remove('show');
 $('toRating').onclick=()=>{$('over').classList.remove('show');openStats().then(()=>{})};
 $('statsClose').addEventListener('click',()=>{if(st.over)$('over').classList.add('show')});
-$('showMe').onchange=async e=>{const want=e.target.checked;try{await post('/api/settings',{initData:tgInit(),hidden:!want})}catch(err){e.target.checked=!want;return}loadRating()};
+$('showMe').onchange=async e=>{const want=e.target.checked;let ok=false;try{const r=await post('/api/settings',{initData:tgInit(),hidden:!want});ok=!!(r&&!r.error)}catch(err){}
+ if(!ok){e.target.checked=!want;flash('Не удалось сохранить. Проверьте интернет.');return}
+ ratingCache={};try{localStorage.removeItem('bm_rc')}catch(err){}prefetchStats()};
+
+/* ---------- Главный экран, меню ☰, настройки ---------- */
+const show=id=>$(id).classList.add('show'),hide=id=>$(id).classList.remove('show');
+function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.dataset.sure='1';hint.textContent='Нажмите ещё раз — текущая партия будет потеряна';return}
+ btn.dataset.sure='';hint.textContent='';if(st.moves>0){report('quit');clearSave()}start();done()}
+function showHome(resume){$('hbest').textContent=best.toLocaleString('ru-RU');
+ $('homePlay').textContent=resume?'▶ Продолжить':'▶ Играть';$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent='Новая игра';
+ $('hsub').textContent=resume?'Партия не закончена: '+score.toLocaleString('ru-RU')+' блоков':'Майни блоки, а не нервы';
+ $('homeExit').hidden=!tgInit();show('home')}
+$('homePlay').onclick=()=>hide('home');
+$('homeNew').onclick=()=>{const b=$('homeNew');if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Нажмите ещё раз — партия будет потеряна';return}
+ b.dataset.sure='';if(st.moves>0){report('quit');clearSave()}start();hide('home')};
+$('homeRate').onclick=openStats;
+$('homeInvite').onclick=()=>invite(flash);
+$('homeSet').onclick=()=>openSettings();
+$('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
+$('menuBtn').onclick=()=>{if(anyModal())return;$('mNewHint').textContent='';$('mNew').dataset.sure='';show('sheet')};
+$('sheet').onclick=e=>{if(e.target===$('sheet'))hide('sheet')};
+$('mContinue').onclick=()=>hide('sheet');
+$('mNew').onclick=()=>newGameFlow($('mNew'),$('mNewHint'),()=>hide('sheet'));
+$('mRate').onclick=()=>{hide('sheet');openStats()};
+$('mInvite').onclick=()=>{hide('sheet');invite(flash)};
+$('mSet').onclick=()=>{hide('sheet');openSettings()};
+async function openSettings(){$('setSnd').checked=!muted;$('setVib').checked=vib;$('setVer').textContent='Версия '+GAME_VER;
+ const init=tgInit();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');
+ if(init){try{const d=await post('/api/stats',{initData:init,period:'all'});if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
+$('setClose').onclick=()=>hide('settings');
+$('setSnd').onchange=e=>{setMute(!e.target.checked);if(!muted)sfx.pick()};
+$('setVib').onchange=e=>{vib=e.target.checked;try{localStorage.setItem('bm_vib',vib?'1':'0')}catch(err){}if(vib)buzz('light')};
+$('setHow').onclick=()=>show('how');$('howClose').onclick=()=>hide('how');
 window.addEventListener('resize',()=>drawTray());
 /* Telegram: полный экран (Bot API 8.0+) на телефонах, тёмные цвета панелей, запрет закрытия свайпом вниз при перетаскивании фигур */
 if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.expand();
@@ -494,11 +622,14 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  if(v('7.7'))W.disableVerticalSwipes();
  if(v('8.0')&&mobile){W.requestFullscreen();try{W.lockOrientation()}catch(e){}}
 }catch(e){}}
-/* при открытии — продолжаем сохранённую партию, если она есть */
-(()=>{const d=loadSave();if(!d){start();return}
+/* при открытии — продолжаем сохранённую партию; людям из рекламы (startapp=ad_*) главный экран не показываем — сразу в игру */
+(()=>{let sp='';try{sp=String((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.start_param)||'')}catch(e){}
+ const direct=/^ad_/.test(sp),d=loadSave();
+ if(!d){start();if(!direct)showHome(false);return}
  grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});
  setScore(d.score||0);$('combo').textContent=combo>1?`Комбо ×${combo}`:'';drawBoard();
- if(tray.every(p=>!p)||noMoves()){after()}else{drawTray();openPause(true)}})();
+ if(tray.every(p=>!p)||noMoves()){after();return}
+ drawTray();if(direct)openPause(true);else showHome(true)})();
 /* Разрешение боту писать: при ПЕРВОМ запуске показываем свой экран «Разреши боту писать тебе» и по кнопке — штатное окно Telegram.
    Только тем, у кого разрешения ещё нет (у кого чат с ботом уже есть, allows_write_to_pm уже true). Крестик в углу — пропустить; больше не спрашиваем. */
 (()=>{const W=window.Telegram&&Telegram.WebApp;
