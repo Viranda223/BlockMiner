@@ -523,7 +523,18 @@ function fairTray(){const g=grid.map(v=>v?1:0);
   if(!spot){p={shape:[[1]],color:COLORS[0]};for(let i=0;i<N*N&&!spot;i++)if(!h[i])spot=[Math.floor(i/N),i%N]}
   if(spot)h=simPlace(h,p.shape,spot[0],spot[1]);out.push(p)}
  return out}
-function after(){if(tray.every(p=>!p))tray=fairTray();drawTray();
+/* ---------- «Мягкий помощник» (режим 3, решение владельца 06.12.2026) ----------
+   Поверх честного рандома: фигуры, которые могут закрыть линию, выпадают в 2,5 раза чаще; когда поле заполнено
+   больше чем наполовину — мелкие фигуры (до 3 клеток) в 2 раза чаще; не влезающие — реже (×0,3).
+   Зависит только от поля, не от игрока — правила одинаковые для всех. Набор по-прежнему всегда ставится целиком.
+   Вернуть честный рандом: в after() заменить helperTray() на fairTray(). */
+function bestLinesOn(g,s){let b=-1;for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c)){const h=g.slice();s.forEach((row,y)=>row.forEach((v,x)=>{if(v)h[(r+y)*N+c+x]=1}));const L=lines(h);b=Math.max(b,L.rows.length+L.cols.length)}return b}
+function helperTray(){const g=grid.map(v=>v?1:0),fill=g.reduce((a,b)=>a+b,0)/(N*N);
+ const w=SHAPES.map(s=>{let x=1;const bl=bestLinesOn(g,s);if(bl>0)x*=2.5;if(fill>.5&&s.flat().filter(Boolean).length<=3)x*=2;if(bl<0)x*=.3;return x}),tot=w.reduce((a,b)=>a+b,0);
+ const pick=()=>{let u=Math.random()*tot;for(let i=0;i<w.length;i++){u-=w[i];if(u<=0)return{shape:SHAPES[i],color:COLORS[Math.floor(Math.random()*COLORS.length)]}}return rnd()};
+ for(let t=0;t<40;t++){const set=[pick(),pick(),pick()];if(solvable(g,set.map(p=>p.shape)))return set}
+ return fairTray()}
+function after(){if(tray.every(p=>!p))tray=helperTray();drawTray();
  /* конец игры показываем, только если и через паузу ходов действительно нет */
  if(noMoves())setTimeout(()=>{if(noMoves()&&!$('over').classList.contains('show'))gameOver()},350)}
 
@@ -587,7 +598,7 @@ function secondChance(){revived=true;st.over=false;st.quit=false;$('over').class
  sfx.revive();sfx.clear(3,1);buzz('heavy');toast('Второй шанс!');
  setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();tray=fittingPieces();drawTray()},340)}
 /* ---------- статистика партий (уходит на наш сервер, без имён) ---------- */
-const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-01-fair';
+const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-06-help';
 let st={};
 function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false}}
 function report(reason){

@@ -41,6 +41,7 @@ T.place = place; T.fits = fits; T.noMoves = noMoves; T.start = start; T.solvable
 T.saveGame = saveGame; T.loadSave = loadSave; T.fairTray = fairTray;
 const _go = gameOver; gameOver = function () { gameOverCalls++; if (!noMoves()) falseOver++; _go(); };
 const _ft = fairTray; fairTray = function () { const r = _ft(); T.lastDealt = r; T.dealtOk = solvable(grid.map(v => v ? 1 : 0), r.map(p => p.shape)); return r; };
+const _ht = helperTray; helperTray = function () { const r = _ht(); T.lastDealt = r; T.dealtOk = solvable(grid.map(v => v ? 1 : 0), r.map(p => p.shape)); return r; };
 `);
 
 // ---------- боты ----------
