@@ -32,6 +32,7 @@ export default {
 
   // Ежедневная очистка: удаляем статистику старше STATS_KEEP_DAYS дней и старые счётчики.
   async scheduled(event, env) {
+    if (event && event.cron === "* * * * *") return sendTopNews(env);
     const keep = parseInt(env.STATS_KEEP_DAYS || "60", 10);
     const cutoff = Math.floor(Date.now() / 1000) - keep * 86400;
     await env.DB.prepare("DELETE FROM games WHERE ts < ?").bind(cutoff).run();
@@ -86,6 +87,24 @@ async function saveGame(req, env) {
     // 4) Проверка правдоподобия: очки не могут быть больше, чем позволяют правила игры.
     const flag = plausible({ score, moves, lines, combo, dur }) ? 0 : 1;
 
+    // 5) Новый лидер рейтинга? (только честная, законченная партия). Чтобы не читать базу на каждой партии,
+    //    сначала сравниваем с лидером из таблицы мест в памяти: она может отставать, но рекорд только растёт,
+    //    поэтому «не больше старого лидера» — точно не новый лидер. (Отдельный ключ кэша, таблицу мест не трогаем.)
+    let newTop = false;
+    if (!flag && score > 0) {
+      const memTop = await cached(env, "top1", 60, async () => {
+        const r = await env.DB.prepare("SELECT max(best) m FROM players WHERE hidden=0 AND games>0").first();
+        return (r && r.m) || 0;
+      }).catch(() => 0);
+      if (score > memTop) {
+        const r = await env.DB.prepare(
+          "SELECT (SELECT max(best) FROM players WHERE hidden=0 AND games>0 AND uid<>?) top, (SELECT best FROM players WHERE uid=?) mine, (SELECT hidden FROM players WHERE uid=?) h"
+        ).bind(user.uid, user.uid, user.uid).first().catch(() => null);
+        // был не первым (его прежний рекорд не выше остальных), стал первым, не скрыт; рейтинг не пустой
+        newTop = !!r && r.top > 0 && score > r.top && (r.mine || 0) <= r.top && !r.h;
+      }
+    }
+
     // Всё одной пачкой — одно обращение к базе на партию.
     const stmts = [
       env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
@@ -99,18 +118,25 @@ async function saveGame(req, env) {
     ];
     if (!flag) {
       stmts.push(env.DB.prepare(
-        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm) VALUES(?,?,?,1,?,?,?,?,?,?)
-         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, best=max(best,excluded.best), games=games+1,
+        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm,tg_id) VALUES(?,?,?,1,?,?,?,?,?,?,?)
+         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, tg_id=excluded.tg_id, best=max(best,excluded.best), games=games+1,
            total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
            best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
-      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm));
+      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm, user.pm ? user.tgId : null));
     } else {
       // подозрительная партия: в рейтинг не идёт, но время фиксируем (ограничение частоты работает и для них)
       stmts.push(env.DB.prepare(
-        "INSERT INTO players(uid,name,first_ts,last_ts,pm) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm"
-      ).bind(user.uid, user.name, t, t, user.pm));
+        "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm, tg_id=excluded.tg_id"
+      ).bind(user.uid, user.name, t, t, user.pm, user.pm ? user.tgId : null));
+    }
+    if (newTop) {
+      // ставим (или обновляем) рассылку; сами сообщения уходят по минутному расписанию — sendTopNews()
+      stmts.push(env.DB.prepare(
+        "INSERT INTO meta(k,v) VALUES('bc_score',?),('bc_uid',?),('bc_ts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"
+      ).bind(String(score), user.uid, String(t)));
     }
     await env.DB.batch(stmts);
+    if (newTop) memCache.clear();
     return json(env, { ok: true });
   } catch (e) {
     console.log("saveGame", e && e.message);
@@ -150,7 +176,8 @@ async function getStats(req, env) {
       user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first().catch(() => null) : null,
     ]);
     let me = null, personal = null, myScore = null;
-    if (user && p && p.pm !== user.pm) await env.DB.prepare("UPDATE players SET pm=? WHERE uid=?").bind(user.pm, user.uid).run().catch(() => {});
+    const tgId = user && user.pm ? user.tgId : null;
+    if (user && p && (p.pm !== user.pm || p.tg_id !== tgId)) await env.DB.prepare("UPDATE players SET pm=?, tg_id=? WHERE uid=?").bind(user.pm, tgId, user.uid).run().catch(() => {});
     if (user && p) {
       personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
       if (p.games > 0) myScore = period === "all" ? p.best : await periodBest(env, user.uid, period).catch(() => null);
@@ -296,8 +323,8 @@ async function welcomePm(req, env) {
     });
     if (!r.ok) return json(env, { ok: true, sent: false });
     await env.DB.prepare(
-      "INSERT INTO players(uid,name,first_ts,last_ts,pm) VALUES(?,?,?,?,1) ON CONFLICT(uid) DO UPDATE SET pm=1"
-    ).bind(user.uid, user.name, t, t).run().catch(() => {});
+      "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id) VALUES(?,?,?,?,1,?) ON CONFLICT(uid) DO UPDATE SET pm=1, tg_id=excluded.tg_id"
+    ).bind(user.uid, user.name, t, t, user.tgId).run().catch(() => {});
     return json(env, { ok: true, sent: true });
   } catch (e) {
     return json(env, { error: "bad" }, 400);
@@ -332,10 +359,52 @@ async function userInfo(env, initData) {
     // имя без управляющих, невидимых и «переворачивающих текст» символов
     const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
     const pm = user.allows_write_to_pm === true ? 1 : 0; // разрешил ли игрок боту писать ему (чат с ботом есть)
-    return { uid, name, pm, tgId: user.id }; // tgId нужен только для подготовки «Поделиться», не сохраняется
+    return { uid, name, pm, tgId: user.id }; // tgId сохраняется в базе ТОЛЬКО если игрок разрешил боту писать (pm=1) — для оповещений
   } catch {
     return null;
   }
+}
+
+/* ---------- Оповещение «Рейтинг майнеров обновился» (вариант C, без имён — решение владельца 08.12.2026) ----------
+   Новый лидер ставит рассылку в meta; каждую минуту cron отправляет её следующей порции (до TOP_NEWS_BATCH),
+   так укладываемся в лимит запросов бесплатного плана Cloudflare. Каждому — не чаще раза в сутки;
+   самому лидеру не шлём. Если пока идёт рассылка лидер сменился снова — дальше уходит новое число. */
+const topNewsText = (score) => {
+  const f = (n) => n.toLocaleString("ru-RU");
+  return `🏆 <b>Рейтинг майнеров обновился!</b>\n\n` +
+    `Новый лидер добыл <b>${f(score)} блоков</b> и вырвался на 1-е место.\n` +
+    `Чтобы стать первым, нужно <b>${f(score + 1)}</b>. Попробуешь?`;
+};
+async function sendTopNews(env) {
+  const m = await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('bc_score','bc_uid','bc_ts')").all().catch(() => null);
+  const bc = Object.fromEntries(((m && m.results) || []).map((x) => [x.k, x.v]));
+  if (!bc.bc_score) return { sent: 0 };
+  const score = parseInt(bc.bc_score, 10), t = now();
+  const batch = parseInt(env.TOP_NEWS_BATCH || "35", 10);
+  const list = (await env.DB.prepare(
+    "SELECT uid, tg_id FROM players WHERE pm=1 AND tg_id IS NOT NULL AND uid<>? AND (notify_ts IS NULL OR notify_ts<?) LIMIT ?"
+  ).bind(bc.bc_uid || "", t - 86400, batch).all()).results || [];
+  if (!list.length) {
+    await env.DB.prepare("DELETE FROM meta WHERE k IN ('bc_score','bc_uid','bc_ts')").run();
+    return { sent: 0, done: true };
+  }
+  const text = topNewsText(score);
+  const markup = { inline_keyboard: [[{ text: "⛏ Принять вызов", web_app: { url: env.GAME_URL } }]] };
+  const upd = [];
+  let sent = 0;
+  for (const p of list) {
+    let r = null;
+    try { r = await tg(env, "sendMessage", { chat_id: p.tg_id, text, parse_mode: "HTML", reply_markup: markup }); } catch {}
+    if (r && r.status === 403) {
+      // бот заблокирован или разрешение отозвано — больше не пишем и стираем Telegram id
+      upd.push(env.DB.prepare("UPDATE players SET pm=0, tg_id=NULL, notify_ts=? WHERE uid=?").bind(t, p.uid));
+    } else {
+      if (r && r.ok) sent++;
+      upd.push(env.DB.prepare("UPDATE players SET notify_ts=? WHERE uid=?").bind(t, p.uid));
+    }
+  }
+  await env.DB.batch(upd);
+  return { sent };
 }
 
 async function webhookSecret(token) {

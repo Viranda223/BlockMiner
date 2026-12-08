@@ -237,6 +237,64 @@ check("в карточке объяснение игры и приглашени
 r = await call("/api/share", { initData: initData(alice) });
 check("частые нажатия «Поделиться» ограничены", r.status === 429, r);
 
+// ---------- оповещение «Рейтинг майнеров обновился» ----------
+{
+  fresh({ TOP_NEWS_BATCH: "2" });
+  const pmU = (id, name) => ({ id, first_name: name, allows_write_to_pm: true });
+  const U = [pmU(2001, "Наталья"), pmU(2002, "Иван"), pmU(2003, "Оля"), pmU(2004, "Петя"), { id: 2005, first_name: "Безчата" }];
+  const play = async (u, score) => { clock += 9000; return call("/api/game", game({ initData: initData(u), score, moves: 200, lines: 60, maxCombo: 4, dur: 600 })); };
+  const meta = () => Object.fromEntries(q("SELECT k, v FROM meta").map((x) => [x.k, x.v]));
+  const sends = () => tgCalls.filter((c) => c.url.includes("/sendMessage"));
+  await play(U[0], 2000); // первая партия в пустом рейтинге — это не «смена лидера»
+  check("оповещения: первый игрок в пустом рейтинге рассылку не запускает", !meta().bc_score, meta());
+  for (const u of U.slice(2)) await play(u, 500);
+  check("оповещения: Telegram id хранится только у разрешивших писать", q("SELECT tg_id FROM players WHERE name='Безчата'")[0].tg_id === null && q("SELECT tg_id FROM players WHERE name='Оля'")[0].tg_id === 2003);
+  await play(U[1], 1900);
+  check("оповещения: результат ниже лидера — рассылки нет", !meta().bc_score);
+  clock += 61000; // таблица мест в памяти могла устареть — проверяем, что это не мешает
+  await play(U[1], 2450);
+  const uidIvan = q("SELECT uid FROM players WHERE name='Иван'")[0].uid;
+  check("оповещения: новый лидер ставит рассылку", meta().bc_score === "2450" && meta().bc_uid === uidIvan, meta());
+  tgCalls.length = 0;
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  let s1 = sends();
+  check("оповещения: за минуту — одна порция (лимит TOP_NEWS_BATCH)", s1.length === 2, s1.length);
+  check("оповещения: текст варианта C без имён, с числом и кнопкой «Принять вызов»",
+    s1[0]?.body.text.includes("Рейтинг майнеров обновился") && s1[0].body.text.includes("2 450") && s1[0].body.text.includes("2 451")
+    && !/Иван|Наталья/.test(s1[0].body.text) && s1[0].body.reply_markup.inline_keyboard[0][0].text === "⛏ Принять вызов"
+    && s1[0].body.reply_markup.inline_keyboard[0][0].web_app?.url === "https://x/", s1[0]?.body);
+  tgCalls.length = 0;
+  globalThis.__send403 = true; // следующий получатель заблокировал бота
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  globalThis.__send403 = false;
+  const all = [...s1, ...sends()].map((c) => c.body.chat_id);
+  check("оповещения: лидеру и тем, кто не разрешал, не шлём", !all.includes(2002) && !all.includes(2005), all);
+  check("оповещения: заблокировавшему боту — разрешение и Telegram id стёрты", q("SELECT count(*) c FROM players WHERE tg_id IS NULL AND pm=0 AND name<>'Безчата'")[0].c >= 1);
+  tgCalls.length = 0;
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  check("оповещения: всем разослано — рассылка закрыта", sends().length === 0 && !meta().bc_score, meta());
+  check("оповещения: каждому ровно одно сообщение", new Set(all).size === all.length && all.length === 3, all);
+  // лидер улучшает свой же рекорд — это не смена лидера
+  await play(U[1], 3000);
+  check("оповещения: лидер побил свой рекорд — рассылки нет", !meta().bc_score, meta());
+  // через час Наталья возвращает первое место — но сутки не прошли: никому не шлём повторно
+  clock += 3600000;
+  await play(U[0], 3500);
+  tgCalls.length = 0;
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  check("оповещения: не чаще раза в сутки на человека", sends().every((c) => c.body.chat_id === 2002) && sends().length <= 1, sends().map((c) => c.body.chat_id));
+  // накрутка и скрытые не запускают рассылку
+  clock += 2 * 86400000;
+  await worker.scheduled({ cron: "* * * * *" }, env); await worker.scheduled({ cron: "* * * * *" }, env);
+  await play(U[2], 999999); // неправдоподобный счёт
+  check("оповещения: подозрительный рекорд рассылку не запускает", !meta().bc_score, meta());
+  clock += 9000;
+  await call("/api/settings", { initData: initData(U[3]), hidden: true });
+  await play(U[3], 4000);
+  check("оповещения: игрок, скрытый из рейтинга, рассылку не запускает", !meta().bc_score, meta());
+  check("оповещения: обычный дневной запуск расписания ничего не рассылает", (await worker.scheduled({}, env), true));
+}
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));
