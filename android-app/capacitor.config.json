@@ -10,7 +10,7 @@
   },
   "plugins": {
     "SystemBars": {
-      "insetsHandling": "native",
+      "insetsHandling": "disable",
       "style": "DARK"
     }
   }
