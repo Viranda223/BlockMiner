@@ -218,7 +218,7 @@ async function getStats(req, env) {
       me = { score: myScore, place: above + 1 };
     }
     const top = rows.slice(0, 10).map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
-    return json(env, { mode, period, players: total, threshold: from, top, me, personal });
+    return json(env, { mode, period, top, me, personal }); // число игроков наружу не отдаём (решение владельца 11.12)
   } catch (e) {
     console.log("getStats", e && e.message);
     return json(env, { error: "bad" }, 400);

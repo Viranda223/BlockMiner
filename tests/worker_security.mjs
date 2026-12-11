@@ -331,7 +331,8 @@ check("частые нажатия «Поделиться» ограничены
   check("приложение: ключ не того формата — отказ", r.status === 401, r);
   clock += 61000;
   r = await call("/api/stats", { app: A.j.token });
-  check("рейтинг общий: в приложении видны и игроки Telegram, своё место есть", r.j.top.length === 2 && r.j.top[0].name === "user1" && r.j.top[0].me && r.j.top[1].name === "Телега" && r.j.me?.place === 1 && r.j.players === 2, r.j);
+  check("рейтинг общий: в приложении видны и игроки Telegram, своё место есть", r.j.top.length === 2 && r.j.top[0].name === "user1" && r.j.top[0].me && r.j.top[1].name === "Телега" && r.j.me?.place === 1, r.j);
+  check("число игроков наружу не отдаётся", !("players" in r.j) && !("threshold" in r.j), r.j);
   r = await call("/api/stats", { initData: initData(tgU) });
   check("рейтинг общий: в Telegram виден игрок приложения", r.j.top[0]?.name === "user1" && r.j.top[1]?.name === "Телега" && r.j.top[1].me && r.j.me?.place === 2, r.j.top);
   r = await call("/api/stats", { src: "app" });

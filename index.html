@@ -711,10 +711,10 @@ function renderRating(d){const list=$('rlist'),init=canAuth();list.textContent='
  d.top.forEach((r,i)=>list.append(rrow(i+1,shortName(r.name),r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''),r.me)));
  const hidden=d.personal&&d.personal.hidden;
  if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,'Вы',d.me.score,'me'))}
- let note=`Игроков: ${d.players.toLocaleString('ru-RU')}.`;
- if(hidden)note+=' Вы скрыты из рейтинга.';else if(d.me)note+=` Ваше место: ${d.me.place}.`;else if(!init)note+=IS_APP?' Нет связи с сервером — вы появитесь в рейтинге позже.':' Откройте игру через Telegram-бота, чтобы попасть в рейтинг.';
- else if(IS_APP)note+=' Сыграйте партию — и вы в рейтинге.';
- if(d.mode==='periods')note+=d.period==='day'?' Обнуляется каждый день.':d.period==='week'?' Обнуляется по понедельникам.':'';
+ let note='';
+ if(hidden)note+='Вы скрыты из рейтинга.';else if(d.me)note+=`Ваше место: ${d.me.place}.`;else if(!init)note+=IS_APP?'Нет связи с сервером — вы появитесь в рейтинге позже.':'Откройте игру через Telegram-бота, чтобы попасть в рейтинг.';
+ else if(IS_APP)note+='Сыграйте партию — и вы в рейтинге.';
+ if(d.mode==='periods')note+=(note?' ':'')+(d.period==='day'?'Обнуляется каждый день.':d.period==='week'?'Обнуляется по понедельникам.':'');
  $('rnote').textContent=note}
 document.querySelectorAll('#rtabs .tab').forEach(t=>t.onclick=()=>{ratingPeriod=t.dataset.p;loadRating()});
 $('statsClose').onclick=()=>$('stats').classList.remove('show');
