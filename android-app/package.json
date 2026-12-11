@@ -1,0 +1,10 @@
+{
+  "name": "blockminer-android",
+  "private": true,
+  "description": "Android-версия Block Miner (обёртка Capacitor вокруг index.html). Собирается в GitHub Actions: .github/workflows/android-build.yml",
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  }
+}

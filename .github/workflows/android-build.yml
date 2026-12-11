@@ -1,0 +1,147 @@
+# Сборка Android-версии Block Miner для Google Play (.aab) и для проверки на телефоне (.apk).
+# Запуск: вручную (кнопка Run workflow / gh api .../android-build.yml/dispatches) или при изменении android-app/**.
+# Результат — GitHub Release с тегом android-vN (N = номер версии для Google Play, растёт с каждой сборкой).
+# Ключ загрузки создаётся при первой сборке и хранится ЗАШИФРОВАННЫМ в .github/android/upload.jks.enc;
+# пароль выводится из секрета BOT_TOKEN (ни в логах, ни в репозитории его нет).
+name: Сборка Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Версия для людей (например 1.0.1). Пусто — 1.0.<номер сборки>"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Номер версии
+        id: ver
+        run: |
+          # versionCode должен расти с каждой загрузкой в Google Play
+          CODE=$(( ${{ github.run_number }} + 0 ))
+          NAME="${{ github.event.inputs.version_name }}"
+          [ -z "$NAME" ] && NAME="1.0.$CODE"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Версия $NAME (код $CODE)"
+
+      - name: Игра → www, Android-проект
+        working-directory: android-app
+        run: |
+          ./prepare-www.sh
+          npm install --no-audit --no-fund
+          npx cap add android
+          # значки и заставка
+          cp -r res/mipmap-* android/app/src/main/res/
+          cp res/values/ic_launcher_background.xml android/app/src/main/res/values/
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          for f in $(find android/app/src/main/res -name splash.png); do cp res/splash.png "$f"; done
+          # только вертикально; тёмная заставка на Android 12+
+          sed -i 's#android:name=".MainActivity"#android:name=".MainActivity"\n            android:screenOrientation="portrait"#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<item name="android:background">@drawable/splash</item>#<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">\#0B0D14</item>#' android/app/src/main/res/values/styles.xml
+          grep -q screenOrientation android/app/src/main/AndroidManifest.xml
+          grep -q windowSplashScreenBackground android/app/src/main/res/values/styles.xml
+
+      - name: Ключ загрузки (создать при первой сборке или расшифровать)
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          [ -n "$BOT_TOKEN" ] || { echo "::error::Нет секрета BOT_TOKEN"; exit 1; }
+          KP=$(printf 'bm-android-upload:%s' "$BOT_TOKEN" | sha256sum | cut -c1-48)
+          echo "::add-mask::$KP"
+          export KP
+          ENC=.github/android/upload.jks.enc
+          KS="$RUNNER_TEMP/upload.jks"
+          if [ -f "$ENC" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENC" -out "$KS" -pass env:KP
+          else
+            echo "Первая сборка: создаю ключ загрузки"
+            keytool -genkeypair -v -keystore "$KS" -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 \
+              -storepass "$KP" -keypass "$KP" -dname "CN=Block Miner, O=Block Miner, C=US" >/dev/null
+            mkdir -p .github/android
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$KS" -out "$ENC" -pass env:KP
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$ENC"
+            git commit -m "Android: зашифрованный ключ загрузки [skip ci]"
+            git pull --rebase origin main && git push origin HEAD:main
+          fi
+          keytool -list -keystore "$KS" -storepass "$KP" | grep -i "fingerprint" | sed 's/^/Отпечаток ключа загрузки: /' || true
+          echo "BM_KS=$KS" >> "$GITHUB_ENV"
+          echo "BM_KS_PASS=$KP" >> "$GITHUB_ENV"
+        # KP передаём через окружение, в логах он скрыт
+        shell: bash
+
+      - name: Подпись и номер версии в Gradle
+        working-directory: android-app/android
+        run: |
+          cat >> app/build.gradle <<'EOF'
+
+          // --- добавлено сборкой Block Miner ---
+          android {
+              defaultConfig {
+                  versionCode Integer.parseInt(System.getenv("BM_VCODE"))
+                  versionName System.getenv("BM_VNAME")
+              }
+              signingConfigs {
+                  upload {
+                      storeFile file(System.getenv("BM_KS"))
+                      storePassword System.getenv("BM_KS_PASS")
+                      keyAlias "upload"
+                      keyPassword System.getenv("BM_KS_PASS")
+                  }
+              }
+              buildTypes {
+                  release { signingConfig signingConfigs.upload }
+              }
+          }
+          EOF
+
+      - name: Сборка .aab и .apk
+        working-directory: android-app/android
+        env:
+          BM_VCODE: ${{ steps.ver.outputs.code }}
+          BM_VNAME: ${{ steps.ver.outputs.name }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/BlockMiner-${BM_VNAME}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/BlockMiner-${BM_VNAME}.apk"
+          ls -la "$RUNNER_TEMP/out"
+
+      - name: Выложить в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.name }}"; C="${{ steps.ver.outputs.code }}"
+          gh release create "android-v$C" "$RUNNER_TEMP"/out/* \
+            --target "${{ github.sha }}" \
+            --title "Block Miner Android $V (код $C)" \
+            --notes "Файл .aab — загрузить в Google Play Console. Файл .apk — поставить на телефон для проверки."
