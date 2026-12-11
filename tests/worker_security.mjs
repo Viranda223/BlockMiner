@@ -295,6 +295,21 @@ check("частые нажатия «Поделиться» ограничены
   check("оповещения: обычный дневной запуск расписания ничего не рассылает", (await worker.scheduled({}, env), true));
 }
 
+// ---------- Android-приложение (адрес https://localhost) ----------
+{
+  fresh();
+  await call("/api/game", game({ initData: initData(alice) }));
+  clock += 61000;
+  const rq = (origin) => worker.fetch(new Request("https://w.example/api/stats", { method: "POST", body: "{}", headers: { "Content-Type": "text/plain", Origin: origin } }), env);
+  let res = await rq("https://localhost");
+  let jj = await res.json();
+  check("приложение: общий топ читается (CORS для https://localhost)", res.headers.get("Access-Control-Allow-Origin") === "https://localhost" && jj.top?.[0]?.score === 300 && jj.me === null, jj);
+  res = await rq("https://evil.example");
+  check("приложение: чужой сайт по-прежнему не получает разрешения", res.headers.get("Access-Control-Allow-Origin") === "https://viranda223.github.io");
+  const rg = await worker.fetch(new Request("https://w.example/api/game", { method: "POST", body: JSON.stringify(game()), headers: { "Content-Type": "text/plain", Origin: "https://localhost" } }), env);
+  check("приложение: записать партию без подписи Telegram нельзя", rg.status === 401);
+}
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));

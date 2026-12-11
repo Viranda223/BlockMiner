@@ -61,6 +61,8 @@ jobs:
           cp -r res/mipmap-* android/app/src/main/res/
           cp res/values/ic_launcher_background.xml android/app/src/main/res/values/
           rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          # своя MainActivity: игра на весь экран (без строки состояния и полоски навигации)
+          cp native/MainActivity.java android/app/src/main/java/com/blockminer/puzzle/MainActivity.java
           for f in $(find android/app/src/main/res -name splash.png); do cp res/splash.png "$f"; done
           # только вертикально; тёмная заставка на Android 12+
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity"\n            android:screenOrientation="portrait"#' android/app/src/main/AndroidManifest.xml

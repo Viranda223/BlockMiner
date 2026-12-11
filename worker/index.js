@@ -5,11 +5,7 @@
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/api/game") return saveGame(req, env);
-    if (url.pathname === "/api/stats") return getStats(req, env);
-    if (url.pathname === "/api/settings") return saveSettings(req, env);
-    if (url.pathname === "/api/share") return prepareShare(req, env);
-    if (url.pathname === "/api/welcome") return welcomePm(req, env);
+    if (url.pathname.startsWith("/api/")) return withAppOrigin(req, await api(url.pathname, req, env));
     if (req.method !== "POST") return new Response("Block Miner bot is running");
 
     // Проверяем, что запрос действительно от Telegram (секрет задаётся при setWebhook).
@@ -40,6 +36,26 @@ export default {
     await env.DB.prepare("DELETE FROM daily_counter WHERE day < ?").bind(oldDay).run();
   },
 };
+
+function api(path, req, env) {
+  if (path === "/api/game") return saveGame(req, env);
+  if (path === "/api/stats") return getStats(req, env);
+  if (path === "/api/settings") return saveSettings(req, env);
+  if (path === "/api/share") return prepareShare(req, env);
+  if (path === "/api/welcome") return welcomePm(req, env);
+  return new Response("not found", { status: 404 });
+}
+// Android-приложение (Capacitor) открывает игру с адреса https://localhost — ему тоже разрешаем читать ответы
+// (без подписи Telegram сервер отдаёт только общий топ, записать партию нельзя).
+const APP_ORIGINS = ["https://localhost"];
+function withAppOrigin(req, res) {
+  const o = req.headers.get("Origin");
+  if (o && APP_ORIGINS.includes(o) && res.headers.has("Access-Control-Allow-Origin")) {
+    const h = new Headers(res.headers); h.set("Access-Control-Allow-Origin", o); h.set("Vary", "Origin");
+    return new Response(res.body, { status: res.status, headers: h });
+  }
+  return res;
+}
 
 /* ---------- Статистика партий и рейтинг ---------- */
 // Все запросы от игры — POST text/plain JSON (без CORS-предзапроса), ответ читается благодаря Allow-Origin.
