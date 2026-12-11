@@ -153,6 +153,13 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .secondary{background:#262b38;color:var(--ink)}
 .secondary:disabled{opacity:.35}
 .hint{font-size:12px;color:var(--muted);margin-top:10px}
+/* ник игрока в Android-приложении */
+.nickrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px;border-top:1px solid #262b39;padding:0 4px;font-size:16px;color:#e6eaf5}
+.nickrow b{color:var(--btc)}
+.nickbtn{width:auto;margin:0;min-height:38px;padding:0 14px;font-size:14px;border-radius:10px;background:#262d42;color:#e6eaf5}
+.nickedit{display:flex;gap:8px;padding:4px 4px 2px}
+.nickedit input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid #2a3150;background:#141a2e;color:#e6eaf5;outline:none}
+.nickedit input:focus{border-color:var(--btc)}
 @media (prefers-reduced-motion:reduce){.cell.boom,.toast{animation-duration:.01s}}
 </style>
 </head>
@@ -279,6 +286,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <div class="ssec">Рейтинг</div>
     <label class="tgl" id="hideRow" hidden><input type="checkbox" id="showMe" checked><span>Показывать меня в рейтинге</span></label>
     <div class="hint" id="noRate" hidden>Рейтинг доступен при игре через Telegram.</div>
+    <div class="nickrow" id="nickRow" hidden><span>👤 Ник: <b id="nickName">—</b></span><button class="nickbtn" id="nickEdit">Изменить</button></div>
+    <div class="nickedit" id="nickForm" hidden><input id="nickIn" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый ник"><button class="nickbtn" id="nickSave">Сохранить</button></div>
+    <div class="hint" id="nickHint" hidden>3–16 символов: буквы, цифры, _ . -</div>
     <div class="ssec">Об игре</div>
     <button class="mrow" id="setHome" hidden><span>📲 Добавить на экран телефона</span><span>›</span></button>
     <div class="hint" id="homeNote" hidden>Игра уже на экране вашего телефона ✓</div>
@@ -603,18 +613,22 @@ let st={};
 function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false}}
 function report(reason){
  if(reason==='no_moves'){if(st.over)return;st.over=true}else{if(st.quit||st.over||!st.moves)return;st.quit=true}
- let initData='';try{initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){}
- if(!initData)return; /* вне Telegram статистика не пишется: сервер принимает только подписанные запросы */
- const body=JSON.stringify({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
-  revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER,initData});
- try{if(reason==='quit'&&navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
+ const a=auth();
+ /* вне Telegram и вне приложения статистика не пишется: сервер принимает только подписанные запросы.
+    В приложении ключ мог ещё не прийти (нет сети) — тогда партия ждёт в очереди и уйдёт позже. */
+ if(!IS_APP&&!a.initData)return;
+ const body=JSON.stringify(Object.assign({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
+  revived,reason,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER},a));
+ try{if(reason==='quit'&&navigator.sendBeacon&&(a.initData||a.app)){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
   return sendReport(body)}catch(e){}}
 /* отправка с повтором: если сервер не ответил (нет сети, перегрузка), партия ждёт в очереди на телефоне
    и досылается при следующей возможности; 401/429 (подпись устарела / слишком часто) — не повторяем */
 const PENDING_KEY='bm_pending';
 function pendingList(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')||[]}catch(e){return[]}}
 function pendingSave(l){try{localStorage.setItem(PENDING_KEY,JSON.stringify(l.slice(-10)))}catch(e){}}
-async function postOnce(body){try{const r=await fetch(STATS_URL,{method:'POST',body,keepalive:true,headers:{'Content-Type':'text/plain'}});
+async function postOnce(body){try{let o=JSON.parse(body);
+ if(!o.initData&&!o.app){if(!IS_APP)return'done';await appRegister();const a=auth();if(!a.app)return'retry';body=JSON.stringify(Object.assign(o,a))}
+ const r=await fetch(STATS_URL,{method:'POST',body,keepalive:true,headers:{'Content-Type':'text/plain'}});
  return r.ok||r.status===401||r.status===429||r.status===413?'done':'retry'}catch(e){return'retry'}}
 async function sendReport(body){for(const wait of [0,2000,5000]){if(wait)await new Promise(r=>setTimeout(r,wait));if(await postOnce(body)==='done'){flushPending();return}}
  const l=pendingList();l.push(body);pendingSave(l)}
@@ -649,6 +663,17 @@ $('revive').onclick=()=>{if(revived||!SECOND_CHANCE)return;secondChance()};
 /* ---------- Статистика и рейтинг ---------- */
 const API='https://blockminer-bot.borzzz7007.workers.dev';
 const tgInit=()=>{try{return(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){return''}};
+/* Android-приложение (Capacitor): вместо подписи Telegram — свой аккаунт (ник userN + секретный ключ, хранится только тут) */
+const IS_APP=(()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+let appAcc=null;try{appAcc=JSON.parse(localStorage.getItem('bm_app')||'null')}catch(e){}
+if(!appAcc||typeof appAcc.token!=='string')appAcc=null;
+const saveAcc=()=>{try{localStorage.setItem('bm_app',JSON.stringify(appAcc))}catch(e){}};
+const auth=()=>{if(IS_APP)return appAcc?{app:appAcc.token}:{src:'app'};const i=tgInit();return i?{initData:i}:{}};
+const canAuth=()=>IS_APP?!!appAcc:!!tgInit();
+let appReg=null;
+function appRegister(){if(!IS_APP||appAcc)return Promise.resolve(appAcc);if(appReg)return appReg;
+ appReg=post('/api/app/register',{}).then(d=>{if(d&&typeof d.token==='string'&&d.name){appAcc={token:d.token,name:String(d.name)};saveAcc()}return appAcc})
+  .catch(()=>null).finally(()=>{appReg=null});return appReg}
 const post=(path,data)=>fetch(API+path,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'text/plain'}}).then(r=>r.json());
 let ratingPeriod='day',statsReq=0;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -665,19 +690,19 @@ async function openStats(){$('stats').classList.add('show');fillPersonal(localPe
 let ratingCache={};try{ratingCache=JSON.parse(localStorage.getItem('bm_rc')||'{}')||{}}catch(e){}
 function cacheRating(req,d){ratingCache[req]=d;ratingCache[d.period]=d;try{localStorage.setItem('bm_rc',JSON.stringify(ratingCache))}catch(e){}}
 let prefetching=null;
-function prefetchStats(){const init=tgInit();if(!init)return Promise.resolve(null);
- const req=ratingPeriod;prefetching=post('/api/stats',{initData:init,period:req}).then(d=>{if(d&&!d.error){cacheRating(req,d);syncRecord(d);return d}return null}).catch(()=>null).finally(()=>{prefetching=null});return prefetching}
+function prefetchStats(){if(!canAuth())return Promise.resolve(null);
+ const req=ratingPeriod;prefetching=post('/api/stats',Object.assign({period:req},auth())).then(d=>{if(d&&!d.error){cacheRating(req,d);syncRecord(d);return d}return null}).catch(()=>null).finally(()=>{prefetching=null});return prefetching}
 function syncRecord(d){if(!d||!d.personal)return;const sb=d.personal.best||0;
  if(sb>best){best=sb;try{localStorage.setItem('bm_best',best)}catch(e){}}if(score===0)startBest=best;$('best').textContent=best.toLocaleString('ru-RU');
  if((d.personal.bestCombo||0)>pb.combo)pb.combo=d.personal.bestCombo}
-async function loadRating(){const id=++statsReq,list=$('rlist'),init=tgInit();$('hideRow').hidden=!init;
+async function loadRating(){const id=++statsReq,list=$('rlist'),init=canAuth();$('hideRow').hidden=!init;
  const cached=ratingCache[ratingPeriod];
  if(cached)renderRating(cached);else{list.textContent='';list.append(el('div','dots','Загрузка…'));$('rnote').textContent=''}
- const req=ratingPeriod;let d;try{d=await post('/api/stats',{initData:init,period:req})}catch(e){d=null}
+ const req=ratingPeriod;let d;try{d=await post('/api/stats',Object.assign({period:req},auth()))}catch(e){d=null}
  if(id!==statsReq||!$('stats').classList.contains('show'))return;
  if(!d||d.error){if(!cached){list.textContent='';list.append(el('div','dots','Не удалось загрузить рейтинг. Проверьте интернет.'))}return}
  cacheRating(req,d);syncRecord(d);renderRating(d)}
-function renderRating(d){const list=$('rlist'),init=tgInit();list.textContent='';
+function renderRating(d){const list=$('rlist'),init=canAuth();list.textContent='';
  if(d.personal){fillPersonal(d.personal);$('showMe').checked=!d.personal.hidden}
  $('rtabs').hidden=d.mode!=='periods';ratingPeriod=d.period;
  document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
@@ -687,14 +712,15 @@ function renderRating(d){const list=$('rlist'),init=tgInit();list.textContent=''
  const hidden=d.personal&&d.personal.hidden;
  if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,'Вы',d.me.score,'me'))}
  let note=`Игроков: ${d.players.toLocaleString('ru-RU')}.`;
- if(hidden)note+=' Вы скрыты из рейтинга.';else if(d.me)note+=` Ваше место: ${d.me.place}.`;else if(!init)note+=' Откройте игру через Telegram-бота, чтобы попасть в рейтинг.';
+ if(hidden)note+=' Вы скрыты из рейтинга.';else if(d.me)note+=` Ваше место: ${d.me.place}.`;else if(!init)note+=IS_APP?' Нет связи с сервером — вы появитесь в рейтинге позже.':' Откройте игру через Telegram-бота, чтобы попасть в рейтинг.';
+ else if(IS_APP)note+=' Сыграйте партию — и вы в рейтинге.';
  if(d.mode==='periods')note+=d.period==='day'?' Обнуляется каждый день.':d.period==='week'?' Обнуляется по понедельникам.':'';
  $('rnote').textContent=note}
 document.querySelectorAll('#rtabs .tab').forEach(t=>t.onclick=()=>{ratingPeriod=t.dataset.p;loadRating()});
 $('statsClose').onclick=()=>$('stats').classList.remove('show');
 $('toRating').onclick=()=>{$('over').classList.remove('show');openStats().then(()=>{})};
 $('statsClose').addEventListener('click',()=>{if(st.over)$('over').classList.add('show')});
-$('showMe').onchange=async e=>{const want=e.target.checked;let ok=false;try{const r=await post('/api/settings',{initData:tgInit(),hidden:!want});ok=!!(r&&!r.error)}catch(err){}
+$('showMe').onchange=async e=>{const want=e.target.checked;let ok=false;try{const r=await post('/api/settings',Object.assign({hidden:!want},auth()));ok=!!(r&&!r.error)}catch(err){}
  if(!ok){e.target.checked=!want;flash('Не удалось сохранить. Проверьте интернет.');return}
  ratingCache={};try{localStorage.removeItem('bm_rc')}catch(err){}prefetchStats()};
 
@@ -721,9 +747,23 @@ $('mRate').onclick=()=>{hide('sheet');openStats()};
 $('mInvite').onclick=()=>{hide('sheet');invite(flash)};
 $('mSet').onclick=()=>{hide('sheet');openSettings()};
 async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textContent='Версия '+GAME_VER;
- const init=tgInit();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
- if(init){try{const d=await post('/api/stats',{initData:init,period:'all'});if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
+ const init=canAuth();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
+ if(IS_APP)$('noRate').textContent='Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.';
+ $('nickRow').hidden=$('nickHint').hidden=!IS_APP||!appAcc;$('nickForm').hidden=true;$('nickName').textContent=appAcc?appAcc.name:'—';
+ $('nickHint').textContent='3–16 символов: буквы, цифры, _ . -';
+ if(IS_APP&&!appAcc)appRegister().then(a=>{if(a&&$('settings').classList.contains('show'))openSettings()});
+ if(init){try{const d=await post('/api/stats',Object.assign({period:'all'},auth()));if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
 $('setClose').onclick=()=>hide('settings');
+/* смена ника (только в приложении) */
+$('nickEdit').onclick=()=>{$('nickForm').hidden=false;$('nickIn').value=appAcc?appAcc.name:'';$('nickIn').focus()};
+$('nickIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickSave').click()});
+$('nickSave').onclick=async()=>{const v=$('nickIn').value.trim(),h=$('nickHint'),b=$('nickSave');if(b.disabled)return;
+ if(!appAcc){h.textContent='Нет связи с сервером. Попробуйте позже.';return}
+ if(v===appAcc.name){$('nickForm').hidden=true;return}
+ b.disabled=true;h.textContent='Сохраняю…';let r=null;try{r=await post('/api/app/name',{app:appAcc.token,name:v})}catch(e){}b.disabled=false;
+ if(r&&r.ok){appAcc.name=String(r.name);saveAcc();$('nickName').textContent=appAcc.name;$('nickForm').hidden=true;h.textContent='Готово! Новый ник уже в рейтинге.';
+  ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}}
+ else h.textContent=(r&&r.msg)||'Не удалось сохранить. Проверьте интернет.'};
 $('setSnd').onchange=e=>{setMute(!e.target.checked);if(!muted)sfx.pick()};
 $('setMus').onchange=e=>setMusic(e.target.checked);
 $('setVib').onchange=e=>{vib=e.target.checked;try{localStorage.setItem('bm_vib',vib?'1':'0')}catch(err){}if(vib)buzz('light')};
@@ -765,8 +805,9 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
  $('pmAllow').onclick=()=>{try{W.requestWriteAccess(ok=>{
    if(ok){mark('ok');close();post('/api/welcome',{initData:tgInit()}).catch(()=>{})}
    else $('pmHint').textContent='Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.'})}catch(e){mark('skip');close()}}})();
-/* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг */
-prefetchStats();
+/* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг.
+   В приложении при первом запуске тихо получаем ник userN (без экранов регистрации) */
+if(IS_APP)appRegister().then(()=>{flushPending();prefetchStats()});else prefetchStats();
 setTimeout(flushPending,3000);
 }
 </script>

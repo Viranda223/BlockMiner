@@ -310,6 +310,64 @@ check("частые нажатия «Поделиться» ограничены
   check("приложение: записать партию без подписи Telegram нельзя", rg.status === 401);
 }
 
+// ---------- аккаунты Android-приложения: ник userN, свой рейтинг ----------
+{
+  fresh();
+  const reg = (ip = "1.1.1.1") => worker.fetch(new Request("https://w.example/api/app/register", { method: "POST", body: "{}", headers: { "Content-Type": "text/plain", "CF-Connecting-IP": ip } }), env).then(async (r) => ({ status: r.status, j: await r.json().catch(() => null) }));
+  const A = await reg(), B = await reg();
+  check("приложение: регистрация выдаёт ник user1, user2 и ключ", A.status === 200 && A.j.name === "user1" && B.j.name === "user2" && /^a1\.[0-9a-f]{64}$/.test(A.j.token), [A, B]);
+  check("приложение: в базе хранится только хэш ключа", q("SELECT count(*) c FROM app_accounts WHERE token_hash=?", A.j.token)[0].c === 0 && q("SELECT count(*) c FROM app_accounts")[0].c === 2);
+  for (let i = 0; i < 5; i++) await reg("2.2.2.2");
+  const R6 = await reg("2.2.2.2");
+  check("приложение: больше 5 регистраций в час с одного адреса — отказ", R6.status === 429, R6);
+  // партии
+  const tgU = { id: 3001, first_name: "Телега", allows_write_to_pm: true };
+  await call("/api/game", game({ initData: initData(tgU), score: 700 }));
+  r = await call("/api/game", game({ app: A.j.token, score: 900 }));
+  check("приложение: партия с ключом принята", r.status === 200 && q("SELECT best, src FROM players WHERE name='user1'")[0]?.best === 900 && q("SELECT src FROM players WHERE name='user1'")[0].src === "app", r);
+  r = await call("/api/game", game({ app: "a1." + "0".repeat(64), score: 999 }));
+  check("приложение: поддельный ключ — отказ", r.status === 401, r);
+  r = await call("/api/game", game({ app: "мусор", score: 999 }));
+  check("приложение: ключ не того формата — отказ", r.status === 401, r);
+  clock += 61000;
+  r = await call("/api/stats", { app: A.j.token });
+  check("приложение: свой рейтинг — только игроки приложения, видно своё место", r.j.top.length === 1 && r.j.top[0].name === "user1" && r.j.top[0].me && r.j.me?.place === 1 && r.j.players === 1, r.j);
+  r = await call("/api/stats", { initData: initData(tgU) });
+  check("Telegram: в рейтинге нет игроков приложения", r.j.top.every((x) => x.name !== "user1") && r.j.top[0]?.name === "Телега", r.j.top);
+  r = await call("/api/stats", { src: "app" });
+  check("приложение без ключа: показывается общий топ приложения", r.j.top[0]?.name === "user1" && r.j.me === null, r.j);
+  check("приложение: рекорд в приложении не запускает рассылку Telegram", !q("SELECT v FROM meta WHERE k='bc_score'").length);
+  // ники
+  const ren = (token, name) => call("/api/app/name", { app: token, name });
+  r = await ren(A.j.token, "Шахтёр_77");
+  check("ник: смена принята", r.status === 200 && r.j.name === "Шахтёр_77" && q("SELECT name FROM players WHERE uid=(SELECT uid FROM app_accounts WHERE id=1)")[0].name === "Шахтёр_77", r);
+  clock += 21000;
+  r = await ren(B.j.token, "шахтёр_77");
+  check("ник: занятый (без учёта регистра) — отказ", r.status === 409, r);
+  clock += 21000;
+  r = await ren(B.j.token, "ШAXTЁP_77"); // латиница вместо русских букв
+  check("ник: «двойник» из латинских букв — отказ", r.status === 409, r);
+  for (const [bad, why] of [["хуйло", "мат"], ["Xyй123", "мат латиницей"], ["ab", "короткий"], ["очень_длинный_ник_123", "длинный"], ["<b>x</b>", "HTML"], ["user5", "служебный"], ["Admin", "admin"], ["a b c", "пробелы"]]) {
+    clock += 21000;
+    r = await ren(B.j.token, bad);
+    check("ник: «" + bad + "» (" + why + ") — отказ", r.status === 400 && typeof r.j.msg === "string", r);
+  }
+  clock += 21000;
+  r = await ren(B.j.token, "Себастьян");
+  check("ник: обычное имя проходит фильтр", r.status === 200, r);
+  r = await ren(B.j.token, "Другой");
+  check("ник: менять чаще раза в 20 с нельзя", r.status === 429, r);
+  r = await call("/api/app/name", { initData: initData(tgU), name: "Хочу" });
+  check("ник: игрок Telegram ник через приложение не меняет", r.status === 401, r);
+  clock += 61000;
+  r = await call("/api/stats", { app: A.j.token });
+  check("ник: новый ник сразу в рейтинге", r.j.top[0]?.name === "Шахтёр_77", r.j.top);
+  r = await call("/api/settings", { app: A.j.token, hidden: true });
+  clock += 61000;
+  const r2 = await call("/api/stats", { src: "app" });
+  check("приложение: «не показывать меня» работает", r.status === 200 && r2.j.top.every((x) => x.name !== "Шахтёр_77"), r2.j.top);
+}
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));

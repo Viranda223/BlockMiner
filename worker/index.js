@@ -43,6 +43,8 @@ function api(path, req, env) {
   if (path === "/api/settings") return saveSettings(req, env);
   if (path === "/api/share") return prepareShare(req, env);
   if (path === "/api/welcome") return welcomePm(req, env);
+  if (path === "/api/app/register") return appRegister(req, env);
+  if (path === "/api/app/name") return appRename(req, env);
   return new Response("not found", { status: 404 });
 }
 // Android-приложение (Capacitor) открывает игру с адреса https://localhost — ему тоже разрешаем читать ответы
@@ -74,8 +76,8 @@ async function saveGame(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
-    // 1) Только с настоящей подписью Telegram (анонимные запросы не тратят лимиты).
-    const user = await userInfo(env, d.initData);
+    // 1) Только с настоящей подписью Telegram или ключом аккаунта приложения (анонимные запросы не тратят лимиты).
+    const user = await authUser(env, d);
     if (!user) return json(env, { error: "auth" }, 401);
 
     const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
@@ -107,14 +109,14 @@ async function saveGame(req, env) {
     //    сначала сравниваем с лидером из таблицы мест в памяти: она может отставать, но рекорд только растёт,
     //    поэтому «не больше старого лидера» — точно не новый лидер. (Отдельный ключ кэша, таблицу мест не трогаем.)
     let newTop = false;
-    if (!flag && score > 0) {
+    if (!flag && score > 0 && user.src === "tg") { // оповещения — только про рейтинг Telegram
       const memTop = await cached(env, "top1", 60, async () => {
-        const r = await env.DB.prepare("SELECT max(best) m FROM players WHERE hidden=0 AND games>0").first();
+        const r = await env.DB.prepare("SELECT max(best) m FROM players WHERE hidden=0 AND games>0 AND src='tg'").first();
         return (r && r.m) || 0;
       }).catch(() => 0);
       if (score > memTop) {
         const r = await env.DB.prepare(
-          "SELECT (SELECT max(best) FROM players WHERE hidden=0 AND games>0 AND uid<>?) top, (SELECT best FROM players WHERE uid=?) mine, (SELECT hidden FROM players WHERE uid=?) h"
+          "SELECT (SELECT max(best) FROM players WHERE hidden=0 AND games>0 AND src='tg' AND uid<>?) top, (SELECT best FROM players WHERE uid=?) mine, (SELECT hidden FROM players WHERE uid=?) h"
         ).bind(user.uid, user.uid, user.uid).first().catch(() => null);
         // был не первым (его прежний рекорд не выше остальных), стал первым, не скрыт; рейтинг не пустой
         newTop = !!r && r.top > 0 && score > r.top && (r.mine || 0) <= r.top && !r.h;
@@ -134,16 +136,16 @@ async function saveGame(req, env) {
     ];
     if (!flag) {
       stmts.push(env.DB.prepare(
-        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm,tg_id) VALUES(?,?,?,1,?,?,?,?,?,?,?)
+        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm,tg_id,src) VALUES(?,?,?,1,?,?,?,?,?,?,?,?)
          ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, tg_id=excluded.tg_id, best=max(best,excluded.best), games=games+1,
            total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
            best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
-      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm, user.pm ? user.tgId : null));
+      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm, user.pm ? user.tgId : null, user.src));
     } else {
       // подозрительная партия: в рейтинг не идёт, но время фиксируем (ограничение частоты работает и для них)
       stmts.push(env.DB.prepare(
-        "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm, tg_id=excluded.tg_id"
-      ).bind(user.uid, user.name, t, t, user.pm, user.pm ? user.tgId : null));
+        "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src) VALUES(?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm, tg_id=excluded.tg_id"
+      ).bind(user.uid, user.name, t, t, user.pm, user.pm ? user.tgId : null, user.src));
     }
     if (newTop) {
       // ставим (или обновляем) рассылку; сами сообщения уходят по минутному расписанию — sendTopNews()
@@ -179,7 +181,10 @@ async function getStats(req, env) {
   try {
     const d = await readBody(req);
     // Таблица мест собирается раз в минуту и раздаётся из памяти: открытие рейтинга почти не тратит лимит базы.
-    const [user, all] = await Promise.all([userInfo(env, d.initData), cachedBoard(env, "all")]);
+    // рейтинги Telegram и приложения раздельные (решение владельца 11.12.2026)
+    const user = await authUser(env, d);
+    const src = user ? user.src : d.src === "app" ? "app" : "tg";
+    const all = await cachedBoard(env, "all", src);
     const total = all.players;
     const from = parseInt(env.RATING_DAILY_FROM || "300", 10);
     const mode = total >= from ? "periods" : "all";
@@ -187,13 +192,13 @@ async function getStats(req, env) {
 
     const myUid = user && user.uid;
     const [board, p] = await Promise.all([
-      period === "all" ? all : cachedBoard(env, period),
+      period === "all" ? all : cachedBoard(env, period, src),
       // при перегрузке базы личные данные пропускаем, но рейтинг всё равно отдаём
       user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first().catch(() => null) : null,
     ]);
     let me = null, personal = null, myScore = null;
     const tgId = user && user.pm ? user.tgId : null;
-    if (user && p && (p.pm !== user.pm || p.tg_id !== tgId)) await env.DB.prepare("UPDATE players SET pm=?, tg_id=? WHERE uid=?").bind(user.pm, tgId, user.uid).run().catch(() => {});
+    if (user && user.src === "tg" && p && (p.pm !== user.pm || p.tg_id !== tgId)) await env.DB.prepare("UPDATE players SET pm=?, tg_id=? WHERE uid=?").bind(user.pm, tgId, user.uid).run().catch(() => {});
     if (user && p) {
       personal = { best: p.best, games: p.games, avg: p.games ? Math.round(p.total_score / p.games) : 0, bestCombo: p.best_combo, hidden: !!p.hidden };
       if (p.games > 0) myScore = period === "all" ? p.best : await periodBest(env, user.uid, period).catch(() => null);
@@ -224,11 +229,11 @@ async function saveSettings(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
-    const user = await userInfo(env, d.initData);
+    const user = await authUser(env, d);
     if (!user) return json(env, { error: "auth" }, 401);
     await env.DB.prepare(
-      "INSERT INTO players(uid,name,hidden,first_ts,last_ts) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET hidden=excluded.hidden"
-    ).bind(user.uid, user.name, d.hidden ? 1 : 0, now(), now()).run();
+      "INSERT INTO players(uid,name,hidden,first_ts,last_ts,src) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET hidden=excluded.hidden"
+    ).bind(user.uid, user.name, d.hidden ? 1 : 0, now(), now(), user.src).run();
     memCache.clear();
     return json(env, { ok: true, hidden: !!d.hidden });
   } catch (e) {
@@ -265,16 +270,16 @@ async function cached(env, k, ttl, fn) {
 }
 // Полная таблица мест (по убыванию счёта). Для «за всё время» — из players (там же число игроков),
 // для дня/недели — лучшие партии периода. Обновляется не чаще раза в минуту на копию воркера.
-const cachedBoard = (env, period) => cached(env, "board-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
+const cachedBoard = (env, period, src = "tg") => cached(env, "board-" + src + "-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
   if (period === "all") {
-    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden FROM players WHERE games>0 ORDER BY best DESC").all();
+    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden FROM players WHERE games>0 AND src=? ORDER BY best DESC").bind(src).all();
     const res = r.results || [];
     return { players: res.length, rows: res.filter((x) => !x.hidden).map(({ uid, name, score }) => ({ uid, name, score })) };
   }
   const r = await env.DB.prepare(
     `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
-       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC`
-  ).bind(periodStart(period)).all();
+       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 AND p.src=? GROUP BY g.uid ORDER BY score DESC`
+  ).bind(periodStart(period), src).all();
   return { players: 0, rows: r.results || [] };
 });
 
@@ -347,6 +352,104 @@ async function welcomePm(req, env) {
   }
 }
 
+/* ---------- Аккаунты Android-приложения (11.12.2026) ----------
+   Без регистрации: при первом запуске приложение получает ник userN и секретный ключ (хранится только в телефоне,
+   на сервере — его хэш). Ключ — вместо подписи Telegram. Рейтинг приложения отдельный (players.src='app'). */
+async function sha256hex(text) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const randHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const appUsers = new Map(); // хэш ключа → игрок (кэш 5 минут, чтобы не читать базу на каждый запрос)
+async function authUser(env, d) {
+  if (d && typeof d.app === "string") return appUser(env, d.app);
+  return userInfo(env, d && d.initData);
+}
+async function appUser(env, token) {
+  if (!/^a1\.[0-9a-f]{64}$/.test(token)) return null;
+  const h = await sha256hex(token);
+  const hit = appUsers.get(h);
+  if (hit && hit.exp > Date.now()) return hit.user;
+  const r = await env.DB.prepare("SELECT a.uid uid, p.name name FROM app_accounts a JOIN players p ON p.uid=a.uid WHERE a.token_hash=?").bind(h).first();
+  const user = r ? { uid: r.uid, name: r.name, pm: 0, tgId: null, src: "app" } : null;
+  appUsers.set(h, { user, exp: Date.now() + 300000 });
+  if (appUsers.size > 20000) appUsers.clear();
+  return user;
+}
+const recentReg = new Map(); // IP → [число регистраций, начало часа] (в памяти, IP нигде не сохраняется)
+async function appRegister(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const t = now(), ip = req.headers.get("CF-Connecting-IP") || "?";
+    const rr = recentReg.get(ip);
+    const hourLimit = parseInt(env.APP_REG_PER_HOUR || "5", 10);
+    if (rr && t - rr[1] < 3600 && rr[0] >= hourLimit) return json(env, { error: "too often" }, 429);
+    recentReg.set(ip, rr && t - rr[1] < 3600 ? [rr[0] + 1, rr[1]] : [1, t]);
+    if (recentReg.size > 20000) recentReg.clear();
+    // общий дневной потолок новых аккаунтов (защита базы от заваливания)
+    const day = "reg:" + new Date().toISOString().slice(0, 10);
+    const c = await env.DB.prepare("SELECT n FROM daily_counter WHERE day=?").bind(day).first();
+    if (c && c.n >= parseInt(env.APP_REG_DAILY_CAP || "20000", 10)) return json(env, { error: "busy" }, 503);
+    const token = "a1." + randHex(32), uid = "ap" + randHex(7);
+    const a = await env.DB.prepare("INSERT INTO app_accounts(uid,token_hash,created) VALUES(?,?,?) RETURNING id").bind(uid, await sha256hex(token), t).first();
+    const name = "user" + a.id;
+    await env.DB.batch([
+      env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE id=?").bind(name, a.id),
+      env.DB.prepare("INSERT INTO players(uid,name,src,pm,first_ts,last_ts) VALUES(?,?,'app',0,?,?)").bind(uid, name, t, t),
+      env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
+    ]);
+    return json(env, { token, name });
+  } catch (e) {
+    console.log("appRegister", e && e.message);
+    return json(env, { error: "bad" }, 400);
+  }
+}
+// Проверка ника: 3–16 символов, буквы/цифры/_ . -, без мата, без «userN» (это ники по умолчанию) и без служебных слов.
+const BAD_NICK = /(ху[йяеёи]|пизд|п[иі]дор|пидр|ебан|ебат|ебал|ебл|ёб|бля|сука|суки|сучк|мудак|мудил|гандон|залуп|шлюх|дроч|жоп|говн|чмо|fuck|shit|bitch|cunt|pussy|nigg|faggot|whore|slut|porn|порн|секс|hitler|гитлер|nazi|admin|админ|moder|модер|support|поддержк|telegram|телеграм|blockminer|official)/;
+function nickKey(n) {
+  // нижний регистр + латинские «двойники» русских букв, чтобы не обходили фильтр и не делали похожих ников
+  const map = { a: "а", b: "в", c: "с", e: "е", h: "н", k: "к", m: "м", o: "о", p: "р", t: "т", x: "х", y: "у", "0": "о", "3": "з", ё: "е" };
+  return n.toLowerCase().replace(/[abcehkmoptxy03ё]/g, (ch) => map[ch] || ch).replace(/[_.\-]/g, "");
+}
+function checkNick(raw) {
+  if (typeof raw !== "string") return { error: "Ник не задан" };
+  const n = raw.trim();
+  if (n.length < 3 || n.length > 16) return { error: "От 3 до 16 символов" };
+  if (!/^[A-Za-zА-Яа-яЁё0-9_.\-]+$/.test(n)) return { error: "Только буквы, цифры и знаки _ . -" };
+  if (/^user\d*$/i.test(n)) return { error: "Такой ник выдаётся автоматически — придумайте другой" };
+  const low = n.toLowerCase();
+  if (BAD_NICK.test(low) || BAD_NICK.test(nickKey(n))) return { error: "Такой ник нельзя — выберите другой" };
+  return { name: n, key: nickKey(n) };
+}
+const recentRename = new Map();
+async function appRename(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = typeof d.app === "string" ? await appUser(env, d.app) : null;
+    if (!user) return json(env, { error: "auth" }, 401);
+    const t = now(), last = recentRename.get(user.uid);
+    if (last && t - last < 20) return json(env, { error: "too often", msg: "Подождите немного и попробуйте снова" }, 429);
+    const c = checkNick(d.name);
+    if (c.error) return json(env, { error: "nick", msg: c.error }, 400);
+    recentRename.set(user.uid, t); if (recentRename.size > 20000) recentRename.clear();
+    try {
+      await env.DB.batch([
+        env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE uid=?").bind(c.key, user.uid),
+        env.DB.prepare("UPDATE players SET name=? WHERE uid=?").bind(c.name, user.uid),
+      ]);
+    } catch (e) {
+      if (/UNIQUE/i.test(String(e && e.message))) return json(env, { error: "taken", msg: "Этот ник уже занят" }, 409);
+      throw e;
+    }
+    appUsers.clear(); memCache.clear();
+    return json(env, { ok: true, name: c.name });
+  } catch (e) {
+    console.log("appRename", e && e.message);
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
 // Проверяем подпись Telegram initData. Возвращает { uid, name } или null.
 // uid — обезличенный хэш от user.id; name — first_name (до 20 символов) для рейтинга.
 async function userInfo(env, initData) {
@@ -375,7 +478,7 @@ async function userInfo(env, initData) {
     // имя без управляющих, невидимых и «переворачивающих текст» символов
     const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
     const pm = user.allows_write_to_pm === true ? 1 : 0; // разрешил ли игрок боту писать ему (чат с ботом есть)
-    return { uid, name, pm, tgId: user.id }; // tgId сохраняется в базе ТОЛЬКО если игрок разрешил боту писать (pm=1) — для оповещений
+    return { uid, name, pm, tgId: user.id, src: "tg" }; // tgId сохраняется в базе ТОЛЬКО если игрок разрешил боту писать (pm=1) — для оповещений
   } catch {
     return null;
   }
