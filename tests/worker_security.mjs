@@ -331,12 +331,12 @@ check("частые нажатия «Поделиться» ограничены
   check("приложение: ключ не того формата — отказ", r.status === 401, r);
   clock += 61000;
   r = await call("/api/stats", { app: A.j.token });
-  check("приложение: свой рейтинг — только игроки приложения, видно своё место", r.j.top.length === 1 && r.j.top[0].name === "user1" && r.j.top[0].me && r.j.me?.place === 1 && r.j.players === 1, r.j);
+  check("рейтинг общий: в приложении видны и игроки Telegram, своё место есть", r.j.top.length === 2 && r.j.top[0].name === "user1" && r.j.top[0].me && r.j.top[1].name === "Телега" && r.j.me?.place === 1 && r.j.players === 2, r.j);
   r = await call("/api/stats", { initData: initData(tgU) });
-  check("Telegram: в рейтинге нет игроков приложения", r.j.top.every((x) => x.name !== "user1") && r.j.top[0]?.name === "Телега", r.j.top);
+  check("рейтинг общий: в Telegram виден игрок приложения", r.j.top[0]?.name === "user1" && r.j.top[1]?.name === "Телега" && r.j.top[1].me && r.j.me?.place === 2, r.j.top);
   r = await call("/api/stats", { src: "app" });
-  check("приложение без ключа: показывается общий топ приложения", r.j.top[0]?.name === "user1" && r.j.me === null, r.j);
-  check("приложение: рекорд в приложении не запускает рассылку Telegram", !q("SELECT v FROM meta WHERE k='bc_score'").length);
+  check("приложение без ключа: показывается общий топ", r.j.top.length === 2 && r.j.me === null, r.j);
+  check("игрок приложения обогнал лидера — рассылка Telegram-игрокам запущена", q("SELECT v FROM meta WHERE k='bc_score'")[0]?.v === "900");
   // ники
   const ren = (token, name) => call("/api/app/name", { app: token, name });
   r = await ren(A.j.token, "Шахтёр_77");
@@ -364,7 +364,7 @@ check("частые нажатия «Поделиться» ограничены
   check("ник: новый ник сразу в рейтинге", r.j.top[0]?.name === "Шахтёр_77", r.j.top);
   r = await call("/api/settings", { app: A.j.token, hidden: true });
   clock += 61000;
-  const r2 = await call("/api/stats", { src: "app" });
+  const r2 = await call("/api/stats", {});
   check("приложение: «не показывать меня» работает", r.status === 200 && r2.j.top.every((x) => x.name !== "Шахтёр_77"), r2.j.top);
 }
 

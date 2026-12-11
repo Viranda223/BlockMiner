@@ -109,14 +109,14 @@ async function saveGame(req, env) {
     //    сначала сравниваем с лидером из таблицы мест в памяти: она может отставать, но рекорд только растёт,
     //    поэтому «не больше старого лидера» — точно не новый лидер. (Отдельный ключ кэша, таблицу мест не трогаем.)
     let newTop = false;
-    if (!flag && score > 0 && user.src === "tg") { // оповещения — только про рейтинг Telegram
+    if (!flag && score > 0) { // рейтинг общий (Telegram + приложение) — лидер может быть из любой версии
       const memTop = await cached(env, "top1", 60, async () => {
-        const r = await env.DB.prepare("SELECT max(best) m FROM players WHERE hidden=0 AND games>0 AND src='tg'").first();
+        const r = await env.DB.prepare("SELECT max(best) m FROM players WHERE hidden=0 AND games>0").first();
         return (r && r.m) || 0;
       }).catch(() => 0);
       if (score > memTop) {
         const r = await env.DB.prepare(
-          "SELECT (SELECT max(best) FROM players WHERE hidden=0 AND games>0 AND src='tg' AND uid<>?) top, (SELECT best FROM players WHERE uid=?) mine, (SELECT hidden FROM players WHERE uid=?) h"
+          "SELECT (SELECT max(best) FROM players WHERE hidden=0 AND games>0 AND uid<>?) top, (SELECT best FROM players WHERE uid=?) mine, (SELECT hidden FROM players WHERE uid=?) h"
         ).bind(user.uid, user.uid, user.uid).first().catch(() => null);
         // был не первым (его прежний рекорд не выше остальных), стал первым, не скрыт; рейтинг не пустой
         newTop = !!r && r.top > 0 && score > r.top && (r.mine || 0) <= r.top && !r.h;
@@ -181,10 +181,10 @@ async function getStats(req, env) {
   try {
     const d = await readBody(req);
     // Таблица мест собирается раз в минуту и раздаётся из памяти: открытие рейтинга почти не тратит лимит базы.
-    // рейтинги Telegram и приложения раздельные (решение владельца 11.12.2026)
+    // рейтинг ОДИН на всех: игроки Telegram и приложения вместе (решение владельца 11.12.2026);
+    // раздельные только аккаунты (имя из Telegram / ник приложения)
     const user = await authUser(env, d);
-    const src = user ? user.src : d.src === "app" ? "app" : "tg";
-    const all = await cachedBoard(env, "all", src);
+    const all = await cachedBoard(env, "all");
     const total = all.players;
     const from = parseInt(env.RATING_DAILY_FROM || "300", 10);
     const mode = total >= from ? "periods" : "all";
@@ -192,7 +192,7 @@ async function getStats(req, env) {
 
     const myUid = user && user.uid;
     const [board, p] = await Promise.all([
-      period === "all" ? all : cachedBoard(env, period, src),
+      period === "all" ? all : cachedBoard(env, period),
       // при перегрузке базы личные данные пропускаем, но рейтинг всё равно отдаём
       user ? env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(user.uid).first().catch(() => null) : null,
     ]);
@@ -270,16 +270,16 @@ async function cached(env, k, ttl, fn) {
 }
 // Полная таблица мест (по убыванию счёта). Для «за всё время» — из players (там же число игроков),
 // для дня/недели — лучшие партии периода. Обновляется не чаще раза в минуту на копию воркера.
-const cachedBoard = (env, period, src = "tg") => cached(env, "board-" + src + "-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
+const cachedBoard = (env, period) => cached(env, "board-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
   if (period === "all") {
-    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden FROM players WHERE games>0 AND src=? ORDER BY best DESC").bind(src).all();
+    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden FROM players WHERE games>0 ORDER BY best DESC").all();
     const res = r.results || [];
     return { players: res.length, rows: res.filter((x) => !x.hidden).map(({ uid, name, score }) => ({ uid, name, score })) };
   }
   const r = await env.DB.prepare(
     `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
-       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 AND p.src=? GROUP BY g.uid ORDER BY score DESC`
-  ).bind(periodStart(period), src).all();
+       WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC`
+  ).bind(periodStart(period)).all();
   return { players: 0, rows: r.results || [] };
 });
 
@@ -354,7 +354,7 @@ async function welcomePm(req, env) {
 
 /* ---------- Аккаунты Android-приложения (11.12.2026) ----------
    Без регистрации: при первом запуске приложение получает ник userN и секретный ключ (хранится только в телефоне,
-   на сервере — его хэш). Ключ — вместо подписи Telegram. Рейтинг приложения отдельный (players.src='app'). */
+   на сервере — его хэш). Ключ — вместо подписи Telegram. Рейтинг общий с Telegram; players.src='app' — только пометка. */
 async function sha256hex(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
