@@ -676,6 +676,10 @@ const API='https://blockminer-bot.borzzz7007.workers.dev';
 const tgInit=()=>{try{return(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){return''}};
 /* Android-приложение (Capacitor): вместо подписи Telegram — свой аккаунт (ник userN + секретный ключ, хранится только тут) */
 const IS_APP=(()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+/* В приложении поле стоит на той же высоте, что и в Telegram: там сверху полоса Telegram с кнопкой «Закрыть» (~52px),
+   в приложении её нет — оставляем такой же отступ (просьба владельца 11.12: «сделать идентичнее») */
+const APP_TOP_GAP=52;
+if(IS_APP)try{document.documentElement.style.setProperty('--tg-content-safe-area-inset-top',APP_TOP_GAP+'px')}catch(e){}
 let appAcc=null;try{appAcc=JSON.parse(localStorage.getItem('bm_app')||'null')}catch(e){}
 if(!appAcc||typeof appAcc.token!=='string')appAcc=null;
 const saveAcc=()=>{try{localStorage.setItem('bm_app',JSON.stringify(appAcc))}catch(e){}};
