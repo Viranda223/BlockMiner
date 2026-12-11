@@ -1,5 +1,5 @@
 # Сборка Android-версии Block Miner для Google Play (.aab) и для проверки на телефоне (.apk).
-# Запуск: вручную (кнопка Run workflow / gh api .../android-build.yml/dispatches) или при изменении android-app/**.
+# Запуск: ТОЛЬКО вручную (gh api .../android-build.yml/dispatches) — владелец просил новый APK не чаще раза в день, а не после каждой правки.
 # Результат — GitHub Release с тегом android-vN (N = номер версии для Google Play, растёт с каждой сборкой).
 # Ключ загрузки создаётся при первой сборке и хранится ЗАШИФРОВАННЫМ в .github/android/upload.jks.enc;
 # пароль выводится из секрета BOT_TOKEN (ни в логах, ни в репозитории его нет).
@@ -12,11 +12,6 @@ on:
         description: "Версия для людей (например 1.0.1). Пусто — 1.0.<номер сборки>"
         required: false
         default: ""
-  push:
-    branches: [main]
-    paths:
-      - "android-app/**"
-      - ".github/workflows/android-build.yml"
 
 permissions:
   contents: write
@@ -55,6 +50,9 @@ jobs:
         working-directory: android-app
         run: |
           ./prepare-www.sh
+          # версия приложения на экране «Настройки»
+          sed -i "s/const APP_VER='';/const APP_VER='${{ steps.ver.outputs.name }}';/" www/index.html
+          grep -q "const APP_VER='${{ steps.ver.outputs.name }}'" www/index.html
           npm install --no-audit --no-fund
           npx cap add android
           # значки и заставка

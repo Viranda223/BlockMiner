@@ -226,7 +226,7 @@
   приглашения, рассылки. Рейтинг — общий. Кардинальных различий не делать.
 - Android-версия: папка `android-app/` (Capacitor 9.2, Node 24, Java 21, compile/targetSdk 37) — обёртка вокруг того же `index.html`
   (скрипт Telegram вырезается `prepare-www.sh`, игра работает в «браузерном» режиме: без рейтинга/статистики сервера).
-  Сборка — `.github/workflows/android-build.yml` (вручную или при push в android-app/**): .aab + .apk в GitHub Releases (тег android-vN,
+  Сборка — `.github/workflows/android-build.yml` (ТОЛЬКО вручную; владелец 11.12: новый APK не после каждой правки, а раз в день/по готовности; версия 1.0.N видна в Настройках приложения через APP_VER): .aab + .apk в GitHub Releases (тег android-vN,
   N = versionCode = номер запуска). Значки — из `bot/avatar.png` (`android-app/res`), значок магазина 512 — `android-app/store/icon-512.png`.
 - Ключ загрузки создаётся первой сборкой, хранится зашифрованным `.github/android/upload.jks.enc`, пароль = sha256('bm-android-upload:'+BOT_TOKEN).
   Секреты GitHub из этого окружения ставить нельзя (прокси запрещает), поэтому так. При смене BOT_TOKEN — сброс ключа загрузки в Play Console.

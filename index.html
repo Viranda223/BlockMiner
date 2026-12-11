@@ -609,6 +609,7 @@ function secondChance(){revived=true;st.over=false;st.quit=false;$('over').class
  setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();tray=fittingPieces();drawTray()},340)}
 /* ---------- статистика партий (уходит на наш сервер, без имён) ---------- */
 const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-06-help';
+const APP_VER=''; // версия Android-приложения (1.0.N) — подставляет сборка android-build.yml
 let st={};
 function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false}}
 function report(reason){
@@ -746,7 +747,7 @@ $('mNew').onclick=()=>newGameFlow($('mNew'),$('mNewHint'),()=>hide('sheet'));
 $('mRate').onclick=()=>{hide('sheet');openStats()};
 $('mInvite').onclick=()=>{hide('sheet');invite(flash)};
 $('mSet').onclick=()=>{hide('sheet');openSettings()};
-async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textContent='Версия '+GAME_VER;
+async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textContent='Версия '+(IS_APP&&APP_VER?APP_VER:GAME_VER);
  const init=canAuth();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
  if(IS_APP)$('noRate').textContent='Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.';
  $('nickRow').hidden=$('nickHint').hidden=!IS_APP||!appAcc;$('nickForm').hidden=true;$('nickName').textContent=appAcc?appAcc.name:'—';
