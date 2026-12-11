@@ -31,13 +31,16 @@ a.btn{display:block;width:100%;max-width:340px;box-sizing:border-box;padding:15p
 <script>
 /* «Умная» ссылка-приглашение из Android-приложения.
    PLAY_LIVE=false — пока игры нет в Google Play, все идут в Telegram-бота.
-   После публикации поставить true: Android-телефоны сразу уходят в Play Market, остальные — в Telegram. */
+   После публикации поставить true: Android-телефоны уходят в Play Market, остальные — в Telegram.
+   Если ссылку открыли внутри Telegram — всегда бот. */
 var PLAY_LIVE=false;
 var PLAY='https://play.google.com/store/apps/details?id=com.blockminer.puzzle&referrer=utm_source%3Dinvite';
 var TG='https://t.me/MineTheBlock_bot?startapp=invite';
 var android=/Android/i.test(navigator.userAgent);
-if(PLAY_LIVE){var gp=document.getElementById('gp');gp.href=PLAY;gp.hidden=false;
-  if(android){gp.className='btn main';document.getElementById('go').className='btn alt';location.replace(PLAY)}}
+/* ссылку открыли внутри Telegram (друг получил её в Telegram-чате) — всегда в бота, даже на Android (решение владельца 11.12) */
+var inTelegram=!!(window.TelegramWebviewProxy||window.TelegramWebview||window.Telegram&&window.Telegram.WebView)||/Telegram/i.test(navigator.userAgent);
+if(PLAY_LIVE&&android&&!inTelegram){var gp=document.getElementById('gp');gp.href=PLAY;gp.hidden=false;
+  gp.className='btn main';document.getElementById('go').className='btn alt';location.replace(PLAY)}
 else{location.replace(TG)}
 </script>
 </body>
