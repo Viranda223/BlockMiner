@@ -248,7 +248,8 @@
   Тест: `NODE_PATH=<playwright> node tests/browser_app.js` (17 проверок). Сборку приложения после изменений игры запускать вручную:
   `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/android-build.yml/dispatches -f ref=main`.
 - ПРИГЛАШЕНИЕ В ПРИЛОЖЕНИИ (11.12, выбор владельца): системное окно Android «Поделиться» (плагин @capacitor/share, `appInvite()`),
-  текст без «играется в Telegram» + «умная» ссылка `https://viranda223.github.io/BlockMiner/play/` (страница `play/index.html`):
+  ссылка ПОКА `https://t.me/MineTheBlock_bot?startapp=invite` — сразу в игру (владелец 11.12: до Play Market без github-ссылки).
+  ПОСЛЕ ПУБЛИКАЦИИ: `APP_INVITE` → «умная» ссылка `https://viranda223.github.io/BlockMiner/play/` (страница `play/index.html`):
   пока `PLAY_LIVE=false` — все уходят в бота (`?startapp=invite`); ПОСЛЕ ПУБЛИКАЦИИ поставить `PLAY_LIVE=true` — Android → Play Market,
   остальные (iPhone, ПК) → Telegram. Ссылку открыли ВНУТРИ Telegram (TelegramWebviewProxy / «Telegram» в UA) → всегда бот,
   даже на Android (владелец 11.12: «поделился в Telegram — веди в бота»). В Telegram-версии приглашение не менялось.

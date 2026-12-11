@@ -586,9 +586,10 @@ const BOT_LINK='https://t.me/MineTheBlock_bot?startapp=share';
 async function shareCard(){const W=window.Telegram&&Telegram.WebApp;
  if(!W||!W.initData||!W.shareMessage||!(W.isVersionAtLeast&&W.isVersionAtLeast('8.0')))return false;
  try{const d=await post('/api/share',{initData:W.initData});if(!d||!d.id)return false;W.shareMessage(d.id);return true}catch(e){return false}}
-/* В приложении Android — системное окно «Поделиться» (Telegram, WhatsApp, ВК…) и «умная» ссылка play/:
-   она сама ведёт Android-друзей в Play Market (после публикации), а iPhone и всех остальных — в Telegram-бота */
-const APP_INVITE='https://viranda223.github.io/BlockMiner/play/';
+/* В приложении Android — системное окно «Поделиться» (Telegram, WhatsApp, ВК…).
+   Пока игры нет в Play Market — ссылка сразу в игру в Telegram (решение владельца 11.12).
+   ПОСЛЕ ПУБЛИКАЦИИ: заменить на 'https://viranda223.github.io/BlockMiner/play/' (умная ссылка: Android → Play Market, остальные → Telegram) */
+const APP_INVITE='https://t.me/MineTheBlock_bot?startapp=invite';
 async function appInvite(hint){
  const text=`🎮 Нашёл залипательную головоломку — Block Miner ⛏\n\nСтавишь блоки на поле, собираешь целые линии — они сгорают и приносят очки.\n\nПопробуй — затягивает с первой партии! 👇\n`+APP_INVITE;
  const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
