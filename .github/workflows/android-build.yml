@@ -69,6 +69,22 @@ jobs:
           sed -i 's#<item name="android:background">@drawable/splash</item>#<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">\#0B0D14</item>#' android/app/src/main/res/values/styles.xml
           grep -q screenOrientation android/app/src/main/AndroidManifest.xml
           grep -q windowSplashScreenBackground android/app/src/main/res/values/styles.xml
+          # зона выреза камеры — тоже наша (тема для Android 9+), фон окна — цвет игры
+          mkdir -p android/app/src/main/res/values-v28
+          cat > android/app/src/main/res/values-v28/cutout.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">@null</item>
+                  <item name="android:windowBackground">@color/bm_bg</item>
+                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+              </style>
+              <color name="bm_bg">#0B0D14</color>
+          </resources>
+          XML
+          sed -i 's/^          //' android/app/src/main/res/values-v28/cutout.xml
 
       - name: Ключ загрузки (создать при первой сборке или расшифровать)
         env:

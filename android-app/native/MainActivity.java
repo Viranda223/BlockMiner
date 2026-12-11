@@ -25,8 +25,14 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this);
         getWindow().getDecorView().setBackgroundColor(BG);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
+        // Рисуем и в зоне выреза камеры (иначе телефон закрашивает её своей серой полосой).
+        // Важно применить через setAttributes — простое изменение полей не всегда срабатывает.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
         }
         hideBars();
     }
