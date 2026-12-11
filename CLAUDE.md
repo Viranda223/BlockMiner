@@ -242,6 +242,10 @@
   и серверный повтор партии. Удалил приложение — ник/рекорд потеряны (вход Google/Telegram — возможное развитие).
   Тест: `NODE_PATH=<playwright> node tests/browser_app.js` (17 проверок). Сборку приложения после изменений игры запускать вручную:
   `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/android-build.yml/dispatches -f ref=main`.
+- ПРИГЛАШЕНИЕ В ПРИЛОЖЕНИИ (11.12, выбор владельца): системное окно Android «Поделиться» (плагин @capacitor/share, `appInvite()`),
+  текст без «играется в Telegram» + «умная» ссылка `https://viranda223.github.io/BlockMiner/play/` (страница `play/index.html`):
+  пока `PLAY_LIVE=false` — все уходят в бота (`?startapp=invite`); ПОСЛЕ ПУБЛИКАЦИИ поставить `PLAY_LIVE=true` — Android → Play Market,
+  остальные (iPhone, ПК) → Telegram. В Telegram-версии приглашение не менялось.
 - Нужно до публикации: политика конфиденциальности (страница на Pages), анкеты (возраст, безопасность данных, реклама — нет), описание и
   скриншоты, закрытое тестирование 12 тестировщиков × 14 дней (новые личные аккаунты). Решение владельца: рейтинг в Android (вход без Telegram) —
   сразу или позже (спрошено 11.12).

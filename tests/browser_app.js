@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), os = require("os");
 const ROOT = path.join(__dirname, "..");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "bm-app-"));
 let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
-  .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '<script>window.Capacitor={isNativePlatform:()=>true}</script>')
+  .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '<script>window.__shared=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{Share:{share:async(o)=>{window.__shared.push(o);return{}}}}}</script>')
   .replace("\n/* при открытии — продолжаем", "\nwindow.__T={endGame:()=>{st.moves=12;score=345;gameOver()}};\n/* при открытии — продолжаем");
 fs.writeFileSync(path.join(TMP, "app.html"), html);
 
@@ -75,6 +75,12 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("ник: новый ник сохранён и показан", (await p.textContent("#nickName")) === "Шахтёр" && !(await p.isVisible("#nickForm")) && names.at(-1).app === srv.token);
   ok("ник: запомнился в телефоне", (await p.evaluate(() => JSON.parse(localStorage.getItem("bm_app")).name)) === "Шахтёр");
   await p.screenshot({ path: path.join(TMP, "settings.png") });
+  // 6) «Пригласить друга»: системное окно «Поделиться» с умной ссылкой play/, без ссылки на Telegram-бота
+  await p.click("#setClose").catch(() => {}); await p.waitForTimeout(200);
+  await p.click("#menuBtn"); await p.click("#mInvite"); await p.waitForTimeout(300);
+  const sh = await p.evaluate(() => window.__shared);
+  ok("пригласить: открыто окно «Поделиться» Android", sh.length === 1 && sh[0].dialogTitle === "Пригласить друга", sh);
+  ok("пригласить: ссылка play/, не на бота", sh[0] && sh[0].text.includes("viranda223.github.io/BlockMiner/play/") && !sh[0].text.includes("t.me/"), sh);
   ok("ошибок JS нет", errs.length === 0, errs);
   console.log(out.join("\n"));
   console.log("скриншот настроек:", path.join(TMP, "settings.png"));

@@ -586,7 +586,17 @@ const BOT_LINK='https://t.me/MineTheBlock_bot?startapp=share';
 async function shareCard(){const W=window.Telegram&&Telegram.WebApp;
  if(!W||!W.initData||!W.shareMessage||!(W.isVersionAtLeast&&W.isVersionAtLeast('8.0')))return false;
  try{const d=await post('/api/share',{initData:W.initData});if(!d||!d.id)return false;W.shareMessage(d.id);return true}catch(e){return false}}
+/* В приложении Android — системное окно «Поделиться» (Telegram, WhatsApp, ВК…) и «умная» ссылка play/:
+   она сама ведёт Android-друзей в Play Market (после публикации), а iPhone и всех остальных — в Telegram-бота */
+const APP_INVITE='https://viranda223.github.io/BlockMiner/play/';
+async function appInvite(hint){
+ const text=`🎮 Нашёл залипательную головоломку — Block Miner ⛏\n\nСтавишь блоки на поле, собираешь целые линии — они сгорают и приносят очки.\n\nПопробуй — затягивает с первой партии! 👇\n`+APP_INVITE;
+ const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
+ try{if(S){await S.share({title:'Block Miner',text,dialogTitle:'Пригласить друга'});return}}catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return}
+ try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);hint('Текст скопирован — вставьте его в чат')}catch(e){hint(APP_INVITE)}}
 async function invite(hint){
+ if(IS_APP)return appInvite(hint);
  if(await shareCard())return;
  /* текст объясняет новичку, что это за игра и что делать (идея владельца) */
  const text=`🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\nСтавишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. Играется прямо в Telegram, ничего скачивать не надо.\n\nПопробуй — затягивает с первой партии! 👇`;
