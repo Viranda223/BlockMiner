@@ -376,6 +376,29 @@ async function appUser(env, token) {
   if (appUsers.size > 20000) appUsers.clear();
   return user;
 }
+// Автоматический ник «прозвище в стиле шахты» (вариант B владельца, 11.12.2026): ХитрыйКрот, ЗолотойГном…
+// Если занято — добавляем число: ХитрыйКрот7. Все сочетания ≤ 12 букв (+ до 3 цифр ≤ 16) и проходят checkNick (проверено тестом).
+const NICK_ADJ = ["Хитрый", "Быстрый", "Золотой", "Ловкий", "Смелый", "Весёлый", "Тихий", "Алмазный", "Огненный", "Звёздный", "Стальной", "Ночной", "Шустрый", "Мудрый", "Удалой", "Бравый", "Лихой", "Рыжий"];
+const NICK_NOUN = ["Крот", "Гном", "Бур", "Шахтёр", "Алмаз", "Енот", "Барсук", "Лис", "Ёж", "Рубин", "Изумруд", "Молот", "Медведь", "Волк", "Филин", "Кот"];
+function funNick(withNum) {
+  let n;
+  do { n = NICK_ADJ[rnd(NICK_ADJ.length)] + NICK_NOUN[rnd(NICK_NOUN.length)]; } while (n.length > 12);
+  return withNum ? n + (2 + rnd(withNum)) : n;
+}
+function rnd(k) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; }
+// Занимает свободный ник за аккаунтом (уникальность — по name_key в app_accounts). where: "id" | "uid".
+async function claimFunNick(env, where, val) {
+  for (let i = 0; i < 8; i++) {
+    const name = funNick(i === 0 ? 0 : i < 4 ? 98 : 998);
+    try {
+      await env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE " + (where === "id" ? "id" : "uid") + "=?").bind(nickKey(name), val).run();
+      return name;
+    } catch (e) { if (!/UNIQUE/i.test(String(e && e.message))) throw e; }
+  }
+  const name = "Майнер" + (where === "id" ? val : randHex(3));
+  await env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE " + (where === "id" ? "id" : "uid") + "=?").bind(nickKey(name), val).run();
+  return name;
+}
 const recentReg = new Map(); // IP → [число регистраций, начало часа] (в памяти, IP нигде не сохраняется)
 async function appRegister(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
@@ -392,9 +415,8 @@ async function appRegister(req, env) {
     if (c && c.n >= parseInt(env.APP_REG_DAILY_CAP || "20000", 10)) return json(env, { error: "busy" }, 503);
     const token = "a1." + randHex(32), uid = "ap" + randHex(7);
     const a = await env.DB.prepare("INSERT INTO app_accounts(uid,token_hash,created) VALUES(?,?,?) RETURNING id").bind(uid, await sha256hex(token), t).first();
-    const name = "user" + a.id;
+    const name = await claimFunNick(env, "id", a.id);
     await env.DB.batch([
-      env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE id=?").bind(name, a.id),
       env.DB.prepare("INSERT INTO players(uid,name,src,pm,first_ts,last_ts) VALUES(?,?,'app',0,?,?)").bind(uid, name, t, t),
       env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
     ]);
@@ -430,6 +452,14 @@ async function appRename(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     const t = now(), last = recentRename.get(user.uid);
     if (last && t - last < 20) return json(env, { error: "too often", msg: "Подождите немного и попробуйте снова" }, 429);
+    // старый ник userN → забавное прозвище (один раз, игра просит сама)
+    if (d.auto === true) {
+      if (!/^user\d+$/i.test(user.name || "")) return json(env, { ok: true, name: user.name });
+      const name = await claimFunNick(env, "uid", user.uid);
+      await env.DB.prepare("UPDATE players SET name=? WHERE uid=?").bind(name, user.uid).run();
+      appUsers.clear(); memCache.clear();
+      return json(env, { ok: true, name });
+    }
     const c = checkNick(d.name);
     if (c.error) return json(env, { error: "nick", msg: c.error }, 400);
     recentRename.set(user.uid, t); if (recentRename.size > 20000) recentRename.clear();

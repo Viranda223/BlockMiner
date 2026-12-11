@@ -692,8 +692,8 @@ function appRegister(){if(!IS_APP||appAcc)return Promise.resolve(appAcc);if(appR
 const post=(path,data)=>fetch(API+path,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'text/plain'}}).then(r=>r.json());
 let ratingPeriod='day',statsReq=0;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-/* имя в рейтинге: только первое слово, не длиннее 12 символов */
-function shortName(n){const w=String(n||'Игрок').trim().split(/\s+/)[0]||'Игрок';return w.length>12?w.slice(0,11)+'…':w}
+/* имя в рейтинге: только первое слово, не длиннее 16 символов (ник приложения — до 16) */
+function shortName(n){const w=String(n||'Игрок').trim().split(/\s+/)[0]||'Игрок';return w.length>16?w.slice(0,15)+'…':w}
 function rrow(n,name,sc,extra,you){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n),el('span','nm',name));
  if(you)r.append(el('span','you','вы'));r.append(el('span','sc',Number(sc).toLocaleString('ru-RU')));return r}
 function fillPersonal(p){$('p-best').textContent=Number(p.best||0).toLocaleString('ru-RU');$('p-games').textContent=p.games||0;
@@ -822,7 +822,10 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
    else $('pmHint').textContent='Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.'})}catch(e){mark('skip');close()}}})();
 /* рекорд в шапке — с сервера (как в статистике); заодно заранее загружаем рейтинг.
    В приложении при первом запуске тихо получаем ник userN (без экранов регистрации) */
-if(IS_APP)appRegister().then(()=>{flushPending();prefetchStats()});else prefetchStats();
+/* старый автоматический ник userN → забавное прозвище (один раз) */
+function appFunNick(){if(!appAcc||!/^user\d+$/i.test(appAcc.name))return Promise.resolve();
+ return post('/api/app/name',{app:appAcc.token,auto:true}).then(d=>{if(d&&d.ok&&d.name){appAcc.name=String(d.name);saveAcc()}}).catch(()=>{})}
+if(IS_APP)appRegister().then(appFunNick).then(()=>{flushPending();prefetchStats()});else prefetchStats();
 setTimeout(flushPending,3000);
 }
 </script>

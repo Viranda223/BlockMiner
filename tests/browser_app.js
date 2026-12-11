@@ -19,7 +19,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
   await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
   // заглушка сервера
-  let online = false, regs = 0, games = [], names = [];
+  let online = false, regs = 0, autos = 0, games = [], names = [];
   const srv = { token: "a1." + "ab".repeat(32), name: "user42" };
   await p.route("**/api/**", async (r) => {
     if (!online) return r.abort();
@@ -27,6 +27,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
     if (u.endsWith("/api/app/register")) { regs++; return j({ token: srv.token, name: srv.name }); }
     if (u.endsWith("/api/game")) { games.push(body); return j({ ok: true }); }
+    if (u.endsWith("/api/app/name") && body.auto) { autos++; srv.name = "ХитрыйКрот"; return j({ ok: true, name: srv.name }); }
     if (u.endsWith("/api/app/name")) { names.push(body); return body.name === "занятый" ? j({ error: "taken", msg: "Этот ник уже занят" }, 409) : j({ ok: true, name: body.name }); }
     if (u.endsWith("/api/stats")) return j({ mode: "all", period: "all", players: 1, threshold: 300, top: body.app ? [{ name: srv.name, score: 345, me: true }] : [], me: body.app ? { score: 345, place: 1 } : null, personal: body.app ? { best: 345, games: 1, avg: 345, bestCombo: 2, hidden: false } : null });
     return j({ ok: true });
@@ -46,7 +47,8 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   online = true;
   await p.reload(); await p.waitForTimeout(1500);
   const acc = await p.evaluate(() => JSON.parse(localStorage.getItem("bm_app") || "null"));
-  ok("с сетью: ник выдан без экранов регистрации", acc && acc.name === "user42" && acc.token === srv.token && regs === 1, { acc, regs });
+  ok("с сетью: ник выдан без экранов регистрации", acc && acc.token === srv.token && regs === 1, { acc, regs });
+  ok("старый ник user42 сам заменён прозвищем", acc && acc.name === "ХитрыйКрот" && autos === 1, { acc, autos });
   ok("с сетью: партия из очереди дослана с ключом приложения", games.length === 1 && games[0].app === srv.token && games[0].score === 345 && !games[0].initData, games);
   ok("с сетью: очередь пуста", (await p.evaluate(() => JSON.parse(localStorage.getItem("bm_pending") || "[]").length)) === 0);
   await p.reload(); await p.waitForTimeout(800);
@@ -59,13 +61,13 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
 
   // 4) рейтинг: виден ник и место
   await p.click("#menuBtn"); await p.click("#mRate"); await p.waitForTimeout(600);
-  ok("рейтинг: строка с ником и меткой «вы»", (await p.textContent("#rlist")).includes("user42") && (await p.textContent("#rlist")).includes("вы"));
+  ok("рейтинг: строка с ником и меткой «вы»", (await p.textContent("#rlist")).includes("ХитрыйКрот") && (await p.textContent("#rlist")).includes("вы"));
   await p.click("#statsClose"); await p.waitForTimeout(200);
   if (await p.isVisible("#over")) await p.click("#restart");
 
   // 5) смена ника в настройках
   await p.click("#menuBtn"); await p.click("#mSet"); await p.waitForTimeout(400);
-  ok("настройки: показан ник", (await p.isVisible("#nickRow")) && (await p.textContent("#nickName")) === "user42");
+  ok("настройки: показан ник", (await p.isVisible("#nickRow")) && (await p.textContent("#nickName")) === "ХитрыйКрот");
   ok("настройки: переключатель «показывать меня» есть", await p.isVisible("#hideRow"));
   ok("настройки: надпись «доступен через Telegram» скрыта", !(await p.isVisible("#noRate")));
   await p.click("#nickEdit");

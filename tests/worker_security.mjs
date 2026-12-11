@@ -310,12 +310,14 @@ check("частые нажатия «Поделиться» ограничены
   check("приложение: записать партию без подписи Telegram нельзя", rg.status === 401);
 }
 
-// ---------- аккаунты Android-приложения: ник userN, свой рейтинг ----------
+// ---------- аккаунты Android-приложения: забавный ник, общий рейтинг ----------
 {
   fresh();
   const reg = (ip = "1.1.1.1") => worker.fetch(new Request("https://w.example/api/app/register", { method: "POST", body: "{}", headers: { "Content-Type": "text/plain", "CF-Connecting-IP": ip } }), env).then(async (r) => ({ status: r.status, j: await r.json().catch(() => null) }));
   const A = await reg(), B = await reg();
-  check("приложение: регистрация выдаёт ник user1, user2 и ключ", A.status === 200 && A.j.name === "user1" && B.j.name === "user2" && /^a1\.[0-9a-f]{64}$/.test(A.j.token), [A, B]);
+  const FUN = /^[А-ЯЁ][а-яё]+[А-ЯЁ][а-яё]*\d{0,3}$/;
+  check("приложение: регистрация выдаёт забавный ник (ХитрыйКрот…) и ключ", A.status === 200 && FUN.test(A.j.name) && FUN.test(B.j.name) && A.j.name !== B.j.name && A.j.name.length <= 15 && /^a1\.[0-9a-f]{64}$/.test(A.j.token), [A, B]);
+  const N1 = A.j.name;
   check("приложение: в базе хранится только хэш ключа", q("SELECT count(*) c FROM app_accounts WHERE token_hash=?", A.j.token)[0].c === 0 && q("SELECT count(*) c FROM app_accounts")[0].c === 2);
   for (let i = 0; i < 5; i++) await reg("2.2.2.2");
   const R6 = await reg("2.2.2.2");
@@ -324,17 +326,17 @@ check("частые нажатия «Поделиться» ограничены
   const tgU = { id: 3001, first_name: "Телега", allows_write_to_pm: true };
   await call("/api/game", game({ initData: initData(tgU), score: 700 }));
   r = await call("/api/game", game({ app: A.j.token, score: 900 }));
-  check("приложение: партия с ключом принята", r.status === 200 && q("SELECT best, src FROM players WHERE name='user1'")[0]?.best === 900 && q("SELECT src FROM players WHERE name='user1'")[0].src === "app", r);
+  check("приложение: партия с ключом принята", r.status === 200 && q("SELECT best, src FROM players WHERE name='"+N1+"'")[0]?.best === 900 && q("SELECT src FROM players WHERE name='"+N1+"'")[0].src === "app", r);
   r = await call("/api/game", game({ app: "a1." + "0".repeat(64), score: 999 }));
   check("приложение: поддельный ключ — отказ", r.status === 401, r);
   r = await call("/api/game", game({ app: "мусор", score: 999 }));
   check("приложение: ключ не того формата — отказ", r.status === 401, r);
   clock += 61000;
   r = await call("/api/stats", { app: A.j.token });
-  check("рейтинг общий: в приложении видны и игроки Telegram, своё место есть", r.j.top.length === 2 && r.j.top[0].name === "user1" && r.j.top[0].me && r.j.top[1].name === "Телега" && r.j.me?.place === 1, r.j);
+  check("рейтинг общий: в приложении видны и игроки Telegram, своё место есть", r.j.top.length === 2 && r.j.top[0].name === N1 && r.j.top[0].me && r.j.top[1].name === "Телега" && r.j.me?.place === 1, r.j);
   check("число игроков наружу не отдаётся", !("players" in r.j) && !("threshold" in r.j), r.j);
   r = await call("/api/stats", { initData: initData(tgU) });
-  check("рейтинг общий: в Telegram виден игрок приложения", r.j.top[0]?.name === "user1" && r.j.top[1]?.name === "Телега" && r.j.top[1].me && r.j.me?.place === 2, r.j.top);
+  check("рейтинг общий: в Telegram виден игрок приложения", r.j.top[0]?.name === N1 && r.j.top[1]?.name === "Телега" && r.j.top[1].me && r.j.me?.place === 2, r.j.top);
   r = await call("/api/stats", { src: "app" });
   check("приложение без ключа: показывается общий топ", r.j.top.length === 2 && r.j.me === null, r.j);
   check("игрок приложения обогнал лидера — рассылка Telegram-игрокам запущена", q("SELECT v FROM meta WHERE k='bc_score'")[0]?.v === "900");
@@ -352,6 +354,32 @@ check("частые нажатия «Поделиться» ограничены
     clock += 21000;
     r = await ren(B.j.token, bad);
     check("ник: «" + bad + "» (" + why + ") — отказ", r.status === 400 && typeof r.j.msg === "string", r);
+  }
+  // много регистраций: все ники разные, подходят под правила ника, при совпадении добавляется число
+  {
+    const names = [];
+    for (let i = 0; i < 400; i++) { const x = await reg("9.9." + (i >> 4) + "." + (i & 15)); if (x.j && x.j.name) names.push(x.j.name); }
+    const keys = q("SELECT name_key k FROM app_accounts").map((r) => r.k);
+    check("ники: 400 регистраций — все выданы и все разные", names.length === 400 && new Set(keys).size === keys.length && keys.every(Boolean), names.length);
+    check("ники: все подходят под правила (3–16, без мата, буквы/цифры)", names.every((n) => n.length >= 3 && n.length <= 16 && /^[А-Яа-яЁё0-9]+$/.test(n) && !/^user/i.test(n)), names.filter((n) => n.length > 16));
+    check("ники: при совпадении добавляется число", names.some((n) => /\d$/.test(n)), names.slice(-5));
+    // проверяем, что любой автоматический ник прошёл бы и ручную проверку: переименование «в себя же» другим аккаунтом даёт «занято», а не «нельзя»
+    clock += 21000;
+    r = await ren(B.j.token, names[0]);
+    check("ники: автоматический ник проходит фильтр (занят, но не запрещён)", r.status === 409, r);
+  }
+  // старый ник userN сам меняется на прозвище
+  {
+    const C = await reg("7.7.7.7");
+    const cu = q("SELECT uid FROM app_accounts ORDER BY id DESC LIMIT 1")[0].uid;
+    env.DB.db.prepare("UPDATE players SET name='user3' WHERE uid=?").run(cu); env.DB.db.prepare("UPDATE app_accounts SET name_key='user3' WHERE uid=?").run(cu);
+    clock += 400000; // кэш аккаунтов (5 мин)
+    r = await call("/api/app/name", { app: C.j.token, auto: true });
+    const nn = q("SELECT name FROM players WHERE uid=?", cu)[0].name;
+    check("ник: старый user3 заменён прозвищем", r.status === 200 && FUN.test(r.j.name) && nn === r.j.name, [r, nn]);
+    clock += 21000;
+    r = await call("/api/app/name", { app: C.j.token, auto: true });
+    check("ник: повторная авто-замена не меняет уже прозвище", r.status === 200 && r.j.name === nn, r);
   }
   clock += 21000;
   r = await ren(B.j.token, "Себастьян");
