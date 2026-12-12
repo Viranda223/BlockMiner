@@ -289,6 +289,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <div class="nickrow" id="nickRow" hidden><span>👤 Ник: <b id="nickName">—</b></span><button class="nickbtn" id="nickEdit">Изменить</button></div>
     <div class="nickedit" id="nickForm" hidden><input id="nickIn" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый ник"><button class="nickbtn" id="nickSave">Сохранить</button></div>
     <div class="hint" id="nickHint" hidden>3–16 символов: буквы, цифры, _ . -</div>
+    <button class="mrow" id="delAcc" hidden><span>🗑 Удалить аккаунт и данные</span><span>›</span></button>
+    <div class="hint" id="delHint" hidden></div>
     <div class="ssec">Об игре</div>
     <button class="mrow" id="setHome" hidden><span>📲 Добавить на экран телефона</span><span>›</span></button>
     <div class="hint" id="homeNote" hidden>Игра уже на экране вашего телефона ✓</div>
@@ -765,12 +767,19 @@ $('mSet').onclick=()=>{hide('sheet');openSettings()};
 async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textContent='Версия '+(IS_APP&&APP_VER?APP_VER:GAME_VER);
  const init=canAuth();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
  if(IS_APP)$('noRate').textContent='Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.';
- $('nickRow').hidden=$('nickHint').hidden=!IS_APP||!appAcc;$('nickForm').hidden=true;$('nickName').textContent=appAcc?appAcc.name:'—';
+ $('nickRow').hidden=$('nickHint').hidden=!IS_APP||!appAcc;$('delAcc').hidden=!IS_APP||!appAcc;if($('delAcc').hidden)$('delHint').hidden=true;$('delAcc').dataset.sure='';$('nickForm').hidden=true;$('nickName').textContent=appAcc?appAcc.name:'—';
  $('nickHint').textContent='3–16 символов: буквы, цифры, _ . -';
  if(IS_APP&&!appAcc)appRegister().then(a=>{if(a&&$('settings').classList.contains('show'))openSettings()});
  if(init){try{const d=await post('/api/stats',Object.assign({period:'all'},auth()));if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
 $('setClose').onclick=()=>hide('settings');
 /* смена ника (только в приложении) */
+/* удаление аккаунта приложения (требование Google Play): двойное нажатие, затем стираем данные на сервере и в телефоне */
+$('delAcc').onclick=async()=>{const b=$('delAcc'),h=$('delHint');
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';h.hidden=false;h.textContent='Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата';return}
+ b.dataset.sure='';let ok=false;try{const r=await post('/api/app/delete',{app:appAcc&&appAcc.token});ok=!!(r&&r.ok)}catch(e){}
+ if(!ok){h.hidden=false;h.textContent='Не удалось удалить. Проверьте интернет и попробуйте снова.';return}
+ try{Object.keys(localStorage).filter(k=>k.indexOf('bm_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ location.reload()};
 $('nickEdit').onclick=()=>{$('nickForm').hidden=false;$('nickIn').value=appAcc?appAcc.name:'';$('nickIn').focus()};
 $('nickIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickSave').click()});
 $('nickSave').onclick=async()=>{const v=$('nickIn').value.trim(),h=$('nickHint'),b=$('nickSave');if(b.disabled)return;

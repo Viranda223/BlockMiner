@@ -381,6 +381,18 @@ check("частые нажатия «Поделиться» ограничены
     r = await call("/api/app/name", { app: C.j.token, auto: true });
     check("ник: повторная авто-замена не меняет уже прозвище", r.status === 200 && r.j.name === nn, r);
   }
+  // удаление аккаунта (требование Google Play)
+  {
+    const D = await reg("6.6.6.6");
+    await call("/api/game", game({ app: D.j.token, score: 111 }));
+    const du = q("SELECT uid FROM app_accounts ORDER BY id DESC LIMIT 1")[0].uid;
+    r = await call("/api/app/delete", { app: "a1." + "0".repeat(64) });
+    check("удаление: чужой/поддельный ключ — отказ", r.status === 401, r);
+    r = await call("/api/app/delete", { app: D.j.token });
+    check("удаление: аккаунт, игрок и партии стёрты", r.status === 200 && q("SELECT count(*) c FROM app_accounts WHERE uid=?", du)[0].c === 0 && q("SELECT count(*) c FROM players WHERE uid=?", du)[0].c === 0 && q("SELECT count(*) c FROM games WHERE uid=?", du)[0].c === 0, r);
+    r = await call("/api/game", game({ app: D.j.token, score: 222 }));
+    check("удаление: старый ключ после удаления не работает", r.status === 401, r);
+  }
   clock += 21000;
   r = await ren(B.j.token, "Себастьян");
   check("ник: обычное имя проходит фильтр", r.status === 200, r);

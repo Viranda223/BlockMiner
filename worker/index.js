@@ -45,6 +45,7 @@ function api(path, req, env) {
   if (path === "/api/welcome") return welcomePm(req, env);
   if (path === "/api/app/register") return appRegister(req, env);
   if (path === "/api/app/name") return appRename(req, env);
+  if (path === "/api/app/delete") return appDelete(req, env);
   return new Response("not found", { status: 404 });
 }
 // Android-приложение (Capacitor) открывает игру с адреса https://localhost — ему тоже разрешаем читать ответы
@@ -423,6 +424,25 @@ async function appRegister(req, env) {
     return json(env, { token, name });
   } catch (e) {
     console.log("appRegister", e && e.message);
+    return json(env, { error: "bad" }, 400);
+  }
+}
+// Удаление аккаунта приложения и всех его данных (требование Google Play: удаление из приложения + страница в интернете)
+async function appDelete(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = typeof d.app === "string" ? await appUser(env, d.app) : null;
+    if (!user) return json(env, { error: "auth" }, 401);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM games WHERE uid=?").bind(user.uid),
+      env.DB.prepare("DELETE FROM players WHERE uid=?").bind(user.uid),
+      env.DB.prepare("DELETE FROM app_accounts WHERE uid=?").bind(user.uid),
+    ]);
+    appUsers.clear(); memCache.clear();
+    return json(env, { ok: true });
+  } catch (e) {
+    console.log("appDelete", e && e.message);
     return json(env, { error: "bad" }, 400);
   }
 }

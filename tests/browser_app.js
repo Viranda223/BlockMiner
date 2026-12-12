@@ -19,7 +19,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
   await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
   // заглушка сервера
-  let online = false, regs = 0, autos = 0, games = [], names = [];
+  let online = false, regs = 0, autos = 0, dels = 0, games = [], names = [];
   const srv = { token: "a1." + "ab".repeat(32), name: "user42" };
   await p.route("**/api/**", async (r) => {
     if (!online) return r.abort();
@@ -27,6 +27,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
     if (u.endsWith("/api/app/register")) { regs++; return j({ token: srv.token, name: srv.name }); }
     if (u.endsWith("/api/game")) { games.push(body); return j({ ok: true }); }
+    if (u.endsWith("/api/app/delete")) { dels++; return j({ ok: true }); }
     if (u.endsWith("/api/app/name") && body.auto) { autos++; srv.name = "ХитрыйКрот"; return j({ ok: true, name: srv.name }); }
     if (u.endsWith("/api/app/name")) { names.push(body); return body.name === "занятый" ? j({ error: "taken", msg: "Этот ник уже занят" }, 409) : j({ ok: true, name: body.name }); }
     if (u.endsWith("/api/stats")) return j({ mode: "all", period: "all", players: 1, threshold: 300, top: body.app ? [{ name: srv.name, score: 345, me: true }] : [], me: body.app ? { score: 345, place: 1 } : null, personal: body.app ? { best: 345, games: 1, avg: 345, bestCombo: 2, hidden: false } : null });
@@ -83,6 +84,13 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   const sh = await p.evaluate(() => window.__shared);
   ok("пригласить: открыто окно «Поделиться» Android", sh.length === 1 && sh[0].dialogTitle === "Пригласить друга", sh);
   ok("пригласить: ссылка сразу в игру в Telegram", sh[0] && sh[0].text.includes("▶ Играть: t.me/MineTheBlock_bot?startapp=invite") && !sh[0].text.includes("https://") && !sh[0].text.includes("github.io"), sh);
+  // 7) удаление аккаунта: двойное нажатие, данные стираются, игра заводит новый аккаунт
+  await p.click("#menuBtn"); await p.click("#mSet"); await p.waitForTimeout(300);
+  ok("настройки: кнопка удаления видна в приложении", await p.isVisible("#delAcc"));
+  await p.click("#delAcc");
+  ok("удаление: первое нажатие только просит подтвердить", dels === 0 && (await p.isVisible("#delHint")));
+  await p.click("#delAcc"); await p.waitForTimeout(1200);
+  ok("удаление: запрос отправлен, данные на телефоне стёрты, создан новый аккаунт", dels === 1 && regs >= 2, { dels, regs });
   ok("ошибок JS нет", errs.length === 0, errs);
   console.log(out.join("\n"));
   console.log("скриншот настроек:", path.join(TMP, "settings.png"));
