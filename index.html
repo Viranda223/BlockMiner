@@ -156,6 +156,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* ник игрока в Android-приложении */
 .nickrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px;border-top:1px solid #262b39;padding:0 4px;font-size:16px;color:#e6eaf5}
 .nickrow b{color:var(--btc)}
+.seg{display:flex;background:#262d42;border-radius:11px;padding:3px;gap:2px}
+.seg button{width:auto;margin:0;min-height:34px;padding:0 12px;border-radius:9px;background:none;color:#9aa1b5;font-size:14px;font-weight:600;box-shadow:none}
+.seg button.on{background:#f7931a;color:#1a1200}
 .nickbtn{width:auto;margin:0;min-height:38px;padding:0 14px;font-size:14px;border-radius:10px;background:#262d42;color:#e6eaf5}
 .nickedit{display:flex;gap:8px;padding:4px 4px 2px}
 .nickedit input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid #2a3150;background:#141a2e;color:#e6eaf5;outline:none}
@@ -283,7 +286,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <label class="tgl"><input type="checkbox" id="setMus"><span>🎵 Музыка</span></label>
     <label class="tgl"><input type="checkbox" id="setSnd"><span>🔔 Звуки игры</span></label>
     <label class="tgl"><input type="checkbox" id="setVib"><span>📳 Вибрация</span></label>
-    <div class="nickrow" id="langRow"><span>🌐 Язык</span><select class="nickbtn" id="langSel"><option value="ru">Русский</option><option value="en">English</option></select></div>
+    <div class="nickrow" id="langRow"><span>🌐 Язык</span><div class="seg" id="langSeg"><button data-l="ru">Русский</button><button data-l="en">English</button></div></div>
     <div class="ssec">Рейтинг</div>
     <label class="tgl" id="hideRow" hidden><input type="checkbox" id="showMe" checked><span>Показывать меня в рейтинге</span></label>
     <div class="hint" id="noRate" hidden>Рейтинг доступен при игре через Telegram.</div>
@@ -848,7 +851,7 @@ $('setVib').onchange=e=>{vib=e.target.checked;try{localStorage.setItem('bm_vib',
 function homeStatus(){const W=window.Telegram&&Telegram.WebApp,b=$('setHome'),n=$('homeNote');b.hidden=true;n.hidden=true;
  if(!W||!W.initData||!W.addToHomeScreen||!W.checkHomeScreenStatus||!(W.isVersionAtLeast&&W.isVersionAtLeast('8.0')))return;
  try{W.checkHomeScreenStatus(r=>{if(!$('settings').classList.contains('show'))return;if(r==='added')n.hidden=false;else if(r==='missed'||r==='unknown')b.hidden=false})}catch(e){}}
-$('langSel').value=LANG;$('langSel').onchange=e=>{const v=e.target.value;if(v===LANG)return;try{localStorage.setItem('bm_lang',v)}catch(x){}try{saveGame()}catch(x){}location.reload()};
+document.querySelectorAll('#langSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.onclick=()=>{const v=b.dataset.l;if(v===LANG)return;document.querySelectorAll('#langSeg button').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('bm_lang',v)}catch(x){}try{saveGame()}catch(x){}location.reload()}});
 $('setHome').onclick=()=>{try{Telegram.WebApp.addToHomeScreen()}catch(e){}};
 try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.onEvent)W.onEvent('homeScreenAdded',()=>{$('setHome').hidden=true;$('homeNote').hidden=false})}catch(e){}
 $('setHow').onclick=()=>show('how');$('howClose').onclick=()=>hide('how');

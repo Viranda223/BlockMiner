@@ -14,7 +14,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
 const cyr = (p) => p.evaluate(() => {
   ["home", "over", "pause", "stats", "settings", "how"].forEach((id) => { const e = document.getElementById(id); if (e) e.classList.add("show"); });
   const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) { const n = w.currentNode, t = n.parentNode.nodeName; if (t === "SCRIPT" || t === "STYLE" || t === "OPTION") continue; if (/[А-Яа-яЁё]/.test(n.nodeValue)) o.push(n.nodeValue.trim()); }
+  while (w.nextNode()) { const n = w.currentNode, t = n.parentNode.nodeName; if (t === "SCRIPT" || t === "STYLE" || n.nodeValue.trim() === "Русский") continue; if (/[А-Яа-яЁё]/.test(n.nodeValue)) o.push(n.nodeValue.trim()); }
   document.querySelectorAll("[aria-label],[placeholder]").forEach((e) => ["aria-label", "placeholder"].forEach((a) => { const v = e.getAttribute(a); if (v && /[А-Яа-яЁё]/.test(v)) o.push(v); }));
   return o;
 });
@@ -44,8 +44,8 @@ const cyr = (p) => p.evaluate(() => {
   // 3) переключатель в Настройках: English → Русский, выбор запоминается
   ({ c, p } = await open("en-US", "web.html"));
   await p.click("#homeSet"); await p.waitForTimeout(200);
-  ok("настройки: выбран English", (await p.inputValue("#langSel")) === "en" && (await p.textContent("#sett")) === "Settings");
-  await Promise.all([p.waitForEvent("load"), p.selectOption("#langSel", "ru")]); await p.waitForTimeout(400);
+  ok("настройки: выбран English", (await p.getAttribute("#langSeg button.on", "data-l")) === "en" && (await p.textContent("#sett")) === "Settings");
+  await Promise.all([p.waitForEvent("load"), p.click("#langSeg button[data-l=ru]")]); await p.waitForTimeout(400);
   ok("переключение: после выбора — русский", (await p.evaluate(() => document.documentElement.lang)) === "ru" && (await p.textContent("#homePlay")) === "▶ Играть");
   ok("переключение: запомнено", (await p.evaluate(() => localStorage.getItem("bm_lang"))) === "ru");
   await p.reload(); await p.waitForTimeout(300);
