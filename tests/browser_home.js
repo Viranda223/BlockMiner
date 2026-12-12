@@ -7,7 +7,7 @@ let bad = 0;
 const check = (name, ok, extra) => { console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : ' — ' + JSON.stringify(extra))); if (!ok) bad++; };
 
 async function open(b, { version = '8.0', status = 'missed', api = true, init = 'x' }) {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const c = await b.newContext({ locale: 'ru-RU', viewport: { width: 390, height: 844 } });
   const p = await c.newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.route('**/telegram-web-app.js', r => r.fulfill({ body: '' }));

@@ -39,7 +39,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for (vw, vh) in [(360, 740), (390, 844), (412, 915), (768, 1024)]:
         for api_ok in (True, False):
-            ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=2)
+            ctx = b.new_context(locale="ru-RU", viewport={"width": vw, "height": vh}, device_scale_factor=2)
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -116,7 +116,7 @@ with sync_playwright() as p:
                 problems.append(row)
             ctx.close()
     # регрессия: быстрая установка сразу после сгорания линии через угловую клетку
-    ctx = b.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2); pg = ctx.new_page()
+    ctx = b.new_context(locale="ru-RU", viewport={"width": 360, "height": 740}, device_scale_factor=2); pg = ctx.new_page()
     pg.route("**/*", lambda rt, req=None: rt.continue_() if rt.request.url.startswith("file:") else rt.abort())
     pg.goto("file:///tmp/e2e.html"); pg.wait_for_timeout(200); pg.click("#homePlay")
     fast_ok = 0

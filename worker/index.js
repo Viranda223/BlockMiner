@@ -60,6 +60,11 @@ function withAppOrigin(req, res) {
   return res;
 }
 
+/* ---------- Язык (12.12.2026): русский для ru/uk/be/kk/ky, иначе английский. Игра присылает свой выбор (d.lang). ---------- */
+// язык неизвестен (старая версия приложения, нет language_code) — русский, как было до 12.12
+const langOf = (code) => (!code || /^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(code)) ? "ru" : "en");
+const pickLang = (d, code) => (d && (d.lang === "ru" || d.lang === "en") ? d.lang : langOf(code));
+
 /* ---------- Статистика партий и рейтинг ---------- */
 // Все запросы от игры — POST text/plain JSON (без CORS-предзапроса), ответ читается благодаря Allow-Origin.
 const corsH = (env) => ({ "Access-Control-Allow-Origin": env.GAME_ORIGIN || "*", "Content-Type": "application/json; charset=utf-8" });
@@ -137,16 +142,16 @@ async function saveGame(req, env) {
     ];
     if (!flag) {
       stmts.push(env.DB.prepare(
-        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm,tg_id,src) VALUES(?,?,?,1,?,?,?,?,?,?,?,?)
-         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, tg_id=excluded.tg_id, best=max(best,excluded.best), games=games+1,
+        `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,1,?,?,?,?,?,?,?,?,?)
+         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, tg_id=excluded.tg_id, lang=excluded.lang, best=max(best,excluded.best), games=games+1,
            total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
            best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
-      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm, user.pm ? user.tgId : null, user.src));
+      ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm, user.pm ? user.tgId : null, user.src, pickLang(d, user.langCode)));
     } else {
       // подозрительная партия: в рейтинг не идёт, но время фиксируем (ограничение частоты работает и для них)
       stmts.push(env.DB.prepare(
-        "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src) VALUES(?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm, tg_id=excluded.tg_id"
-      ).bind(user.uid, user.name, t, t, user.pm, user.pm ? user.tgId : null, user.src));
+        "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm, tg_id=excluded.tg_id, lang=excluded.lang"
+      ).bind(user.uid, user.name, t, t, user.pm, user.pm ? user.tgId : null, user.src, pickLang(d, user.langCode)));
     }
     if (newTop) {
       // ставим (или обновляем) рассылку; сами сообщения уходят по минутному расписанию — sendTopNews()
@@ -288,12 +293,16 @@ const cachedBoard = (env, period) => cached(env, "board-" + period + (period ===
 // игра показывает её через Telegram.WebApp.shareMessage — без голой ссылки в тексте.
 const recentShares = new Map();
 // Карточка-приглашение: кнопка «Пригласить друга» на экране итогов (через игру: shareMessage).
-const inviteCaption = () =>
+const inviteCaption = (lang) => lang === "en" ?
+  "🎮 Found an addictive puzzle game in Telegram — Block Miner ⛏\n\n" +
+  "Drop blocks on the board and complete full lines — they burn and give you points. " +
+  "It runs right inside Telegram, nothing to download.\n\n" +
+  "Give it a try — you'll be hooked from the first game! 👇" :
   "🎮 Нашёл в Telegram залипательную головоломку — Block Miner ⛏\n\n" +
   "Ставишь блоки на поле, собираешь целые линии — они сгорают и приносят очки. " +
   "Играется прямо в Telegram, ничего скачивать не надо.\n\n" +
   "Попробуй — затягивает с первой партии! 👇"; // без очков — просто приглашение (решение владельца)
-const inviteMarkup = (env) => ({ inline_keyboard: [[{ text: "▶ Играть в Block Miner", url: "https://t.me/" + env.BOT_USERNAME + "?startapp=share" }]] });
+const inviteMarkup = (env, lang) => ({ inline_keyboard: [[{ text: lang === "en" ? "▶ Play Block Miner" : "▶ Играть в Block Miner", url: "https://t.me/" + env.BOT_USERNAME + "?startapp=share" }]] });
 async function prepareShare(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
@@ -303,7 +312,7 @@ async function prepareShare(req, env) {
     const t = now(), last = recentShares.get(user.uid);
     if (last && t - last < 3) return json(env, { error: "too often" }, 429);
     recentShares.set(user.uid, t); if (recentShares.size > 20000) recentShares.clear();
-    const caption = inviteCaption();
+    const lang = pickLang(d, user.langCode), caption = inviteCaption(lang);
     const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/savePreparedInlineMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -311,7 +320,7 @@ async function prepareShare(req, env) {
         result: {
           type: "photo", id: "s" + t.toString(36) + Math.random().toString(36).slice(2, 8),
           photo_url: env.BANNER_URL, thumbnail_url: env.BANNER_URL, caption,
-          reply_markup: inviteMarkup(env),
+          reply_markup: inviteMarkup(env, lang),
         },
         allow_user_chats: true, allow_bot_chats: false, allow_group_chats: true, allow_channel_chats: true,
       }),
@@ -338,15 +347,18 @@ async function welcomePm(req, env) {
     recentWelcome.set(user.uid, t); if (recentWelcome.size > 20000) recentWelcome.clear();
     const row = await env.DB.prepare("SELECT pm FROM players WHERE uid=?").bind(user.uid).first().catch(() => null);
     if (row && row.pm === 1) return json(env, { ok: true, sent: false });
+    const lang = pickLang(d, user.langCode);
     const r = await tg(env, "sendMessage", {
       chat_id: user.tgId,
-      text: "Готово! ✅ Игра теперь в списке ваших чатов — жмите «Играть», когда захотите вернуться.\n\nЕсли сообщения не нужны, просто выключите звук этого чата.",
-      reply_markup: { inline_keyboard: [[{ text: "▶ Играть", web_app: { url: env.GAME_URL } }]] },
+      text: lang === "en"
+        ? "Done! ✅ The game is now in your chat list — tap “Play” whenever you want to come back.\n\nIf you don't need messages, just mute this chat."
+        : "Готово! ✅ Игра теперь в списке ваших чатов — жмите «Играть», когда захотите вернуться.\n\nЕсли сообщения не нужны, просто выключите звук этого чата.",
+      reply_markup: { inline_keyboard: [[{ text: lang === "en" ? "▶ Play" : "▶ Играть", web_app: { url: env.GAME_URL } }]] },
     });
     if (!r.ok) return json(env, { ok: true, sent: false });
     await env.DB.prepare(
-      "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id) VALUES(?,?,?,?,1,?) ON CONFLICT(uid) DO UPDATE SET pm=1, tg_id=excluded.tg_id"
-    ).bind(user.uid, user.name, t, t, user.tgId).run().catch(() => {});
+      "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,lang) VALUES(?,?,?,?,1,?,?) ON CONFLICT(uid) DO UPDATE SET pm=1, tg_id=excluded.tg_id, lang=excluded.lang"
+    ).bind(user.uid, user.name, t, t, user.tgId, lang).run().catch(() => {});
     return json(env, { ok: true, sent: true });
   } catch (e) {
     return json(env, { error: "bad" }, 400);
@@ -381,22 +393,26 @@ async function appUser(env, token) {
 // Если занято — добавляем число: ХитрыйКрот7. Все сочетания ≤ 12 букв (+ до 3 цифр ≤ 16) и проходят checkNick (проверено тестом).
 const NICK_ADJ = ["Хитрый", "Быстрый", "Золотой", "Ловкий", "Смелый", "Весёлый", "Тихий", "Алмазный", "Огненный", "Звёздный", "Стальной", "Ночной", "Шустрый", "Мудрый", "Удалой", "Бравый", "Лихой", "Рыжий"];
 const NICK_NOUN = ["Крот", "Гном", "Бур", "Шахтёр", "Алмаз", "Енот", "Барсук", "Лис", "Ёж", "Рубин", "Изумруд", "Молот", "Медведь", "Волк", "Филин", "Кот"];
-function funNick(withNum) {
+// английские прозвища — для игроков на английском (SlyMole, GoldenGnome…)
+const NICK_ADJ_EN = ["Sly", "Swift", "Golden", "Lucky", "Brave", "Jolly", "Silent", "Diamond", "Fiery", "Starry", "Steel", "Night", "Nimble", "Wise", "Bold", "Wild", "Rusty", "Cosmic"];
+const NICK_NOUN_EN = ["Mole", "Gnome", "Drill", "Miner", "Gem", "Raccoon", "Badger", "Fox", "Hedgehog", "Ruby", "Emerald", "Hammer", "Bear", "Wolf", "Owl", "Cat"];
+function funNick(withNum, lang) {
+  const A = lang === "en" ? NICK_ADJ_EN : NICK_ADJ, B = lang === "en" ? NICK_NOUN_EN : NICK_NOUN;
   let n;
-  do { n = NICK_ADJ[rnd(NICK_ADJ.length)] + NICK_NOUN[rnd(NICK_NOUN.length)]; } while (n.length > 12);
+  do { n = A[rnd(A.length)] + B[rnd(B.length)]; } while (n.length > 12);
   return withNum ? n + (2 + rnd(withNum)) : n;
 }
 function rnd(k) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; }
 // Занимает свободный ник за аккаунтом (уникальность — по name_key в app_accounts). where: "id" | "uid".
-async function claimFunNick(env, where, val) {
+async function claimFunNick(env, where, val, lang) {
   for (let i = 0; i < 8; i++) {
-    const name = funNick(i === 0 ? 0 : i < 4 ? 98 : 998);
+    const name = funNick(i === 0 ? 0 : i < 4 ? 98 : 998, lang);
     try {
       await env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE " + (where === "id" ? "id" : "uid") + "=?").bind(nickKey(name), val).run();
       return name;
     } catch (e) { if (!/UNIQUE/i.test(String(e && e.message))) throw e; }
   }
-  const name = "Майнер" + (where === "id" ? val : randHex(3));
+  const name = (lang === "en" ? "Miner" : "Майнер") + (where === "id" ? val : randHex(3));
   await env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE " + (where === "id" ? "id" : "uid") + "=?").bind(nickKey(name), val).run();
   return name;
 }
@@ -414,11 +430,13 @@ async function appRegister(req, env) {
     const day = "reg:" + new Date().toISOString().slice(0, 10);
     const c = await env.DB.prepare("SELECT n FROM daily_counter WHERE day=?").bind(day).first();
     if (c && c.n >= parseInt(env.APP_REG_DAILY_CAP || "20000", 10)) return json(env, { error: "busy" }, 503);
+    let d = {}; try { d = await readBody(req); } catch {}
+    const lang = pickLang(d, "");
     const token = "a1." + randHex(32), uid = "ap" + randHex(7);
     const a = await env.DB.prepare("INSERT INTO app_accounts(uid,token_hash,created) VALUES(?,?,?) RETURNING id").bind(uid, await sha256hex(token), t).first();
-    const name = await claimFunNick(env, "id", a.id);
+    const name = await claimFunNick(env, "id", a.id, lang);
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO players(uid,name,src,pm,first_ts,last_ts) VALUES(?,?,'app',0,?,?)").bind(uid, name, t, t),
+      env.DB.prepare("INSERT INTO players(uid,name,src,pm,first_ts,last_ts,lang) VALUES(?,?,'app',0,?,?,?)").bind(uid, name, t, t, lang),
       env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
     ]);
     return json(env, { token, name });
@@ -453,6 +471,14 @@ function nickKey(n) {
   const map = { a: "а", b: "в", c: "с", e: "е", h: "н", k: "к", m: "м", o: "о", p: "р", t: "т", x: "х", y: "у", "0": "о", "3": "з", ё: "е" };
   return n.toLowerCase().replace(/[abcehkmoptxy03ё]/g, (ch) => map[ch] || ch).replace(/[_.\-]/g, "");
 }
+const NICK_MSG_EN = {
+  "Ник не задан": "Nickname is empty", "От 3 до 16 символов": "3 to 16 characters",
+  "Только буквы, цифры и знаки _ . -": "Only letters, digits and _ . -",
+  "Такой ник выдаётся автоматически — придумайте другой": "Such nicknames are given automatically — choose another one",
+  "Такой ник нельзя — выберите другой": "This nickname isn't allowed — choose another one",
+  "Подождите немного и попробуйте снова": "Please wait a little and try again", "Этот ник уже занят": "This nickname is already taken",
+};
+const nickMsg = (m, lang) => (lang === "en" && NICK_MSG_EN[m]) || m;
 function checkNick(raw) {
   if (typeof raw !== "string") return { error: "Ник не задан" };
   const n = raw.trim();
@@ -471,17 +497,17 @@ async function appRename(req, env) {
     const user = typeof d.app === "string" ? await appUser(env, d.app) : null;
     if (!user) return json(env, { error: "auth" }, 401);
     const t = now(), last = recentRename.get(user.uid);
-    if (last && t - last < 20) return json(env, { error: "too often", msg: "Подождите немного и попробуйте снова" }, 429);
+    if (last && t - last < 20) return json(env, { error: "too often", msg: nickMsg("Подождите немного и попробуйте снова", d.lang) }, 429);
     // старый ник userN → забавное прозвище (один раз, игра просит сама)
     if (d.auto === true) {
       if (!/^user\d+$/i.test(user.name || "")) return json(env, { ok: true, name: user.name });
-      const name = await claimFunNick(env, "uid", user.uid);
+      const name = await claimFunNick(env, "uid", user.uid, pickLang(d, ""));
       await env.DB.prepare("UPDATE players SET name=? WHERE uid=?").bind(name, user.uid).run();
       appUsers.clear(); memCache.clear();
       return json(env, { ok: true, name });
     }
     const c = checkNick(d.name);
-    if (c.error) return json(env, { error: "nick", msg: c.error }, 400);
+    if (c.error) return json(env, { error: "nick", msg: nickMsg(c.error, d.lang) }, 400);
     recentRename.set(user.uid, t); if (recentRename.size > 20000) recentRename.clear();
     try {
       await env.DB.batch([
@@ -489,7 +515,7 @@ async function appRename(req, env) {
         env.DB.prepare("UPDATE players SET name=? WHERE uid=?").bind(c.name, user.uid),
       ]);
     } catch (e) {
-      if (/UNIQUE/i.test(String(e && e.message))) return json(env, { error: "taken", msg: "Этот ник уже занят" }, 409);
+      if (/UNIQUE/i.test(String(e && e.message))) return json(env, { error: "taken", msg: nickMsg("Этот ник уже занят", d.lang) }, 409);
       throw e;
     }
     appUsers.clear(); memCache.clear();
@@ -528,7 +554,7 @@ async function userInfo(env, initData) {
     // имя без управляющих, невидимых и «переворачивающих текст» символов
     const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
     const pm = user.allows_write_to_pm === true ? 1 : 0; // разрешил ли игрок боту писать ему (чат с ботом есть)
-    return { uid, name, pm, tgId: user.id, src: "tg" }; // tgId сохраняется в базе ТОЛЬКО если игрок разрешил боту писать (pm=1) — для оповещений
+    return { uid, name, pm, tgId: user.id, src: "tg", langCode: String(user.language_code || "") }; // tgId сохраняется в базе ТОЛЬКО если игрок разрешил боту писать (pm=1) — для оповещений
   } catch {
     return null;
   }
@@ -538,8 +564,11 @@ async function userInfo(env, initData) {
    Новый лидер ставит рассылку в meta; каждую минуту cron отправляет её следующей порции (до TOP_NEWS_BATCH),
    так укладываемся в лимит запросов бесплатного плана Cloudflare. Каждому — не чаще раза в сутки;
    самому лидеру не шлём. Если пока идёт рассылка лидер сменился снова — дальше уходит новое число. */
-const topNewsText = (score) => {
-  const f = (n) => n.toLocaleString("ru-RU");
+const topNewsText = (score, lang) => {
+  const f = (n) => n.toLocaleString(lang === "en" ? "en-US" : "ru-RU");
+  if (lang === "en") return `🏆 <b>The miner ranking has changed!</b>\n\n` +
+    `The new leader mined <b>${f(score)} blocks</b> and took 1st place.\n` +
+    `To become first, you need <b>${f(score + 1)}</b>. Up for it?`;
   return `🏆 <b>Рейтинг майнеров обновился!</b>\n\n` +
     `Новый лидер добыл <b>${f(score)} блоков</b> и вырвался на 1-е место.\n` +
     `Чтобы стать первым, нужно <b>${f(score + 1)}</b>. Попробуешь?`;
@@ -551,19 +580,23 @@ async function sendTopNews(env) {
   const score = parseInt(bc.bc_score, 10), t = now();
   const batch = parseInt(env.TOP_NEWS_BATCH || "35", 10);
   const list = (await env.DB.prepare(
-    "SELECT uid, tg_id FROM players WHERE pm=1 AND tg_id IS NOT NULL AND uid<>? AND (notify_ts IS NULL OR notify_ts<?) LIMIT ?"
+    "SELECT uid, tg_id, lang FROM players WHERE pm=1 AND tg_id IS NOT NULL AND uid<>? AND (notify_ts IS NULL OR notify_ts<?) LIMIT ?"
   ).bind(bc.bc_uid || "", t - 86400, batch).all()).results || [];
   if (!list.length) {
     await env.DB.prepare("DELETE FROM meta WHERE k IN ('bc_score','bc_uid','bc_ts')").run();
     return { sent: 0, done: true };
   }
-  const text = topNewsText(score);
-  const markup = { inline_keyboard: [[{ text: "⛏ Принять вызов", web_app: { url: env.GAME_URL } }]] };
+  const msg = (lang) => ({
+    text: topNewsText(score, lang),
+    markup: { inline_keyboard: [[{ text: lang === "en" ? "⛏ Accept the challenge" : "⛏ Принять вызов", web_app: { url: env.GAME_URL } }]] },
+  });
+  const M = { ru: msg("ru"), en: msg("en") };
   const upd = [];
   let sent = 0;
   for (const p of list) {
     let r = null;
-    try { r = await tg(env, "sendMessage", { chat_id: p.tg_id, text, parse_mode: "HTML", reply_markup: markup }); } catch {}
+    const m = M[p.lang === "en" ? "en" : "ru"]; // у старых игроков язык не записан — русский
+    try { r = await tg(env, "sendMessage", { chat_id: p.tg_id, text: m.text, parse_mode: "HTML", reply_markup: m.markup }); } catch {}
     if (r && r.status === 403) {
       // бот заблокирован или разрешение отозвано — больше не пишем и стираем Telegram id
       upd.push(env.DB.prepare("UPDATE players SET pm=0, tg_id=NULL, notify_ts=? WHERE uid=?").bind(t, p.uid));
@@ -584,8 +617,12 @@ async function webhookSecret(token) {
 const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 async function welcome(env, msg) {
-  const name = esc(msg.from && msg.from.first_name) || "майнер";
-  const caption =
+  const en = langOf(msg.from && msg.from.language_code) === "en";
+  const name = esc(msg.from && msg.from.first_name) || (en ? "miner" : "майнер");
+  const caption = en ?
+    `Hi, <b>${name}</b>! ⛏\n\n` +
+    `Welcome to <b>Block Miner</b> — place pieces, complete lines and mine blocks.\n\n` +
+    `Tap “Play” and try to beat the record!` :
     `Привет, <b>${name}</b>! ⛏\n\n` +
     `Добро пожаловать в <b>Block Miner</b> — ставь фигуры, собирай линии и добывай блоки.\n\n` +
     `Жми «Играть» и попробуй побить рекорд!`;
@@ -597,7 +634,7 @@ async function welcome(env, msg) {
     parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: [
-        [{ text: "▶ Играть", web_app: { url: env.GAME_URL } }],
+        [{ text: en ? "▶ Play" : "▶ Играть", web_app: { url: env.GAME_URL } }],
       ],
     },
   });

@@ -14,7 +14,7 @@ const out = [];
 const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + JSON.stringify(x)));
 (async () => {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const c = await b.newContext({ locale: 'ru-RU', viewport: { width: 390, height: 844 } });
   const p = await c.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
   await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
@@ -83,7 +83,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.click("#menuBtn"); await p.click("#mInvite"); await p.waitForTimeout(300);
   const sh = await p.evaluate(() => window.__shared);
   ok("пригласить: открыто окно «Поделиться» Android", sh.length === 1 && sh[0].dialogTitle === "Пригласить друга", sh);
-  ok("пригласить: ссылка сразу в игру в Telegram", sh[0] && sh[0].text.includes("▶ Играть: t.me/MineTheBlock_bot?startapp=invite") && !sh[0].text.includes("https://") && !sh[0].text.includes("github.io"), sh);
+  ok("пригласить: ссылка сразу в игру в Telegram", sh[0] && sh[0].text.includes("▶ Играть: https://t.me/MineTheBlock_bot?startapp=invite") && !sh[0].text.includes("github.io"), sh);
   // 7) удаление аккаунта: двойное нажатие, данные стираются, игра заводит новый аккаунт
   await p.click("#menuBtn"); await p.click("#mSet"); await p.waitForTimeout(300);
   ok("настройки: кнопка удаления видна в приложении", await p.isVisible("#delAcc"));

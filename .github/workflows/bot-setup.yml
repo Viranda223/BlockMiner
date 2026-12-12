@@ -53,3 +53,7 @@ jobs:
           call setMyShortDescription "$(jq -c '{short_description:.short_description}' $S)"
           call setMyDescription "$(jq -c '{description:.description}' $S)"
           call setMyCommands "$(jq -c '{commands:.commands}' $S)"
+          # английская версия — для тех, у кого Telegram на английском (12.12.2026)
+          call setMyShortDescription "$(jq -c '{short_description:.en.short_description,language_code:"en"}' $S)"
+          call setMyDescription "$(jq -c '{description:.en.description,language_code:"en"}' $S)"
+          call setMyCommands "$(jq -c '{commands:.en.commands,language_code:"en"}' $S)"

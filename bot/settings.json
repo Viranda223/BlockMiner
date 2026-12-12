@@ -8,5 +8,15 @@
       "command": "start",
       "description": "Начать игру"
     }
-  ]
+  ],
+  "en": {
+    "short_description": "⛏ Mine blocks, not nerves! A puzzle game: complete lines, earn points, beat your friends' record.",
+    "description": "⛏ Block Miner — a puzzle that hooks you from the very first game.\n\nDrag pieces onto the 8×8 board and complete full lines: a row or column filled to the end burns.\nBurn several lines in a row to get a combo and more points.\n\nBeat your record and overtake your friends in the ranking! Tap “Start” and play right in Telegram — nothing to download.",
+    "commands": [
+      {
+        "command": "start",
+        "description": "Start the game"
+      }
+    ]
+  }
 }

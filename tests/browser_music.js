@@ -11,7 +11,7 @@ const check = [];
 const ok = (n, v, x) => { check.push((v ? 'ok   ' : 'FAIL ') + n + (v ? '' : ' ' + JSON.stringify(x))); };
 (async () => {
   const b = await chromium.launch();
-  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const c = await b.newContext({ locale: 'ru-RU', viewport: { width: 390, height: 844 } });
   const p = await c.newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.route('**/fonts.googleapis.com/**', r => r.fulfill({ body: '' }));

@@ -7,7 +7,7 @@ let bad = 0;
 const check = (name, ok, extra) => { console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : ' — ' + JSON.stringify(extra))); if (!ok) bad++; };
 
 async function open(b, { allows = false, version = '8.0', answer = true, storage = null }) {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const c = await b.newContext({ locale: 'ru-RU', viewport: { width: 390, height: 844 } });
   const p = await c.newPage();
   const st = { errs: [], welcome: 0 };
   p.on('pageerror', e => st.errs.push(String(e)));
@@ -72,7 +72,7 @@ async function open(b, { allows = false, version = '8.0', answer = true, storage
   await t.c.close();
 
   // на узком экране всё помещается: кнопка и крестик видны
-  const c = await b.newContext({ viewport: { width: 360, height: 640 } });
+  const c = await b.newContext({ locale: 'ru-RU', viewport: { width: 360, height: 640 } });
   const p = await c.newPage();
   await p.route('**/telegram-web-app.js', r => r.fulfill({ body: '' }));
   await p.route('**/fonts.googleapis.com/**', r => r.fulfill({ body: '' }));

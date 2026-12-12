@@ -409,6 +409,48 @@ check("частые нажатия «Поделиться» ограничены
   check("приложение: «не показывать меня» работает", r.status === 200 && r2.j.top.every((x) => x.name !== "Шахтёр_77"), r2.j.top);
 }
 
+// ---------- два языка (12.12.2026) ----------
+{
+  fresh();
+  tgCalls.length = 0;
+  const sec = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+  await call("/", { message: { text: "/start", chat: { id: 78 }, from: { id: 78, first_name: "John", language_code: "en" } } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
+  await call("/", { message: { text: "/start", chat: { id: 79 }, from: { id: 79, first_name: "Оксана", language_code: "uk" } } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
+  const ph = tgCalls.filter((c) => c.url.includes("/sendPhoto"));
+  check("язык: /start на английском для language_code=en", ph[0]?.body.caption.includes("Welcome to") && ph[0].body.reply_markup.inline_keyboard[0][0].text === "▶ Play", ph[0]?.body);
+  check("язык: /start на русском для украинского Telegram", ph[1]?.body.caption.includes("Добро пожаловать") && ph[1].body.reply_markup.inline_keyboard[0][0].text === "▶ Играть", ph[1]?.body);
+  const reg = (ip, lang) => worker.fetch(new Request("https://w.example/api/app/register", { method: "POST", body: JSON.stringify(lang ? { lang } : {}), headers: { "Content-Type": "text/plain", "CF-Connecting-IP": ip } }), env).then(async (r) => ({ status: r.status, j: await r.json().catch(() => null) }));
+  const FUN_EN = /^[A-Z][a-z]+[A-Z][a-z]*\d{0,3}$/, names = new Set();
+  let allOk = true, E = null;
+  for (let i = 0; i < 300; i++) { const x = await reg("9." + (i >> 2) + ".0.1", "en"); if (!E) E = x; if (x.status !== 200 || !FUN_EN.test(x.j.name) || x.j.name.length > 15) { allOk = false; console.log(x); break; } names.add(x.j.name); }
+  check("язык: в приложении на английском — английские прозвища (SlyMole…), все разные", allOk && names.size === 300, [E, names.size]);
+  check("язык: английские прозвища проходят проверку ника", await (async () => { for (const n of [...names].slice(0, 40)) { clock += 21000; const r = await call("/api/app/name", { app: E.j.token, name: n + "x" }); if (r.status !== 200) { console.log(n, r); return false; } } return true; })());
+  clock += 21000;
+  let rr = await call("/api/app/name", { app: E.j.token, name: "ab", lang: "en" });
+  check("язык: ошибка ника на английском", rr.status === 400 && rr.j.msg === "3 to 16 characters", rr);
+  clock += 21000;
+  rr = await call("/api/app/name", { app: E.j.token, name: "ab" });
+  check("язык: без lang — ошибка ника по-русски", rr.status === 400 && rr.j.msg === "От 3 до 16 символов", rr);
+  // оповещение: английский текст тем, кто играет на английском
+  fresh({ TOP_NEWS_BATCH: "10" });
+  const pm = (id, name) => ({ id, first_name: name, allows_write_to_pm: true });
+  const play = async (u, score, lang) => { clock += 9000; return call("/api/game", game({ initData: initData(u), score, moves: 200, lines: 60, maxCombo: 4, dur: 600, lang })); };
+  await play(pm(4001, "Анна"), 2000);
+  await play(pm(4002, "Tom"), 500, "en");
+  await play(pm(4003, "Борис"), 500, "ru");
+  await play(pm(4004, "Лена"), 2500);
+  tgCalls.length = 0;
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  const sm = tgCalls.filter((c) => c.url.includes("/sendMessage"));
+  const to = (id) => sm.find((c) => c.body.chat_id === id)?.body;
+  check("язык: оповещение на английском игроку с английским", to(4002)?.text.includes("The miner ranking has changed") && to(4002).text.includes("2,501") && to(4002).reply_markup.inline_keyboard[0][0].text === "⛏ Accept the challenge", to(4002));
+  check("язык: оповещение на русском остальным", to(4003)?.text.includes("Рейтинг майнеров обновился") && to(4001)?.text.includes("Рейтинг майнеров обновился"), [to(4003), to(4001)]);
+  tgCalls.length = 0;
+  await call("/api/share", { initData: initData(pm(4002, "Tom")), lang: "en" });
+  const card = tgCalls.find((c) => c.url.includes("savePreparedInlineMessage"));
+  check("язык: карточка-приглашение на английском", card?.body.result.caption.includes("Found an addictive puzzle") && card.body.result.reply_markup.inline_keyboard[0][0].text === "▶ Play Block Miner", card?.body);
+}
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));
