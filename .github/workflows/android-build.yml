@@ -51,7 +51,7 @@ jobs:
         run: |
           ./prepare-www.sh
           # версия приложения на экране «Настройки»
-          sed -i "s/const APP_VER='';/const APP_VER='${{ steps.ver.outputs.name }}';/" www/index.html
+          sed -i "s/const APP_VER='[^']*';/const APP_VER='${{ steps.ver.outputs.name }}';/" www/index.html
           grep -q "const APP_VER='${{ steps.ver.outputs.name }}'" www/index.html
           npm install --no-audit --no-fund
           npx cap add android
