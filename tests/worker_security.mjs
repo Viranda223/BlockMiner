@@ -549,6 +549,57 @@ fresh();
   check("привязка: после удаления ключи обоих телефонов не работают", r.status === 401, r);
 }
 
+// ---------- магазин (13.12.2026): пробная версия только для владельца, всё бесплатно ----------
+fresh();
+{
+  const sec = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+  const uidOf = async (id) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bm:" + id + ":" + TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  const own = { id: 5001, first_name: "Хозяин" }, guest = { id: 5002, first_name: "Гость" };
+  env.SHOP_OPEN = "0"; env.SHOP_BETA = await uidOf(own.id);
+  const sh = (u, action, item, extra = {}) => call("/api/shop", { initData: initData(u), action, item, ...extra });
+  r = await call("/api/me", { initData: initData(guest) });
+  check("магазин: обычный игрок его не видит", r.status === 200 && !r.j.shop && !r.j.items, r.j);
+  r = await sh(guest, "claim", "theme:gold");
+  check("магазин: обычному игроку закрыт (403)", r.status === 403, r);
+  r = await call("/api/me", { initData: initData(own) });
+  check("магазин: владелец видит, стартовые предметы надеты", r.j.shop === true && r.j.equip.theme === "classic" && r.j.equip.avatar === "miner" && r.j.items.includes("fx:std"), r.j);
+  r = await sh(own, "equip", "theme:gold");
+  check("магазин: надеть незабранное нельзя", r.status === 403, r);
+  for (const bad of ["theme:ruby", "avatar:../x", "theme:gold'--", "skin:gold", ""]) { r = await sh(own, "claim", bad); if (r.status !== 400) break; }
+  check("магазин: несуществующий предмет — отказ", r.status === 400, r);
+  r = await sh(own, "hack", "theme:gold");
+  check("магазин: неизвестное действие — отказ", r.status === 400, r);
+  r = await sh(own, "claim", "theme:gold");
+  check("магазин: забрать бесплатно", r.status === 200 && r.j.items.includes("theme:gold"), r);
+  r = await sh(own, "claim", "theme:gold");
+  check("магазин: повторно забрать — без дублей", r.status === 200 && q("SELECT count(*) c FROM items WHERE item='theme:gold'")[0].c === 1, r);
+  r = await sh(own, "equip", "theme:gold");
+  check("магазин: надеть тему", r.status === 200 && r.j.equip.theme === "gold", r);
+  await sh(own, "claim", "avatar:gnome"); r = await sh(own, "equip", "avatar:gnome");
+  await call("/api/game", game({ initData: initData(own), score: 777 }));
+  clock += 61000;
+  r = await call("/api/stats", { initData: initData(guest) });
+  check("магазин: аватар виден в рейтинге", r.j.top.some((x) => x.name === "Хозяин" && x.av === "gnome"), r.j.top);
+  r = await sh(own, "equip", "theme:classic");
+  check("магазин: вернуть стартовую тему", r.status === 200 && r.j.equip.theme === "classic" && q("SELECT theme FROM players WHERE name='Хозяин'")[0].theme === null, r);
+  let lim = 0; for (let i = 0; i < 12; i++) { r = await sh(own, "equip", "fx:std"); if (r.status === 429) lim++; }
+  check("магазин: не больше 10 действий за 10 с", lim > 0);
+  // привязка приложения: предметы приложения переходят в профиль Telegram
+  env.SHOP_OPEN = "1";
+  clock += 11000;
+  const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.1.1" });
+  await call("/api/shop", { app: A.j.token, action: "claim", item: "fx:fire" });
+  await call("/api/shop", { app: A.j.token, action: "equip", item: "fx:fire" });
+  r = await call("/api/app/link", { app: A.j.token });
+  await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: own.id }, from: own } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
+  r = await call("/api/me", { initData: initData(own) });
+  check("магазин: после привязки предметы общие, надетое объединено", r.j.items.includes("fx:fire") && r.j.items.includes("theme:gold") && r.j.equip.fx === "fire" && r.j.equip.avatar === "gnome", r.j);
+  r = await call("/api/me", { app: A.j.token });
+  check("магазин: в приложении те же предметы", r.j.items.includes("theme:gold") && r.j.equip.avatar === "gnome", r.j);
+  await call("/api/app/delete", { app: A.j.token });
+  check("магазин: удаление аккаунта стирает предметы", q("SELECT count(*) c FROM items")[0].c === 0);
+}
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));

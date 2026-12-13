@@ -1,0 +1,101 @@
+// Магазин (13.12.2026): виден только тем, кому сервер разрешил (shop:true в /api/me); «Забрать» → «Надето»,
+// тема меняет поле и блоки, аватар — на главном экране и в рейтинге. Сервер подменён заглушкой (режим приложения).
+// Запуск: NODE_PATH=<папка с playwright> node tests/browser_shop.js
+const { chromium } = require("playwright");
+const fs = require("fs"), path = require("path"), os = require("os");
+const ROOT = path.join(__dirname, "..");
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "bm-shop-"));
+const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
+  .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '<script>window.Capacitor={isNativePlatform:()=>true,Plugins:{}}</script>');
+fs.writeFileSync(path.join(TMP, "app.html"), html);
+
+const out = [];
+const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + JSON.stringify(x)));
+(async () => {
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const run = async (beta, locale) => {
+    const c = await b.newContext({ locale, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const p = await c.newPage();
+    const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
+    await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
+    const srv = { items: ["theme:classic", "fx:std", "avatar:miner"], equip: { theme: "classic", fx: "std", avatar: "miner" }, acts: [] };
+    await p.route("**/api/**", async (r) => {
+      const u = r.request().url(), body = JSON.parse(r.request().postData() || "{}");
+      const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
+      if (u.endsWith("/api/app/register")) return j({ token: "a1." + "cd".repeat(32), name: "ХитрыйКрот" });
+      if (u.endsWith("/api/me")) return j(Object.assign({ name: "ХитрыйКрот", linked: false }, beta ? { shop: true, items: srv.items, equip: srv.equip } : {}));
+      if (u.endsWith("/api/shop")) {
+        if (!beta) return j({ error: "closed" }, 403);
+        srv.acts.push(body); const [k, id] = body.item.split(":");
+        if (body.action === "claim" && !srv.items.includes(body.item)) srv.items.push(body.item);
+        if (body.action === "equip") srv.equip[k] = id;
+        return j({ ok: true, items: srv.items, equip: srv.equip });
+      }
+      if (u.endsWith("/api/stats")) return j({ mode: "all", period: "all", top: [{ name: "ХитрыйКрот", score: 345, me: true, av: srv.equip.avatar === "miner" ? undefined : srv.equip.avatar }, { name: "Карина", score: 300 }], me: { score: 345, place: 1 }, personal: { best: 345, games: 1, avg: 345, bestCombo: 2, hidden: false } });
+      return j({ ok: true });
+    });
+    await p.goto("file://" + path.join(TMP, "app.html")); await p.waitForTimeout(900);
+    return { p, c, srv, errs };
+  };
+
+  // 1) обычный игрок: магазина нет
+  {
+    const { p, c, errs } = await run(false, "ru-RU");
+    ok("обычный игрок: кнопки «Магазин» на главном экране нет", !(await p.isVisible("#homeShop")));
+    ok("обычный игрок: аватара на главном нет", !(await p.isVisible("#hme")));
+    ok("обычный игрок: ошибок JS нет", errs.length === 0, errs);
+    await c.close();
+  }
+  // 2) владелец (пробная версия)
+  const { p, c, srv, errs } = await run(true, "ru-RU");
+  ok("владелец: кнопка «Магазин» есть", await p.isVisible("#homeShop"));
+  ok("владелец: аватар и имя на главном экране", (await p.isVisible("#hme")) && (await p.textContent("#hme")).includes("ХитрыйКрот"));
+  await p.screenshot({ path: path.join(TMP, "home.png") });
+  await p.click("#homeShop"); await p.waitForTimeout(300);
+  ok("магазин открылся: 4 темы, «Классика» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 4 && (await p.textContent("#shopGrid .shc.on")).includes("Классика"));
+  ok("цены показаны зачёркнутыми, всё бесплатно", (await p.textContent("#shopGrid")).includes("⭐ 150") && (await p.$$eval("#shopGrid .pr b", (x) => x.every((e) => e.textContent === "Бесплатно"))));
+  await p.screenshot({ path: path.join(TMP, "shop_themes.png") });
+  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(400);
+  ok("«Забрать» золото: забрано и сразу надето", srv.items.includes("theme:gold") && srv.equip.theme === "gold" && (await p.textContent("#shopGrid .shc.on")).includes("Золото"), srv);
+  ok("тема применилась к игре", await p.evaluate(() => document.body.classList.contains("th-gold")));
+  await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(200);
+  ok("вкладка «Аватары»: 6 аватаров", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
+  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(400);
+  ok("аватар «Золотой гном» надет", srv.equip.avatar === "gnome");
+  await p.screenshot({ path: path.join(TMP, "shop_avatars.png") });
+  await p.click('#shopTabs [data-t="fx"]'); await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(TMP, "shop_fx.png") });
+  await p.click("#shopGrid .shc:nth-child(4) button"); await p.waitForTimeout(400);
+  ok("эффект «Огонь» надет", srv.equip.fx === "fire");
+  await p.click('#shopTabs [data-t="mine"]'); await p.waitForTimeout(200);
+  ok("«Моё»: только забранное (3 стартовых + 3 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
+  await p.click("#shopClose"); await p.waitForTimeout(200);
+  await p.click("#homeRate"); await p.waitForTimeout(500);
+  ok("рейтинг: аватары у строк", (await p.$$eval("#rlist .rrow .avb", (x) => x.length)) >= 2);
+  await p.screenshot({ path: path.join(TMP, "rating.png") });
+  await p.click("#statsClose"); await p.waitForTimeout(200);
+  await p.click("#homePlay"); await p.waitForTimeout(500);
+  await p.screenshot({ path: path.join(TMP, "game_gold.png") });
+  ok("игра: блоки в фигурах — золотые", await p.evaluate(() => [...document.querySelectorAll(".blk")].every((e) => ["#f5c542","#e8a93a","#ffd76a","#d4a02c","#f0b84a","#ffcf4d"].includes(e.style.getPropertyValue("--c")))));
+  await p.reload(); await p.waitForTimeout(150);
+  ok("после перезапуска тема сразу из памяти телефона", await p.evaluate(() => document.body.classList.contains("th-gold")));
+  ok("владелец: ошибок JS нет", errs.length === 0, errs);
+  await c.close();
+  // 3) английский
+  {
+    const { p, c } = await run(true, "en-US");
+    await p.click("#homeShop"); await p.waitForTimeout(300);
+    for (const t of ["theme", "fx", "avatar", "mine"]) {
+      await p.click(`#shopTabs [data-t="${t}"]`); await p.waitForTimeout(150);
+      const tx = await p.textContent("#shop");
+      if (/[А-Яа-яЁё]/.test(tx)) { ok("английский: магазин без русских букв (" + t + ")", false, tx.match(/[А-Яа-яЁё][^ ]*/g)); break; }
+    }
+    ok("английский: магазин переведён", (await p.textContent("#shop")).includes("Shop"));
+    await c.close();
+  }
+  console.log(out.join("\n"));
+  console.log("скриншоты:", TMP);
+  console.log(out.some((x) => x.startsWith("FAIL")) ? "ЕСТЬ ОШИБКИ" : "ВСЕ ПРОВЕРКИ МАГАЗИНА ПРОЙДЕНЫ");
+  await b.close();
+  process.exit(out.some((x) => x.startsWith("FAIL")) ? 1 : 0);
+})();

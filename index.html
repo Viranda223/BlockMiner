@@ -166,6 +166,52 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .nickedit input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid #2a3150;background:#141a2e;color:#e6eaf5;outline:none}
 .nickedit input:focus{border-color:var(--btc)}
 @media (prefers-reduced-motion:reduce){.cell.boom,.toast{animation-duration:.01s}}
+
+/* ===== МАГАЗИН (13.12.2026, пробная версия: видит только владелец; всё бесплатно, цены — только показ) ===== */
+.hrow.four{display:grid;grid-template-columns:1fr 1fr}
+.tile.shopt{border-color:#6b4a12;background:linear-gradient(160deg,#2a1e08,#1a1d27);color:#ffd9a0;position:relative}
+.tile .newb{position:absolute;top:-7px;right:-5px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:7px;padding:1px 6px}
+.hme{position:absolute;left:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cfdf;max-width:52%}
+.hme span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avb{flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2a3048,#151925)}
+.avb svg{display:block}
+.rrow .avb{width:30px;height:30px;border-radius:9px}
+.shopc{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:16px 14px;width:min(94vw,400px)}
+.promo{background:linear-gradient(90deg,#3a2306,#2a1a3a);border:1px solid #6b4a12;border-radius:14px;padding:9px 12px;margin:10px 0;font-size:13px;color:#ffd9a0;line-height:1.3}
+.promo b{display:block;font-size:15px;color:#fff;margin-bottom:2px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.shc{background:#141822;border:1px solid #2a2f3d;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center}
+.shc.on{border-color:#2ee6a6;box-shadow:inset 0 0 0 1px #2ee6a6}
+.shc .nm{font-size:14px;font-weight:700;margin-top:8px}
+.shc .pr{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px}
+.shc .pr s{color:#6f7690}.shc .pr b{color:#2ee6a6}
+.shc button{margin:7px 0 0;width:100%;min-height:36px;font-size:13px;border-radius:10px;background:var(--btc);color:#241300}
+.shc button.wear{background:#262d42;color:#e6eaf5}
+.shc button.ok{background:#173a2e;color:#2ee6a6}
+.shc .tg{position:absolute;top:7px;left:7px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:6px;padding:1px 6px}
+.sempty{grid-column:1/-1;color:var(--muted);font-size:14px;text-align:center;padding:16px 0}
+.pv{width:112px}
+.pv .bd{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px;border-radius:8px;background:#0c0e14;border:1px solid #2a2f3d}
+.pv .bd>i{aspect-ratio:1;border-radius:3px;background:#161a24}
+.pv .bd>i.b{background:linear-gradient(145deg,var(--hi) 0%,var(--c) 45%,var(--lo) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.28)}
+.pv.gold .bd{background:#150f05;border-color:#6b4a12}.pv.gold .bd>i{background:#21180a}
+.pv.dia .bd{background:#07111f;border-color:#2b5d8f}.pv.dia .bd>i{background:#0d1a2c}
+.pv.neon .bd{background:#07040f;border-color:#3b1d63}.pv.neon .bd>i{background:#0f0a1c}
+.pvfx{width:112px;height:90px;border-radius:12px;background:#0c0e14;border:1px solid #2a2f3d;position:relative;overflow:hidden}
+.pvfx i{position:absolute;border-radius:2px}
+.pva{width:90px;height:90px;border-radius:18px}
+/* темы игры (класс на body) */
+body.th-gold #board{background:#150f05;box-shadow:0 0 0 2px #3a2908,0 0 24px rgba(245,180,60,.18)}
+body.th-gold .cell{background:#21180a}
+body.th-gold .blk,.pv.gold .bd>i.b{background:linear-gradient(145deg,#fff6c2 0%,var(--c) 42%,#8a5a0c 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(90,50,0,.45),0 0 9px rgba(255,200,70,.45)}
+body.th-dia #board{background:#07111f;box-shadow:0 0 0 2px #0f2742,0 0 24px rgba(90,190,255,.2)}
+body.th-dia .cell{background:#0d1a2c}
+body.th-dia .blk,.pv.dia .bd>i.b{background:linear-gradient(135deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 32%),linear-gradient(315deg,rgba(0,40,90,.5) 0%,rgba(0,0,0,0) 45%),linear-gradient(45deg,var(--lo) 0%,var(--c) 50%,var(--hi) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 10px var(--g)}
+body.th-neon #board{background:#07040f;box-shadow:0 0 0 2px #2a1450}
+body.th-neon .cell{background:#0f0a1c}
+body.th-neon .blk,.pv.neon .bd>i.b{background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--c),inset 0 0 10px var(--c),0 0 10px var(--c)}
+.shard.fx-dia{border-radius:1px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.shard.fx-fire{border-radius:50%}
 </style>
 </head>
 <body>
@@ -190,6 +236,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="endBlock" aria-hidden="true"></div>
 <div class="modal home" id="home" role="dialog" aria-modal="true" aria-label="Главный экран">
   <div class="hchip">Рекорд<b id="hbest">0</b></div>
+  <div class="hme" id="hme" hidden></div>
   <svg class="pmart" viewBox="0 0 240 240" aria-hidden="true">
     <defs>
       <linearGradient id="hgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878"/><stop offset="1" stop-color="#f7931a"/></linearGradient>
@@ -214,7 +261,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="hsub" id="hsub">Майни блоки, а не нервы</div>
   <button class="pmbtn" id="homePlay">▶ Играть</button>
   <button class="hnew" id="homeNew" hidden>Новая игра</button>
-  <div class="hrow">
+  <div class="hrow" id="homeRow">
+    <button class="tile shopt" id="homeShop" hidden><span class="newb">NEW</span><i>🛒</i>Магазин</button>
     <button class="tile" id="homeRate"><i>🏆</i>Рейтинг</button>
     <button class="tile" id="homeInvite"><i>👥</i>Пригласить</button>
     <button class="tile" id="homeSet"><i>⚙️</i>Настройки</button>
@@ -276,9 +324,19 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <button class="primary" id="mContinue" style="margin:10px 0 6px;min-height:52px;font-size:18px">▶ Продолжить</button>
     <button class="mrow" id="mNew"><span>🔄 Новая игра</span><span>›</span></button>
     <div class="hint" id="mNewHint" style="margin:0 4px 6px"></div>
+    <button class="mrow" id="mShop" hidden><span>🛒 Магазин</span><span>›</span></button>
     <button class="mrow" id="mRate"><span>🏆 Рейтинг майнеров</span><span>›</span></button>
     <button class="mrow" id="mInvite"><span>👥 Пригласить друга</span><span>›</span></button>
     <button class="mrow" id="mSet"><span>⚙️ Настройки</span><span>›</span></button>
+  </div>
+</div>
+<div class="modal" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopt">
+  <div class="card shopc">
+    <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
+    <div class="promo"><b>🎁 Открытие магазина</b>Всё бесплатно, пока не подключили оплату. Забирай, что нравится!</div>
+    <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="fx">Эффекты</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
+    <div class="sgrid" id="shopGrid"></div>
+    <div class="hint" id="shopHint"></div>
   </div>
 </div>
 <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="sett">
@@ -356,6 +414,34 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
 const EN={
+'ХИТ':'HOT',
+'Магазин':'Shop',
+'🛒 Магазин':'🛒 Shop',
+'🎁 Открытие магазина':'🎁 Shop opening',
+'Всё бесплатно, пока не подключили оплату. Забирай, что нравится!':'Everything is free until payments are switched on. Grab what you like!',
+'Темы':'Themes',
+'Эффекты':'Effects',
+'Аватары':'Avatars',
+'Моё':'Mine',
+'Классика':'Classic',
+'Золото':'Gold',
+'Алмаз':'Diamond',
+'Неон':'Neon',
+'Осколки':'Shards',
+'Золотые искры':'Golden sparks',
+'Алмазная россыпь':'Diamond dust',
+'Огонь':'Fire',
+'Шахтёр':'Miner',
+'Золотой гном':'Golden gnome',
+'Крот':'Mole',
+'Робот-майнер':'Robo-miner',
+'Алмазный голем':'Diamond golem',
+'Лис':'Fox',
+'Бесплатно':'Free',
+'✓ Надето':'✓ Equipped',
+'Надеть':'Equip',
+'Забрать':'Get',
+'Пока пусто — забери что-нибудь в магазине':'Nothing here yet — grab something in the shop',
 '↩ Вернуть имя из Telegram':'↩ Use my Telegram name',
 '🔗 Привязать Telegram':'🔗 Link Telegram',
 '✅ Telegram привязан':'✅ Telegram linked',
@@ -492,7 +578,7 @@ $('snd').onclick=()=>{if(!muted||musicOn){setMute(true);setMusic(false)}else{set
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
  const f=v=>Math.max(0,Math.min(255,Math.round(amt>0?v+(255-v)*amt:v*(1+amt))));return`rgb(${f(r)},${f(g)},${f(b)})`}
 function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
-function paint(el,c){el.classList.add('blk');el.style.setProperty('--c',c);el.style.setProperty('--hi',shade(c,.35));el.style.setProperty('--lo',shade(c,-.35));el.style.setProperty('--g',rgba(c,.35))}
+function paint(el,c){c=tcol(c);el.classList.add('blk');el.style.setProperty('--c',c);el.style.setProperty('--hi',shade(c,.35));el.style.setProperty('--lo',shade(c,-.35));el.style.setProperty('--g',rgba(c,.35))}
 
 const cells=[];
 for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';boardEl.appendChild(d);cells.push(d)}
@@ -528,7 +614,7 @@ function target(e){const G=geom(),cs=G.size,step=cs+GAP,b={top:G.y0,left:G.x0};
  const r=Math.round((drag.top-b.top)/step),c=Math.round((drag.left-b.left)/step);return{r,c}}
 function clearPrev(){cells.forEach((d,i)=>{d.classList.remove('prev','hit');if(!grid[i]){d.style.removeProperty('--p')}})}
 function showPrev(){clearPrev();if(!drag.ok)return;const{shape,color}=tray[drag.i],{r,c}=drag.pos;const g=grid.slice();
- shape.forEach((row,y)=>row.forEach((v,x)=>{if(!v)return;const k=(r+y)*N+c+x;g[k]=color;const d=cells[k];d.classList.add('prev');d.style.setProperty('--p',rgba(color,.45))}));
+ shape.forEach((row,y)=>row.forEach((v,x)=>{if(!v)return;const k=(r+y)*N+c+x;g[k]=color;const d=cells[k];d.classList.add('prev');d.style.setProperty('--p',rgba(tcol(color),.45))}));
  lineCells(lines(g)).forEach(k=>cells[k].classList.add('hit'))}
 function move(e){if(!drag)return;const lift=e.pointerType==='mouse'?drag.h/2:drag.h+cellSize()*1.1;
  drag.left=e.clientX-drag.w/2;drag.top=e.clientY-lift;floatEl.style.transform=`translate(${drag.left}px,${drag.top}px)`;
@@ -549,8 +635,8 @@ const fxCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matc
 const fx={
  shards(del,cols){if(fxCalm())return;let made=0;const max=48,per=del.length>16?1:2;
   del.forEach((k,j)=>{const c=cells[k];if(!c)return;const x=c.offsetLeft+c.offsetWidth/2,y=c.offsetTop+c.offsetHeight/2;
-   for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');d.className='shard';const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=5+Math.random()*7;
-    d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${cols[j]||'#f7931a'};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-25}px;--rot:${(Math.random()*540-270)|0}deg`;
+   for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');d.className='shard'+(fxKind!=='std'?' fx-'+fxKind:'');const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=5+Math.random()*7;
+    d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${fxCol(cols[j],q)};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-25}px;--rot:${(Math.random()*540-270)|0}deg`;
     boardEl.appendChild(d);setTimeout(()=>d.remove(),700)}})},
  big(cnt,cb){const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
   let top='',sub='';if(cb>=2){top=LL('КОМБО ×{0}!',cb);if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
@@ -767,7 +853,7 @@ let ratingPeriod='day',statsReq=0;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 /* имя в рейтинге: только первое слово, не длиннее 16 символов (ник приложения — до 16) */
 function shortName(n){const w=String(n||LL('Игрок')).trim().split(/\s+/)[0]||LL('Игрок');return w.length>16?w.slice(0,15)+'…':w}
-function rrow(n,name,sc,extra,you){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n),el('span','nm',name));
+function rrow(n,name,sc,extra,you,av){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n));if(shopSt&&av!==undefined)r.append(avEl(av||'miner',24));r.append(el('span','nm',name));
  if(you)r.append(el('span','you',LL('вы')));r.append(el('span','sc',Number(sc).toLocaleString(LOC)));return r}
 function fillPersonal(p){$('p-best').textContent=Number(p.best||0).toLocaleString(LOC);$('p-games').textContent=p.games||0;
  $('p-avg').textContent=Number(p.avg||0).toLocaleString(LOC);$('p-combo').textContent='×'+(p.bestCombo||0)}
@@ -796,7 +882,7 @@ function renderRating(d){const list=$('rlist'),init=canAuth();list.textContent='
  document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
  $('rtitle').textContent=d.mode==='periods'?LL('Рейтинг майнеров'):LL('Рейтинг майнеров · за всё время');
  if(!d.top.length)list.append(el('div','dots',d.period==='day'?LL('Сегодня ещё никто не играл — будьте первым!'):LL('Пока пусто — сыграйте партию!')));
- d.top.forEach((r,i)=>list.append(rrow(i+1,shortName(r.name),r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''),r.me)));
+ d.top.forEach((r,i)=>list.append(rrow(i+1,shortName(r.name),r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''),r.me,r.av||'')));
  const hidden=d.personal&&d.personal.hidden;
  if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,LL('Вы'),d.me.score,'me'))}
  let note='';
@@ -844,11 +930,72 @@ async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textC
  if(IS_APP&&!appAcc)appRegister().then(a=>{if(a&&$('settings').classList.contains('show'))openSettings()});
  if(init){try{const d=await post('/api/stats',Object.assign({period:'all'},auth()));if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
 $('setClose').onclick=()=>hide('settings');
+/* ===== МАГАЗИН (13.12.2026). Пробная версия: сервер показывает магазин только владельцу (SHOP_BETA), всё бесплатно,
+   цены в звёздах Telegram — только показ. Предметы — в профиле на сервере (общие для Telegram и привязанного приложения).
+   Тема меняет поле и блоки (класс th-* на body, цвета через tcol), эффект — осколки при сгорании линии, аватар — в рейтинге. ===== */
+const SHOP_ITEMS={
+ theme:[['classic','Классика',0],['gold','Золото',150,'ХИТ'],['dia','Алмаз',250],['neon','Неон',100]],
+ fx:[['std','Осколки',0],['gold','Золотые искры',100],['dia','Алмазная россыпь',120],['fire','Огонь',120,'NEW']],
+ avatar:[['miner','Шахтёр',0],['gnome','Золотой гном',50],['mole','Крот',50],['robot','Робот-майнер',75],['golem','Алмазный голем',100],['fox','Лис',60]]};
+const TPAL={gold:['#f5c542','#e8a93a','#ffd76a','#d4a02c','#f0b84a','#ffcf4d'],dia:['#6fd3ff','#9ad8ff','#4aa8ff','#b9f0ff','#7fb8ff','#5fe0f0'],neon:['#ff3df2','#3dfff2','#fff23d','#7d5cff','#3dff7a','#ff7a3d']};
+const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f']};
+let shopSt=null,curTheme='classic',fxKind='std',shopTab='theme';
+function tcol(c){const P=TPAL[curTheme];if(!P)return c;const i=COLORS.indexOf(c);return P[(i<0?0:i)%P.length]}
+function fxCol(c,q){const P=FXPAL[fxKind];return P?P[Math.floor(Math.random()*P.length)]:(c?tcol(c):'#f7931a')}
+const APAL={Y:'#ffd23f',W:'#fffbe8',K:'#3b3f52',S:'#f2c29b',E:'#1b1d27',B:'#8a5a2b',O:'#f7931a',G:'#f5c542',R:'#e0533f',M:'#6b5a4e',P:'#ff9fb6',C:'#3ee6ff',D:'#22283a',L:'#bfeaff',U:'#5bb8ff',A:'#9aa3b8',N:'#2b6fd6',T:'#7a3f1a'};
+const AVS={
+miner:["....YYYY....","...YYWWYY...","..YYYYYYYY..",".YYYYYYYYYY.",".KKKKKKKKKK.","..SSSSSSSS..","..SEESSEES..","..SSSSSSSS..","..SSBBBBSS..","...BBBBBB...","..OOOOOOOO..",".OOOOOOOOOO."],
+gnome:[".....GG.....","....GGGG....","...GGGGGG...","..GGGGGGGG..",".GGGGGGGGGG.","..SSSSSSSS..","..SEESSEES..","..SSSRRSSS..","..WWWWWWWW..","...WWWWWW...","....WWWW....","..NNNNNNNN.."],
+mole:["............","...MMMMMM...","..MMMMMMMM..",".MMMMMMMMMM.",".MMEMMMMEMM.",".MMMMMMMMMM.",".MMMPPPPMMM.",".MMMMPPMMMM.","..MMWMMWMM..","..MMMMMMMM..",".PP.MMMM.PP.","............"],
+robot:[".....R......",".....A......","..AAAAAAAA..",".AAAAAAAAAA.",".ACCAAAACCA.",".ACCAAAACCA.",".AAAAAAAAAA.",".AADDDDDDAA.",".AADCDCDCAA.",".AAAAAAAAAA.","...AAAAAA...","..OOOOOOOO.."],
+golem:[".....LL.....","....LUUL....","...LUUUUL...","..LUUNNUUL..",".LUUWUUWUUL.",".LUUUUUUUUL.",".LUUUNNUUUL.","..LUUUUUUL..","...LUUUUL...","....LUUL....",".....LL.....","............"],
+fox:["..O......O..",".OOO....OOO.",".OOOOOOOOOO.","OOOOOOOOOOOO","OOWEOOOOEWOO","OOWWOOOOWWOO",".OWWWWWWWWO.",".OWWWEEWWWO.","..WWWWWWWW..","...WWWWWW...","....TTTT....","............"]};
+function avSvg(id,px){const g=AVS[id]||AVS.miner,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');
+ s.setAttribute('width',px);s.setAttribute('height',px);s.setAttribute('viewBox','0 0 12 12');s.setAttribute('shape-rendering','crispEdges');
+ g.forEach((row,y)=>[...row].forEach((ch,x)=>{const c=APAL[ch];if(!c)return;const r=document.createElementNS(NS,'rect');
+  r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width','1.02');r.setAttribute('height','1.02');r.setAttribute('fill',c);s.appendChild(r)}));return s}
+function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
+function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';fxKind=FXPAL[e.fx]?e.fx:'std';
+ document.body.classList.remove('th-gold','th-dia','th-neon');if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
+ try{drawBoard();drawTray()}catch(e){}
+ const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
+function setShop(v){shopSt=v;$('homeShop').hidden=$('mShop').hidden=!v;$('homeRow').classList.toggle('four',!!v);
+ try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip()}
+function pvTheme(id){const w=el('div','pv '+id),b=el('div','bd'),P=TPAL[id]||COLORS;w.appendChild(b);
+ '1100011011000111011111111'.split('').forEach((v,i)=>{const c=el('i');if(v==='1'){const col=P[i%P.length];c.className='b';c.style.cssText=`--c:${col};--hi:${shade(col,.35)};--lo:${shade(col,-.35)};--g:${rgba(col,.35)}`}b.appendChild(c)});return w}
+function pvFx(id){const w=el('div','pvfx'),P=FXPAL[id]||['#f7931a','#2ee6a6','#5b8cff','#ff5c8a'];let sd=id.length*7+3;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+ for(let i=0;i<30;i++){const a=r()*6.28,d=8+r()*38,z=2+r()*6,c=P[i%P.length],p=el('i');
+  p.style.cssText=`left:${55+Math.cos(a)*d*1.2}px;top:${44+Math.sin(a)*d*.9}px;width:${z}px;height:${z}px;background:${c};box-shadow:0 0 6px ${c}`;
+  if(id==='dia')p.style.transform='rotate(45deg)';if(id==='fire')p.style.borderRadius='50%';w.appendChild(p)}return w}
+function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
+ const kinds=shopTab==='mine'?['theme','fx','avatar']:[shopTab];let n=0;
+ kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
+  const on=(eq[k]||SHOP_ITEMS[k][0][0])===id,c=el('div','shc'+(on?' on':''));
+  if(tag&&!has)c.appendChild(el('span','tg',LL(tag)));
+  c.appendChild(k==='theme'?pvTheme(id):k==='fx'?pvFx(id):(()=>{const a=avEl(id,70);a.classList.add('pva');return a})());
+  c.appendChild(el('div','nm',LL(nm)));
+  const pr=el('div','pr');if(price){pr.appendChild(el('s','','⭐ '+price))}pr.appendChild(el('b','',LL('Бесплатно')));c.appendChild(pr);
+  const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):LL('Забрать'));b.disabled=on;
+  b.onclick=()=>shopAct(has?'equip':'claim',key,b);c.appendChild(b);g.appendChild(c)}));
+ if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — забери что-нибудь в магазине')));
+ document.querySelectorAll('#shopTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.t===shopTab))}
+async function shopAct(action,key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;let r=null;
+ try{r=await post('/api/shop',Object.assign({action,item:key},auth()))}catch(e){}
+ if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);h.textContent='';
+  if(action==='claim'){/* забрал — сразу надеваем */return shopAct('equip',key,{disabled:false})}
+  ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}buzz('light');renderShop()}
+ else{btn.disabled=false;h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.')}}
+function openShop(){if(!shopSt)return;$('shopHint').textContent='';renderShop();show('shop');loadMe().then(()=>{if($('shop').classList.contains('show'))renderShop()})}
+document.querySelectorAll('#shopTabs .tab').forEach(t=>t.onclick=()=>{shopTab=t.dataset.t;renderShop()});
+$('shopClose').onclick=()=>hide('shop');
+$('homeShop').onclick=openShop;
+$('mShop').onclick=()=>{hide('sheet');openShop()};
+
 /* ник (13.12.2026: и в Telegram — по умолчанию имя из Telegram, и в приложении — прозвище) */
 let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
-function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
 $('nickReset').onclick=async()=>{const h=$('nickHint');h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({reset:true},auth()))}catch(e){}
@@ -935,7 +1082,9 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
 /* старый автоматический ник userN → забавное прозвище (один раз) */
 function appFunNick(){if(!appAcc||!/^user\d+$/i.test(appAcc.name))return Promise.resolve();
  return post('/api/app/name',{app:appAcc.token,auto:true}).then(d=>{if(d&&d.ok&&d.name){appAcc.name=String(d.name);saveAcc()}}).catch(()=>{})}
-if(IS_APP)appRegister().then(appFunNick).then(()=>{flushPending();prefetchStats()});else prefetchStats();
+/* магазин: надетое из памяти телефона — сразу, до ответа сервера */
+try{const c=JSON.parse(localStorage.getItem('bm_shop')||'null');if(c&&c.equip&&canAuth())setShop(c)}catch(e){}
+if(IS_APP)appRegister().then(appFunNick).then(()=>{flushPending();prefetchStats();if(canAuth())loadMe()});else{prefetchStats();if(canAuth())loadMe()}
 setTimeout(flushPending,3000);
 }
 </script>

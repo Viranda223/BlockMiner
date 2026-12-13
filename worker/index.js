@@ -50,6 +50,7 @@ function api(path, req, env) {
   if (path === "/api/name") return rename(req, env, false);
   if (path === "/api/me") return getMe(req, env);
   if (path === "/api/app/link") return appLink(req, env);
+  if (path === "/api/shop") return shop(req, env);
   if (path === "/api/app/delete") return appDelete(req, env);
   return new Response("not found", { status: 404 });
 }
@@ -225,7 +226,7 @@ async function getStats(req, env) {
     if (myUid) {
       rows = rows.filter((r) => r.uid !== myUid);
       if (myScore != null && p && !p.hidden && p.games > 0) {
-        const mine = { uid: myUid, name: p.name || "Игрок", score: myScore };
+        const mine = { uid: myUid, name: p.name || "Игрок", score: myScore, av: p.avatar };
         let i = 0; while (i < rows.length && rows[i].score >= myScore) i++;
         rows = rows.slice(0, i).concat([mine], rows.slice(i));
       }
@@ -234,7 +235,7 @@ async function getStats(req, env) {
       let above = 0; for (const r of rows) { if (r.uid !== myUid && r.score > myScore) above++; else if (r.score <= myScore) break; }
       me = { score: myScore, place: above + 1 };
     }
-    const top = rows.slice(0, 10).map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid }));
+    const top = rows.slice(0, 10).map((r) => ({ name: r.name, score: r.score, me: !!myUid && r.uid === myUid, av: r.av || undefined }));
     return json(env, { mode, period, top, me, personal }); // число игроков наружу не отдаём (решение владельца 11.12)
   } catch (e) {
     console.log("getStats", e && e.message);
@@ -289,12 +290,12 @@ async function cached(env, k, ttl, fn) {
 // для дня/недели — лучшие партии периода. Обновляется не чаще раза в минуту на копию воркера.
 const cachedBoard = (env, period) => cached(env, "board-" + period + (period === "all" ? "" : "-" + periodStart(period)), 60, async () => {
   if (period === "all") {
-    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden FROM players WHERE games>0 ORDER BY best DESC").all();
+    const r = await env.DB.prepare("SELECT uid, coalesce(name,'Игрок') name, best score, hidden, avatar av FROM players WHERE games>0 ORDER BY best DESC").all();
     const res = r.results || [];
-    return { players: res.length, rows: res.filter((x) => !x.hidden).map(({ uid, name, score }) => ({ uid, name, score })) };
+    return { players: res.length, rows: res.filter((x) => !x.hidden).map(({ uid, name, score, av }) => ({ uid, name, score, av })) };
   }
   const r = await env.DB.prepare(
-    `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score FROM games g JOIN players p ON p.uid=g.uid
+    `SELECT g.uid uid, coalesce(p.name,'Игрок') name, max(g.score) score, p.avatar av FROM games g JOIN players p ON p.uid=g.uid
        WHERE g.ts>=? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY score DESC`
   ).bind(periodStart(period)).all();
   return { players: 0, rows: r.results || [] };
@@ -478,6 +479,7 @@ async function appDelete(req, env) {
       env.DB.prepare("DELETE FROM games WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM players WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM items WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM link_tokens WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
       env.DB.prepare("DELETE FROM app_accounts WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
       env.DB.prepare("DELETE FROM aliases WHERE uid=? OR profile=?").bind(user.login, P),
@@ -569,9 +571,61 @@ async function getMe(req, env) {
     const d = await readBody(req);
     const user = await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
-    const r = await env.DB.prepare("SELECT name, custom_name FROM players WHERE uid=?").bind(user.uid).first();
-    return json(env, { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked });
+    const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
+    const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked };
+    if (shopOpen(env, user.uid)) Object.assign(out, { shop: true }, await shopState(env, user.uid, r));
+    return json(env, out);
   } catch (e) {
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
+/* ---------- Магазин (13.12.2026): пробная версия, всё бесплатно; цены в звёздах Telegram — только показ ----------
+   Предметы живут в ПРОФИЛЕ (общем для Telegram и привязанного приложения). Пока магазин видит только владелец
+   (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
+const SHOP = {
+  theme: { classic: 0, gold: 150, dia: 250, neon: 100 },
+  fx: { std: 0, gold: 100, dia: 120, fire: 120 },
+  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60 },
+};
+const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };
+const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
+const parseItem = (v) => { const m = /^(theme|fx|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && SHOP[m[1]][m[2]] !== undefined ? { kind: m[1], id: m[2] } : null; };
+async function shopState(env, uid, row) {
+  const r = await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all();
+  const own = Object.entries(SHOP_DEFAULT).map(([k, v]) => k + ":" + v).concat((r.results || []).map((x) => x.item));
+  return { items: [...new Set(own)], equip: { theme: (row && row.theme) || "classic", fx: (row && row.fx) || "std", avatar: (row && row.avatar) || "miner" } };
+}
+const recentShop = new Map();
+async function shop(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await authUser(env, d, true);
+    if (!user) return json(env, { error: "auth" }, 401);
+    if (!shopOpen(env, user.uid)) return json(env, { error: "closed" }, 403);
+    const it = parseItem(d.item);
+    if (!it || (d.action !== "claim" && d.action !== "equip")) return json(env, { error: "bad" }, 400);
+    const t = now(), k = user.uid, last = recentShop.get(k) || [];
+    const recent = last.filter((x) => t - x < 10);
+    if (recent.length >= 10) return json(env, { error: "too often" }, 429);
+    recent.push(t); recentShop.set(k, recent); if (recentShop.size > 20000) recentShop.clear();
+    const key = it.kind + ":" + it.id, free = SHOP_DEFAULT[it.kind] === it.id;
+    // строка игрока может ещё не существовать (не сыграл ни одной партии)
+    const ensure = env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
+      .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode));
+    if (d.action === "claim") {
+      // пока всё бесплатно (решение владельца 13.12): тут будет проверка оплаты
+      if (!free) await env.DB.batch([ensure, env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) VALUES(?,?,?)").bind(user.uid, key, t)]);
+    } else {
+      if (!free && !(await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first())) return json(env, { error: "not owned" }, 403);
+      await env.DB.batch([ensure, env.DB.prepare(`UPDATE players SET ${it.kind}=? WHERE uid=?`).bind(free ? null : it.id, user.uid)]);
+      if (it.kind === "avatar") memCache.clear();
+    }
+    const row = await env.DB.prepare("SELECT theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
+    return json(env, Object.assign({ ok: true }, await shopState(env, user.uid, row)));
+  } catch (e) {
+    console.log("shop", e && e.message);
     return json(env, { error: "bad" }, 400);
   }
 }
@@ -642,6 +696,11 @@ async function linkFromBot(env, msg, code) {
       first_ts=min(coalesce(first_ts,?3),coalesce((SELECT first_ts FROM players o WHERE o.uid=?2),?3)),
       last_ts=max(coalesce(last_ts,0),${sub("last_ts")}) WHERE uid=?1`).bind(main, other, t),
     env.DB.prepare("UPDATE games SET uid=? WHERE uid=?").bind(main, other),
+    // магазин: предметы объединяются, надетое — профиля Telegram, а если там стартовое — из приложения
+    env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) SELECT ?, item, ts FROM items WHERE uid=?").bind(main, other),
+    env.DB.prepare("DELETE FROM items WHERE uid=?").bind(other),
+    env.DB.prepare(`UPDATE players SET theme=coalesce(theme,(SELECT theme FROM players o WHERE o.uid=?2)), fx=coalesce(fx,(SELECT fx FROM players o WHERE o.uid=?2)),
+      avatar=coalesce(avatar,(SELECT avatar FROM players o WHERE o.uid=?2)) WHERE uid=?1`).bind(main, other),
     env.DB.prepare("DELETE FROM players WHERE uid=?").bind(other),
     env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(other),
     env.DB.prepare("UPDATE aliases SET profile=? WHERE profile=?").bind(main, other),
