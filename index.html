@@ -1272,6 +1272,7 @@ let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
 function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
+  try{if(d.achGot&&d.achGot.length)flash('🏅 '+LL('Достижения')+': +'+d.achGot.reduce((x,y)=>x+y.coins,0)+' 🪙')}catch(e){}
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
 $('nickReset').onclick=async()=>{const h=$('nickHint');h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({reset:true},auth()))}catch(e){}

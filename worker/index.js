@@ -594,7 +594,7 @@ async function getMe(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
     const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked };
-    if (shopOpen(env, user.uid)) Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid));
+    if (shopOpen(env, user.uid)) { const got = await achCheck(env, user.uid, now()); Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid), got.length ? { achGot: got } : {}); }
     return json(env, out);
   } catch (e) {
     return json(env, { error: "bad" }, 400);
@@ -854,6 +854,12 @@ async function grantAch(env, uid, list, t) {
   }
   return got;
 }
+// проверить ВСЕ достижения по текущей статистике игрока и выдать выполненные (раньше — только в конце новой партии)
+async function achCheck(env, uid, t) {
+  const p = await env.DB.prepare("SELECT games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
+  if (!p) return [];
+  return grantAch(env, uid, await awardAch(env, uid, { best: p.best || 0, bestCombo: p.best_combo || 0, games: p.games || 0, streak: p.streak || 0 }, t), t);
+}
 async function awardGame(env, uid, g) {
   const t = now(), today = dayStr(Date.now()), cap = parseInt(env.COINS_DAY_CAP || "150", 10);
   const p = await env.DB.prepare("SELECT coins, coins_day, coins_today, games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
@@ -909,9 +915,7 @@ async function coinsApi(req, env) {
     if (!r || !r.meta || !r.meta.changes) return json(env, Object.assign({ error: "already" }, await coinState(env, user.uid)), 409);
     await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, got, "daily" + n).run();
     let ach = [];
-    if (n === 7) {
-      ach = await grantAch(env, user.uid, await awardAch(env, user.uid, { best: 0, bestCombo: 0, games: 0, streak: 7 }, t), t);
-    }
+    ach = await achCheck(env, user.uid, t);
     return json(env, Object.assign({ ok: true, got, chest, day: n, achGot: ach }, await coinState(env, user.uid)));
   } catch (e) {
     console.log("coinsApi", e && e.message);

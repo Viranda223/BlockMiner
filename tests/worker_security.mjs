@@ -643,7 +643,7 @@ fresh();
   check("магазин: не больше 10 действий за 10 с", lim > 0);
   // ---- игровые монеты ----
   const coinsOf = async () => q("SELECT coins FROM players WHERE name='Хозяин'")[0].coins;
-  check("монеты: за проверенную партию 1 🪙 за 100 очков", (await coinsOf()) === Math.min(10, Math.floor(g0.score / 100)), [g0.score, await coinsOf()]);
+  check("монеты: за проверенную партию 1 🪙 за 100 очков", q("SELECT coalesce(sum(amount),0) s FROM coin_log WHERE reason='game' AND uid=(SELECT uid FROM players WHERE name='Хозяин')")[0].s === Math.min(10, Math.floor(g0.score / 100)), [g0.score, await coinsOf()]);
   clock += 9000; r = await call("/api/game", game({ initData: initData(guest), score: 900 }));
   check("монеты: игроку без магазина не начисляются", !r.j.coins && q("SELECT coins FROM players WHERE name='Гость'")[0].coins === 0, r.j);
   const cB = await coinsOf();
@@ -661,6 +661,7 @@ fresh();
   check("ежедневная награда: пропуск дня — серия сначала", r.j.day === 1 && r.j.got === 5, r.j);
   for (let i = 0; i < 6; i++) { clock += 86400000; r = await call("/api/coins", { initData: initData(own), action: "daily" }); }
   check("ежедневная награда: 7-й день — 60 + сундук и достижение «7 дней»", r.j.day === 7 && r.j.got >= 80 && r.j.got <= 160 && r.j.achGot.some((a) => a.id === "week7"), r.j);
+  env.DB.db.prepare("UPDATE players SET coins=100 WHERE name='Хозяин'").run();
   const before = await coinsOf();
   r = await sh(own, "coins", "avatar:robot");
   check("монеты: не хватает — отказ, монеты не списаны", before < 400 && r.status === 402 && (await coinsOf()) === before, r);
@@ -673,7 +674,7 @@ fresh();
   check("монеты: стартовый предмет не продаётся", r.status === 400, r);
   env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=148 WHERE name='Хозяин'").run(new Date(clock).toISOString().slice(0, 10));
   env.DB.db.prepare("UPDATE players SET best=1000 WHERE name='Хозяин'").run();
-  clock += 9000; r = await vgame(own, 250);
+  { let b; do { b = vplay((await call("/api/seed", { initData: initData(own) })).j.seed, 250); } while (b.score < 250); clock += 9000; r = await call("/api/game", { ...b, initData: initData(own) }); }
   check("монеты: дневной предел за партии (148 + 2 = 150)", r.j.coins && r.j.coins.earned === 2 && r.j.coins.capped === true, r.j);
   check("достижение «Первые 1 000 очков» — +25 один раз", r.j.coins.ach.some((a) => a.id === "score1000" && a.coins === 25), r.j.coins);
   clock += 9000; r = await vgame(own, 100);

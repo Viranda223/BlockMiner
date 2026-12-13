@@ -196,6 +196,17 @@ env.DB.db.prepare("UPDATE players SET streak=7 WHERE uid=?").run(UY);
 rs = await Promise.all([call("/api/game", { ...vplay(sdy, 300), initData: initData(Y) }), (async () => { env.DB.db.prepare("UPDATE players SET streak=6 WHERE uid=?").run(UY); return daily(Y); })()]);
 check("достижение «7 дней подряд» не выдаётся дважды при гонке", q("SELECT count(*) c FROM coin_log WHERE uid=? AND reason='ach:week7'", UY)[0].c <= 1, q("SELECT reason, amount FROM coin_log WHERE uid=?", UY));
 
+// ---------- достижения, выполненные раньше (до появления монет), выдаются при открытии игры ----------
+fresh({ SHOP_OPEN: "1" });
+const O = { id: 7010, first_name: "Старичок" }; await daily(O); const UO = uidOf(O);
+env.DB.db.prepare("UPDATE players SET best=6541, best_combo=6, games=57 WHERE uid=?").run(UO);
+let rm = await call("/api/me", { initData: initData(O) });
+check("старые рекорды: при открытии выданы 4 достижения (+175)", (rm.j.achGot || []).length === 4 && rm.j.coins === 5 + 175 && rm.j.ach.done.length === 4, rm.j.achGot);
+rm = await call("/api/me", { initData: initData(O) });
+check("старые рекорды: повторное открытие ничего не выдаёт", !rm.j.achGot && rm.j.coins === 180);
+rm = await Promise.all([1, 2, 3, 4, 5].map(() => call("/api/me", { initData: initData(O) })));
+check("старые рекорды: журнал сходится", q("SELECT sum(amount) s FROM coin_log WHERE uid=?", UO)[0].s === q("SELECT coins FROM players WHERE uid=?", UO)[0].coins);
+
 // ---------- 3. запрещённые запросы ----------
 fresh({ SHOP_OPEN: "1" });
 const Z = { id: 7003, first_name: "Зет" }; await daily(Z); const UZ = uidOf(Z);
