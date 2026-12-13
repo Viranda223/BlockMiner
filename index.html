@@ -1141,6 +1141,8 @@ const ACH_UI=[['score1000','🎯','Набери 1 000 очков',s=>[s.best,100
  ['games10','🎮','Сыграй 10 партий',s=>[s.games,10]],['games100','🏅','Сыграй 100 партий',s=>[s.games,100]],['week7','📅','Заходи 7 дней подряд',s=>[s.streak,7]]];
 const fmtN=n=>Number(n||0).toLocaleString(LOC);
 function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coins,coinPrices:d.coinPrices||{},daily:d.daily||{},ach:d.ach||{done:[]}};
+ /* запоминаем — при следующем открытии главный экран сразу полный, без «прыжка» (просьба владельца 13.12) */
+ try{if(coinSt)localStorage.setItem('bm_coins',JSON.stringify(coinSt));else localStorage.removeItem('bm_coins')}catch(e){}
  const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=!on;$('home').classList.toggle('hastask',on);try{fitHome()}catch(e){}if(!on)return;
  $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
  $('hcoin').querySelector('.dot').hidden=!coinSt.daily.ready;
@@ -1345,7 +1347,7 @@ if(window.Telegram&&Telegram.WebApp){const W=Telegram.WebApp;try{W.ready();W.exp
 function appFunNick(){if(!appAcc||!/^user\d+$/i.test(appAcc.name))return Promise.resolve();
  return post('/api/app/name',{app:appAcc.token,auto:true}).then(d=>{if(d&&d.ok&&d.name){appAcc.name=String(d.name);saveAcc()}}).catch(()=>{})}
 /* магазин: надетое из памяти телефона — сразу, до ответа сервера */
-try{const c=JSON.parse(localStorage.getItem('bm_shop')||'null');if(c&&c.equip&&canAuth())setShop(c)}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('bm_shop')||'null');if(c&&c.equip&&canAuth()){setShop(c);const k=JSON.parse(localStorage.getItem('bm_coins')||'null');if(k&&k.coins!=null)setCoins(k)}}catch(e){}
 if(IS_APP)appRegister().then(appFunNick).then(()=>{flushPending();prefetchStats();fetchSeed();if(canAuth())loadMe()});else{prefetchStats();fetchSeed();if(canAuth())loadMe()}
 setTimeout(flushPending,3000);
 }

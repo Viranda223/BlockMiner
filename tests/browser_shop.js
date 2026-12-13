@@ -26,6 +26,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     await p.route("**/api/**", async (r) => {
       const u = r.request().url(), body = JSON.parse(r.request().postData() || "{}");
       const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
+      if (srv.slow && u.endsWith("/api/me")) await new Promise((res) => setTimeout(res, 3000));
       if (u.endsWith("/api/app/register")) return j({ token: "a1." + "cd".repeat(32), name: "ХитрыйКрот" });
       if (u.endsWith("/api/me")) return j(Object.assign({ name: "ХитрыйКрот", linked: false }, beta ? Object.assign({ shop: true, items: srv.items, equip: srv.equip }, cs()) : {}));
       if (u.endsWith("/api/coins")) { if (!srv.ready) return j(Object.assign({ error: "already" }, cs()), 409); srv.ready = false; srv.coins += 10; return j(Object.assign({ ok: true, got: 10, chest: 0, day: 2, achGot: [] }, cs())); }
@@ -56,6 +57,9 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   // 2) владелец (пробная версия)
   const { p, c, srv, errs } = await run(true, "ru-RU");
   ok("владелец: кнопка «Магазин» есть", await p.isVisible("#homeShop"));
+  srv.slow = true; await p.reload(); await p.waitForTimeout(500);
+  ok("повторное открытие: монеты и «Задания» видны сразу, не ждут сервер", (await p.isVisible("#homeTasks")) && (await p.isVisible("#hcoin")) && (await p.textContent("#hcoin")).includes("120"));
+  await p.waitForTimeout(3000); srv.slow = false;
   for (const [w, h] of [[360, 640], [390, 844]]) {
     await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => showHome(true)); await p.waitForTimeout(150);
     const fit = await p.evaluate(() => { const H = document.getElementById("home"), r = H.getBoundingClientRect(), it = [...H.children].filter((e) => !e.hidden && e.offsetHeight && getComputedStyle(e).position !== "absolute");
