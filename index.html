@@ -445,7 +445,7 @@ body.th-retro .cell{border-radius:0}
 <div class="modal" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopt">
   <div class="card shopc">
     <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="scoin" id="scoin" hidden>🪙 <b>0</b></button><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
-    <div class="promo"><b>⭐ Звёзды Telegram или 🪙 игровые монеты</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
+    <div class="promo"><b id="promoT">⭐ Звёзды Telegram или 🪙 игровые монеты</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
     <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="fx">Эффекты</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
@@ -550,7 +550,7 @@ const EN={'Задания и награды':'Tasks & rewards','Забери':'C
 'ХИТ':'HOT',
 'Магазин':'Shop',
 '🛒 Магазин':'🛒 Shop',
-'⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
+'⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','🪙 Игровые монеты':'🪙 Game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
 'Всё бесплатно, пока не подключили оплату. Забирай, что нравится!':'Everything is free until payments are switched on. Grab what you like!',
 'Темы':'Themes',
 'Эффекты':'Effects',
@@ -999,6 +999,7 @@ const API='https://blockminer-bot.borzzz7007.workers.dev';
 const tgInit=()=>{try{return(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){return''}};
 /* Android-приложение (Capacitor): вместо подписи Telegram — свой аккаунт (ник userN + секретный ключ, хранится только тут) */
 const IS_APP=(()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+if(IS_APP&&!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice))try{document.addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('promoT');if(t)t.textContent=LL('🪙 Игровые монеты')});const t=document.getElementById('promoT');if(t)t.textContent=LL('🪙 Игровые монеты')}catch(e){}
 /* В приложении поле стоит на той же высоте, что и в Telegram: там сверху полоса Telegram с кнопкой «Закрыть» (~52px),
    в приложении её нет — оставляем такой же отступ (просьба владельца 11.12: «сделать идентичнее») */
 const APP_TOP_GAP=52;
@@ -1238,6 +1239,8 @@ function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;c
   c.appendChild(el('div','nm',LL(nm)));c.appendChild(el('div','rar '+R_[1],LL(R_[0])));
   const canPay=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice&&tgInit());
   /* цена — только на кнопке «Купить ⭐ N» (просьба владельца 13.12); отдельной строкой — лишь там, где купить нельзя (приложение) */
+  /* В приложении Google Play нельзя продавать за звёзды и отсылать платить в Telegram (правила Play) — там только монеты */
+  if(IS_APP&&!canPay&&!has){const cp0=coinSt&&coinSt.coinPrices[key],cb=el('button','cn','🪙 '+fmtN(cp0||0));cb.disabled=!cp0||cp0>coinSt.coins;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb);g.appendChild(c);return}
   if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
   const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
   b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);

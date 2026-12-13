@@ -131,7 +131,8 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     const { p, c, errs } = await run(true, "ru-RU", false);
     await p.click("#homeShop"); await p.waitForTimeout(300);
     const bt = await p.$("#shopGrid .shc:nth-child(2) button");
-    ok("приложение: «Покупка — в Telegram», кнопка неактивна", (await bt.textContent()) === "Покупка — в Telegram" && (await bt.isDisabled()));
+    const all = await p.textContent("#shopGrid");
+    ok("приложение (правила Google Play): нет звёзд и «Покупка — в Telegram», только кнопка монет", (await bt.textContent()).startsWith("🪙") && !all.includes("⭐") && !all.includes("Telegram") && !(await p.textContent("#promoT")).includes("Telegram"), [await bt.textContent(), await p.textContent("#promoT")]);
     ok("приложение: ошибок JS нет", errs.length === 0, errs);
     await c.close();
   }
