@@ -186,7 +186,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .shc.on{border-color:#2ee6a6;box-shadow:inset 0 0 0 1px #2ee6a6}
 .shc .nm{font-size:14px;font-weight:700;margin-top:8px}
 .shc .pr{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px}
-.shc .pr s{color:#6f7690}.shc .pr b{color:#2ee6a6}
+.shc .pr s{color:#6f7690}.shc .pr b{color:#2ee6a6}.shc .pr .star{color:#ffcf4d;font-weight:700}
 .shc button{margin:7px 0 0;width:100%;min-height:36px;font-size:13px;border-radius:10px;background:var(--btc);color:#241300}
 .shc button.wear{background:#262d42;color:#e6eaf5}
 .shc button.ok{background:#173a2e;color:#2ee6a6}
@@ -352,7 +352,7 @@ body.th-neon .blk,.pv.neon .bd>i.b{background:rgba(0,0,0,.35);box-shadow:inset 0
 <div class="modal" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopt">
   <div class="card shopc">
     <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
-    <div class="promo"><b>🎁 Открытие магазина</b>Всё бесплатно, пока не подключили оплату. Забирай, что нравится!</div>
+    <div class="promo"><b>⭐ Оплата звёздами Telegram</b>Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.</div>
     <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="fx">Эффекты</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
@@ -436,7 +436,7 @@ const EN={
 'ХИТ':'HOT',
 'Магазин':'Shop',
 '🛒 Магазин':'🛒 Shop',
-'🎁 Открытие магазина':'🎁 Shop opening',
+'⭐ Оплата звёздами Telegram':'⭐ Pay with Telegram Stars','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
 'Всё бесплатно, пока не подключили оплату. Забирай, что нравится!':'Everything is free until payments are switched on. Grab what you like!',
 'Темы':'Themes',
 'Эффекты':'Effects',
@@ -1035,10 +1035,11 @@ function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;c
   const R_=RAR[rar]||RAR.c;
   c.appendChild(k==='theme'?pvTheme(id):k==='fx'?pvFx(id):(()=>{const a=avEl(id,72);a.classList.add('pva','rf-'+R_[1]);return a})());
   c.appendChild(el('div','nm',LL(nm)));c.appendChild(el('div','rar '+R_[1],LL(R_[0])));
-  const pr=el('div','pr');if(price){pr.appendChild(el('s','','⭐ '+price))}pr.appendChild(el('b','',LL('Бесплатно')));c.appendChild(pr);
-  const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):LL('Забрать'));b.disabled=on;
-  b.onclick=()=>shopAct(has?'equip':'claim',key,b);c.appendChild(b);g.appendChild(c)}));
- if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — забери что-нибудь в магазине')));
+  const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr);
+  const canPay=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice&&tgInit());
+  const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
+  b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);g.appendChild(c)}));
+ if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — купи что-нибудь в магазине')));
  document.querySelectorAll('#shopTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.t===shopTab))}
 async function shopAct(action,key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;let r=null;
  try{r=await post('/api/shop',Object.assign({action,item:key},auth()))}catch(e){}
@@ -1046,6 +1047,18 @@ async function shopAct(action,key,btn){const h=$('shopHint');if(btn.disabled)ret
   if(action==='claim'){/* забрал — сразу надеваем */return shopAct('equip',key,{disabled:false})}
   ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}buzz('light');renderShop()}
  else{btn.disabled=false;h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.')}}
+/* покупка за звёзды: сервер даёт ссылку на счёт → окно оплаты Telegram → после чека сервер сам записывает предмет */
+async function shopBuy(key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;h.textContent='';let r=null;
+ try{r=await post('/api/shop',Object.assign({action:'buy',item:key},auth()))}catch(e){}
+ if(!r||!r.ok||!r.link){btn.disabled=false;h.textContent=r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');if(r&&r.error==='owned')loadMe().then(renderShop);return}
+ try{Telegram.WebApp.openInvoice(r.link,async st=>{btn.disabled=false;
+  if(st==='paid'){h.textContent=LL('Проверяем оплату…');
+   for(let i=0;i<8;i++){await new Promise(z=>setTimeout(z,i?1500:600));await loadMe();if(shopSt&&shopSt.items.includes(key))break}
+   if(shopSt&&shopSt.items.includes(key)){h.textContent=LL('Готово! Предмет твой.');buzz('heavy');shopAct('equip',key,{disabled:false})}
+   else{h.textContent=LL('Оплата прошла — предмет появится через минуту.');renderShop()}}
+  else if(st==='cancelled')h.textContent=LL('Оплата отменена');
+  else if(st==='failed')h.textContent=LL('Оплата не прошла')})}
+ catch(e){btn.disabled=false;h.textContent=LL('Оплата не прошла')}}
 function openShop(){if(!shopSt)return;$('shopHint').textContent='';renderShop();show('shop');loadMe().then(()=>{if($('shop').classList.contains('show'))renderShop()})}
 document.querySelectorAll('#shopTabs .tab').forEach(t=>t.onclick=()=>{shopTab=t.dataset.t;renderShop()});
 $('shopClose').onclick=()=>hide('shop');

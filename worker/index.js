@@ -17,7 +17,11 @@ export default {
     const update = await req.json().catch(() => null);
     const msg = update && update.message;
     try {
-      if (msg && typeof msg.text === "string" && msg.text.startsWith("/start")) {
+      // оплата звёздами: Telegram спрашивает «можно ли продавать» (ответить за 10 с) и потом присылает чек
+      if (update && update.pre_checkout_query) await preCheckout(env, update.pre_checkout_query);
+      else if (msg && msg.successful_payment) await paid(env, msg);
+      else if (msg && typeof msg.text === "string" && /^\/(paysupport|refund_\d+)(@\w+)?(\s|$)/.test(msg.text.trim())) await payCommand(env, msg);
+      else if (msg && typeof msg.text === "string" && msg.text.startsWith("/start")) {
         const lk = /^\/start(?:@\w+)?\s+link_([0-9a-f]{32})$/.exec(msg.text.trim());
         if (lk && msg.from && msg.from.id) await linkFromBot(env, msg, lk[1]);
         else await welcome(env, msg);
@@ -589,6 +593,12 @@ const SHOP = {
   avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60 },
 };
 const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };
+const SHOP_NAMES = {
+  "theme:gold": ["Тема «Золото»", "Gold theme"], "theme:dia": ["Тема «Алмаз»", "Diamond theme"], "theme:neon": ["Тема «Неон»", "Neon theme"],
+  "fx:gold": ["Эффект «Золотые монеты»", "Gold coins effect"], "fx:dia": ["Эффект «Кристаллы»", "Crystals effect"], "fx:fire": ["Эффект «Огонь»", "Fire effect"], "fx:bolt": ["Эффект «Молния»", "Lightning effect"],
+  "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-майнер»", "Robot Miner avatar"],
+  "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],
+};
 const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
 const parseItem = (v) => { const m = /^(theme|fx|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && SHOP[m[1]][m[2]] !== undefined ? { kind: m[1], id: m[2] } : null; };
 async function shopState(env, uid, row) {
@@ -605,7 +615,7 @@ async function shop(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     if (!shopOpen(env, user.uid)) return json(env, { error: "closed" }, 403);
     const it = parseItem(d.item);
-    if (!it || (d.action !== "claim" && d.action !== "equip")) return json(env, { error: "bad" }, 400);
+    if (!it || !["buy", "claim", "equip"].includes(d.action)) return json(env, { error: "bad" }, 400);
     const t = now(), k = user.uid, last = recentShop.get(k) || [];
     const recent = last.filter((x) => t - x < 10);
     if (recent.length >= 10) return json(env, { error: "too often" }, 429);
@@ -614,9 +624,19 @@ async function shop(req, env) {
     // строка игрока может ещё не существовать (не сыграл ни одной партии)
     const ensure = env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
       .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode));
-    if (d.action === "claim") {
-      // пока всё бесплатно (решение владельца 13.12): тут будет проверка оплаты
-      if (!free) await env.DB.batch([ensure, env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) VALUES(?,?,?)").bind(user.uid, key, t)]);
+    if (d.action === "buy" || d.action === "claim") {
+      // платные предметы — только через оплату звёздами (13.12.2026): сервер выдаёт счёт, предмет записывается после чека Telegram
+      if (free) return json(env, { error: "free" }, 400);
+      if (await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first()) return json(env, { error: "owned" }, 409);
+      if (user.src !== "tg" || !user.tgId) return json(env, { error: "tg only" }, 403);
+      const en = pickLang(d, user.langCode) === "en", nm = SHOP_NAMES[key] || [key, key], price = SHOP[it.kind][it.id];
+      const r = await tg(env, "createInvoiceLink", {
+        title: nm[en ? 1 : 0], description: en ? "Block Miner item. It stays in your profile on all your devices." : "Предмет для Block Miner. Остаётся в профиле на всех ваших устройствах.",
+        payload: "b:" + user.uid + ":" + key, currency: "XTR", prices: [{ label: nm[en ? 1 : 0], amount: price }],
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok || !j.result) return json(env, { error: "invoice" }, 502);
+      return json(env, { ok: true, link: j.result });
     } else {
       if (!free && !(await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first())) return json(env, { error: "not owned" }, 403);
       await env.DB.batch([ensure, env.DB.prepare(`UPDATE players SET ${it.kind}=? WHERE uid=?`).bind(free ? null : it.id, user.uid)]);
@@ -657,6 +677,80 @@ async function appLink(req, env) {
     console.log("appLink", e && e.message);
     return json(env, { error: "bad" }, 400);
   }
+}
+
+/* ---------- Оплата звёздами (13.12.2026) ----------
+   1) игра просит у /api/shop {action:"buy"} ссылку на счёт → Telegram.WebApp.openInvoice;
+   2) Telegram присылает pre_checkout_query — проверяем: предмет есть, цена та же, платит сам владелец профиля, ещё не куплен;
+   3) после оплаты — successful_payment: записываем платёж (номер Telegram уникален — дубль не выдаст второй раз) и предмет. */
+function parsePayload(p) {
+  const m = /^b:([0-9a-f]{16}):((theme|fx|avatar):([a-z]{2,12}))$/.exec(String(p || ""));
+  if (!m) return null;
+  const it = parseItem(m[2]);
+  return it && SHOP_DEFAULT[it.kind] !== it.id ? { uid: m[1], key: m[2], price: SHOP[it.kind][it.id] } : null;
+}
+async function preCheckout(env, q) {
+  const en = langOf(q.from && q.from.language_code) === "en";
+  const no = (ru, e) => tg(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: false, error_message: en ? e : ru });
+  const pl = parsePayload(q.invoice_payload);
+  if (!pl || q.currency !== "XTR" || q.total_amount !== pl.price) return no("Цена изменилась — откройте магазин заново.", "The price has changed — reopen the shop.");
+  if (!q.from || (await tgUid(env, q.from.id)) !== pl.uid) return no("Оплатить может только владелец профиля.", "Only the profile owner can pay.");
+  if (await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(pl.uid, pl.key).first()) return no("Этот предмет уже у вас.", "You already own this item.");
+  return tg(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: true });
+}
+async function paid(env, msg) {
+  const sp = msg.successful_payment, pl = parsePayload(sp.invoice_payload), t = now();
+  const en = langOf(msg.from && msg.from.language_code) === "en";
+  if (!pl || sp.currency !== "XTR") { console.log("paid: bad payload", sp.invoice_payload); return; }
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO payments(charge,uid,item,stars,tg_user,ts) VALUES(?,?,?,?,?,?)").bind(sp.telegram_payment_charge_id, pl.uid, pl.key, sp.total_amount, msg.from.id, t),
+    env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) VALUES(?,?,?)").bind(pl.uid, pl.key, t),
+  ]);
+  memCache.clear();
+  const nm = (SHOP_NAMES[pl.key] || [pl.key, pl.key])[en ? 1 : 0];
+  let text = (en ? "✅ Purchase complete: " : "✅ Покупка: ") + nm + (en ? ". It's already in “Mine” in the shop." : ". Уже в «Моё» в магазине.");
+  // владелец проверяет оплату на себе — сразу даём команду вернуть звёзды
+  if (pl.uid === adminUid(env)) {
+    const row = await env.DB.prepare("SELECT id FROM payments WHERE charge=?").bind(sp.telegram_payment_charge_id).first();
+    if (row) text += "\n\n🧪 Тестовая покупка. Вернуть звёзды: /refund_" + row.id;
+  }
+  await tg(env, "sendMessage", { chat_id: msg.chat.id, text, reply_markup: { inline_keyboard: [[{ text: en ? "▶ Play" : "▶ Играть", web_app: { url: env.GAME_URL } }]] } });
+}
+const adminUid = (env) => String(env.ADMIN_UID || "").trim();
+async function payCommand(env, msg) {
+  const en = langOf(msg.from && msg.from.language_code) === "en", text = msg.text.trim();
+  const say = (s) => tg(env, "sendMessage", { chat_id: msg.chat.id, text: s });
+  const rf = /^\/refund_(\d+)/.exec(text);
+  if (rf) {
+    // возврат — только владелец игры (по обезличенному uid его Telegram), только из своего чата с ботом
+    if (!msg.from || !adminUid(env) || (await tgUid(env, msg.from.id)) !== adminUid(env)) return;
+    const p = await env.DB.prepare("SELECT * FROM payments WHERE id=?").bind(+rf[1]).first();
+    if (!p) return say("Платёж не найден.");
+    if (p.refunded) return say("Звёзды по этому платежу уже возвращены.");
+    const r = await tg(env, "refundStarPayment", { user_id: p.tg_user, telegram_payment_charge_id: p.charge });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) return say("Telegram не принял возврат: " + (j.description || r.status));
+    const [kind] = p.item.split(":");
+    await env.DB.batch([
+      env.DB.prepare("UPDATE payments SET refunded=1 WHERE id=?").bind(p.id),
+      env.DB.prepare("DELETE FROM items WHERE uid=? AND item=?").bind(p.uid, p.item),
+      env.DB.prepare(`UPDATE players SET ${kind}=NULL WHERE uid=? AND ${kind}=?`).bind(p.uid, p.item.split(":")[1]),
+    ]);
+    memCache.clear();
+    return say("↩ Возвращено " + p.stars + " ⭐. Предмет убран из профиля.");
+  }
+  // /paysupport — обязательная команда для ботов, которые продают за звёзды
+  const body = text.replace(/^\/paysupport(@\w+)?/, "").trim();
+  if (!body) return say(en ? "💬 Payment support. Describe the problem in one message, starting with /paysupport — for example:\n/paysupport I paid but didn't get the item\nWe'll check and, if needed, refund your Stars."
+                           : "💬 Помощь с оплатой. Опишите проблему одним сообщением, начав с /paysupport — например:\n/paysupport оплатил, но предмет не появился\nМы проверим и при необходимости вернём звёзды.");
+  const adm = adminUid(env) && (await env.DB.prepare("SELECT tg_id FROM players WHERE uid=? AND tg_id IS NOT NULL").bind(adminUid(env)).first());
+  if (adm) {
+    const u = msg.from ? await tgUid(env, msg.from.id) : "?";
+    const pays = await env.DB.prepare("SELECT id, item, stars, refunded FROM payments WHERE uid=? ORDER BY id DESC LIMIT 5").bind(u).all();
+    const list = (pays.results || []).map((x) => `/refund_${x.id} — ${x.item}, ${x.stars} ⭐${x.refunded ? " (возвращено)" : ""}`).join("\n") || "платежей нет";
+    await tg(env, "sendMessage", { chat_id: adm.tg_id, text: "📩 Вопрос по оплате:\n" + body.slice(0, 1500) + "\n\nПлатежи игрока:\n" + list });
+  }
+  return say(en ? "✅ Message received. We'll get back to you here." : "✅ Сообщение получено. Ответим здесь, в чате с ботом.");
 }
 
 async function tgUid(env, id) {

@@ -7,6 +7,10 @@
     {
       "command": "start",
       "description": "Начать игру"
+    },
+    {
+      "command": "paysupport",
+      "description": "Помощь с оплатой"
     }
   ],
   "en": {
@@ -16,6 +20,10 @@
       {
         "command": "start",
         "description": "Start the game"
+      },
+      {
+        "command": "paysupport",
+        "description": "Payment support"
       }
     ]
   }

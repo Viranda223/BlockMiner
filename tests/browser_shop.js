@@ -1,4 +1,4 @@
-// Магазин (13.12.2026): виден только тем, кому сервер разрешил (shop:true в /api/me); «Забрать» → «Надето»,
+// Магазин (13.12.2026): виден только тем, кому сервер разрешил (shop:true в /api/me); «Купить ⭐» → окно оплаты Telegram → «Надето»,
 // тема меняет поле и блоки, аватар — на главном экране и в рейтинге. Сервер подменён заглушкой (режим приложения).
 // Запуск: NODE_PATH=<папка с playwright> node tests/browser_shop.js
 const { chromium } = require("playwright");
@@ -13,10 +13,12 @@ const out = [];
 const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + JSON.stringify(x)));
 (async () => {
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  const run = async (beta, locale) => {
+  const run = async (beta, locale, tgPay = true) => {
     const c = await b.newContext({ locale, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const p = await c.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
+    // заглушка окна оплаты Telegram: «оплатил» → сервер-заглушка уже записал предмет
+    if (tgPay) await p.addInitScript(() => { window.Telegram = { WebApp: { initData: "q=1", openInvoice: (link, cb) => { window.__inv = (window.__inv || 0) + 1; setTimeout(() => cb(window.__cancel ? "cancelled" : "paid"), 50); } } }; });
     await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
     const srv = { items: ["theme:classic", "fx:std", "avatar:miner"], equip: { theme: "classic", fx: "std", avatar: "miner" }, acts: [] };
     await p.route("**/api/**", async (r) => {
@@ -27,7 +29,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
       if (u.endsWith("/api/shop")) {
         if (!beta) return j({ error: "closed" }, 403);
         srv.acts.push(body); const [k, id] = body.item.split(":");
-        if (body.action === "claim" && !srv.items.includes(body.item)) srv.items.push(body.item);
+        if (body.action === "buy") { srv.buys = (srv.buys || 0) + 1; if (!srv.cancel && !srv.items.includes(body.item)) srv.items.push(body.item); return j({ ok: true, link: "https://t.me/$inv" }); }
         if (body.action === "equip") srv.equip[k] = id;
         return j({ ok: true, items: srv.items, equip: srv.equip });
       }
@@ -53,22 +55,26 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.screenshot({ path: path.join(TMP, "home.png") });
   await p.click("#homeShop"); await p.waitForTimeout(300);
   ok("магазин открылся: 4 темы, «Классика» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 4 && (await p.textContent("#shopGrid .shc.on")).includes("Классика"));
-  ok("цены показаны зачёркнутыми, всё бесплатно", (await p.textContent("#shopGrid")).includes("⭐ 150") && (await p.$$eval("#shopGrid .pr b", (x) => x.every((e) => e.textContent === "Бесплатно"))));
+  ok("цены в звёздах, кнопка «Купить ⭐ 150»", (await p.textContent("#shopGrid .shc:nth-child(2) button")) === "Купить ⭐ 150" && !(await p.textContent("#shopGrid")).includes("Забрать"));
   await p.screenshot({ path: path.join(TMP, "shop_themes.png") });
+  srv.cancel = true; await p.evaluate(() => (window.__cancel = true));
   await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(400);
-  ok("«Забрать» золото: забрано и сразу надето", srv.items.includes("theme:gold") && srv.equip.theme === "gold" && (await p.textContent("#shopGrid .shc.on")).includes("Золото"), srv);
+  ok("отмена оплаты: предмета нет, подсказка «Оплата отменена»", !srv.items.includes("theme:gold") && (await p.textContent("#shopHint")).includes("отменена"));
+  srv.cancel = false; await p.evaluate(() => (window.__cancel = false));
+  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(1200);
+  ok("покупка золота: окно оплаты открылось, куплено и сразу надето", (await p.evaluate(() => window.__inv)) === 2 && srv.items.includes("theme:gold") && srv.equip.theme === "gold" && (await p.textContent("#shopGrid .shc.on")).includes("Золото"), srv);
   ok("тема применилась к игре", await p.evaluate(() => document.body.classList.contains("th-gold")));
   await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(200);
   ok("вкладка «Аватары»: 6 аватаров", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
-  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(400);
-  ok("аватар «Золотой гном» надет", srv.equip.avatar === "gnome");
+  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(1200);
+  ok("аватар «Золотой гном» куплен и надет", srv.equip.avatar === "gnome");
   await p.screenshot({ path: path.join(TMP, "shop_avatars.png") });
   await p.click('#shopTabs [data-t="fx"]'); await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(TMP, "shop_fx.png") });
-  await p.click("#shopGrid .shc:nth-child(4) button"); await p.waitForTimeout(400);
-  ok("эффект «Огонь» надет", srv.equip.fx === "fire");
+  await p.click("#shopGrid .shc:nth-child(4) button"); await p.waitForTimeout(1200);
+  ok("эффект «Огонь» куплен и надет", srv.equip.fx === "fire");
   await p.click('#shopTabs [data-t="mine"]'); await p.waitForTimeout(200);
-  ok("«Моё»: только забранное (3 стартовых + 3 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
+  ok("«Моё»: только купленное (3 стартовых + 3 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
   await p.click("#shopClose"); await p.waitForTimeout(200);
   await p.click("#homeRate"); await p.waitForTimeout(500);
   ok("рейтинг: аватары у строк", (await p.$$eval("#rlist .rrow .avb", (x) => x.length)) >= 2);
@@ -81,6 +87,15 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("после перезапуска тема сразу из памяти телефона", await p.evaluate(() => document.body.classList.contains("th-gold")));
   ok("владелец: ошибок JS нет", errs.length === 0, errs);
   await c.close();
+  // 2б) приложение без Telegram: купить нельзя, кнопка объясняет где
+  {
+    const { p, c, errs } = await run(true, "ru-RU", false);
+    await p.click("#homeShop"); await p.waitForTimeout(300);
+    const bt = await p.$("#shopGrid .shc:nth-child(2) button");
+    ok("приложение: «Покупка — в Telegram», кнопка неактивна", (await bt.textContent()) === "Покупка — в Telegram" && (await bt.isDisabled()));
+    ok("приложение: ошибок JS нет", errs.length === 0, errs);
+    await c.close();
+  }
   // 3) английский
   {
     const { p, c } = await run(true, "en-US");
