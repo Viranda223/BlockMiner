@@ -49,6 +49,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     const { p, c, errs } = await run(false, "ru-RU");
     ok("обычный игрок: кнопки «Магазин» на главном экране нет", !(await p.isVisible("#homeShop")));
     ok("обычный игрок: аватара на главном нет", !(await p.isVisible("#hme")));
+    ok("обычный игрок: карточки заданий нет", !(await p.isVisible("#homeTasks")));
     ok("обычный игрок: ошибок JS нет", errs.length === 0, errs);
     await c.close();
   }
@@ -83,7 +84,8 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   // монеты
   ok("монеты: на главном 🪙 120 и красная точка (награда ждёт)", (await p.textContent("#hcoin")).includes("120") && (await p.isVisible("#hcoin .dot")));
   ok("монеты: главный экран прежний — картинка и «Пригласить» на месте, плиток 4", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 4);
-  await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(150);
+  ok("главный: карточка «Задания и награды» с «Забери +10 🪙» и красной точкой", (await p.isVisible("#homeTasks")) && (await p.textContent("#htSub")).includes("+10") && (await p.isVisible("#htDot")));
+    await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(150);
   const cn = await p.$("#shopGrid .shc:nth-child(3) button.cn");
   ok("монеты: у крота кнопка «🪙 250» без «ещё», неактивна (монет мало)", cn && (await cn.textContent()) === "🪙 250" && (await cn.isDisabled()));
   ok("цена в монетах не подписана отдельной строкой", !(await p.textContent("#shop")).includes("Цены в монетах"));
@@ -91,9 +93,12 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("задания: окно открылось, 7 дней, кнопка «Забрать +10 🪙»", (await p.isVisible("#tasks")) && (await p.$$eval("#tdays div", (x) => x.length)) === 7 && (await p.textContent("#tdaily")) === "Забрать +10 🪙");
   ok("задания: 6 достижений, «Сыграй 10 партий» выполнено", (await p.$$eval("#tach .ach", (x) => x.length)) === 6 && (await p.$$eval("#tach .ach.done", (x) => x.length)) === 1);
   await p.screenshot({ path: path.join(TMP, "tasks.png") });
+  await p.click("#taskClose"); await p.waitForTimeout(150); await p.click("#shopClose"); await p.waitForTimeout(150);
+  await p.click("#homeTasks"); await p.waitForTimeout(250);
+  ok("карточка на главном открывает задания", await p.isVisible("#tasks"));
   await p.click("#tdaily"); await p.waitForTimeout(400);
   ok("ежедневная награда: +10, баланс 130, кнопка неактивна, точка пропала", (await p.textContent("#tbal")) === "130" && (await p.isDisabled("#tdaily")) && !(await p.isVisible("#hcoin .dot")));
-  await p.click("#taskClose"); await p.waitForTimeout(200);
+  await p.click("#taskClose"); await p.waitForTimeout(200); await p.click("#homeShop"); await p.waitForTimeout(200);
   srv.coins = 1000; await p.evaluate(() => loadMe()); await p.waitForTimeout(300); await p.evaluate(() => renderShop());
   await p.click("#shopGrid .shc:nth-child(3) button.cn"); await p.waitForTimeout(700);
   ok("покупка крота за 250 монет: куплен, надет, баланс 750", srv.items.includes("avatar:mole") && srv.equip.avatar === "mole" && (await p.textContent("#scoin")).includes("750"));

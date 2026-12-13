@@ -191,6 +191,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* кнопка всегда внизу карточки — на одной высоте у соседних карточек (просьба владельца 13.12) */
 .shc button{margin:auto 0 0;width:100%;min-height:36px;font-size:13px;border-radius:10px;background:var(--btc);color:#241300}
 .hcoin{position:absolute;right:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 62px);background:#2a2210;border:1px solid #6b4a12;border-radius:12px;padding:5px 11px;font-size:13px;color:#ffd27a;width:auto;min-height:0;margin:0}
+.tcard{display:flex;align-items:center;gap:10px;width:100%;max-width:300px;margin:12px 0 0;padding:9px 12px;min-height:0;border-radius:14px;background:linear-gradient(160deg,#0d2a20,#1a1d27);border:1px solid #1f6b52;text-align:left;position:relative;color:#a3aac0}
+.tcard i{font-style:normal;font-size:24px}.tcard .tx{flex:1;display:block;min-width:0}.tcard b{display:block;font-size:14px;color:#9ff0cf}.tcard #htSub{display:block;font-size:12px;font-weight:400}
+.tcard .pb{display:block;height:5px;background:#262d42;border-radius:3px;margin-top:6px;overflow:hidden}.tcard .pb s{display:block;height:100%;width:0;background:#2ee6a6}
+.tcard .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
+.home.hastask .pmart{width:min(200px,23vh);height:min(200px,23vh)}.home.hastask .hsub{margin-bottom:16px}
 .hcoin b,.scoin b{color:#ffcf4d}.hcoin .dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
 .scoin{margin:0 8px 0 auto;width:auto;min-height:30px;padding:4px 10px;font-size:13px;border-radius:10px;background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}
 .shc button+button{margin-top:6px}.shc button.cn{background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}.shc button.cn:disabled{opacity:.55}
@@ -346,6 +351,7 @@ body.th-retro .cell{border-radius:0}
   <div class="hsub" id="hsub">Майни блоки, а не нервы</div>
   <button class="pmbtn" id="homePlay">▶ Играть</button>
   <button class="hnew" id="homeNew" hidden>Новая игра</button>
+  <button class="tcard" id="homeTasks" hidden><i>🎯</i><span class="tx"><b>Задания и награды</b><span id="htSub"></span><span class="pb"><s id="htBar"></s></span></span><em class="dot" id="htDot" hidden></em></button>
   <div class="hrow" id="homeRow">
     <button class="tile shopt" id="homeShop" hidden><span class="newb">NEW</span><i>🛒</i>Магазин</button>
     <button class="tile" id="homeRate"><i>🏆</i>Рейтинг</button>
@@ -514,7 +520,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  try{c.push(...(navigator.languages||[]),navigator.language||'')}catch(e){}
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
-const EN={'🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
+const EN={'Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков (до 10 за партию)':'🎮 Per game: 1 🪙 for every 100 points (up to 10 per game)',
 '🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
@@ -1111,9 +1117,12 @@ const ACH_UI=[['score1000','🎯','Набери 1 000 очков',s=>[s.best,100
  ['games10','🎮','Сыграй 10 партий',s=>[s.games,10]],['games100','🏅','Сыграй 100 партий',s=>[s.games,100]],['week7','📅','Заходи 7 дней подряд',s=>[s.streak,7]]];
 const fmtN=n=>Number(n||0).toLocaleString(LOC);
 function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coins,coinPrices:d.coinPrices||{},daily:d.daily||{},ach:d.ach||{done:[]}};
- const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=!on;if(!on)return;
+ const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=!on;$('home').classList.toggle('hastask',on);if(!on)return;
  $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
  $('hcoin').querySelector('.dot').hidden=!coinSt.daily.ready;
+ try{const dl=coinSt.daily,a=coinSt.ach||{},done=(a.done||[]).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
+  $('htSub').textContent=dl.ready?LL('Забери')+' +'+rw+' 🪙 '+LL('за вход'):LL('Выполнено')+' '+done+' '+LL('из')+' '+ACH_UI.length;
+  $('htBar').style.width=Math.round(done/ACH_UI.length*100)+'%'}catch(e){}
  if($('tasks').classList.contains('show'))renderTasks()}
 function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards||[5,10,15,20,25,30,60];$('tbal').textContent=fmtN(c.coins);
  const days=$('tdays');days.textContent='';R_.forEach((v,i)=>{const n=i+1,got=dl.ready?n<dl.day:n<=dl.day,d=el('div',got?'got':(dl.ready&&n===dl.day?'now':''));
@@ -1125,7 +1134,7 @@ function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards
   const rw={score1000:25,score3000:75,combo5:50,games10:25,games100:100,week7:100}[id];
   row.append(el('i','',ic),t,el('div','c',ok?'✓ +'+rw:'+'+rw+' 🪙'));a.appendChild(row)})}
 function openTasks(){if(!coinSt)return;$('thint').textContent='';renderTasks();show('tasks')}
-$('hcoin').onclick=openTasks;$('scoin').onclick=openTasks;$('taskClose').onclick=()=>hide('tasks');
+$('hcoin').onclick=openTasks;$('homeTasks').onclick=openTasks;$('scoin').onclick=openTasks;$('taskClose').onclick=()=>hide('tasks');
 $('tdaily').onclick=async()=>{const b=$('tdaily'),h=$('thint');if(b.disabled)return;b.disabled=true;let r=null;
  try{r=await post('/api/coins',Object.assign({action:'daily'},auth()))}catch(e){}
  if(r&&r.coins!=null)setCoins(r);
