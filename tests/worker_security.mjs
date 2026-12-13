@@ -359,7 +359,7 @@ check("частые нажатия «Поделиться» ограничены
   {
     const names = [];
     for (let i = 0; i < 400; i++) { const x = await reg("9.9." + (i >> 4) + "." + (i & 15)); if (x.j && x.j.name) names.push(x.j.name); }
-    const keys = q("SELECT name_key k FROM app_accounts").map((r) => r.k);
+    const keys = q("SELECT n.key k FROM app_accounts a JOIN nicks n ON n.uid=a.uid").map((r) => r.k);
     check("ники: 400 регистраций — все выданы и все разные", names.length === 400 && new Set(keys).size === keys.length && keys.every(Boolean), names.length);
     check("ники: все подходят под правила (3–16, без мата, буквы/цифры)", names.every((n) => n.length >= 3 && n.length <= 16 && /^[А-Яа-яЁё0-9]+$/.test(n) && !/^user/i.test(n)), names.filter((n) => n.length > 16));
     check("ники: при совпадении добавляется число", names.some((n) => /\d$/.test(n)), names.slice(-5));
@@ -372,7 +372,7 @@ check("частые нажатия «Поделиться» ограничены
   {
     const C = await reg("7.7.7.7");
     const cu = q("SELECT uid FROM app_accounts ORDER BY id DESC LIMIT 1")[0].uid;
-    env.DB.db.prepare("UPDATE players SET name='user3' WHERE uid=?").run(cu); env.DB.db.prepare("UPDATE app_accounts SET name_key='user3' WHERE uid=?").run(cu);
+    env.DB.db.prepare("UPDATE players SET name='user3' WHERE uid=?").run(cu); env.DB.db.prepare("UPDATE nicks SET key='user3' WHERE uid=?").run(cu);
     clock += 400000; // кэш аккаунтов (5 мин)
     r = await call("/api/app/name", { app: C.j.token, auto: true });
     const nn = q("SELECT name FROM players WHERE uid=?", cu)[0].name;
@@ -449,6 +449,100 @@ check("частые нажатия «Поделиться» ограничены
   await call("/api/share", { initData: initData(pm(4002, "Tom")), lang: "en" });
   const card = tgCalls.find((c) => c.url.includes("savePreparedInlineMessage"));
   check("язык: карточка-приглашение на английском", card?.body.result.caption.includes("Found an addictive puzzle") && card.body.result.reply_markup.inline_keyboard[0][0].text === "▶ Play Block Miner", card?.body);
+}
+
+// ---------- единый профиль: ник в Telegram и привязка приложения к Telegram (13.12.2026) ----------
+fresh();
+{
+  const sec = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+  const H = { "X-Telegram-Bot-Api-Secret-Token": sec };
+  const reg = (ip) => call("/api/app/register", {}, { "CF-Connecting-IP": ip });
+  const carl = { id: 3003, first_name: "Карл" }, dina = { id: 3004, first_name: "Дина" };
+  // ник для игрока Telegram
+  await call("/api/game", game({ initData: initData(carl), score: 500 }));
+  r = await call("/api/name", { initData: initData(carl), name: "Kapl_Pro" });
+  check("профиль: игрок Telegram задаёт ник", r.status === 200 && r.j.name === "Kapl_Pro", r);
+  clock += 9000;
+  await call("/api/game", game({ initData: initData(carl), score: 100 }));
+  check("профиль: ник Telegram-игрока не затирается его именем после партии", q("SELECT name FROM players WHERE custom_name=1")[0]?.name === "Kapl_Pro", q("SELECT name,custom_name FROM players"));
+  r = await call("/api/me", { initData: initData(carl) });
+  check("профиль: /api/me знает ник и имя из Telegram", r.j.name === "Kapl_Pro" && r.j.custom === true && r.j.tgName === "Карл", r.j);
+  const A = await reg("5.5.5.1");
+  clock += 21000;
+  r = await call("/api/name", { app: A.j.token, name: "kapl_pro" });
+  check("профиль: ник Telegram-игрока занят и для приложения", r.status === 409, r);
+  r = await call("/api/name", { initData: initData(dina), name: A.j.name });
+  check("профиль: прозвище из приложения занято и для Telegram", r.status === 409, r);
+  clock += 21000;
+  r = await call("/api/name", { initData: initData(dina), name: "Дина_2" });
+  check("профиль: ник без единой партии (строка игрока создаётся)", r.status === 200 && q("SELECT count(*) c FROM players WHERE name='Дина_2'")[0].c === 1, r);
+  clock += 21000;
+  r = await call("/api/name", { initData: initData(carl), reset: true });
+  check("профиль: «вернуть имя из Telegram»", r.status === 200 && r.j.name === "Карл" && q("SELECT count(*) c FROM players WHERE name='Карл' AND custom_name=0")[0].c === 1, r);
+  r = await call("/api/name", { app: A.j.token, name: "Kapl_Pro" });
+  check("профиль: освободившийся ник можно занять", r.status === 200, r);
+
+  // привязка приложения к Telegram
+  const B = await reg("5.5.5.2");
+  await call("/api/game", game({ app: B.j.token, score: 900, lines: 20, maxCombo: 4 }));
+  clock += 9000; await call("/api/game", game({ app: B.j.token, score: 50 }));
+  const bu = q("SELECT uid FROM app_accounts ORDER BY id DESC LIMIT 1")[0].uid;
+  r = await call("/api/app/link", { initData: initData(carl) });
+  check("привязка: без ключа приложения — отказ", r.status === 401, r);
+  r = await call("/api/app/link", { app: B.j.token, check: true });
+  check("привязка: статус «не привязано»", r.status === 200 && r.j.linked === false && !r.j.url, r);
+  r = await call("/api/app/link", { app: B.j.token });
+  const m = /start=link_([0-9a-f]{32})$/.exec(r.j?.url || "");
+  check("привязка: выдаёт ссылку на бота с одноразовым кодом", r.status === 200 && m && r.j.url.startsWith("https://t.me/MineTheBlock_bot?start=link_"), r);
+  check("привязка: код в базе только в виде хэша", q("SELECT h FROM link_tokens").every((x) => x.h !== m[1]));
+  r = await call("/api/app/link", { app: B.j.token });
+  check("привязка: новый код не чаще раза в 10 с", r.status === 429, r);
+  tgCalls = [];
+  await call("/", { message: { text: "/start link_" + "0".repeat(32), chat: { id: carl.id }, from: carl } }, H);
+  check("привязка: неизвестный код — «ссылка устарела», ничего не склеено", /устарела/.test(tgCalls[0]?.body.text || "") && q("SELECT count(*) c FROM aliases")[0].c === 0, tgCalls);
+  tgCalls = [];
+  await call("/", { message: { text: "/start link_" + m[1], chat: { id: carl.id }, from: carl } }, H);
+  const carlRow = q("SELECT * FROM players WHERE name='Карл'")[0];
+  check("привязка: бот подтвердил и не прислал обычное приветствие", tgCalls.length === 1 && /привязано/.test(tgCalls[0].body.text) && !tgCalls.some((c) => c.url.includes("sendPhoto")), tgCalls);
+  check("привязка: рекорд = лучший из двух, партии сложены", carlRow && carlRow.best === 900 && carlRow.games === 4 && carlRow.best_combo === 4, carlRow);
+  check("привязка: партии приложения перенесены в профиль Telegram, старый профиль удалён", q("SELECT count(*) c FROM games WHERE uid=?", bu)[0].c === 0 && q("SELECT count(*) c FROM games WHERE uid=?", carlRow.uid)[0].c === 4 && q("SELECT count(*) c FROM players WHERE uid=?", bu)[0].c === 0);
+  check("привязка: прозвище приложения освобождено", q("SELECT count(*) c FROM nicks WHERE uid=?", bu)[0].c === 0);
+  tgCalls = [];
+  await call("/", { message: { text: "/start link_" + m[1], chat: { id: dina.id }, from: dina } }, H);
+  check("привязка: код одноразовый (повтор чужим Telegram не работает)", /устарела/.test(tgCalls[0]?.body.text || "") && q("SELECT count(*) c FROM aliases")[0].c === 1, tgCalls);
+  r = await call("/api/app/link", { app: B.j.token, check: true });
+  check("привязка: статус «привязано» с именем Telegram", r.j.linked === true && r.j.name === "Карл", r);
+  clock += 9000;
+  await call("/api/game", game({ app: B.j.token, score: 1500 }));
+  const c2 = q("SELECT * FROM players WHERE uid=?", carlRow.uid)[0];
+  check("привязка: партия из приложения идёт в общий профиль, имя и pm не меняются", c2.best === 1500 && c2.games === 5 && c2.name === "Карл" && c2.pm === 1, c2);
+  clock += 21000;
+  r = await call("/api/name", { app: B.j.token, name: "Карлсон" });
+  clock += 9000;
+  await call("/api/game", game({ initData: initData(carl), score: 400 }));
+  check("привязка: ник из приложения виден и в Telegram (общий профиль)", r.status === 200 && q("SELECT name FROM players WHERE uid=?", carlRow.uid)[0].name === "Карлсон", r);
+  clock += 61000;
+  r = await call("/api/stats", { initData: initData(carl) });
+  const r3 = await call("/api/stats", { app: B.j.token });
+  check("привязка: в рейтинге одна строка и одно место на обоих устройствах", r.j.top.filter((x) => x.name === "Карлсон").length === 1 && r.j.me?.score === 1500 && r3.j.me?.score === 1500, [r.j, r3.j]);
+  // второй телефон тоже можно привязать к тому же Telegram
+  const C = await reg("5.5.5.3");
+  await call("/api/game", game({ app: C.j.token, score: 300 }));
+  r = await call("/api/app/link", { app: C.j.token });
+  const m2 = /link_([0-9a-f]{32})$/.exec(r.j.url)[1];
+  clock += 16 * 60000;
+  tgCalls = [];
+  await call("/", { message: { text: "/start link_" + m2, chat: { id: carl.id }, from: carl } }, H);
+  check("привязка: код старше 15 минут не работает", /устарела/.test(tgCalls[0]?.body.text || "") && q("SELECT count(*) c FROM aliases")[0].c === 1, tgCalls);
+  clock += 11000;
+  r = await call("/api/app/link", { app: C.j.token });
+  await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: carl.id }, from: carl } }, H);
+  check("привязка: второй телефон к тому же Telegram", q("SELECT count(*) c FROM aliases WHERE profile=?", carlRow.uid)[0].c === 2 && q("SELECT games FROM players WHERE uid=?", carlRow.uid)[0].games === 7);
+  // удаление из привязанного приложения стирает весь профиль
+  r = await call("/api/app/delete", { app: C.j.token });
+  check("привязка: удаление стирает общий профиль, оба телефона и ники", r.status === 200 && q("SELECT count(*) c FROM players WHERE uid=?", carlRow.uid)[0].c === 0 && q("SELECT count(*) c FROM games WHERE uid=?", carlRow.uid)[0].c === 0 && q("SELECT count(*) c FROM aliases")[0].c === 0 && q("SELECT count(*) c FROM nicks WHERE uid=?", carlRow.uid)[0].c === 0, r);
+  r = await call("/api/game", game({ app: B.j.token, score: 5 }));
+  check("привязка: после удаления ключи обоих телефонов не работают", r.status === 401, r);
 }
 
 // ---------- ночная очистка ----------

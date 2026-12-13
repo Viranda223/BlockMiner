@@ -294,6 +294,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <div class="nickrow" id="nickRow" hidden><span>👤 Ник: <b id="nickName">—</b></span><button class="nickbtn" id="nickEdit">Изменить</button></div>
     <div class="nickedit" id="nickForm" hidden><input id="nickIn" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый ник"><button class="nickbtn" id="nickSave">Сохранить</button></div>
     <div class="hint" id="nickHint" hidden>3–16 символов: буквы, цифры, _ . -</div>
+    <button class="mrow" id="nickReset" hidden><span>↩ Вернуть имя из Telegram</span><span>›</span></button>
+    <button class="mrow" id="linkTg" hidden><span id="linkTxt">🔗 Привязать Telegram</span><span id="linkArr">›</span></button>
+    <div class="hint" id="linkHint" hidden>Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.</div>
     <button class="mrow" id="delAcc" hidden><span>🗑 Удалить аккаунт и данные</span><span>›</span></button>
     <div class="hint" id="delHint" hidden></div>
     <div class="ssec">Об игре</div>
@@ -352,6 +355,16 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
 const EN={
+'↩ Вернуть имя из Telegram':'↩ Use my Telegram name',
+'🔗 Привязать Telegram':'🔗 Link Telegram',
+'✅ Telegram привязан':'✅ Telegram linked',
+'Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.':'Your best score, stats and future purchases will be shared between the app and Telegram.',
+'Рекорд и статистика общие с Telegram. Ник можно сменить здесь или в Telegram.':'Your best score and stats are shared with Telegram. You can change your nickname here or in Telegram.',
+'Готово! Профиль теперь общий с Telegram.':'Done! Your profile is now shared with Telegram.',
+'Открываю Telegram…':'Opening Telegram…',
+'В Telegram нажмите «Запустить» (Start) в боте, затем вернитесь в игру.':'In Telegram, tap “Start” in the bot, then come back to the game.',
+'Готово! В рейтинге снова имя из Telegram.':'Done! The ranking shows your Telegram name again.',
+'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
 'Пауза':'Pause','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
 'Майни блоки, а не нервы':'Mine blocks, not nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
@@ -823,26 +836,55 @@ $('mSet').onclick=()=>{hide('sheet');openSettings()};
 async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textContent=LL('Версия ')+(APP_VER||GAME_VER);
  const init=canAuth();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
  if(IS_APP)$('noRate').textContent=LL('Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.');
- $('nickRow').hidden=$('nickHint').hidden=!IS_APP||!appAcc;$('delAcc').hidden=!IS_APP||!appAcc;if($('delAcc').hidden)$('delHint').hidden=true;$('delAcc').dataset.sure='';$('nickForm').hidden=true;$('nickName').textContent=appAcc?appAcc.name:'—';
- $('nickHint').textContent=LL('3–16 символов: буквы, цифры, _ . -');
+ $('nickRow').hidden=$('nickHint').hidden=!init;$('delAcc').hidden=!IS_APP||!appAcc;if($('delAcc').hidden)$('delHint').hidden=true;$('delAcc').dataset.sure='';$('nickForm').hidden=true;
+ $('nickName').textContent=IS_APP?(appAcc?appAcc.name:'—'):(me.name||tgName()||'—');$('nickReset').hidden=IS_APP||!me.custom;
+ $('nickHint').textContent=LL('3–16 символов: буквы, цифры, _ . -');updLink();
+ if(init)loadMe();
  if(IS_APP&&!appAcc)appRegister().then(a=>{if(a&&$('settings').classList.contains('show'))openSettings()});
  if(init){try{const d=await post('/api/stats',Object.assign({period:'all'},auth()));if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
 $('setClose').onclick=()=>hide('settings');
-/* смена ника (только в приложении) */
+/* ник (13.12.2026: и в Telegram — по умолчанию имя из Telegram, и в приложении — прозвище) */
+let me={};
+const tgName=()=>{try{return String(Telegram.WebApp.initDataUnsafe.user.first_name||'').slice(0,20)}catch(e){return''}};
+function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;
+  if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
+  if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
+$('nickReset').onclick=async()=>{const h=$('nickHint');h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({reset:true},auth()))}catch(e){}
+ if(r&&r.ok){me.name=String(r.name);me.custom=false;$('nickName').textContent=me.name;$('nickReset').hidden=true;h.textContent=LL('Готово! В рейтинге снова имя из Telegram.');
+  ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}}
+ else h.textContent=(r&&r.msg)||LL('Не удалось сохранить. Проверьте интернет.')};
+/* привязка приложения к Telegram: одноразовая ссылка на бота, бот склеивает профили; ждём подтверждения */
+let linkPoll=0;
+function updLink(){const on=IS_APP&&!!appAcc,ok=on&&!!appAcc.linked;$('linkTg').hidden=!on;if(!on){$('linkHint').hidden=true;return}
+ $('linkTxt').textContent=ok?LL('✅ Telegram привязан'):LL('🔗 Привязать Telegram');$('linkArr').textContent=ok?'':'›';$('linkTg').disabled=ok;
+ $('linkHint').hidden=false;if(ok)$('linkHint').textContent=LL('Рекорд и статистика общие с Telegram. Ник можно сменить здесь или в Telegram.');
+ else if(!linkPoll)$('linkHint').textContent=LL('Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.')}
+function checkLink(){if(!appAcc||appAcc.linked)return;post('/api/app/link',{app:appAcc.token,check:true}).then(d=>{if(d&&d.linked){
+  appAcc.linked=true;if(d.name)appAcc.name=String(d.name);saveAcc();clearInterval(linkPoll);linkPoll=0;ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}
+  $('nickName').textContent=appAcc.name;updLink();$('linkHint').textContent=LL('Готово! Профиль теперь общий с Telegram.');loadMe()}}).catch(()=>{})}
+$('linkTg').onclick=async()=>{if(!appAcc||appAcc.linked)return;const h=$('linkHint');h.hidden=false;h.textContent=LL('Открываю Telegram…');let r=null;
+ try{r=await post('/api/app/link',{app:appAcc.token})}catch(e){}
+ if(r&&r.linked){appAcc.linked=true;saveAcc();updLink();return}
+ if(!r||!r.url){h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');return}
+ h.textContent=LL('В Telegram нажмите «Запустить» (Start) в боте, затем вернитесь в игру.');
+ clearInterval(linkPoll);let n=0;linkPoll=setInterval(()=>{if(++n>300){clearInterval(linkPoll);linkPoll=0;return}if(!document.hidden)checkLink()},3000);
+ if(window.__goExt)window.__goExt(r.url);else location.href=r.url}; /* __goExt — только для тестов */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&linkPoll)checkLink()});
 /* удаление аккаунта приложения (требование Google Play): двойное нажатие, затем стираем данные на сервере и в телефоне */
 $('delAcc').onclick=async()=>{const b=$('delAcc'),h=$('delHint');
- if(b.dataset.sure!=='1'){b.dataset.sure='1';h.hidden=false;h.textContent=LL('Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата');return}
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';h.hidden=false;h.textContent=appAcc&&appAcc.linked?LL('Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram'):LL('Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата');return}
  b.dataset.sure='';let ok=false;try{const r=await post('/api/app/delete',{app:appAcc&&appAcc.token});ok=!!(r&&r.ok)}catch(e){}
  if(!ok){h.hidden=false;h.textContent=LL('Не удалось удалить. Проверьте интернет и попробуйте снова.');return}
  try{Object.keys(localStorage).filter(k=>k.indexOf('bm_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
  location.reload()};
-$('nickEdit').onclick=()=>{$('nickForm').hidden=false;$('nickIn').value=appAcc?appAcc.name:'';$('nickIn').focus()};
+$('nickEdit').onclick=()=>{$('nickForm').hidden=false;$('nickIn').value=myName()||'';$('nickIn').focus()};
 $('nickIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickSave').click()});
 $('nickSave').onclick=async()=>{const v=$('nickIn').value.trim(),h=$('nickHint'),b=$('nickSave');if(b.disabled)return;
- if(!appAcc){h.textContent=LL('Нет связи с сервером. Попробуйте позже.');return}
- if(v===appAcc.name){$('nickForm').hidden=true;return}
- b.disabled=true;h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/app/name',{app:appAcc.token,name:v})}catch(e){}b.disabled=false;
- if(r&&r.ok){appAcc.name=String(r.name);saveAcc();$('nickName').textContent=appAcc.name;$('nickForm').hidden=true;h.textContent=LL('Готово! Новый ник уже в рейтинге.');
+ if(!canAuth()){h.textContent=LL('Нет связи с сервером. Попробуйте позже.');return}
+ if(v===myName()){$('nickForm').hidden=true;return}
+ b.disabled=true;h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({name:v},auth()))}catch(e){}b.disabled=false;
+ if(r&&r.ok){if(appAcc){appAcc.name=String(r.name);saveAcc()}me.name=String(r.name);me.custom=true;$('nickName').textContent=r.name;$('nickReset').hidden=IS_APP;$('nickForm').hidden=true;h.textContent=LL('Готово! Новый ник уже в рейтинге.');
   ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}}
  else h.textContent=(r&&r.msg)||LL('Не удалось сохранить. Проверьте интернет.')};
 $('setSnd').onchange=e=>{setMute(!e.target.checked);if(!muted)sfx.pick()};

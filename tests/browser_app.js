@@ -19,7 +19,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
   await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
   // заглушка сервера
-  let online = false, regs = 0, autos = 0, dels = 0, games = [], names = [];
+  let online = false, regs = 0, autos = 0, dels = 0, games = [], names = [], links = [];
   const srv = { token: "a1." + "ab".repeat(32), name: "user42" };
   await p.route("**/api/**", async (r) => {
     if (!online) return r.abort();
@@ -29,7 +29,9 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     if (u.endsWith("/api/game")) { games.push(body); return j({ ok: true }); }
     if (u.endsWith("/api/app/delete")) { dels++; return j({ ok: true }); }
     if (u.endsWith("/api/app/name") && body.auto) { autos++; srv.name = "ХитрыйКрот"; return j({ ok: true, name: srv.name }); }
-    if (u.endsWith("/api/app/name")) { names.push(body); return body.name === "занятый" ? j({ error: "taken", msg: "Этот ник уже занят" }, 409) : j({ ok: true, name: body.name }); }
+    if (u.endsWith("/api/me")) return j({ name: srv.name, custom: false, linked: !!srv.linked });
+    if (u.endsWith("/api/app/link")) { links.push(body); return body.check ? j(srv.linked ? { linked: true, name: srv.name } : { linked: false }) : j({ linked: false, url: "https://t.me/MineTheBlock_bot?start=link_" + "c".repeat(32) }); }
+    if (u.endsWith("/api/app/name") || u.endsWith("/api/name")) { names.push(body); return body.name === "занятый" ? j({ error: "taken", msg: "Этот ник уже занят" }, 409) : j({ ok: true, name: body.name }); }
     if (u.endsWith("/api/stats")) return j({ mode: "all", period: "all", players: 1, threshold: 300, top: body.app ? [{ name: srv.name, score: 345, me: true }] : [], me: body.app ? { score: 345, place: 1 } : null, personal: body.app ? { best: 345, games: 1, avg: 345, bestCombo: 2, hidden: false } : null });
     return j({ ok: true });
   });
@@ -77,6 +79,17 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.fill("#nickIn", "Шахтёр"); await p.press("#nickIn", "Enter"); await p.waitForTimeout(300);
   ok("ник: новый ник сохранён и показан", (await p.textContent("#nickName")) === "Шахтёр" && !(await p.isVisible("#nickForm")) && names.at(-1).app === srv.token);
   ok("ник: запомнился в телефоне", (await p.evaluate(() => JSON.parse(localStorage.getItem("bm_app")).name)) === "Шахтёр");
+  // привязка к Telegram: ссылка на бота, ожидание подтверждения, имя из Telegram
+  ok("привязка: кнопка «Привязать Telegram» видна", (await p.isVisible("#linkTg")) && (await p.textContent("#linkTxt")).includes("Привязать"));
+  await p.evaluate(() => { window.__ext = []; window.__goExt = (u) => window.__ext.push(u); });
+  await p.click("#linkTg"); await p.waitForTimeout(400);
+  const ext = await p.evaluate(() => window.__ext);
+  ok("привязка: открыта ссылка на бота с кодом", ext.length === 1 && /^https:\/\/t\.me\/MineTheBlock_bot\?start=link_[0-9a-f]{32}$/.test(ext[0]) && links[0].app === srv.token, ext);
+  ok("привязка: подсказка «нажмите Запустить»", (await p.textContent("#linkHint")).includes("Запустить"));
+  srv.linked = true; srv.name = "Карл";
+  await p.waitForTimeout(3600);
+  ok("привязка: подтверждение получено, ник = имя из Telegram", (await p.textContent("#linkTxt")).includes("привязан") && (await p.textContent("#nickName")) === "Карл" && (await p.isDisabled("#linkTg")));
+  ok("привязка: запомнилась в телефоне", (await p.evaluate(() => JSON.parse(localStorage.getItem("bm_app")).linked)) === true);
   await p.screenshot({ path: path.join(TMP, "settings.png") });
   // 6) «Пригласить друга»: системное окно «Поделиться» с умной ссылкой play/, без ссылки на Telegram-бота
   await p.click("#setClose").catch(() => {}); await p.waitForTimeout(200);
@@ -89,6 +102,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("настройки: кнопка удаления видна в приложении", await p.isVisible("#delAcc"));
   await p.click("#delAcc");
   ok("удаление: первое нажатие только просит подтвердить", dels === 0 && (await p.isVisible("#delHint")));
+  ok("удаление: у привязанного предупреждает про Telegram", (await p.textContent("#delHint")).includes("в Telegram"));
   await p.click("#delAcc"); await p.waitForTimeout(1200);
   ok("удаление: запрос отправлен, данные на телефоне стёрты, создан новый аккаунт", dels === 1 && regs >= 2, { dels, regs });
   ok("ошибок JS нет", errs.length === 0, errs);

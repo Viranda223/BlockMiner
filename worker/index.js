@@ -18,7 +18,9 @@ export default {
     const msg = update && update.message;
     try {
       if (msg && typeof msg.text === "string" && msg.text.startsWith("/start")) {
-        await welcome(env, msg);
+        const lk = /^\/start(?:@\w+)?\s+link_([0-9a-f]{32})$/.exec(msg.text.trim());
+        if (lk && msg.from && msg.from.id) await linkFromBot(env, msg, lk[1]);
+        else await welcome(env, msg);
       }
     } catch (e) {
       console.log("handler error", e && e.message);
@@ -44,7 +46,10 @@ function api(path, req, env) {
   if (path === "/api/share") return prepareShare(req, env);
   if (path === "/api/welcome") return welcomePm(req, env);
   if (path === "/api/app/register") return appRegister(req, env);
-  if (path === "/api/app/name") return appRename(req, env);
+  if (path === "/api/app/name") return rename(req, env, true);
+  if (path === "/api/name") return rename(req, env, false);
+  if (path === "/api/me") return getMe(req, env);
+  if (path === "/api/app/link") return appLink(req, env);
   if (path === "/api/app/delete") return appDelete(req, env);
   return new Response("not found", { status: 404 });
 }
@@ -83,7 +88,7 @@ async function saveGame(req, env) {
   try {
     const d = await readBody(req);
     // 1) Только с настоящей подписью Telegram или ключом аккаунта приложения (анонимные запросы не тратят лимиты).
-    const user = await authUser(env, d);
+    const user = await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
 
     const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
@@ -143,14 +148,14 @@ async function saveGame(req, env) {
     if (!flag) {
       stmts.push(env.DB.prepare(
         `INSERT INTO players(uid,name,best,games,total_score,best_combo,best_lines,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,1,?,?,?,?,?,?,?,?,?)
-         ON CONFLICT(uid) DO UPDATE SET name=excluded.name, pm=excluded.pm, tg_id=excluded.tg_id, lang=excluded.lang, best=max(best,excluded.best), games=games+1,
+         ON CONFLICT(uid) DO UPDATE SET name=${KEEP_NAME}, pm=${KEEP_PM}, tg_id=${KEEP_TGID}, lang=excluded.lang, best=max(best,excluded.best), games=games+1,
            total_score=total_score+excluded.total_score, best_combo=max(best_combo,excluded.best_combo),
            best_lines=max(best_lines,excluded.best_lines), last_ts=excluded.last_ts`
       ).bind(user.uid, user.name, score, score, combo, lines, t, t, user.pm, user.pm ? user.tgId : null, user.src, pickLang(d, user.langCode)));
     } else {
       // подозрительная партия: в рейтинг не идёт, но время фиксируем (ограничение частоты работает и для них)
       stmts.push(env.DB.prepare(
-        "INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=excluded.pm, tg_id=excluded.tg_id, lang=excluded.lang"
+        `INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET last_ts=excluded.last_ts, pm=${KEEP_PM}, tg_id=${KEEP_TGID}, lang=excluded.lang`
       ).bind(user.uid, user.name, t, t, user.pm, user.pm ? user.tgId : null, user.src, pickLang(d, user.langCode)));
     }
     if (newTop) {
@@ -167,6 +172,12 @@ async function saveGame(req, env) {
     return json(env, { error: "bad" }, 400);
   }
 }
+
+// При обновлении игрока: имя из Telegram не затирает ник, заданный вручную; партии из привязанного приложения
+// (excluded.src='app') не меняют имя и Telegram-признаки (разрешение писать, id для оповещений) профиля.
+const KEEP_NAME = "CASE WHEN custom_name=1 OR excluded.src<>'tg' THEN name ELSE excluded.name END";
+const KEEP_PM = "CASE WHEN excluded.src='tg' THEN excluded.pm ELSE pm END";
+const KEEP_TGID = "CASE WHEN excluded.src='tg' THEN excluded.tg_id ELSE tg_id END";
 
 // Верхняя граница очков по правилам: за ход максимум 9 клеток; за ход с линиями cnt²·10·комбо,
 // а cnt² ≤ 6·cnt (максимум 6 линий за ход) → сумма за линии ≤ 60·комбо·линии.
@@ -374,18 +385,23 @@ async function sha256hex(text) {
 }
 const randHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const appUsers = new Map(); // хэш ключа → игрок (кэш 5 минут, чтобы не читать базу на каждый запрос)
-async function authUser(env, d) {
-  if (d && typeof d.app === "string") return appUser(env, d.app);
+// fresh=true — без кэша (запись партии, ник, привязка, удаление): после привязки к Telegram аккаунт приложения
+// сразу пишет в общий профиль, а не в свой старый.
+async function authUser(env, d, fresh) {
+  if (d && typeof d.app === "string") return appUser(env, d.app, fresh);
   return userInfo(env, d && d.initData);
 }
-async function appUser(env, token) {
+// uid — профиль (общий с Telegram, если приложение привязано), login — сам аккаунт приложения.
+async function appUser(env, token, fresh) {
   if (!/^a1\.[0-9a-f]{64}$/.test(token)) return null;
   const h = await sha256hex(token);
   const hit = appUsers.get(h);
-  if (hit && hit.exp > Date.now()) return hit.user;
-  const r = await env.DB.prepare("SELECT a.uid uid, p.name name FROM app_accounts a JOIN players p ON p.uid=a.uid WHERE a.token_hash=?").bind(h).first();
-  const user = r ? { uid: r.uid, name: r.name, pm: 0, tgId: null, src: "app" } : null;
-  appUsers.set(h, { user, exp: Date.now() + 300000 });
+  if (!fresh && hit && hit.exp > Date.now()) return hit.user;
+  const r = await env.DB.prepare(
+    "SELECT a.uid login, coalesce(al.profile, a.uid) uid, p.name name FROM app_accounts a LEFT JOIN aliases al ON al.uid=a.uid LEFT JOIN players p ON p.uid=coalesce(al.profile, a.uid) WHERE a.token_hash=?"
+  ).bind(h).first();
+  const user = r ? { uid: r.uid, login: r.login, linked: r.uid !== r.login, name: r.name, pm: 0, tgId: null, src: "app" } : null;
+  appUsers.set(h, { user, exp: Date.now() + 60000 });
   if (appUsers.size > 20000) appUsers.clear();
   return user;
 }
@@ -403,17 +419,21 @@ function funNick(withNum, lang) {
   return withNum ? n + (2 + rnd(withNum)) : n;
 }
 function rnd(k) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % k; }
-// Занимает свободный ник за аккаунтом (уникальность — по name_key в app_accounts). where: "id" | "uid".
-async function claimFunNick(env, where, val, lang) {
+// Ники уникальны для всех (Telegram и приложение): таблица nicks, один ник на профиль.
+// Занятый ник — ошибка UNIQUE (вся пачка откатывается, старый ник остаётся за игроком).
+const nickStmts = (env, uid, key) => [
+  env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(uid),
+  env.DB.prepare("INSERT INTO nicks(key,uid) VALUES(?,?)").bind(key, uid),
+];
+const isUnique = (e) => /UNIQUE/i.test(String(e && e.message));
+// Занимает свободное прозвище за профилем uid.
+async function claimFunNick(env, uid, lang) {
   for (let i = 0; i < 8; i++) {
     const name = funNick(i === 0 ? 0 : i < 4 ? 98 : 998, lang);
-    try {
-      await env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE " + (where === "id" ? "id" : "uid") + "=?").bind(nickKey(name), val).run();
-      return name;
-    } catch (e) { if (!/UNIQUE/i.test(String(e && e.message))) throw e; }
+    try { await env.DB.batch(nickStmts(env, uid, nickKey(name))); return name; } catch (e) { if (!isUnique(e)) throw e; }
   }
-  const name = (lang === "en" ? "Miner" : "Майнер") + (where === "id" ? val : randHex(3));
-  await env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE " + (where === "id" ? "id" : "uid") + "=?").bind(nickKey(name), val).run();
+  const name = (lang === "en" ? "Miner" : "Майнер") + randHex(3);
+  await env.DB.batch(nickStmts(env, uid, nickKey(name)));
   return name;
 }
 const recentReg = new Map(); // IP → [число регистраций, начало часа] (в памяти, IP нигде не сохраняется)
@@ -433,8 +453,8 @@ async function appRegister(req, env) {
     let d = {}; try { d = await readBody(req); } catch {}
     const lang = pickLang(d, "");
     const token = "a1." + randHex(32), uid = "ap" + randHex(7);
-    const a = await env.DB.prepare("INSERT INTO app_accounts(uid,token_hash,created) VALUES(?,?,?) RETURNING id").bind(uid, await sha256hex(token), t).first();
-    const name = await claimFunNick(env, "id", a.id, lang);
+    await env.DB.prepare("INSERT INTO app_accounts(uid,token_hash,created) VALUES(?,?,?)").bind(uid, await sha256hex(token), t).run();
+    const name = await claimFunNick(env, uid, lang);
     await env.DB.batch([
       env.DB.prepare("INSERT INTO players(uid,name,src,pm,first_ts,last_ts,lang) VALUES(?,?,'app',0,?,?,?)").bind(uid, name, t, t, lang),
       env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
@@ -450,12 +470,17 @@ async function appDelete(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
-    const user = typeof d.app === "string" ? await appUser(env, d.app) : null;
+    const user = typeof d.app === "string" ? await appUser(env, d.app, true) : null;
     if (!user) return json(env, { error: "auth" }, 401);
+    // профиль целиком: если приложение привязано к Telegram — это общий профиль (рекорд, статистика, ник)
+    const P = user.uid;
     await env.DB.batch([
-      env.DB.prepare("DELETE FROM games WHERE uid=?").bind(user.uid),
-      env.DB.prepare("DELETE FROM players WHERE uid=?").bind(user.uid),
-      env.DB.prepare("DELETE FROM app_accounts WHERE uid=?").bind(user.uid),
+      env.DB.prepare("DELETE FROM games WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM players WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM link_tokens WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
+      env.DB.prepare("DELETE FROM app_accounts WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
+      env.DB.prepare("DELETE FROM aliases WHERE uid=? OR profile=?").bind(user.login, P),
     ]);
     appUsers.clear(); memCache.clear();
     return json(env, { ok: true });
@@ -490,40 +515,137 @@ function checkNick(raw) {
   return { name: n, key: nickKey(n) };
 }
 const recentRename = new Map();
-async function appRename(req, env) {
+// Смена ника (13.12.2026: и в Telegram, и в приложении). appOnly — старый адрес /api/app/name (только приложение).
+// d.name — новый ник; d.reset — вернуть имя из Telegram; d.auto — старый userN → забавное прозвище (приложение).
+async function rename(req, env, appOnly) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
   try {
     const d = await readBody(req);
-    const user = typeof d.app === "string" ? await appUser(env, d.app) : null;
+    const user = appOnly ? (typeof d.app === "string" ? await appUser(env, d.app, true) : null) : await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
-    const t = now(), last = recentRename.get(user.uid);
-    if (last && t - last < 20) return json(env, { error: "too often", msg: nickMsg("Подождите немного и попробуйте снова", d.lang) }, 429);
-    // старый ник userN → забавное прозвище (один раз, игра просит сама)
+    const t = now(), last = recentRename.get(user.uid), lang = pickLang(d, user.langCode);
+    if (last && t - last < 20) return json(env, { error: "too often", msg: nickMsg("Подождите немного и попробуйте снова", lang) }, 429);
     if (d.auto === true) {
-      if (!/^user\d+$/i.test(user.name || "")) return json(env, { ok: true, name: user.name });
-      const name = await claimFunNick(env, "uid", user.uid, pickLang(d, ""));
+      if (user.src !== "app" || !/^user\d+$/i.test(user.name || "")) return json(env, { ok: true, name: user.name });
+      const name = await claimFunNick(env, user.uid, lang);
       await env.DB.prepare("UPDATE players SET name=? WHERE uid=?").bind(name, user.uid).run();
       appUsers.clear(); memCache.clear();
       return json(env, { ok: true, name });
     }
+    // строка игрока может ещё не существовать (Telegram-игрок не сыграл ни одной партии)
+    const ensure = env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
+      .bind(user.uid, user.name, t, t, user.src, lang);
+    if (d.reset === true) {
+      if (user.src !== "tg") return json(env, { error: "bad" }, 400);
+      recentRename.set(user.uid, t);
+      await env.DB.batch([ensure,
+        env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(user.uid),
+        env.DB.prepare("UPDATE players SET name=?, custom_name=0 WHERE uid=?").bind(user.name, user.uid)]);
+      appUsers.clear(); memCache.clear();
+      return json(env, { ok: true, name: user.name, custom: false });
+    }
     const c = checkNick(d.name);
-    if (c.error) return json(env, { error: "nick", msg: nickMsg(c.error, d.lang) }, 400);
+    if (c.error) return json(env, { error: "nick", msg: nickMsg(c.error, lang) }, 400);
     recentRename.set(user.uid, t); if (recentRename.size > 20000) recentRename.clear();
     try {
-      await env.DB.batch([
-        env.DB.prepare("UPDATE app_accounts SET name_key=? WHERE uid=?").bind(c.key, user.uid),
-        env.DB.prepare("UPDATE players SET name=? WHERE uid=?").bind(c.name, user.uid),
-      ]);
+      await env.DB.batch([ensure, ...nickStmts(env, user.uid, c.key),
+        env.DB.prepare("UPDATE players SET name=?, custom_name=1 WHERE uid=?").bind(c.name, user.uid)]);
     } catch (e) {
-      if (/UNIQUE/i.test(String(e && e.message))) return json(env, { error: "taken", msg: nickMsg("Этот ник уже занят", d.lang) }, 409);
+      if (isUnique(e)) return json(env, { error: "taken", msg: nickMsg("Этот ник уже занят", lang) }, 409);
       throw e;
     }
     appUsers.clear(); memCache.clear();
-    return json(env, { ok: true, name: c.name });
+    return json(env, { ok: true, name: c.name, custom: true });
   } catch (e) {
-    console.log("appRename", e && e.message);
+    console.log("rename", e && e.message);
     return json(env, { error: "bad" }, 400);
   }
+}
+
+// Кто я: имя в рейтинге, задан ли ник вручную, привязано ли приложение к Telegram.
+async function getMe(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await authUser(env, d, true);
+    if (!user) return json(env, { error: "auth" }, 401);
+    const r = await env.DB.prepare("SELECT name, custom_name FROM players WHERE uid=?").bind(user.uid).first();
+    return json(env, { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked });
+  } catch (e) {
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
+/* ---------- Привязка приложения к Telegram (единый профиль, 13.12.2026) ----------
+   Приложение просит одноразовый код → открывает бота t.me/<бот>?start=link_<код> → бот склеивает профили:
+   главный — профиль Telegram; рекорд = max, партии и статистика суммируются, партии переносятся.
+   Аккаунт приложения остаётся (его ключ), но дальше пишет в общий профиль (таблица aliases). */
+const LINK_TTL = 900; // код живёт 15 минут
+const recentLink = new Map();
+async function appLink(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = typeof d.app === "string" ? await appUser(env, d.app, true) : null;
+    if (!user) return json(env, { error: "auth" }, 401);
+    if (user.linked) return json(env, { linked: true, name: user.name });
+    if (d.check === true) return json(env, { linked: false });
+    const t = now(), last = recentLink.get(user.login);
+    if (last && t - last < 10) return json(env, { error: "too often" }, 429);
+    recentLink.set(user.login, t); if (recentLink.size > 20000) recentLink.clear();
+    const code = randHex(16);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM link_tokens WHERE uid=? OR created<?").bind(user.login, t - LINK_TTL),
+      env.DB.prepare("INSERT INTO link_tokens(h,uid,created) VALUES(?,?,?)").bind(await sha256hex(code), user.login, t),
+    ]);
+    return json(env, { linked: false, url: "https://t.me/" + env.BOT_USERNAME + "?start=link_" + code });
+  } catch (e) {
+    console.log("appLink", e && e.message);
+    return json(env, { error: "bad" }, 400);
+  }
+}
+
+async function tgUid(env, id) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bm:" + id + ":" + env.BOT_TOKEN));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
+const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
+
+async function linkFromBot(env, msg, code) {
+  const en = langOf(msg.from.language_code) === "en";
+  const say = (text) => tg(env, "sendMessage", {
+    chat_id: msg.chat.id, text,
+    reply_markup: { inline_keyboard: [[{ text: en ? "▶ Play" : "▶ Играть", web_app: { url: env.GAME_URL } }]] },
+  });
+  const t = now(), h = await sha256hex(code);
+  const tok = await env.DB.prepare("SELECT uid, created FROM link_tokens WHERE h=?").bind(h).first();
+  await env.DB.prepare("DELETE FROM link_tokens WHERE h=?").bind(h).run();
+  if (!tok || t - tok.created > LINK_TTL) {
+    return say(en ? "⏳ This link has expired. Open the app → Settings → “Link Telegram” and try again."
+                  : "⏳ Ссылка устарела. Откройте приложение → Настройки → «Привязать Telegram» и попробуйте ещё раз.");
+  }
+  const other = tok.uid, main = await tgUid(env, msg.from.id);
+  const acc = await env.DB.prepare("SELECT a.uid FROM app_accounts a LEFT JOIN aliases al ON al.uid=a.uid WHERE a.uid=? AND al.uid IS NULL").bind(other).first();
+  if (!acc) return say(en ? "This app is already linked to Telegram." : "Это приложение уже привязано к Telegram.");
+  const sub = (col) => `coalesce((SELECT ${col} FROM players o WHERE o.uid=?2),0)`;
+  await env.DB.batch([
+    // профиль Telegram (если игрок ещё не играл в Telegram); он сам запустил бота — писать ему можно
+    env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,?,1,?,'tg',?) ON CONFLICT(uid) DO UPDATE SET pm=1, tg_id=excluded.tg_id")
+      .bind(main, cleanName(msg.from.first_name), t, t, msg.from.id, en ? "en" : "ru"),
+    env.DB.prepare(`UPDATE players SET best=max(best,${sub("best")}), games=games+${sub("games")}, total_score=total_score+${sub("total_score")},
+      best_combo=max(best_combo,${sub("best_combo")}), best_lines=max(best_lines,${sub("best_lines")}),
+      first_ts=min(coalesce(first_ts,?3),coalesce((SELECT first_ts FROM players o WHERE o.uid=?2),?3)),
+      last_ts=max(coalesce(last_ts,0),${sub("last_ts")}) WHERE uid=?1`).bind(main, other, t),
+    env.DB.prepare("UPDATE games SET uid=? WHERE uid=?").bind(main, other),
+    env.DB.prepare("DELETE FROM players WHERE uid=?").bind(other),
+    env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(other),
+    env.DB.prepare("UPDATE aliases SET profile=? WHERE profile=?").bind(main, other),
+    env.DB.prepare("INSERT INTO aliases(uid,profile,ts) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET profile=excluded.profile").bind(other, main, t),
+    env.DB.prepare("DELETE FROM link_tokens WHERE uid=?").bind(other),
+  ]);
+  appUsers.clear(); memCache.clear();
+  return say(en ? "✅ Done! The app is now linked to your Telegram. Your best score and stats are shared — play wherever you like."
+                : "✅ Готово! Приложение привязано к вашему Telegram. Рекорд и статистика теперь общие — играйте где удобно.");
 }
 
 // Проверяем подпись Telegram initData. Возвращает { uid, name } или null.
