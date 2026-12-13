@@ -56,6 +56,13 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   // 2) владелец (пробная версия)
   const { p, c, srv, errs } = await run(true, "ru-RU");
   ok("владелец: кнопка «Магазин» есть", await p.isVisible("#homeShop"));
+  for (const [w, h] of [[360, 640], [390, 844]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => showHome(true)); await p.waitForTimeout(150);
+    const fit = await p.evaluate(() => { const H = document.getElementById("home"), r = H.getBoundingClientRect(), it = [...H.children].filter((e) => !e.hidden && e.offsetHeight && getComputedStyle(e).position !== "absolute");
+      return getComputedStyle(H).overflowY === "hidden" && it[0].getBoundingClientRect().top >= r.top && it[it.length - 1].getBoundingClientRect().bottom <= r.bottom; });
+    ok(`главный экран ${w}×${h} с «Продолжить» и заданиями: всё помещается, не прокручивается`, fit);
+  }
+  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => showHome(false)); await p.waitForTimeout(150);
   ok("владелец: аватар и имя на главном экране", (await p.isVisible("#hme")) && (await p.textContent("#hme")).includes("ХитрыйКрот"));
   await p.screenshot({ path: path.join(TMP, "home.png") });
   await p.click("#homeShop"); await p.waitForTimeout(300);

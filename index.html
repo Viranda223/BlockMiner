@@ -74,7 +74,8 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 
 /* стартовый экран, меню ☰, настройки */
 .home{z-index:19;flex-direction:column;backdrop-filter:none;background:radial-gradient(120% 70% at 50% 0%,#3a2410 0%,#171a24 55%,#0b0d14 100%);
- padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 14px) 22px calc(var(--tg-safe-area-inset-bottom,0px) + 14px);overflow-y:auto;justify-content:center}
+ padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 64px) 22px calc(var(--tg-safe-area-inset-bottom,0px) + 14px);overflow:hidden;justify-content:center}
+.home.hastask{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 100px)}
 .home>*{flex:none}
 .hchip{position:absolute;right:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 14px);background:#222734;border-radius:12px;padding:6px 12px;font-size:12px;color:var(--muted);text-align:right;line-height:1.2}
 .hchip b{display:block;font-size:17px;color:#ffc06b}
@@ -195,7 +196,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tcard i{font-style:normal;font-size:24px}.tcard .tx{flex:1;display:block;min-width:0}.tcard b{display:block;font-size:14px;color:#9ff0cf}.tcard #htSub{display:block;font-size:12px;font-weight:400}
 .tcard .pb{display:block;height:5px;background:#262d42;border-radius:3px;margin-top:6px;overflow:hidden}.tcard .pb s{display:block;height:100%;width:0;background:#2ee6a6}
 .tcard .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
-.home.hastask .pmart{width:min(200px,23vh);height:min(200px,23vh)}.home.hastask .hsub{margin-bottom:16px}
+.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .pmbtn{padding:11px 24px}.home.tight .hnew{margin-top:6px;padding:9px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .linkbtn{margin-top:2px}
 .hcoin b,.scoin b{color:#ffcf4d}.hcoin .dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
 .scoin{margin:0 8px 0 auto;width:auto;min-height:30px;padding:4px 10px;font-size:13px;border-radius:10px;background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}
 .shc button+button{margin-top:6px}.shc button.cn{background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}.shc button.cn:disabled{opacity:.55}
@@ -1049,7 +1050,15 @@ function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.d
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  $('homePlay').textContent=resume?LL('▶ Продолжить'):LL('▶ Играть');$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent=LL('Новая игра');
  $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Майни блоки, а не нервы');
- $('homeExit').hidden=!tgInit();show('home')}
+ $('homeExit').hidden=!tgInit();show('home');fitHome()}
+/* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
+function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight');
+ const items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0),cs=getComputedStyle(h);
+ const over=()=>{const r=h.getBoundingClientRect(),f=items[0].getBoundingClientRect(),l=items[items.length-1].getBoundingClientRect();
+  return f.top<r.top+parseFloat(cs.paddingTop)-1||l.bottom>r.bottom-parseFloat(cs.paddingBottom)+1};
+ let sz=Math.min(220,innerHeight*.28);const set=()=>{a.style.width=a.style.height=sz+'px'};set();
+ while(over()&&sz>150){sz-=10;set()}if(over()){h.classList.add('tight');while(over()&&sz>60){sz-=10;set()}}}
+window.addEventListener('resize',()=>{try{fitHome()}catch(e){}});
 $('homePlay').onclick=()=>hide('home');
 $('homeNew').onclick=()=>{const b=$('homeNew');if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=LL('Нажмите ещё раз — партия будет потеряна');return}
  b.dataset.sure='';if(st.moves>0){report('quit');clearSave()}start();hide('home')};
@@ -1117,7 +1126,7 @@ const ACH_UI=[['score1000','🎯','Набери 1 000 очков',s=>[s.best,100
  ['games10','🎮','Сыграй 10 партий',s=>[s.games,10]],['games100','🏅','Сыграй 100 партий',s=>[s.games,100]],['week7','📅','Заходи 7 дней подряд',s=>[s.streak,7]]];
 const fmtN=n=>Number(n||0).toLocaleString(LOC);
 function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coins,coinPrices:d.coinPrices||{},daily:d.daily||{},ach:d.ach||{done:[]}};
- const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=!on;$('home').classList.toggle('hastask',on);if(!on)return;
+ const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=!on;$('home').classList.toggle('hastask',on);try{fitHome()}catch(e){}if(!on)return;
  $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
  $('hcoin').querySelector('.dot').hidden=!coinSt.daily.ready;
  try{const dl=coinSt.daily,a=coinSt.ach||{},done=(a.done||[]).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
