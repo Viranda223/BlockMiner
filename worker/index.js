@@ -585,7 +585,7 @@ async function getMe(req, env) {
    (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
 const SHOP = {
   theme: { classic: 0, gold: 150, dia: 250, neon: 100 },
-  fx: { std: 0, gold: 100, dia: 120, fire: 120 },
+  fx: { std: 0, gold: 100, dia: 120, fire: 120, bolt: 150 },
   avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60 },
 };
 const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };

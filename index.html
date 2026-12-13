@@ -103,6 +103,8 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 /* ===== ЭФФЕКТЫ (набор «средний», 05.12.2026, на пробу). Убрать: FX=false в скрипте или удалить блоки «ЭФФЕКТЫ» ===== */
 .shard{position:absolute;width:var(--sz);height:var(--sz);border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c);pointer-events:none;z-index:3;animation:shard .65s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes shard{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.3);opacity:0}}
+.shard.nx{animation:shard2 .8s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes shard2{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:1}15%{transform:translate(calc(var(--dx)*.2),calc(var(--dy)*.2)) rotate(calc(var(--rot)*.2)) scale(1.25);opacity:1}65%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.45);opacity:0}}
 .fxbig{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:4;white-space:nowrap;font-weight:700;line-height:1.05;animation:fxbig 1s ease-out forwards}
 .fxbig b{display:block;font-size:clamp(30px,9vw,40px);color:var(--fc);text-shadow:0 0 18px var(--fc),0 3px 0 rgba(0,0,0,.45)}
 .fxbig i{display:block;font-style:normal;font-size:clamp(16px,4.6vw,20px);color:#fff;text-shadow:0 0 10px var(--fc)}
@@ -188,7 +190,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .shc button{margin:7px 0 0;width:100%;min-height:36px;font-size:13px;border-radius:10px;background:var(--btc);color:#241300}
 .shc button.wear{background:#262d42;color:#e6eaf5}
 .shc button.ok{background:#173a2e;color:#2ee6a6}
-.shc .tg{position:absolute;top:7px;left:7px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:6px;padding:1px 6px}
+.shc .tg{position:absolute;z-index:2;top:7px;left:7px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:6px;padding:1px 6px}
 .sempty{grid-column:1/-1;color:var(--muted);font-size:14px;text-align:center;padding:16px 0}
 .pv{width:112px}
 .pv .bd{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px;border-radius:8px;background:#0c0e14;border:1px solid #2a2f3d}
@@ -198,8 +200,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pv.dia .bd{background:#07111f;border-color:#2b5d8f}.pv.dia .bd>i{background:#0d1a2c}
 .pv.neon .bd{background:#07040f;border-color:#3b1d63}.pv.neon .bd>i{background:#0f0a1c}
 .pvfx{width:112px;height:90px;border-radius:12px;background:#0c0e14;border:1px solid #2a2f3d;position:relative;overflow:hidden}
-.pvfx i{position:absolute;border-radius:2px}
-.pva{width:90px;height:90px;border-radius:18px}
+.pvfx{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 55%,#1d2233,#0a0c12)}
+.pvfx svg{animation:pvp 1.4s ease-in-out infinite alternate}@keyframes pvp{from{transform:scale(.92)}to{transform:scale(1.05)}}
+.pva{width:96px;height:96px;border-radius:20px}
+.rf-common{background:radial-gradient(circle at 50% 35%,#3a4258,#1a1e2b);box-shadow:inset 0 0 0 2px #59617a}
+.rf-rare{background:radial-gradient(circle at 50% 35%,#2b4a86,#131c33);box-shadow:inset 0 0 0 2px #4f8cff,0 0 12px rgba(79,140,255,.35)}
+.rf-epic{background:radial-gradient(circle at 50% 35%,#4f2a86,#1d1233);box-shadow:inset 0 0 0 2px #b86bff,0 0 12px rgba(184,107,255,.4)}
+.rf-leg{background:radial-gradient(circle at 50% 35%,#7a5410,#2a1c05);box-shadow:inset 0 0 0 2px #ffcf4d,0 0 14px rgba(255,207,77,.5)}
+.shc .rar{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+.rar.common{color:#9aa3b8}.rar.rare{color:#6fa2ff}.rar.epic{color:#c98bff}.rar.leg{color:#ffcf4d}
+#shopTabs .tab{font-size:13px;padding:0 2px;white-space:nowrap;min-width:0}
 /* темы игры (класс на body) */
 body.th-gold #board{background:#150f05;box-shadow:0 0 0 2px #3a2908,0 0 24px rgba(245,180,60,.18)}
 body.th-gold .cell{background:#21180a}
@@ -210,8 +220,17 @@ body.th-dia .blk,.pv.dia .bd>i.b{background:linear-gradient(135deg,rgba(255,255,
 body.th-neon #board{background:#07040f;box-shadow:0 0 0 2px #2a1450}
 body.th-neon .cell{background:#0f0a1c}
 body.th-neon .blk,.pv.neon .bd>i.b{background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--c),inset 0 0 10px var(--c),0 0 10px var(--c)}
-.shard.fx-dia{border-radius:1px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.shard.fx-fire{border-radius:50%}
+/* эффекты сгорания линии (магазин): кубики / монеты / кристаллы / огонь / молния */
+.shard.fx-std{background:linear-gradient(160deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 40%),var(--c)}
+.shard.fx-gold{background:none;box-shadow:0 0 8px rgba(255,200,70,.7);border-radius:50%}
+.shard.fx-gold>i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff2a8 0,#f5c542 55%,#b9791a 100%);box-shadow:inset 0 0 0 1px #a86d0c;animation:coin .3s linear infinite}
+@keyframes coin{50%{transform:scaleX(.15)}}
+.shard.fx-dia{border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(135deg,#fff 0,var(--c) 45%,#2f6fd6 100%)}
+.shard.fx-fire{border-radius:50% 50% 50% 50%/62% 62% 38% 38%;box-shadow:0 0 10px #ff7a00;background:radial-gradient(circle at 50% 68%,#fff3a0 0,#ffd23f 22%,#ff9100 50%,#ff3d00 100%)}
+.shard.fx-bolt{border-radius:0;box-shadow:none;clip-path:polygon(62% 0,18% 56%,46% 56%,32% 100%,84% 40%,56% 40%,76% 0);background:#c9f3ff;filter:drop-shadow(0 0 4px #5fd0ff)}
+.shard.star{border-radius:0;box-shadow:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.zap{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible;animation:zap .45s ease-out forwards}
+@keyframes zap{0%{opacity:1}30%{opacity:.4}45%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -427,9 +446,14 @@ const EN={
 'Золото':'Gold',
 'Алмаз':'Diamond',
 'Неон':'Neon',
-'Осколки':'Shards',
-'Золотые искры':'Golden sparks',
-'Алмазная россыпь':'Diamond dust',
+'Кубики':'Cubes',
+'Золотые монеты':'Gold coins',
+'Кристаллы':'Crystals',
+'Молния':'Lightning',
+'Обычный':'Common',
+'Редкий':'Rare',
+'Эпический':'Epic',
+'Легендарный':'Legendary',
 'Огонь':'Fire',
 'Шахтёр':'Miner',
 'Золотой гном':'Golden gnome',
@@ -633,11 +657,25 @@ const FX=true;
 const FXC=['#f7931a','#f7931a','#2ee6a6','#b86bff','#5b8cff'];/* цвет по уровню комбо: 1–2 оранжевый, 3 зелёный, 4 фиолетовый, 5 синий, 6+ радуга */
 const fxCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const fx={
- shards(del,cols){if(fxCalm())return;let made=0;const max=48,per=del.length>16?1:2;
+ shards(del,cols){if(fxCalm())return;let made=0;const nx=!!shopSt,max=nx?64:48,per=del.length>16?(nx?2:1):(nx?3:2);
   del.forEach((k,j)=>{const c=cells[k];if(!c)return;const x=c.offsetLeft+c.offsetWidth/2,y=c.offsetTop+c.offsetHeight/2;
-   for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');d.className='shard'+(fxKind!=='std'?' fx-'+fxKind:'');const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=5+Math.random()*7;
-    d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${fxCol(cols[j],q)};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-25}px;--rot:${(Math.random()*540-270)|0}deg`;
-    boardEl.appendChild(d);setTimeout(()=>d.remove(),700)}})},
+   for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');
+    /* искорки-звёздочки у монет и кристаллов — каждая третья частица */
+    const star=(fxKind==='gold'||fxKind==='dia')&&made%3===2,fire=fxKind==='fire';
+    d.className=nx?'shard nx '+(star?'star':'fx-'+fxKind):'shard';if(fxKind==='gold'&&!star)d.appendChild(document.createElement('i'));
+    const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7;
+    const dx=fire?(Math.random()-.5)*50:Math.cos(a)*r,dy=fire?-50-Math.random()*70:Math.sin(a)*r-25,rot=fire?0:(Math.random()*540-270)|0;
+    d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${fxCol(cols[j],q)};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg`;
+    boardEl.appendChild(d);setTimeout(()=>d.remove(),nx?850:700)}});
+  if(fxKind==='bolt')this.zap(del)},
+ /* «Молния»: разряд вдоль каждой сгоревшей строки/столбца */
+ zap(del){const S=new Set(del),lines=[];for(let i=0;i<8;i++){let r=1,c=1;for(let j=0;j<8;j++){if(!S.has(i*8+j))r=0;if(!S.has(j*8+i))c=0}if(r)lines.push([i*8,i*8+7]);if(c)lines.push([i,56+i])}
+  if(!lines.length)return;const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','zap');
+  sv.setAttribute('width',boardEl.clientWidth);sv.setAttribute('height',boardEl.clientHeight);
+  lines.forEach(([a,b])=>{const A=cells[a],B=cells[b];if(!A||!B)return;const x1=A.offsetLeft+A.offsetWidth/2,y1=A.offsetTop+A.offsetHeight/2,x2=B.offsetLeft+B.offsetWidth/2,y2=B.offsetTop+B.offsetHeight/2;
+   let d='M'+x1+' '+y1;const n=9,j=A.offsetWidth*.35;for(let k=1;k<n;k++){const t=k/n,o=(Math.random()-.5)*2*j;d+=' L'+(x1+(x2-x1)*t+(y1===y2?0:o))+' '+(y1+(y2-y1)*t+(y1===y2?o:0))}d+=' L'+x2+' '+y2;
+   [['#5fd0ff',9,.35],['#c9f3ff',3,1]].forEach(([c,w,op])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('fill','none');p.setAttribute('opacity',op);p.setAttribute('stroke-linejoin','round');sv.appendChild(p)})});
+  boardEl.appendChild(sv);setTimeout(()=>sv.remove(),500)},
  big(cnt,cb){const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
   let top='',sub='';if(cb>=2){top=LL('КОМБО ×{0}!',cb);if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
   if(!top)return;boardEl.querySelectorAll('.fxbig').forEach(e=>e.remove());
@@ -934,26 +972,34 @@ $('setClose').onclick=()=>hide('settings');
    цены в звёздах Telegram — только показ. Предметы — в профиле на сервере (общие для Telegram и привязанного приложения).
    Тема меняет поле и блоки (класс th-* на body, цвета через tcol), эффект — осколки при сгорании линии, аватар — в рейтинге. ===== */
 const SHOP_ITEMS={
- theme:[['classic','Классика',0],['gold','Золото',150,'ХИТ'],['dia','Алмаз',250],['neon','Неон',100]],
- fx:[['std','Осколки',0],['gold','Золотые искры',100],['dia','Алмазная россыпь',120],['fire','Огонь',120,'NEW']],
- avatar:[['miner','Шахтёр',0],['gnome','Золотой гном',50],['mole','Крот',50],['robot','Робот-майнер',75],['golem','Алмазный голем',100],['fox','Лис',60]]};
+ theme:[['classic','Классика',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r']],
+ fx:[['std','Кубики',0,'','c'],['gold','Золотые монеты',100,'','r'],['dia','Кристаллы',120,'','e'],['fire','Огонь',120,'','e'],['bolt','Молния',150,'NEW','l']],
+ avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r']]};
 const TPAL={gold:['#f5c542','#e8a93a','#ffd76a','#d4a02c','#f0b84a','#ffcf4d'],dia:['#6fd3ff','#9ad8ff','#4aa8ff','#b9f0ff','#7fb8ff','#5fe0f0'],neon:['#ff3df2','#3dfff2','#fff23d','#7d5cff','#3dff7a','#ff7a3d']};
-const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f']};
+const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f'],bolt:['#c9f3ff','#5fd0ff','#ffffff']};
 let shopSt=null,curTheme='classic',fxKind='std',shopTab='theme';
 function tcol(c){const P=TPAL[curTheme];if(!P)return c;const i=COLORS.indexOf(c);return P[(i<0?0:i)%P.length]}
 function fxCol(c,q){const P=FXPAL[fxKind];return P?P[Math.floor(Math.random()*P.length)]:(c?tcol(c):'#f7931a')}
-const APAL={Y:'#ffd23f',W:'#fffbe8',K:'#3b3f52',S:'#f2c29b',E:'#1b1d27',B:'#8a5a2b',O:'#f7931a',G:'#f5c542',R:'#e0533f',M:'#6b5a4e',P:'#ff9fb6',C:'#3ee6ff',D:'#22283a',L:'#bfeaff',U:'#5bb8ff',A:'#9aa3b8',N:'#2b6fd6',T:'#7a3f1a'};
+/* аватары — мультяшные векторные (вариант A владельца 13.12): SVG 100×100, рисуем кодом */
+const AVD={sk:'<radialGradient id="sk" cx="45%" cy="40%"><stop offset="0" stop-color="#ffe0c2"/><stop offset="1" stop-color="#e9a97c"/></radialGradient>',
+hy:'<linearGradient id="hy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient>',
+gd:'<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#b9791a"/></linearGradient>',
+rb:'<linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d4ea"/><stop offset="1" stop-color="#7b88a6"/></linearGradient>',
+fx1:'<linearGradient id="fx1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#e8631a"/></linearGradient>',
+ml:'<linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7464"/><stop offset="1" stop-color="#5a4638"/></linearGradient>',
+lamp:'<radialGradient id="lamp"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff7c0"/><stop offset="1" stop-color="#fff7c0" stop-opacity="0"/></radialGradient>'};
+const avEye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4.2" ry="5" fill="#22232e"/><circle cx="${x+1.4}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
 const AVS={
-miner:["....YYYY....","...YYWWYY...","..YYYYYYYY..",".YYYYYYYYYY.",".KKKKKKKKKK.","..SSSSSSSS..","..SEESSEES..","..SSSSSSSS..","..SSBBBBSS..","...BBBBBB...","..OOOOOOOO..",".OOOOOOOOOO."],
-gnome:[".....GG.....","....GGGG....","...GGGGGG...","..GGGGGGGG..",".GGGGGGGGGG.","..SSSSSSSS..","..SEESSEES..","..SSSRRSSS..","..WWWWWWWW..","...WWWWWW...","....WWWW....","..NNNNNNNN.."],
-mole:["............","...MMMMMM...","..MMMMMMMM..",".MMMMMMMMMM.",".MMEMMMMEMM.",".MMMMMMMMMM.",".MMMPPPPMMM.",".MMMMPPMMMM.","..MMWMMWMM..","..MMMMMMMM..",".PP.MMMM.PP.","............"],
-robot:[".....R......",".....A......","..AAAAAAAA..",".AAAAAAAAAA.",".ACCAAAACCA.",".ACCAAAACCA.",".AAAAAAAAAA.",".AADDDDDDAA.",".AADCDCDCAA.",".AAAAAAAAAA.","...AAAAAA...","..OOOOOOOO.."],
-golem:[".....LL.....","....LUUL....","...LUUUUL...","..LUUNNUUL..",".LUUWUUWUUL.",".LUUUUUUUUL.",".LUUUNNUUUL.","..LUUUUUUL..","...LUUUUL...","....LUUL....",".....LL.....","............"],
-fox:["..O......O..",".OOO....OOO.",".OOOOOOOOOO.","OOOOOOOOOOOO","OOWEOOOOEWOO","OOWWOOOOWWOO",".OWWWWWWWWO.",".OWWWEEWWWO.","..WWWWWWWW..","...WWWWWW...","....TTTT....","............"]};
-function avSvg(id,px){const g=AVS[id]||AVS.miner,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');
- s.setAttribute('width',px);s.setAttribute('height',px);s.setAttribute('viewBox','0 0 12 12');s.setAttribute('shape-rendering','crispEdges');
- g.forEach((row,y)=>[...row].forEach((ch,x)=>{const c=APAL[ch];if(!c)return;const r=document.createElementNS(NS,'rect');
-  r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width','1.02');r.setAttribute('height','1.02');r.setAttribute('fill',c);s.appendChild(r)}));return s}
+miner:'<defs>'+AVD.sk+AVD.hy+AVD.lamp+'</defs><path d="M24 66 Q24 92 50 94 Q76 92 76 66 Z" fill="#8a5a2b"/><circle cx="50" cy="58" r="25" fill="url(#sk)"/><path d="M27 64 Q30 86 50 88 Q70 86 73 64 Q66 72 50 72 Q34 72 27 64Z" fill="#9b6533"/>'+avEye(41,56)+avEye(59,56)+'<ellipse cx="50" cy="66" rx="5" ry="3.5" fill="#e98a6a"/><ellipse cx="33" cy="63" rx="4" ry="2.5" fill="#ff9a8a" opacity=".6"/><ellipse cx="67" cy="63" rx="4" ry="2.5" fill="#ff9a8a" opacity=".6"/><path d="M20 46 Q20 18 50 16 Q80 18 80 46 Z" fill="url(#hy)"/><rect x="16" y="42" width="68" height="8" rx="4" fill="#e08f12"/><rect x="45" y="18" width="10" height="26" rx="3" fill="#ffd84a" opacity=".7"/><circle cx="50" cy="29" r="15" fill="url(#lamp)"/><circle cx="50" cy="29" r="6" fill="#fff" stroke="#c98a12" stroke-width="2"/>',
+gnome:'<defs>'+AVD.sk+AVD.gd+'</defs><path d="M50 4 L76 46 L24 46 Z" fill="url(#gd)"/><path d="M50 4 L58 18 Q50 22 44 14Z" fill="#fff6c2" opacity=".7"/><rect x="20" y="42" width="60" height="9" rx="4.5" fill="#d99a20"/><circle cx="50" cy="60" r="20" fill="url(#sk)"/>'+avEye(42,57)+avEye(58,57)+'<path d="M26 62 Q24 96 50 97 Q76 96 74 62 Q66 74 50 74 Q34 74 26 62Z" fill="#f4f1ea"/><path d="M36 76 Q50 84 64 76" stroke="#d9d4c8" stroke-width="2" fill="none"/><circle cx="50" cy="66" r="6" fill="#ff8a7a"/><circle cx="48" cy="64" r="2" fill="#ffd0c8"/>',
+mole:'<defs>'+AVD.ml+'</defs><ellipse cx="50" cy="60" rx="32" ry="30" fill="url(#ml)"/><ellipse cx="50" cy="70" rx="20" ry="16" fill="#b39886"/><circle cx="38" cy="50" r="9" fill="none" stroke="#2c2f3a" stroke-width="3"/><circle cx="62" cy="50" r="9" fill="none" stroke="#2c2f3a" stroke-width="3"/><path d="M47 50 H53" stroke="#2c2f3a" stroke-width="3"/><circle cx="38" cy="50" r="3" fill="#22232e"/><circle cx="62" cy="50" r="3" fill="#22232e"/><ellipse cx="50" cy="64" rx="8" ry="6" fill="#ff8fab"/><ellipse cx="48" cy="62" rx="3" ry="2" fill="#ffd0dc"/><rect x="45" y="71" width="4.5" height="6" rx="1" fill="#fff"/><rect x="50.5" y="71" width="4.5" height="6" rx="1" fill="#fff"/><path d="M16 82 Q22 72 30 80 M84 82 Q78 72 70 80" stroke="#ff9fb6" stroke-width="6" stroke-linecap="round" fill="none"/>',
+robot:'<defs>'+AVD.rb+'</defs><line x1="50" y1="8" x2="50" y2="22" stroke="#9aa6c0" stroke-width="4"/><circle cx="50" cy="8" r="6" fill="#ff5c5c"/><circle cx="48" cy="6" r="2" fill="#ffc0c0"/><rect x="16" y="22" width="68" height="60" rx="18" fill="url(#rb)"/><rect x="24" y="32" width="52" height="34" rx="11" fill="#141a2b"/><rect x="32" y="40" width="12" height="12" rx="4" fill="#3ee6ff"/><rect x="56" y="40" width="12" height="12" rx="4" fill="#3ee6ff"/><path d="M38 58 Q50 64 62 58" stroke="#3ee6ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="9" y="42" width="8" height="18" rx="4" fill="#7b88a6"/><rect x="83" y="42" width="8" height="18" rx="4" fill="#7b88a6"/><rect x="30" y="84" width="40" height="10" rx="5" fill="#f7931a"/>',
+golem:'<polygon points="50,6 82,34 70,90 30,90 18,34" fill="#4aa8ff"/><polygon points="50,6 82,34 50,40" fill="#bff0ff"/><polygon points="50,6 18,34 50,40" fill="#8fd3ff"/><polygon points="18,34 50,40 30,90" fill="#2f7fd6"/><polygon points="82,34 50,40 70,90" fill="#5fb8ff"/><polygon points="50,40 30,90 70,90" fill="#3d95ec"/><ellipse cx="40" cy="54" rx="5" ry="4" fill="#eaffff"/><ellipse cx="60" cy="54" rx="5" ry="4" fill="#eaffff"/><path d="M42 68 Q50 72 58 68" stroke="#eaffff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 14 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#fff"/>',
+fox:'<defs>'+AVD.fx1+'</defs><path d="M18 14 L40 36 L20 50 Z" fill="url(#fx1)"/><path d="M82 14 L60 36 L80 50 Z" fill="url(#fx1)"/><path d="M24 22 L34 34 L24 42Z" fill="#ffd6b0"/><path d="M76 22 L66 34 L76 42Z" fill="#ffd6b0"/><ellipse cx="50" cy="56" rx="32" ry="28" fill="url(#fx1)"/><path d="M20 60 Q34 92 50 92 Q66 92 80 60 Q66 70 50 70 Q34 70 20 60Z" fill="#fff6ec"/>'+avEye(38,52)+avEye(62,52)+'<ellipse cx="50" cy="70" rx="5.5" ry="4" fill="#2a1d16"/><path d="M44 77 Q50 81 56 77" stroke="#2a1d16" stroke-width="2" fill="none"/>'};
+let svgN=0;/* у каждой картинки свои id градиентов — иначе скрытая копия «ломает» видимую */
+function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div');
+ d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
+function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
 function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';fxKind=FXPAL[e.fx]?e.fx:'std';
  document.body.classList.remove('th-gold','th-dia','th-neon');if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
@@ -963,17 +1009,32 @@ function setShop(v){shopSt=v;$('homeShop').hidden=$('mShop').hidden=!v;$('homeRo
  try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip()}
 function pvTheme(id){const w=el('div','pv '+id),b=el('div','bd'),P=TPAL[id]||COLORS;w.appendChild(b);
  '1100011011000111011111111'.split('').forEach((v,i)=>{const c=el('i');if(v==='1'){const col=P[i%P.length];c.className='b';c.style.cssText=`--c:${col};--hi:${shade(col,.35)};--lo:${shade(col,-.35)};--g:${rgba(col,.35)}`}b.appendChild(c)});return w}
-function pvFx(id){const w=el('div','pvfx'),P=FXPAL[id]||['#f7931a','#2ee6a6','#5b8cff','#ff5c8a'];let sd=id.length*7+3;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
- for(let i=0;i<30;i++){const a=r()*6.28,d=8+r()*38,z=2+r()*6,c=P[i%P.length],p=el('i');
-  p.style.cssText=`left:${55+Math.cos(a)*d*1.2}px;top:${44+Math.sin(a)*d*.9}px;width:${z}px;height:${z}px;background:${c};box-shadow:0 0 6px ${c}`;
-  if(id==='dia')p.style.transform='rotate(45deg)';if(id==='fire')p.style.borderRadius='50%';w.appendChild(p)}return w}
+/* превью эффектов в магазине (кадр из середины взрыва, слегка «дышит») */
+const FXD='<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#f0b429"/></radialGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d00"/><stop offset=".6" stop-color="#ff9100"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+function pvFx(id){let sd={std:3,gold:11,dia:5,fire:9,bolt:13}[id]||3;const rn=()=>(sd=(sd*9301+49297)%233280)/233280;
+ const row=(n,f)=>{let o='';for(let i=0;i<n;i++){const a=rn()*6.283,d=18+rn()*62;o+=f(110+Math.cos(a)*d,88+Math.sin(a)*d*.8,i)}return o};
+ const cube=(x,y,z,c,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-z/2}" y="${-z/2}" width="${z}" height="${z}" rx="${z*.18}" fill="${c}"/><rect x="${-z/2}" y="${-z/2}" width="${z}" height="${z*.35}" rx="${z*.18}" fill="#fff" opacity=".35"/></g>`;
+ const coin=(x,y,z,q)=>`<g transform="translate(${x} ${y}) scale(${q} 1)"><circle r="${z}" fill="#c98a12"/><circle r="${z*.82}" fill="url(#cg)"/></g>`;
+ const gem=(x,y,z,c,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><polygon points="0,${-z} ${z*.8},${-z*.2} 0,${z} ${-z*.8},${-z*.2}" fill="${c}"/><polygon points="0,${-z} ${z*.8},${-z*.2} 0,${-z*.1}" fill="#fff" opacity=".75"/><polygon points="0,${-z*.1} ${z*.8},${-z*.2} 0,${z}" fill="#2f6fd6"/></g>`;
+ const spark=(x,y,z)=>`<path transform="translate(${x} ${y})" d="M0 ${-z} Q${z*.15} ${-z*.15} ${z} 0 Q${z*.15} ${z*.15} 0 ${z} Q${-z*.15} ${z*.15} ${-z} 0 Q${-z*.15} ${-z*.15} 0 ${-z}Z" fill="#fff"/>`;
+ const flame=(x,y,z)=>`<g transform="translate(${x} ${y})"><path d="M0 ${-z*1.6} Q${z} ${-z*.4} ${z*.8} ${z*.3} Q${z*.6} ${z} 0 ${z} Q${-z*.6} ${z} ${-z*.8} ${z*.3} Q${-z} ${-z*.4} 0 ${-z*1.6}Z" fill="url(#fl)"/><path d="M0 ${-z*.6} Q${z*.45} 0 ${z*.35} ${z*.4} Q0 ${z*.8} ${-z*.35} ${z*.4} Q${-z*.45} 0 0 ${-z*.6}Z" fill="#fff3a0"/></g>`;
+ const bolt=(x,y,z,r)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${z})" d="M2 -10 L-4 1 L0 1 L-2 10 L5 -2 L1 -2 Z" fill="#c9f3ff" stroke="#5fd0ff" stroke-width=".6"/>`;
+ const zz='M40 88 L70 78 L85 98 L110 70 L135 100 L150 80 L180 90';
+ const art={std:()=>row(18,(x,y,i)=>cube(x,y,7+rn()*9,COLORS[i%COLORS.length],rn()*90)),
+  gold:()=>'<ellipse cx="110" cy="88" rx="60" ry="40" fill="#ffcf4d" opacity=".12"/>'+row(14,(x,y)=>coin(x,y,6+rn()*7,.35+rn()*.65))+row(6,(x,y)=>spark(x,y,4+rn()*4)),
+  dia:()=>'<circle cx="110" cy="88" r="50" fill="url(#gl)" opacity=".25"/>'+row(14,(x,y)=>gem(x,y,6+rn()*8,['#6fd3ff','#b98bff','#7fffd4'][Math.floor(rn()*3)],rn()*40-20))+row(8,(x,y)=>spark(x,y,3+rn()*5)),
+  fire:()=>'<ellipse cx="110" cy="100" rx="70" ry="30" fill="#ff6a00" opacity=".18"/>'+row(12,(x,y)=>flame(x,y,5+rn()*7))+row(14,(x,y)=>`<circle cx="${x}" cy="${y}" r="${1+rn()*2}" fill="#ffd23f"/>`),
+  bolt:()=>`<circle cx="110" cy="88" r="60" fill="#5fd0ff" opacity=".12"/><path d="${zz}" stroke="#5fd0ff" stroke-width="8" fill="none" opacity=".35"/><path d="${zz}" stroke="#c9f3ff" stroke-width="3" fill="none"/>`+row(9,(x,y)=>bolt(x,y,.9+rn()*.8,rn()*60-30))};
+ const w=el('div','pvfx fx-'+id);w.appendChild(svgEl(FXD+(art[id]||art.std)(),'0 0 220 170',112,87));return w}
+const RAR={c:['Обычный','common'],r:['Редкий','rare'],e:['Эпический','epic'],l:['Легендарный','leg']};
 function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
  const kinds=shopTab==='mine'?['theme','fx','avatar']:[shopTab];let n=0;
- kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
+ kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag,rar])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
   const on=(eq[k]||SHOP_ITEMS[k][0][0])===id,c=el('div','shc'+(on?' on':''));
   if(tag&&!has)c.appendChild(el('span','tg',LL(tag)));
-  c.appendChild(k==='theme'?pvTheme(id):k==='fx'?pvFx(id):(()=>{const a=avEl(id,70);a.classList.add('pva');return a})());
-  c.appendChild(el('div','nm',LL(nm)));
+  const R_=RAR[rar]||RAR.c;
+  c.appendChild(k==='theme'?pvTheme(id):k==='fx'?pvFx(id):(()=>{const a=avEl(id,72);a.classList.add('pva','rf-'+R_[1]);return a})());
+  c.appendChild(el('div','nm',LL(nm)));c.appendChild(el('div','rar '+R_[1],LL(R_[0])));
   const pr=el('div','pr');if(price){pr.appendChild(el('s','','⭐ '+price))}pr.appendChild(el('b','',LL('Бесплатно')));c.appendChild(pr);
   const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):LL('Забрать'));b.disabled=on;
   b.onclick=()=>shopAct(has?'equip':'claim',key,b);c.appendChild(b);g.appendChild(c)}));
