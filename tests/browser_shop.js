@@ -56,6 +56,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.click("#homeShop"); await p.waitForTimeout(300);
   ok("магазин открылся: 4 темы, «Классика» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 4 && (await p.textContent("#shopGrid .shc.on")).includes("Классика"));
   ok("цены в звёздах, кнопка «Купить ⭐ 150»", (await p.textContent("#shopGrid .shc:nth-child(2) button")) === "Купить ⭐ 150" && !(await p.textContent("#shopGrid")).includes("Забрать"));
+  ok("цена не дублируется: в карточке только на кнопке", (await p.textContent("#shopGrid .shc:nth-child(2)")).split("150").length === 2);
   await p.screenshot({ path: path.join(TMP, "shop_themes.png") });
   srv.cancel = true; await p.evaluate(() => (window.__cancel = true));
   await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(400);

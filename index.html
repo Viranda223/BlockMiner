@@ -1035,8 +1035,9 @@ function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;c
   const R_=RAR[rar]||RAR.c;
   c.appendChild(k==='theme'?pvTheme(id):k==='fx'?pvFx(id):(()=>{const a=avEl(id,72);a.classList.add('pva','rf-'+R_[1]);return a})());
   c.appendChild(el('div','nm',LL(nm)));c.appendChild(el('div','rar '+R_[1],LL(R_[0])));
-  const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr);
   const canPay=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice&&tgInit());
+  /* цена — только на кнопке «Купить ⭐ N» (просьба владельца 13.12); отдельной строкой — лишь там, где купить нельзя (приложение) */
+  if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
   const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
   b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);g.appendChild(c)}));
  if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — купи что-нибудь в магазине')));
