@@ -588,13 +588,14 @@ async function getMe(req, env) {
    Предметы живут в ПРОФИЛЕ (общем для Telegram и привязанного приложения). Пока магазин видит только владелец
    (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
 const SHOP = {
-  theme: { classic: 0, gold: 150, dia: 250, neon: 100 },
+  theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300 },
   fx: { std: 0, gold: 100, dia: 120, fire: 120, bolt: 150 },
   avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60 },
 };
 const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };
 const SHOP_NAMES = {
   "theme:gold": ["Тема «Золото»", "Gold theme"], "theme:dia": ["Тема «Алмаз»", "Diamond theme"], "theme:neon": ["Тема «Неон»", "Neon theme"],
+  "theme:ice": ["Тема «Ледник»", "Glacier theme"], "theme:lava": ["Тема «Лава»", "Lava theme"], "theme:space": ["Тема «Космос»", "Space theme"], "theme:jungle": ["Тема «Изумрудные джунгли»", "Emerald Jungle theme"], "theme:candy": ["Тема «Сладости»", "Candy theme"], "theme:retro": ["Тема «Ретро 8-бит»", "Retro 8-bit theme"], "theme:matrix": ["Тема «Матрица»", "Matrix theme"], "theme:ocean": ["Тема «Океан»", "Ocean theme"], "theme:sakura": ["Тема «Сакура»", "Sakura theme"], "theme:wood": ["Тема «Деревянная мастерская»", "Woodshop theme"], "theme:mine": ["Тема «Шахта»", "Mine theme"], "theme:ruby": ["Тема «Рубин»", "Ruby theme"],
   "fx:gold": ["Эффект «Золотые монеты»", "Gold coins effect"], "fx:dia": ["Эффект «Кристаллы»", "Crystals effect"], "fx:fire": ["Эффект «Огонь»", "Fire effect"], "fx:bolt": ["Эффект «Молния»", "Lightning effect"],
   "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-майнер»", "Robot Miner avatar"],
   "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],

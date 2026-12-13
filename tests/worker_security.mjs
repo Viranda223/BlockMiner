@@ -567,7 +567,7 @@ fresh();
   check("магазин: владелец видит, стартовые предметы надеты", r.j.shop === true && r.j.equip.theme === "classic" && r.j.equip.avatar === "miner" && r.j.items.includes("fx:std"), r.j);
   r = await sh(own, "equip", "theme:gold");
   check("магазин: надеть незабранное нельзя", r.status === 403, r);
-  for (const bad of ["theme:ruby", "avatar:../x", "theme:gold'--", "skin:gold", ""]) { r = await sh(own, "claim", bad); if (r.status !== 400) break; }
+  for (const bad of ["theme:topaz", "avatar:../x", "theme:gold'--", "skin:gold", ""]) { r = await sh(own, "claim", bad); if (r.status !== 400) break; }
   check("магазин: несуществующий предмет — отказ", r.status === 400, r);
   r = await sh(own, "hack", "theme:gold");
   check("магазин: неизвестное действие — отказ", r.status === 400, r);
@@ -588,7 +588,7 @@ fresh();
   check("оплата: неверная сумма — отказ перед оплатой", ans && ans.ok === false, ans);
   ans = await pcq(guest, await P(own, "theme:gold"), 150);
   check("оплата: платит не владелец профиля — отказ", ans && ans.ok === false, ans);
-  ans = await pcq(own, "b:" + (await uidOf(own.id)) + ":theme:ruby", 150);
+  ans = await pcq(own, "b:" + (await uidOf(own.id)) + ":theme:topaz", 150);
   check("оплата: несуществующий предмет — отказ", ans && ans.ok === false, ans);
   ans = await pcq(own, await P(own, "theme:gold"), 150);
   check("оплата: всё верно — Telegram получает «можно»", ans && ans.ok === true, ans);

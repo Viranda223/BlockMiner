@@ -54,7 +54,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("владелец: аватар и имя на главном экране", (await p.isVisible("#hme")) && (await p.textContent("#hme")).includes("ХитрыйКрот"));
   await p.screenshot({ path: path.join(TMP, "home.png") });
   await p.click("#homeShop"); await p.waitForTimeout(300);
-  ok("магазин открылся: 4 темы, «Классика» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 4 && (await p.textContent("#shopGrid .shc.on")).includes("Классика"));
+  ok("магазин открылся: 16 тем, «Классика» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 16 && (await p.textContent("#shopGrid .shc.on")).includes("Классика"));
   ok("цены в звёздах, кнопка «Купить ⭐ 150»", (await p.textContent("#shopGrid .shc:nth-child(2) button")) === "Купить ⭐ 150" && !(await p.textContent("#shopGrid")).includes("Забрать"));
   ok("цена не дублируется: в карточке только на кнопке", (await p.textContent("#shopGrid .shc:nth-child(2)")).split("150").length === 2);
   await p.screenshot({ path: path.join(TMP, "shop_themes.png") });
