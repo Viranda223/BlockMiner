@@ -22,13 +22,14 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
     const srv = { items: ["theme:classic", "fx:std", "avatar:miner"], equip: { theme: "classic", fx: "std", avatar: "miner" }, acts: [], coins: 120, day: 2, ready: true };
     const prices = { "theme:gold": 900, "theme:dia": 1500, "fx:gold": 500, "fx:fire": 600, "avatar:gnome": 250, "avatar:mole": 250, "avatar:robot": 400, "avatar:golem": 500, "avatar:fox": 300 };
-    const cs = () => ({ coins: srv.coins, coinPrices: prices, daily: { ready: srv.ready, day: srv.day, rewards: [5, 10, 15, 20, 25, 30, 60] }, ach: { done: ["games10"], games: 12, best: 700, bestCombo: 3, streak: 1 } });
+    const cs = () => ({ coins: srv.coins, coinPrices: prices, daily: { ready: srv.ready, day: srv.day, rewards: [5, 10, 15, 20, 25, 30, 60] }, spin: { ready: !srv.spun }, ach: { done: ["games10"], games: 12, best: 700, bestCombo: 3, streak: 1 } });
     await p.route("**/api/**", async (r) => {
       const u = r.request().url(), body = JSON.parse(r.request().postData() || "{}");
       const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
       if (srv.slow && u.endsWith("/api/me")) await new Promise((res) => setTimeout(res, 3000));
       if (u.endsWith("/api/app/register")) return j({ token: "a1." + "cd".repeat(32), name: "ХитрыйКрот" });
       if (u.endsWith("/api/me")) return j(Object.assign({ name: "ХитрыйКрот", linked: false }, beta ? Object.assign({ shop: true, items: srv.items, equip: srv.equip }, cs()) : {}));
+      if (u.endsWith("/api/coins") && body.action === "spin") { if (srv.spun) return j(Object.assign({ error: "already" }, cs()), 409); srv.spun = true; srv.coins += 25; return j(Object.assign({ ok: true, prize: { coins: 25 } }, cs())); }
       if (u.endsWith("/api/coins")) { if (!srv.ready) return j(Object.assign({ error: "already" }, cs()), 409); srv.ready = false; srv.coins += 10; return j(Object.assign({ ok: true, got: 10, chest: 0, day: 2, achGot: [] }, cs())); }
       if (u.endsWith("/api/shop")) {
         if (!beta) return j({ error: "closed" }, 403);
@@ -94,8 +95,10 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("«Моё»: только купленное (3 стартовых + 3 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
   // монеты
   ok("монеты: на главном 🪙 120 и красная точка (награда ждёт)", (await p.textContent("#hcoin")).includes("120") && (await p.isVisible("#hcoin .dot")));
-  ok("монеты: главный экран прежний — картинка и «Пригласить» на месте, плиток 4", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 4);
-  ok("главный: карточка «Задания и награды» с «Забери +10 🪙» и красной точкой", (await p.isVisible("#homeTasks")) && (await p.textContent("#htSub")).includes("+10") && (await p.isVisible("#htDot")));
+  ok("главный: картинка и «Пригласить» на месте, 6 плиток (Задания, Колесо фортуны + 4)", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.isVisible("#homeWheel")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 6);
+  ok("главный: все 6 плиток одного размера", await p.evaluate(() => { const r = [...document.querySelectorAll("#homeRow .tile:not([hidden])")].map((e) => e.getBoundingClientRect()); return r.every((x) => Math.abs(x.width - r[0].width) < 1.5 && Math.abs(x.height - r[0].height) < 1.5); }));
+  ok("главный: у «Колеса фортуны» красная точка и нет слова «бесплатно»", (await p.isVisible("#hwDot")) && !(await p.textContent("#homeWheel")).includes("бесплат"));
+  ok("главный: плитка «Задания» с «+10 🪙 за вход» и красной точкой", (await p.isVisible("#homeTasks")) && (await p.textContent("#htSub")).includes("+10") && (await p.isVisible("#htDot")));
     await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(150);
   const cn = await p.$("#shopGrid .shc:nth-child(3) button.cn");
   ok("монеты: у крота кнопка «🪙 250» без «ещё», неактивна (монет мало)", cn && (await cn.textContent()) === "🪙 250" && (await cn.isDisabled()));
@@ -108,7 +111,20 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.click("#homeTasks"); await p.waitForTimeout(250);
   ok("карточка на главном открывает задания", await p.isVisible("#tasks"));
   await p.click("#tdaily"); await p.waitForTimeout(400);
-  ok("ежедневная награда: +10, баланс 130, кнопка неактивна, точка пропала", (await p.textContent("#tbal")) === "130" && (await p.isDisabled("#tdaily")) && !(await p.isVisible("#hcoin .dot")));
+  ok("ежедневная награда: +10, баланс 130, кнопка неактивна, точка у «Заданий» пропала", (await p.textContent("#tbal")) === "130" && (await p.isDisabled("#tdaily")) && !(await p.isVisible("#htDot")) && (await p.isVisible("#hcoin .dot")));
+  await p.click("#taskClose"); await p.waitForTimeout(200);
+  await p.click("#homeWheel"); await p.waitForTimeout(300);
+  ok("колесо: окно открылось, 10 секторов, кнопка «Крутить»", (await p.isVisible("#wheel")) && (await p.$$eval("#whRot path", (x) => x.length)) === 10 && (await p.textContent("#whSpin")) === "Крутить");
+  await p.click("#whOddsB"); await p.waitForTimeout(100);
+  ok("колесо: шансы видны, в сумме 100%", (await p.isVisible("#whOdds")) && (await p.$$eval("#whOdds div", (x) => x.length)) === 7);
+  await p.screenshot({ path: path.join(TMP, "wheel.png") });
+  await p.click("#whSpin"); await p.waitForTimeout(800);
+  ok("колесо: во время вращения окно не закрывается", (await p.evaluate(() => { document.getElementById("whClose").click(); return document.getElementById("wheel").classList.contains("show"); })));
+  await p.waitForTimeout(4200);
+  const ang = await p.evaluate(() => { const a = parseFloat(document.getElementById("whRot").style.transform.replace("rotate(", "")); return ((a % 360) + 360) % 360; }), sec = Math.round(((360 - ang) % 360) / 36) % 10;
+  ok("колесо: остановилось на секторе «25», «+25 🪙», баланс 155, кнопка «завтра», точки нет", sec === 3 && (await p.textContent("#whRes")) === "+25 🪙" && (await p.textContent("#hcoin")).includes("155") && (await p.isDisabled("#whSpin")) && !(await p.isVisible("#hwDot")) && !(await p.isVisible("#hcoin .dot")), [sec, await p.textContent("#whRes")]);
+  await p.screenshot({ path: path.join(TMP, "wheel_done.png") });
+  await p.click("#whClose"); await p.waitForTimeout(200); await p.click("#homeTasks"); await p.waitForTimeout(200);
   await p.click("#taskClose"); await p.waitForTimeout(200); await p.click("#homeShop"); await p.waitForTimeout(200);
   srv.coins = 1000; await p.evaluate(() => loadMe()); await p.waitForTimeout(300); await p.evaluate(() => renderShop());
   await p.click("#shopGrid .shc:nth-child(3) button.cn"); await p.waitForTimeout(700);

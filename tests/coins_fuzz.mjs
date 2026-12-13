@@ -88,6 +88,7 @@ const DAILY = [5, 10, 15, 20, 25, 30, 60], ACHC = { score1000: 25, score3000: 75
 const day = () => new Date(clock).toISOString().slice(0, 10);
 const sh = (u, action, item) => call("/api/shop", { initData: initData(u), action, item });
 const daily = (u) => call("/api/coins", { initData: initData(u), action: "daily" });
+const spin = (u) => call("/api/coins", { initData: initData(u), action: "spin" });
 const uidOf = (u) => q("SELECT uid FROM players WHERE name=?", u.first_name)[0]?.uid;
 
 // ---------- 1. случайная «жизнь» игроков: N действий за ~60 дней ----------
@@ -97,7 +98,7 @@ fresh({ SHOP_OPEN: "1", MIN_GAME_GAP: "8" });
 const allItems = []; { const me = (await call("/api/me", { initData: initData(players[0]) })).j; for (const k of Object.keys(me.coinPrices || {})) allItems.push(k); }
 check("каталог: у всех предметов есть цена в монетах", allItems.length === 38 && allItems.includes("avatar:dragon") && allItems.includes("fx:snow"), allItems.length);
 const junk = ["avatar:constructor", "avatar:__proto__", "fx:tostring", "theme:valueof", "avatar:MINER", "avatar:", "skin:gold", "theme:classic", "fx:std", "avatar:miner", "avatar:dragon ", 123, null, { x: 1 }, "theme:gold;DROP TABLE players"];
-const stat = { games: 0, fake: 0, daily: 0, buy: 0, junk: 0, race: 0, equip: 0 };
+const stat = { games: 0, fake: 0, daily: 0, spin: 0, buy: 0, junk: 0, race: 0, equip: 0 };
 const mkFake = (b) => pick([
   () => ({ ...b, score: b.score + 100 + Math.floor(rnd() * 5000) }),
   () => ({ ...b, mv: b.mv.slice(0, -2) + (b.mv.slice(-2) === "00" ? "01" : "00") }),
@@ -123,8 +124,13 @@ for (let s = 0; s < N; s++) {
     await call("/api/game", { ...mkFake(b), initData: initData(rnd() < 0.2 ? v : u) }); stat.fake++;
     if (rnd() < 0.3) { clock += 9000; await call("/api/game", { ...b, gid: "dup" + s, initData: initData(u) }); await call("/api/game", { ...b, gid: "dup2" + s, initData: initData(u) }); }
   } else if (a < 0.55) {
-    if (rnd() < 0.3) { await Promise.all([daily(u), daily(u), daily(u), daily(u)]); stat.race++; } else await daily(u);
-    stat.daily++;
+    if (rnd() < 0.5) {
+      if (rnd() < 0.3) { await Promise.all([daily(u), daily(u), daily(u), daily(u)]); stat.race++; } else await daily(u);
+      stat.daily++;
+    } else {
+      if (rnd() < 0.3) { await Promise.all([spin(u), spin(u), spin(u), spin(u), daily(u)]); stat.race++; } else await spin(u);
+      stat.spin++;
+    }
   } else if (a < 0.75) {
     const it = pick(allItems);
     if (rnd() < 0.3) { await Promise.all([sh(u, "coins", it), sh(u, "coins", it), sh(u, "coins", it)]); stat.race++; }
@@ -147,7 +153,10 @@ for (let s = 0; s < N; s++) {
       if (p.coins_today > 150) viol.push("дневной предел превышен " + p.uid);
       const items = new Set(q("SELECT item FROM items WHERE uid=?", p.uid).map((x) => x.item));
       for (const k of ["theme", "fx", "avatar"]) if (p[k] && !items.has(k + ":" + p[k])) viol.push(`надет не купленный ${k}:${p[k]}`);
-      for (const it of items) { const n = log.filter((x) => x.reason === "buy:" + it).length; if (n !== 1) viol.push(`предмет ${it} без оплаты/оплачен ${n} раз`); }
+      for (const it of items) { const n = log.filter((x) => x.reason === "buy:" + it || x.reason === "spin:" + it).length; if (n !== 1) viol.push(`предмет ${it} без оплаты/оплачен ${n} раз`); }
+      const sp = {}; for (const x of log.filter((y) => y.reason === "spin" || y.reason.startsWith("spin:"))) { const d = new Date(x.ts * 1000).toISOString().slice(0, 10);
+        if (sp[d]) viol.push("колесо дважды за день " + d); sp[d] = 1;
+        if (x.reason === "spin" ? ![2, 5, 10, 25, 50, 100].includes(x.amount) : x.amount !== 0) viol.push("неверный приз колеса " + x.reason + " " + x.amount); }
       const buys = log.filter((x) => x.reason.startsWith("buy:")); for (const b of buys) if (!items.has(b.reason.slice(4))) viol.push("списано, а предмета нет " + b.reason);
       const achs = log.filter((x) => x.reason.startsWith("ach:")); if (new Set(achs.map((x) => x.reason)).size !== achs.length) viol.push("достижение дважды " + p.uid);
       for (const x of achs) if (ACHC[x.reason.slice(4)] !== x.amount) viol.push("неверная награда достижения " + x.reason);
@@ -177,6 +186,22 @@ clock += 11000; rs = await Promise.all(["avatar:dragon", "fx:bolt", "avatar:astr
 check("одновременные покупки на сумму больше баланса — минуса нет, лишнее не выдано", q("SELECT coins FROM players WHERE uid=?", U)[0].coins >= 0 && q("SELECT count(*) c FROM items WHERE uid=?", U)[0].c === 1 + rs.filter((r) => r.status === 200).length - 0, rs.map((r) => r.status));
 clock += 86400000; rs = await Promise.all(Array.from({ length: 10 }, () => daily(X)));
 check("10 одновременных «Забрать награду» — выдано один раз", rs.filter((r) => r.status === 200).length === 1, rs.map((r) => r.status));
+rs = await Promise.all(Array.from({ length: 10 }, () => spin(X)));
+check("10 одновременных вращений колеса — одно вращение", rs.filter((r) => r.status === 200).length === 1 && q("SELECT count(*) c FROM coin_log WHERE uid=? AND reason LIKE 'spin%'", U)[0].c === 1, rs.map((r) => r.status));
+clock += 3500; rs = await spin(X);
+check("второе вращение в тот же день — «уже было», монет не дали", rs.status === 409 && rs.j.spin && rs.j.spin.ready === false && q("SELECT count(*) c FROM coin_log WHERE uid=? AND reason LIKE 'spin%'", U)[0].c === 1);
+// выпал предмет (0,1%): подменяем случайность, чтобы проверить эту ветку
+{ const orig = crypto.getRandomValues.bind(crypto); let forced = true;
+  crypto.getRandomValues = (a) => { if (forced) { a[0] = 999; forced = false; return a; } return orig(a); };
+  clock += 86400000; const r1 = await spin(X); crypto.getRandomValues = orig;
+  const key = r1.j && r1.j.prize && r1.j.prize.item;
+  check("колесо: выпал предмет — он добавлен в профиль, записан в журнал, его не было раньше", r1.status === 200 && !!key && (r1.j.items || []).includes(key) && q("SELECT count(*) c FROM coin_log WHERE uid=? AND reason=?", U, "spin:" + key)[0].c === 1, r1.j);
+  // все предметы уже есть — вместо предмета 100 монет
+  for (const k of allItems) env.DB.db.prepare("INSERT INTO items(uid,item,ts) VALUES(?,?,0) ON CONFLICT DO NOTHING").run(U, k);
+  forced = true; crypto.getRandomValues = (a) => { if (forced) { a[0] = 999; forced = false; return a; } return orig(a); };
+  clock += 86400000; const c0 = q("SELECT coins FROM players WHERE uid=?", U)[0].coins, r2 = await spin(X); crypto.getRandomValues = orig;
+  check("колесо: всё уже куплено — вместо предмета 100 монет", r2.status === 200 && r2.j.prize.coins === 100 && q("SELECT coins FROM players WHERE uid=?", U)[0].coins === c0 + 100, r2.j);
+  env.DB.db.prepare("DELETE FROM items WHERE uid=? AND ts=0").run(U); }
 // параллельные партии у дневного предела
 env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=145 WHERE uid=?").run(day(), U);
 const bodies = []; for (let i = 0; i < 6; i++) { const sd = (await call("/api/seed", { initData: initData(X) })).j.seed; bodies.push(vplay(sd, 1100)); }

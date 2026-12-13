@@ -836,6 +836,14 @@ const ACH = [
   ["score1000", 25, (s) => s.best >= 1000], ["score3000", 75, (s) => s.best >= 3000], ["combo5", 50, (s) => s.bestCombo >= 5],
   ["games10", 25, (s) => s.games >= 10], ["games100", 100, (s) => s.games >= 100], ["week7", 100, (s) => s.streak >= 7],
 ];
+/* Колесо фортуны: шансы из 1000 (показываются игроку кнопкой «Шансы» — держать в синхроне с SPIN_UI в index.html).
+   "item" — случайный предмет магазина, которого у игрока ещё нет (если всё есть — 100 монет). */
+const SPIN = [[2, 350], [5, 300], [10, 200], [25, 100], [50, 40], [100, 9], ["item", 1]];
+function spinRoll() {
+  let x = crypto.getRandomValues(new Uint32Array(1))[0] % 1000;
+  for (const [v, w] of SPIN) { if (x < w) return v; x -= w; }
+  return 2;
+}
 const round50 = (v) => Math.max(50, Math.round(v / 50) * 50);
 const coinPrice = (kind, id) => round50(SHOP[kind][id] * (kind === "theme" ? 6 : 5));
 const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -880,14 +888,14 @@ async function awardGame(env, uid, g) {
   return { earned, ach, total: now_ ? now_.coins : p.coins, capped: !!(now_ && now_.coins_today >= cap) };
 }
 async function coinState(env, uid) {
-  const p = await env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo FROM players WHERE uid=?").bind(uid).first();
+  const p = await env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo, spin_day FROM players WHERE uid=?").bind(uid).first();
   const done = ((await env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()).results || []).map((x) => x.id);
   const today = dayStr(Date.now()), yest = dayStr(Date.now() - 86400000);
   const streak = (p && p.streak) || 0, last = p && p.streak_day;
   const ready = last !== today, next = ready ? (last === yest ? (streak % 7) + 1 : 1) : streak;
   const prices = {};
   for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id) prices[k + ":" + id] = coinPrice(k, id);
-  return { coins: (p && p.coins) || 0, coinPrices: prices, daily: { ready, day: next, rewards: DAILY },
+  return { coins: (p && p.coins) || 0, coinPrices: prices, daily: { ready, day: next, rewards: DAILY }, spin: { ready: !p || p.spin_day !== today },
     ach: { done, games: (p && p.games) || 0, best: (p && p.best) || 0, bestCombo: (p && p.best_combo) || 0, streak: ready && last !== yest ? 0 : streak } };
 }
 const recentCoins = new Map();
@@ -898,13 +906,14 @@ async function coinsApi(req, env) {
     const user = await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
     if (!shopOpen(env, user.uid)) return json(env, { error: "closed" }, 403);
-    if (d.action !== "daily") return json(env, { error: "bad" }, 400);
-    const t = now(), last = recentCoins.get(user.uid) || 0;
+    if (d.action !== "daily" && d.action !== "spin") return json(env, { error: "bad" }, 400);
+    const t = now(), rk = user.uid + ":" + d.action, last = recentCoins.get(rk) || 0;
     if (t - last < 3) return json(env, { error: "too often" }, 429);
-    recentCoins.set(user.uid, t); if (recentCoins.size > 20000) recentCoins.clear();
+    recentCoins.set(rk, t); if (recentCoins.size > 20000) recentCoins.clear();
     const today = dayStr(Date.now()), yest = dayStr(Date.now() - 86400000);
     await env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
       .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode)).run();
+    if (d.action === "spin") return spinApi(env, user.uid, today, t);
     const p = await env.DB.prepare("SELECT streak, streak_day FROM players WHERE uid=?").bind(user.uid).first();
     if (p.streak_day === today) return json(env, Object.assign({ error: "already" }, await coinState(env, user.uid)), 409);
     const n = p.streak_day === yest ? (p.streak % 7) + 1 : 1;
@@ -921,6 +930,31 @@ async function coinsApi(req, env) {
     console.log("coinsApi", e && e.message);
     return json(env, { error: "bad" }, 400);
   }
+}
+// Колесо фортуны: «сравни и замени» по spin_day — два одновременных нажатия не дадут двух вращений
+async function spinApi(env, uid, today, t) {
+  const r = await env.DB.prepare("UPDATE players SET spin_day=? WHERE uid=? AND (spin_day IS NULL OR spin_day<>?)").bind(today, uid, today).run();
+  if (!r || !r.meta || !r.meta.changes) return json(env, Object.assign({ error: "already" }, await coinState(env, uid)), 409);
+  let v = spinRoll(), item = null;
+  if (v === "item") {
+    const own = new Set(((await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all()).results || []).map((x) => x.item));
+    const pool = [];
+    for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id && !own.has(k + ":" + id)) pool.push(k + ":" + id);
+    v = 100;
+    if (pool.length) {
+      const key = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
+      const ins = await env.DB.prepare("INSERT INTO items(uid,item,ts) VALUES(?,?,?) ON CONFLICT DO NOTHING").bind(uid, key, t).run();
+      if (ins && ins.meta && ins.meta.changes) {
+        item = key; v = 0;
+        await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, 0, "spin:" + key).run();
+      }
+    }
+  }
+  if (v) await env.DB.batch([env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=?").bind(v, uid),
+    env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, v, "spin")]);
+  const out = Object.assign({ ok: true, prize: item ? { item } : { coins: v } }, await coinState(env, uid));
+  if (item) out.items = ((await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all()).results || []).map((x) => x.item);
+  return json(env, out);
 }
 // Топ-3 недели (понедельник 00:00 UTC): 300/200/100 монет. Вызывается минутным cron; неделя отмечается в meta ДО начисления,
 // поэтому повторно не платит. Пока магазин открыт не всем — получают только те, кому он открыт.
