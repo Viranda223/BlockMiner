@@ -433,7 +433,7 @@ body.th-retro .cell{border-radius:0}
 <div class="modal" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopt">
   <div class="card shopc">
     <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="scoin" id="scoin" hidden>🪙 <b>0</b></button><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
-    <div class="promo"><b>⭐ Звёзды Telegram или 🪙 монеты из игры</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
+    <div class="promo"><b>⭐ Звёзды Telegram или 🪙 игровые монеты</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
     <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="fx">Эффекты</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
@@ -532,13 +532,13 @@ const EN={'Задания и награды':'Tasks & rewards','Забери':'C
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков (до 10 за партию)':'🎮 Per game: 1 🪙 for every 100 points (up to 10 per game)',
 '🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
-'Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'the chest had',
+'Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'chest bonus',
 'Сегодня уже забрано — приходи завтра':'Already claimed today — come back tomorrow','за партию':'for the game','дневной предел':'daily limit','Не хватает монет':'Not enough coins','ещё':'need',
 
 'ХИТ':'HOT',
 'Магазин':'Shop',
 '🛒 Магазин':'🛒 Shop',
-'⭐ Звёзды Telegram или 🪙 монеты из игры':'⭐ Telegram Stars or 🪙 game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
+'⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
 'Всё бесплатно, пока не подключили оплату. Забирай, что нравится!':'Everything is free until payments are switched on. Grab what you like!',
 'Темы':'Themes',
 'Эффекты':'Effects',
@@ -547,9 +547,9 @@ const EN={'Задания и награды':'Tasks & rewards','Забери':'C
 'Классика':'Classic',
 'Золото':'Gold',
 'Алмаз':'Diamond',
-'Неон':'Neon','Ледник':'Glacier','Лава':'Lava','Космос':'Space','Изумрудные джунгли':'Emerald Jungle','Сладости':'Candy','Ретро 8-бит':'Retro 8-bit','Матрица':'Matrix','Океан':'Ocean','Сакура':'Sakura','Деревянная мастерская':'Woodshop','Шахта':'Mine','Рубин':'Ruby',
+'Неон':'Neon','Ледник':'Glacier','Лава':'Lava','Космос':'Space','Изумрудные джунгли':'Emerald Jungle','Сладости':'Candy','Ретро 8-бит':'Retro 8-bit','Матрица':'Matrix','Океан':'Ocean','Сакура':'Sakura','Деревянная мастерская':'Woodshop','Шахта':'Mineshaft','Рубин':'Ruby',
 'Кубики':'Cubes','Кот-шахтёр':'Miner Cat','Панда':'Panda','Сова-мудрец':'Wise Owl','Пират-кладоискатель':'Treasure Pirate','Космонавт':'Astronaut','Ниндзя':'Ninja','Король-лягушка':'Frog King','Дракон-хранитель':'Guardian Dragon','Конфетти':'Confetti','Звездопад':'Starfall','Пузыри':'Bubbles','Лепестки сакуры':'Sakura Petals','Пиксели 8-бит':'8-bit Pixels','Снежинки':'Snowflakes',
-'Золотые монеты':'Gold coins',
+'Золотые монеты':'Gold Coins',
 'Кристаллы':'Crystals',
 'Молния':'Lightning',
 'Обычный':'Common',
@@ -558,15 +558,15 @@ const EN={'Задания и награды':'Tasks & rewards','Забери':'C
 'Легендарный':'Legendary',
 'Огонь':'Fire',
 'Шахтёр':'Miner',
-'Золотой гном':'Golden gnome',
+'Золотой гном':'Golden Gnome',
 'Крот':'Mole',
-'Робот-майнер':'Robo-miner',
-'Алмазный голем':'Diamond golem',
+'Робот-майнер':'Robot Miner',
+'Алмазный голем':'Diamond Golem',
 'Лис':'Fox',
 'Бесплатно':'Free',
 '✓ Надето':'✓ Equipped',
 'Надеть':'Equip',
-'Забрать':'Get',
+
 'Пока пусто — забери что-нибудь в магазине':'Nothing here yet — grab something in the shop',
 '↩ Вернуть имя из Telegram':'↩ Use my Telegram name',
 '🔗 Привязать Telegram':'🔗 Link Telegram',

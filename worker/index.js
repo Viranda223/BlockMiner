@@ -612,15 +612,15 @@ const SHOP = {
 const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };
 const SHOP_NAMES = {
   "theme:gold": ["Тема «Золото»", "Gold theme"], "theme:dia": ["Тема «Алмаз»", "Diamond theme"], "theme:neon": ["Тема «Неон»", "Neon theme"],
-  "theme:ice": ["Тема «Ледник»", "Glacier theme"], "theme:lava": ["Тема «Лава»", "Lava theme"], "theme:space": ["Тема «Космос»", "Space theme"], "theme:jungle": ["Тема «Изумрудные джунгли»", "Emerald Jungle theme"], "theme:candy": ["Тема «Сладости»", "Candy theme"], "theme:retro": ["Тема «Ретро 8-бит»", "Retro 8-bit theme"], "theme:matrix": ["Тема «Матрица»", "Matrix theme"], "theme:ocean": ["Тема «Океан»", "Ocean theme"], "theme:sakura": ["Тема «Сакура»", "Sakura theme"], "theme:wood": ["Тема «Деревянная мастерская»", "Woodshop theme"], "theme:mine": ["Тема «Шахта»", "Mine theme"], "theme:ruby": ["Тема «Рубин»", "Ruby theme"],
-  "fx:gold": ["Эффект «Золотые монеты»", "Gold coins effect"], "fx:dia": ["Эффект «Кристаллы»", "Crystals effect"], "fx:fire": ["Эффект «Огонь»", "Fire effect"], "fx:bolt": ["Эффект «Молния»", "Lightning effect"],
+  "theme:ice": ["Тема «Ледник»", "Glacier theme"], "theme:lava": ["Тема «Лава»", "Lava theme"], "theme:space": ["Тема «Космос»", "Space theme"], "theme:jungle": ["Тема «Изумрудные джунгли»", "Emerald Jungle theme"], "theme:candy": ["Тема «Сладости»", "Candy theme"], "theme:retro": ["Тема «Ретро 8-бит»", "Retro 8-bit theme"], "theme:matrix": ["Тема «Матрица»", "Matrix theme"], "theme:ocean": ["Тема «Океан»", "Ocean theme"], "theme:sakura": ["Тема «Сакура»", "Sakura theme"], "theme:wood": ["Тема «Деревянная мастерская»", "Woodshop theme"], "theme:mine": ["Тема «Шахта»", "Mineshaft theme"], "theme:ruby": ["Тема «Рубин»", "Ruby theme"],
+  "fx:gold": ["Эффект «Золотые монеты»", "Gold Coins effect"], "fx:dia": ["Эффект «Кристаллы»", "Crystals effect"], "fx:fire": ["Эффект «Огонь»", "Fire effect"], "fx:bolt": ["Эффект «Молния»", "Lightning effect"],
   "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-майнер»", "Robot Miner avatar"],
   "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],
   "avatar:cat": ["Аватар «Кот-шахтёр»", "Miner Cat avatar"], "avatar:panda": ["Аватар «Панда»", "Panda avatar"], "avatar:owl": ["Аватар «Сова-мудрец»", "Wise Owl avatar"], "avatar:pirate": ["Аватар «Пират-кладоискатель»", "Treasure Pirate avatar"], "avatar:astro": ["Аватар «Космонавт»", "Astronaut avatar"], "avatar:ninja": ["Аватар «Ниндзя»", "Ninja avatar"], "avatar:frog": ["Аватар «Король-лягушка»", "Frog King avatar"], "avatar:dragon": ["Аватар «Дракон-хранитель»", "Guardian Dragon avatar"],
   "fx:confetti": ["Эффект «Конфетти»", "Confetti effect"], "fx:stars": ["Эффект «Звездопад»", "Starfall effect"], "fx:bubbles": ["Эффект «Пузыри»", "Bubbles effect"], "fx:sakura": ["Эффект «Лепестки сакуры»", "Sakura Petals effect"], "fx:pixel": ["Эффект «Пиксели 8-бит»", "8-bit Pixels effect"], "fx:snow": ["Эффект «Снежинки»", "Snowflakes effect"],
 };
 const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
-const parseItem = (v) => { const m = /^(theme|fx|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && SHOP[m[1]][m[2]] !== undefined ? { kind: m[1], id: m[2] } : null; };
+const parseItem = (v) => { const m = /^(theme|fx|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && Object.prototype.hasOwnProperty.call(SHOP[m[1]], m[2]) ? { kind: m[1], id: m[2] } : null; };
 async function shopState(env, uid, row) {
   const r = await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all();
   const own = Object.entries(SHOP_DEFAULT).map(([k, v]) => k + ":" + v).concat((r.results || []).map((x) => x.item));
@@ -649,12 +649,15 @@ async function shop(req, env) {
       if (free) return json(env, { error: "free" }, 400);
       if (await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first()) return json(env, { error: "owned" }, 409);
       const price = coinPrice(it.kind, it.id);
+      // два одновременных нажатия: предмет «займёт» только один запрос — монеты не спишутся дважды
+      const ins = await env.DB.prepare("INSERT INTO items(uid,item,ts) VALUES(?,?,?) ON CONFLICT DO NOTHING").bind(user.uid, key, t).run();
+      if (!ins || !ins.meta || !ins.meta.changes) return json(env, { error: "owned" }, 409);
       const r = await env.DB.prepare("UPDATE players SET coins=coins-? WHERE uid=? AND coins>=?").bind(price, user.uid, price).run();
-      if (!r || !r.meta || !r.meta.changes) return json(env, { error: "no coins" }, 402);
-      await env.DB.batch([
-        env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) VALUES(?,?,?)").bind(user.uid, key, t),
-        env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, -price, "buy:" + key),
-      ]);
+      if (!r || !r.meta || !r.meta.changes) {
+        await env.DB.prepare("DELETE FROM items WHERE uid=? AND item=?").bind(user.uid, key).run();
+        return json(env, Object.assign({ error: "no coins" }, await coinState(env, user.uid)), 402);
+      }
+      await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, -price, "buy:" + key).run();
       const row = await env.DB.prepare("SELECT theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
       return json(env, Object.assign({ ok: true }, await shopState(env, user.uid, row), await coinState(env, user.uid)));
     }
@@ -840,20 +843,35 @@ async function awardAch(env, uid, st, t) {
   const done = new Set(((await env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()).results || []).map((x) => x.id));
   return ACH.filter(([id, , ok]) => !done.has(id) && ok(st)).map(([id, c]) => ({ id, coins: c }));
 }
+async function grantAch(env, uid, list, t) {
+  const got = [];
+  for (const a of list) {
+    const r = await env.DB.prepare("INSERT INTO ach(uid,id,ts) VALUES(?,?,?) ON CONFLICT(uid,id) DO NOTHING").bind(uid, a.id, t).run();
+    if (!r || !r.meta || !r.meta.changes) continue; // уже выдано (в т.ч. параллельным запросом)
+    await env.DB.batch([env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=?").bind(a.coins, uid),
+      env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, a.coins, "ach:" + a.id)]);
+    got.push(a);
+  }
+  return got;
+}
 async function awardGame(env, uid, g) {
   const t = now(), today = dayStr(Date.now()), cap = parseInt(env.COINS_DAY_CAP || "150", 10);
   const p = await env.DB.prepare("SELECT coins, coins_day, coins_today, games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
   if (!p) return null;
-  const usedToday = p.coins_day === today ? p.coins_today : 0;
-  const earned = Math.max(0, Math.min(10, Math.floor(g.score / 100), cap - usedToday));
-  const ach = await awardAch(env, uid, { best: p.best, bestCombo: p.best_combo, games: p.games, streak: p.streak }, t);
-  const total = earned + ach.reduce((a, x) => a + x.coins, 0);
-  const st = [env.DB.prepare("UPDATE players SET coins=coins+?, coins_day=?, coins_today=? WHERE uid=?").bind(total, today, usedToday + earned, uid)];
-  if (earned) st.push(env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, earned, "game"));
-  for (const a of ach) st.push(env.DB.prepare("INSERT OR IGNORE INTO ach(uid,id,ts) VALUES(?,?,?)").bind(uid, a.id, t),
-    env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, a.coins, "ach:" + a.id));
-  await env.DB.batch(st);
-  return { earned, ach, total: p.coins + total, capped: usedToday + earned >= cap };
+  const want = Math.max(0, Math.min(10, Math.floor(g.score / 100)));
+  // дневной предел: запись «сравни и замени» (coins_today не изменился с момента чтения) — параллельные партии не превысят предел
+  let earned = 0, cur = p;
+  for (let k = 0; k < 5 && cur; k++) {
+    const used = cur.coins_day === today ? cur.coins_today : 0, add = Math.max(0, Math.min(want, cap - used));
+    const r = await env.DB.prepare("UPDATE players SET coins=coins+?, coins_today=?, coins_day=? WHERE uid=? AND coins_today=? AND coins_day IS ?")
+      .bind(add, used + add, today, uid, cur.coins_today, cur.coins_day).run();
+    if (r && r.meta && r.meta.changes) { earned = add; break; }
+    cur = await env.DB.prepare("SELECT coins_day, coins_today FROM players WHERE uid=?").bind(uid).first();
+  }
+  if (earned) await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, earned, "game").run();
+  const ach = await grantAch(env, uid, await awardAch(env, uid, { best: p.best, bestCombo: p.best_combo, games: p.games, streak: p.streak }, t), t);
+  const now_ = await env.DB.prepare("SELECT coins, coins_today FROM players WHERE uid=?").bind(uid).first();
+  return { earned, ach, total: now_ ? now_.coins : p.coins, capped: !!(now_ && now_.coins_today >= cap) };
 }
 async function coinState(env, uid) {
   const p = await env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo FROM players WHERE uid=?").bind(uid).first();
@@ -892,10 +910,7 @@ async function coinsApi(req, env) {
     await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, got, "daily" + n).run();
     let ach = [];
     if (n === 7) {
-      ach = await awardAch(env, user.uid, { best: 0, bestCombo: 0, games: 0, streak: 7 }, t);
-      for (const a of ach) await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO ach(uid,id,ts) VALUES(?,?,?)").bind(user.uid, a.id, t),
-        env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=?").bind(a.coins, user.uid),
-        env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, a.coins, "ach:" + a.id)]);
+      ach = await grantAch(env, user.uid, await awardAch(env, user.uid, { best: 0, bestCombo: 0, games: 0, streak: 7 }, t), t);
     }
     return json(env, Object.assign({ ok: true, got, chest, day: n, achGot: ach }, await coinState(env, user.uid)));
   } catch (e) {

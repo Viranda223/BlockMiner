@@ -137,11 +137,13 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     await p.click("#homeShop"); await p.waitForTimeout(300);
     for (const t of ["theme", "fx", "avatar", "mine"]) {
       await p.click(`#shopTabs [data-t="${t}"]`); await p.waitForTimeout(150);
+      await p.screenshot({ path: path.join(TMP, "en_shop_" + t + ".png") });
       const tx = await p.textContent("#shop");
       if (/[А-Яа-яЁё]/.test(tx)) { ok("английский: магазин без русских букв (" + t + ")", false, tx.match(/[А-Яа-яЁё][^ ]*/g)); break; }
     }
     ok("английский: магазин переведён", (await p.textContent("#shop")).includes("Shop"));
     await p.click("#scoin"); await p.waitForTimeout(300);
+    await p.screenshot({ path: path.join(TMP, "en_tasks.png") });
     const tt = await p.textContent("#tasks");
     ok("английский: задания без русских букв", !/[А-Яа-яЁё]/.test(tt), tt.match(/[А-Яа-яЁё][^ ]*/g));
     await c.close();
