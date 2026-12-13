@@ -482,6 +482,10 @@ fresh();
   r = await call("/api/name", { app: A.j.token, name: "Kapl_Pro" });
   check("профиль: освободившийся ник можно занять", r.status === 200, r);
 
+  await call("/api/game", game({ initData: initData({ id: 3005, first_name: "  Александр Владимирович" }) }));
+  check("профиль: имя из Telegram — первое слово", q("SELECT count(*) c FROM players WHERE name='Александр'")[0].c === 1, q("SELECT name FROM players"));
+  await call("/api/game", game({ initData: initData({ id: 3006, first_name: "Максимилианнннннннн" }) }));
+  check("профиль: имя из Telegram — не длиннее 16 символов", q("SELECT count(*) c FROM players WHERE name='Максимилианннннн'")[0].c === 1);
   // привязка приложения к Telegram
   const B = await reg("5.5.5.2");
   await call("/api/game", game({ app: B.j.token, score: 900, lines: 20, maxCombo: 4 }));

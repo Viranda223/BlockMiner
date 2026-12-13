@@ -846,7 +846,7 @@ async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textC
 $('setClose').onclick=()=>hide('settings');
 /* ник (13.12.2026: и в Telegram — по умолчанию имя из Telegram, и в приложении — прозвище) */
 let me={};
-const tgName=()=>{try{return String(Telegram.WebApp.initDataUnsafe.user.first_name||'').slice(0,20)}catch(e){return''}};
+const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
 function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}

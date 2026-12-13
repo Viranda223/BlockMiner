@@ -609,7 +609,12 @@ async function tgUid(env, id) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bm:" + id + ":" + env.BOT_TOKEN));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
 }
-const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
+// Имя из Telegram для рейтинга (13.12.2026): только первое слово, до 16 символов — как в рейтинге и как ник
+// («Александр Владимирович» → «Александр»). Без управляющих, невидимых и «переворачивающих текст» символов.
+function cleanName(s) {
+  const w = String(s || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().split(/\s+/)[0] || "";
+  return [...w].slice(0, 16).join("") || null;
+}
 
 async function linkFromBot(env, msg, code) {
   const en = langOf(msg.from.language_code) === "en";
@@ -674,7 +679,7 @@ async function userInfo(env, initData) {
     const d = await crypto.subtle.digest("SHA-256", enc.encode("bm:" + user.id + ":" + env.BOT_TOKEN));
     const uid = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
     // имя без управляющих, невидимых и «переворачивающих текст» символов
-    const name = String(user.first_name || "").replace(/[\u0000-\u001f\u007f-\u009f<>\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 20) || null;
+    const name = cleanName(user.first_name);
     const pm = user.allows_write_to_pm === true ? 1 : 0; // разрешил ли игрок боту писать ему (чат с ботом есть)
     return { uid, name, pm, tgId: user.id, src: "tg", langCode: String(user.language_code || "") }; // tgId сохраняется в базе ТОЛЬКО если игрок разрешил боту писать (pm=1) — для оповещений
   } catch {
