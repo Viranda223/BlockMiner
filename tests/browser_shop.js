@@ -20,16 +20,20 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     // заглушка окна оплаты Telegram: «оплатил» → сервер-заглушка уже записал предмет
     if (tgPay) await p.addInitScript(() => { window.Telegram = { WebApp: { initData: "q=1", openInvoice: (link, cb) => { window.__inv = (window.__inv || 0) + 1; setTimeout(() => cb(window.__cancel ? "cancelled" : "paid"), 50); } } }; });
     await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
-    const srv = { items: ["theme:classic", "fx:std", "avatar:miner"], equip: { theme: "classic", fx: "std", avatar: "miner" }, acts: [] };
+    const srv = { items: ["theme:classic", "fx:std", "avatar:miner"], equip: { theme: "classic", fx: "std", avatar: "miner" }, acts: [], coins: 120, day: 2, ready: true };
+    const prices = { "theme:gold": 900, "theme:dia": 1500, "fx:gold": 500, "fx:fire": 600, "avatar:gnome": 250, "avatar:mole": 250, "avatar:robot": 400, "avatar:golem": 500, "avatar:fox": 300 };
+    const cs = () => ({ coins: srv.coins, coinPrices: prices, daily: { ready: srv.ready, day: srv.day, rewards: [5, 10, 15, 20, 25, 30, 60] }, ach: { done: ["games10"], games: 12, best: 700, bestCombo: 3, streak: 1 } });
     await p.route("**/api/**", async (r) => {
       const u = r.request().url(), body = JSON.parse(r.request().postData() || "{}");
       const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
       if (u.endsWith("/api/app/register")) return j({ token: "a1." + "cd".repeat(32), name: "ХитрыйКрот" });
-      if (u.endsWith("/api/me")) return j(Object.assign({ name: "ХитрыйКрот", linked: false }, beta ? { shop: true, items: srv.items, equip: srv.equip } : {}));
+      if (u.endsWith("/api/me")) return j(Object.assign({ name: "ХитрыйКрот", linked: false }, beta ? Object.assign({ shop: true, items: srv.items, equip: srv.equip }, cs()) : {}));
+      if (u.endsWith("/api/coins")) { if (!srv.ready) return j(Object.assign({ error: "already" }, cs()), 409); srv.ready = false; srv.coins += 10; return j(Object.assign({ ok: true, got: 10, chest: 0, day: 2, achGot: [] }, cs())); }
       if (u.endsWith("/api/shop")) {
         if (!beta) return j({ error: "closed" }, 403);
         srv.acts.push(body); const [k, id] = body.item.split(":");
         if (body.action === "buy") { srv.buys = (srv.buys || 0) + 1; if (!srv.cancel && !srv.items.includes(body.item)) srv.items.push(body.item); return j({ ok: true, link: "https://t.me/$inv" }); }
+        if (body.action === "coins") { const pr = prices[body.item]; if (srv.coins < pr) return j(Object.assign({ error: "no coins" }, cs()), 402); srv.coins -= pr; srv.items.push(body.item); return j(Object.assign({ ok: true, items: srv.items, equip: srv.equip }, cs())); }
         if (body.action === "equip") srv.equip[k] = id;
         return j({ ok: true, items: srv.items, equip: srv.equip });
       }
@@ -76,6 +80,24 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("эффект «Огонь» куплен и надет", srv.equip.fx === "fire");
   await p.click('#shopTabs [data-t="mine"]'); await p.waitForTimeout(200);
   ok("«Моё»: только купленное (3 стартовых + 3 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
+  // монеты
+  ok("монеты: на главном 🪙 120 и красная точка (награда ждёт)", (await p.textContent("#hcoin")).includes("120") && (await p.isVisible("#hcoin .dot")));
+  ok("монеты: главный экран прежний — картинка и «Пригласить» на месте, плиток 4", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 4);
+  await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(150);
+  const cn = await p.$("#shopGrid .shc:nth-child(3) button.cn");
+  ok("монеты: у крота кнопка «🪙 250 · ещё 130», неактивна", cn && (await cn.textContent()) === "🪙 250 · ещё 130" && (await cn.isDisabled()));
+  ok("цена в монетах не подписана отдельной строкой", !(await p.textContent("#shop")).includes("Цены в монетах"));
+  await p.click("#scoin"); await p.waitForTimeout(300);
+  ok("задания: окно открылось, 7 дней, кнопка «Забрать +10 🪙»", (await p.isVisible("#tasks")) && (await p.$$eval("#tdays div", (x) => x.length)) === 7 && (await p.textContent("#tdaily")) === "Забрать +10 🪙");
+  ok("задания: 6 достижений, «Сыграй 10 партий» выполнено", (await p.$$eval("#tach .ach", (x) => x.length)) === 6 && (await p.$$eval("#tach .ach.done", (x) => x.length)) === 1);
+  await p.screenshot({ path: path.join(TMP, "tasks.png") });
+  await p.click("#tdaily"); await p.waitForTimeout(400);
+  ok("ежедневная награда: +10, баланс 130, кнопка неактивна, точка пропала", (await p.textContent("#tbal")) === "130" && (await p.isDisabled("#tdaily")) && !(await p.isVisible("#hcoin .dot")));
+  await p.click("#taskClose"); await p.waitForTimeout(200);
+  srv.coins = 1000; await p.evaluate(() => loadMe()); await p.waitForTimeout(300); await p.evaluate(() => renderShop());
+  await p.click("#shopGrid .shc:nth-child(3) button.cn"); await p.waitForTimeout(700);
+  ok("покупка крота за 250 монет: куплен, надет, баланс 750", srv.items.includes("avatar:mole") && srv.equip.avatar === "mole" && (await p.textContent("#scoin")).includes("750"));
+  await p.screenshot({ path: path.join(TMP, "shop_coins.png") });
   await p.click("#shopClose"); await p.waitForTimeout(200);
   await p.click("#homeRate"); await p.waitForTimeout(500);
   ok("рейтинг: аватары у строк", (await p.$$eval("#rlist .rrow .avb", (x) => x.length)) >= 2);
@@ -107,6 +129,9 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
       if (/[А-Яа-яЁё]/.test(tx)) { ok("английский: магазин без русских букв (" + t + ")", false, tx.match(/[А-Яа-яЁё][^ ]*/g)); break; }
     }
     ok("английский: магазин переведён", (await p.textContent("#shop")).includes("Shop"));
+    await p.click("#scoin"); await p.waitForTimeout(300);
+    const tt = await p.textContent("#tasks");
+    ok("английский: задания без русских букв", !/[А-Яа-яЁё]/.test(tt), tt.match(/[А-Яа-яЁё][^ ]*/g));
     await c.close();
   }
   console.log(out.join("\n"));

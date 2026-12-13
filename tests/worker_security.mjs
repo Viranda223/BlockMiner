@@ -18,7 +18,7 @@ function makeD1() {
     const o = { args: [], bind(...a) { o.args = a.map((v) => (v === undefined ? null : v)); return o; },
       async first() { return db.prepare(sql).get(...o.args) ?? null; },
       async all() { return { results: db.prepare(sql).all(...o.args) }; },
-      async run() { db.prepare(sql).run(...o.args); return { success: true }; },
+      async run() { const r = db.prepare(sql).run(...o.args); return { success: true, meta: { changes: Number(r.changes) } }; },
       _sync() { db.prepare(sql).run(...o.args); } };
     return o;
   };
@@ -621,6 +621,53 @@ fresh();
   check("магазин: вернуть стартовую тему", r.status === 200 && r.j.equip.theme === "classic" && q("SELECT theme FROM players WHERE name='Хозяин'")[0].theme === null, r);
   let lim = 0; for (let i = 0; i < 12; i++) { r = await sh(own, "equip", "fx:std"); if (r.status === 429) lim++; }
   check("магазин: не больше 10 действий за 10 с", lim > 0);
+  // ---- игровые монеты ----
+  const coinsOf = async () => q("SELECT coins FROM players WHERE name='Хозяин'")[0].coins;
+  check("монеты: за партию 777 очков — 7 монет", (await coinsOf()) === 7, await coinsOf());
+  clock += 9000; r = await call("/api/game", game({ initData: initData(guest), score: 900 }));
+  check("монеты: игроку без магазина не начисляются", !r.j.coins && q("SELECT coins FROM players WHERE name='Гость'")[0].coins === 0, r.j);
+  r = await call("/api/me", { initData: initData(own) });
+  check("монеты: /api/me показывает счёт, цены и ежедневную награду", r.j.coins === 7 && r.j.daily.ready === true && r.j.daily.day === 1 && r.j.coinPrices["avatar:fox"] === 300 && r.j.coinPrices["theme:gold"] === 900, r.j);
+  r = await call("/api/coins", { initData: initData(own), action: "daily" });
+  check("ежедневная награда: день 1 — +5", r.status === 200 && r.j.got === 5 && r.j.coins === 12, r.j);
+  clock += 4000; r = await call("/api/coins", { initData: initData(own), action: "daily" });
+  check("ежедневная награда: второй раз за день — нельзя", r.status === 409 && r.j.coins === 12, r);
+  r = await call("/api/coins", { initData: initData(guest), action: "daily" });
+  check("ежедневная награда: без магазина закрыто", r.status === 403, r);
+  clock += 86400000; r = await call("/api/coins", { initData: initData(own), action: "daily" });
+  check("ежедневная награда: назавтра день 2 — +10", r.j.got === 10 && r.j.day === 2, r.j);
+  clock += 2 * 86400000; r = await call("/api/coins", { initData: initData(own), action: "daily" });
+  check("ежедневная награда: пропуск дня — серия сначала", r.j.day === 1 && r.j.got === 5, r.j);
+  for (let i = 0; i < 6; i++) { clock += 86400000; r = await call("/api/coins", { initData: initData(own), action: "daily" }); }
+  check("ежедневная награда: 7-й день — 60 + сундук и достижение «7 дней»", r.j.day === 7 && r.j.got >= 80 && r.j.got <= 160 && r.j.achGot.some((a) => a.id === "week7"), r.j);
+  const before = await coinsOf();
+  r = await sh(own, "coins", "avatar:robot");
+  check("монеты: не хватает — отказ, монеты не списаны", before < 400 && r.status === 402 && (await coinsOf()) === before, r);
+  env.DB.db.prepare("UPDATE players SET coins=1000 WHERE name='Хозяин'").run();
+  clock += 11000; r = await sh(own, "coins", "avatar:robot");
+  check("монеты: покупка робота за 400", r.status === 200 && r.j.items.includes("avatar:robot") && r.j.coins === 600, r.j);
+  clock += 11000; r = await sh(own, "coins", "avatar:robot");
+  check("монеты: купленное второй раз не списывает", r.status === 409 && (await coinsOf()) === 600, r);
+  r = await sh(own, "coins", "avatar:miner");
+  check("монеты: стартовый предмет не продаётся", r.status === 400, r);
+  env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=148 WHERE name='Хозяин'").run(new Date(clock).toISOString().slice(0, 10));
+  clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 1000 }));
+  check("монеты: дневной предел за партии (148 + 2 = 150)", r.j.coins && r.j.coins.earned === 2 && r.j.coins.capped === true, r.j);
+  check("достижение «Первые 1 000 очков» — +25 один раз", r.j.coins.ach.some((a) => a.id === "score1000" && a.coins === 25), r.j.coins);
+  clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 1000 }));
+  check("достижение второй раз не даётся", !r.j.coins.ach.some((a) => a.id === "score1000"), r.j.coins);
+  clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 99999, moves: 3 }));
+  check("монеты: за подозрительную партию — ничего", !r.j.coins, r.j);
+  // топ-3 недели
+  env.DB.db.prepare("DELETE FROM meta WHERE k='wk_prize'").run();
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  const c0 = await coinsOf();
+  clock += 9000; await call("/api/game", game({ initData: initData(own), score: 2000 }));
+  const c1 = await coinsOf();
+  clock += 7 * 86400000; await worker.scheduled({ cron: "* * * * *" }, env);
+  check("топ-3 недели: 1-е место — +300", (await coinsOf()) === c1 + 300, [c0, c1, await coinsOf()]);
+  await worker.scheduled({ cron: "* * * * *" }, env);
+  check("топ-3 недели: второй раз за ту же неделю не платит", (await coinsOf()) === c1 + 300);
   // привязка приложения: предметы приложения переходят в профиль Telegram
   env.SHOP_OPEN = "1";
   clock += 11000;

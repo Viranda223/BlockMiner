@@ -190,6 +190,18 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .shc .rar,.shc .pr{margin-bottom:7px}
 /* кнопка всегда внизу карточки — на одной высоте у соседних карточек (просьба владельца 13.12) */
 .shc button{margin:auto 0 0;width:100%;min-height:36px;font-size:13px;border-radius:10px;background:var(--btc);color:#241300}
+.hcoin{position:absolute;right:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 62px);background:#2a2210;border:1px solid #6b4a12;border-radius:12px;padding:5px 11px;font-size:13px;color:#ffd27a;width:auto;min-height:0;margin:0}
+.hcoin b,.scoin b{color:#ffcf4d}.hcoin .dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
+.scoin{margin:0 8px 0 auto;width:auto;min-height:30px;padding:4px 10px;font-size:13px;border-radius:10px;background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}
+.shc button+button{margin-top:6px}.shc button.cn{background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}.shc button.cn:disabled{opacity:.55}
+.cgain{margin:4px 0 10px;font-size:14px;color:#ffd27a;line-height:1.5}
+.taskc{max-height:88vh;overflow-y:auto}.tbal{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:22px;margin:8px 0 4px}.tbal b{color:#ffcf4d;font-size:30px}.tbal span{font-size:13px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:6px 0 10px}.days div{background:#141822;border:1px solid #2a2f3d;border-radius:10px;padding:6px 0;text-align:center;font-size:11px;color:var(--muted)}
+.days div b{display:block;font-size:13px;color:#ffd27a}.days div.got{background:#173a2e;border-color:#2ee6a6;color:#2ee6a6}.days div.got b{color:#2ee6a6}.days div.now{border-color:#f7931a;box-shadow:0 0 0 2px rgba(247,147,26,.35)}
+.ach{display:flex;align-items:center;gap:10px;background:#141822;border:1px solid #2a2f3d;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:left}.ach i{font-style:normal;font-size:20px}
+.ach .t{flex:1;font-size:13px}.ach .bar{height:6px;background:#262d42;border-radius:3px;margin-top:5px;overflow:hidden}.ach .bar span{display:block;height:100%;background:#f7931a}
+.ach .c{font-size:13px;color:#ffd27a;white-space:nowrap}.ach.done{border-color:#2ee6a6}.ach.done .c{color:#2ee6a6}.ach.done .bar span{background:#2ee6a6}
+.tway{font-size:13px;color:#c9cfdf;text-align:left;margin:6px 0}
 .shc button.wear{background:#262d42;color:#e6eaf5}
 .shc button.ok{background:#173a2e;color:#2ee6a6}
 .shc .tg{position:absolute;z-index:2;top:7px;left:7px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:6px;padding:1px 6px}
@@ -309,6 +321,7 @@ body.th-retro .cell{border-radius:0}
 <div class="modal home" id="home" role="dialog" aria-modal="true" aria-label="Главный экран">
   <div class="hchip">Рекорд<b id="hbest">0</b></div>
   <div class="hme" id="hme" hidden></div>
+  <button class="hcoin" id="hcoin" hidden aria-label="Монеты">🪙 <b>0</b><i class="dot" hidden></i></button>
   <svg class="pmart" viewBox="0 0 240 240" aria-hidden="true">
     <defs>
       <linearGradient id="hgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878"/><stop offset="1" stop-color="#f7931a"/></linearGradient>
@@ -352,6 +365,7 @@ body.th-retro .cell{border-radius:0}
       <div class="scell"><b id="s-combo">×0</b><span>лучшее комбо</span><i id="b-combo"></i></div>
       <div class="scell"><b id="s-time">0:00</b><span>время</span><i></i></div>
     </div>
+    <div class="cgain" id="cgain" hidden></div>
     <button class="primary" id="restart">Майнить заново</button>
     <button class="secondary" id="share">Пригласить друга</button>
     <div class="hint" id="sharehint"></div>
@@ -404,11 +418,26 @@ body.th-retro .cell{border-radius:0}
 </div>
 <div class="modal" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopt">
   <div class="card shopc">
-    <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
+    <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="scoin" id="scoin" hidden>🪙 <b>0</b></button><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
     <div class="promo"><b>⭐ Оплата звёздами Telegram</b>Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.</div>
     <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="fx">Эффекты</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
+  </div>
+</div>
+<div class="modal" id="tasks" role="dialog" aria-modal="true" aria-labelledby="taskt">
+  <div class="card taskc">
+    <div class="shead"><h2 id="taskt">🎯 Задания и награды</h2><button class="xbtn" id="taskClose" aria-label="Закрыть">✕</button></div>
+    <div class="tbal">🪙 <b id="tbal">0</b><span>монет</span></div>
+    <div class="ssec">Награда за вход каждый день</div>
+    <div class="days" id="tdays"></div>
+    <button class="primary" id="tdaily">Забрать</button>
+    <div class="hint" id="thint"></div>
+    <div class="ssec">Достижения</div>
+    <div id="tach"></div>
+    <div class="ssec">Как ещё получить монеты</div>
+    <div class="tway">🎮 За партию: 1 🪙 за каждые 100 очков (до 10 за партию)</div>
+    <div class="tway">🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙</div>
   </div>
 </div>
 <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="sett">
@@ -485,7 +514,13 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  try{c.push(...(navigator.languages||[]),navigator.language||'')}catch(e){}
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
-const EN={
+const EN={'🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
+'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков (до 10 за партию)':'🎮 Per game: 1 🪙 for every 100 points (up to 10 per game)',
+'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','и сундук':'+ chest',
+'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
+'Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'the chest had',
+'Сегодня уже забрано — приходи завтра':'Already claimed today — come back tomorrow','за партию':'for the game','дневной предел':'daily limit','Не хватает монет':'Not enough coins','ещё':'need',
+
 'ХИТ':'HOT',
 'Магазин':'Shop',
 '🛒 Магазин':'🛒 Shop',
@@ -807,7 +842,7 @@ const pb={combo:0,lines:0};
 try{pb.combo=+localStorage.getItem('bm_pb_combo')||0;pb.lines=+localStorage.getItem('bm_pb_lines')||0}catch(e){}
 const fmtTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let lastResult=null;
-function gameOver(){clearSave();const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
+function gameOver(){clearSave();try{$('cgain').hidden=true;$('cgain').textContent=''}catch(e){}const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
  const dur=st.active,isRec=score>startBest&&score>0;
  $('final').textContent=score.toLocaleString(LOC);
  $('finsub').textContent=LL('блоков добыто')+(isRec?'':LL(' · рекорд ')+best.toLocaleString(LOC));
@@ -890,6 +925,7 @@ function pendingSave(l){try{localStorage.setItem(PENDING_KEY,JSON.stringify(l.sl
 async function postOnce(body){try{let o=JSON.parse(body);if(!o.lang){o.lang=LANG;body=JSON.stringify(o)}
  if(!o.initData&&!o.app){if(!IS_APP)return'done';await appRegister();const a=auth();if(!a.app)return'retry';body=JSON.stringify(Object.assign(o,a))}
  const r=await fetch(STATS_URL,{method:'POST',body,keepalive:true,headers:{'Content-Type':'text/plain'}});
+ if(r.ok){try{const j=await r.json();if(j&&j.coins)showCoinGain(j.coins)}catch(e){}}
  return r.ok||r.status===401||r.status===429||r.status===413?'done':'retry'}catch(e){return'retry'}}
 async function sendReport(body){for(const wait of [0,2000,5000]){if(wait)await new Promise(r=>setTimeout(r,wait));if(await postOnce(body)==='done'){flushPending();return}}
  const l=pendingList();l.push(body);pendingSave(l)}
@@ -1058,6 +1094,42 @@ function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
  try{drawBoard();drawTray()}catch(e){}
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
+/* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
+let coinSt=null;
+const ACH_UI=[['score1000','🎯','Набери 1 000 очков',s=>[s.best,1000]],['score3000','💎','Набери 3 000 очков',s=>[s.best,3000]],['combo5','🔥','Сделай комбо ×5',s=>[s.bestCombo,5]],
+ ['games10','🎮','Сыграй 10 партий',s=>[s.games,10]],['games100','🏅','Сыграй 100 партий',s=>[s.games,100]],['week7','📅','Заходи 7 дней подряд',s=>[s.streak,7]]];
+const fmtN=n=>Number(n||0).toLocaleString(LOC);
+function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coins,coinPrices:d.coinPrices||{},daily:d.daily||{},ach:d.ach||{done:[]}};
+ const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=!on;if(!on)return;
+ $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
+ $('hcoin').querySelector('.dot').hidden=!coinSt.daily.ready;
+ if($('tasks').classList.contains('show'))renderTasks()}
+function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards||[5,10,15,20,25,30,60];$('tbal').textContent=fmtN(c.coins);
+ const days=$('tdays');days.textContent='';R_.forEach((v,i)=>{const n=i+1,got=dl.ready?n<dl.day:n<=dl.day,d=el('div',got?'got':(dl.ready&&n===dl.day?'now':''));
+  d.append(el('b','',(n===7?'🎁 ':'')+v),document.createTextNode(LL('день')+' '+n));days.appendChild(d)});
+ const b=$('tdaily');b.disabled=!dl.ready;b.textContent=dl.ready?LL('Забрать')+' +'+R_[dl.day-1]+' 🪙'+(dl.day===7?' '+LL('и сундук'):''):LL('Завтра — новая награда');
+ const a=$('tach');a.textContent='';const s=c.ach||{},done=new Set(s.done||[]);
+ ACH_UI.forEach(([id,ic,nm,f])=>{const [v,m]=f(s),ok=done.has(id),row=el('div','ach'+(ok?' done':'')),t=el('div','t',LL(nm)),bar=el('div','bar'),sp=el('span');
+  sp.style.width=(ok?100:Math.min(100,Math.round((v||0)/m*100)))+'%';bar.appendChild(sp);t.appendChild(bar);
+  const rw={score1000:25,score3000:75,combo5:50,games10:25,games100:100,week7:100}[id];
+  row.append(el('i','',ic),t,el('div','c',ok?'✓ +'+rw:'+'+rw+' 🪙'));a.appendChild(row)})}
+function openTasks(){if(!coinSt)return;$('thint').textContent='';renderTasks();show('tasks')}
+$('hcoin').onclick=openTasks;$('scoin').onclick=openTasks;$('taskClose').onclick=()=>hide('tasks');
+$('tdaily').onclick=async()=>{const b=$('tdaily'),h=$('thint');if(b.disabled)return;b.disabled=true;let r=null;
+ try{r=await post('/api/coins',Object.assign({action:'daily'},auth()))}catch(e){}
+ if(r&&r.coins!=null)setCoins(r);
+ if(r&&r.ok){sfx.revive();buzz('heavy');h.textContent='+'+r.got+' 🪙'+(r.chest?' — '+LL('в сундуке было')+' '+r.chest+'!':'')+((r.achGot||[]).length?' 🏅 +'+r.achGot.reduce((x,y)=>x+y.coins,0):'')}
+ else{b.disabled=!(coinSt&&coinSt.daily.ready);h.textContent=r&&r.error==='already'?LL('Сегодня уже забрано — приходи завтра'):LL('Нет связи с сервером. Попробуйте позже.')}};
+/* монеты за партию: сервер отвечает на /api/game полем coins — показываем на итогах */
+function showCoinGain(c){try{if(!c||!shopSt)return;const g=$('cgain');g.textContent='';
+ if(c.earned)g.appendChild(el('div','','+'+c.earned+' 🪙 '+LL('за партию')+(c.capped?' ('+LL('дневной предел')+')':'')));
+ (c.ach||[]).forEach(a=>{const u=ACH_UI.find(x=>x[0]===a.id);g.appendChild(el('div','','🏅 '+(u?LL(u[2]):a.id)+' +'+a.coins+' 🪙'))});
+ g.hidden=!g.childNodes.length;if(coinSt){coinSt.coins=c.total;setCoins(coinSt)}else loadMe()}catch(e){}}
+async function shopCoins(key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;h.textContent='';let r=null;
+ try{r=await post('/api/shop',Object.assign({action:'coins',item:key},auth()))}catch(e){}
+ if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);setCoins(r);buzz('heavy');h.textContent=LL('Готово! Предмет твой.');return shopAct('equip',key,{disabled:false})}
+ btn.disabled=false;h.textContent=r&&r.error==='no coins'?LL('Не хватает монет'):r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');
+ if(r&&r.coins!=null)setCoins(r);renderShop()}
 function setShop(v){shopSt=v;$('homeShop').hidden=$('mShop').hidden=!v;$('homeRow').classList.toggle('four',!!v);
  try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip()}
 function pvTheme(id){const w=el('div','pv '+id),b=el('div','bd'),P=TPAL[id]||COLORS;w.appendChild(b);
@@ -1092,7 +1164,9 @@ function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;c
   /* цена — только на кнопке «Купить ⭐ N» (просьба владельца 13.12); отдельной строкой — лишь там, где купить нельзя (приложение) */
   if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
   const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
-  b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);g.appendChild(c)}));
+  b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);
+  const cp=coinSt&&coinSt.coinPrices[key];if(!has&&cp){const lack=cp-coinSt.coins,cb=el('button','cn','🪙 '+fmtN(cp)+(lack>0?' · '+LL('ещё')+' '+fmtN(lack):''));cb.disabled=lack>0;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb)}
+  g.appendChild(c)}));
  if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — купи что-нибудь в магазине')));
  document.querySelectorAll('#shopTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.t===shopTab))}
 async function shopAct(action,key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;let r=null;
@@ -1123,7 +1197,7 @@ $('mShop').onclick=()=>{hide('sheet');openShop()};
 let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
-function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
 $('nickReset').onclick=async()=>{const h=$('nickHint');h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({reset:true},auth()))}catch(e){}

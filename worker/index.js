@@ -34,10 +34,11 @@ export default {
 
   // Ежедневная очистка: удаляем статистику старше STATS_KEEP_DAYS дней и старые счётчики.
   async scheduled(event, env) {
-    if (event && event.cron === "* * * * *") return sendTopNews(env);
+    if (event && event.cron === "* * * * *") { await weeklyPrize(env).catch((e) => console.log("weeklyPrize", e && e.message)); return sendTopNews(env); }
     const keep = parseInt(env.STATS_KEEP_DAYS || "60", 10);
     const cutoff = Math.floor(Date.now() / 1000) - keep * 86400;
     await env.DB.prepare("DELETE FROM games WHERE ts < ?").bind(cutoff).run();
+    await env.DB.prepare("DELETE FROM coin_log WHERE ts < ?").bind(cutoff).run();
     const oldDay = new Date((cutoff - 86400) * 1000).toISOString().slice(0, 10);
     await env.DB.prepare("DELETE FROM daily_counter WHERE day < ?").bind(oldDay).run();
   },
@@ -55,6 +56,7 @@ function api(path, req, env) {
   if (path === "/api/me") return getMe(req, env);
   if (path === "/api/app/link") return appLink(req, env);
   if (path === "/api/shop") return shop(req, env);
+  if (path === "/api/coins") return coinsApi(req, env);
   if (path === "/api/app/delete") return appDelete(req, env);
   return new Response("not found", { status: 404 });
 }
@@ -171,7 +173,10 @@ async function saveGame(req, env) {
     }
     await env.DB.batch(stmts);
     if (newTop) memCache.clear();
-    return json(env, { ok: true });
+    // монеты за партию и достижения — только честная партия и пока только тем, кому открыт магазин
+    let coins = null;
+    if (!flag && shopOpen(env, user.uid)) coins = await awardGame(env, user.uid, { score, combo }).catch((e) => { console.log("awardGame", e && e.message); return null; });
+    return json(env, coins ? { ok: true, coins } : { ok: true });
   } catch (e) {
     console.log("saveGame", e && e.message);
     return json(env, { error: "bad" }, 400);
@@ -484,6 +489,8 @@ async function appDelete(req, env) {
       env.DB.prepare("DELETE FROM players WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM nicks WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM items WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM ach WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM coin_log WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM link_tokens WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
       env.DB.prepare("DELETE FROM app_accounts WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
       env.DB.prepare("DELETE FROM aliases WHERE uid=? OR profile=?").bind(user.login, P),
@@ -577,7 +584,7 @@ async function getMe(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
     const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked };
-    if (shopOpen(env, user.uid)) Object.assign(out, { shop: true }, await shopState(env, user.uid, r));
+    if (shopOpen(env, user.uid)) Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid));
     return json(env, out);
   } catch (e) {
     return json(env, { error: "bad" }, 400);
@@ -616,7 +623,7 @@ async function shop(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     if (!shopOpen(env, user.uid)) return json(env, { error: "closed" }, 403);
     const it = parseItem(d.item);
-    if (!it || !["buy", "claim", "equip"].includes(d.action)) return json(env, { error: "bad" }, 400);
+    if (!it || !["buy", "claim", "equip", "coins"].includes(d.action)) return json(env, { error: "bad" }, 400);
     const t = now(), k = user.uid, last = recentShop.get(k) || [];
     const recent = last.filter((x) => t - x < 10);
     if (recent.length >= 10) return json(env, { error: "too often" }, 429);
@@ -625,6 +632,20 @@ async function shop(req, env) {
     // строка игрока может ещё не существовать (не сыграл ни одной партии)
     const ensure = env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
       .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode));
+    if (d.action === "coins") {
+      // покупка за игровые монеты: списание только если хватает (одним запросом — двойного списания не будет)
+      if (free) return json(env, { error: "free" }, 400);
+      if (await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first()) return json(env, { error: "owned" }, 409);
+      const price = coinPrice(it.kind, it.id);
+      const r = await env.DB.prepare("UPDATE players SET coins=coins-? WHERE uid=? AND coins>=?").bind(price, user.uid, price).run();
+      if (!r || !r.meta || !r.meta.changes) return json(env, { error: "no coins" }, 402);
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) VALUES(?,?,?)").bind(user.uid, key, t),
+        env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, -price, "buy:" + key),
+      ]);
+      const row = await env.DB.prepare("SELECT theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
+      return json(env, Object.assign({ ok: true }, await shopState(env, user.uid, row), await coinState(env, user.uid)));
+    }
     if (d.action === "buy" || d.action === "claim") {
       // платные предметы — только через оплату звёздами (13.12.2026): сервер выдаёт счёт, предмет записывается после чека Telegram
       if (free) return json(env, { error: "free" }, 400);
@@ -754,6 +775,113 @@ async function payCommand(env, msg) {
   return say(en ? "✅ Message received. We'll get back to you here." : "✅ Сообщение получено. Ответим здесь, в чате с ботом.");
 }
 
+/* ---------- Игровые монеты (13.12.2026) ----------
+   За партию: 1 монета за каждые 100 очков, не больше 10 за партию и COINS_DAY_CAP (150) в сутки за партии.
+   Ежедневная награда за вход: серия 1..7 дней (5,10,15,20,25,30,60 + сундук 20–100 на 7-й), пропуск дня — серия сначала.
+   Достижения — один раз. Топ-3 недели — 300/200/100 (cron, weeklyPrize). Монеты начисляет ТОЛЬКО сервер и только за честные партии. */
+const DAILY = [5, 10, 15, 20, 25, 30, 60];
+const ACH = [
+  ["score1000", 25, (s) => s.best >= 1000], ["score3000", 75, (s) => s.best >= 3000], ["combo5", 50, (s) => s.bestCombo >= 5],
+  ["games10", 25, (s) => s.games >= 10], ["games100", 100, (s) => s.games >= 100], ["week7", 100, (s) => s.streak >= 7],
+];
+const round50 = (v) => Math.max(50, Math.round(v / 50) * 50);
+const coinPrice = (kind, id) => round50(SHOP[kind][id] * (kind === "theme" ? 6 : 5));
+const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
+async function awardAch(env, uid, st, t) {
+  const done = new Set(((await env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()).results || []).map((x) => x.id));
+  return ACH.filter(([id, , ok]) => !done.has(id) && ok(st)).map(([id, c]) => ({ id, coins: c }));
+}
+async function awardGame(env, uid, g) {
+  const t = now(), today = dayStr(Date.now()), cap = parseInt(env.COINS_DAY_CAP || "150", 10);
+  const p = await env.DB.prepare("SELECT coins, coins_day, coins_today, games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
+  if (!p) return null;
+  const usedToday = p.coins_day === today ? p.coins_today : 0;
+  const earned = Math.max(0, Math.min(10, Math.floor(g.score / 100), cap - usedToday));
+  const ach = await awardAch(env, uid, { best: p.best, bestCombo: p.best_combo, games: p.games, streak: p.streak }, t);
+  const total = earned + ach.reduce((a, x) => a + x.coins, 0);
+  const st = [env.DB.prepare("UPDATE players SET coins=coins+?, coins_day=?, coins_today=? WHERE uid=?").bind(total, today, usedToday + earned, uid)];
+  if (earned) st.push(env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, earned, "game"));
+  for (const a of ach) st.push(env.DB.prepare("INSERT OR IGNORE INTO ach(uid,id,ts) VALUES(?,?,?)").bind(uid, a.id, t),
+    env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, a.coins, "ach:" + a.id));
+  await env.DB.batch(st);
+  return { earned, ach, total: p.coins + total, capped: usedToday + earned >= cap };
+}
+async function coinState(env, uid) {
+  const p = await env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo FROM players WHERE uid=?").bind(uid).first();
+  const done = ((await env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()).results || []).map((x) => x.id);
+  const today = dayStr(Date.now()), yest = dayStr(Date.now() - 86400000);
+  const streak = (p && p.streak) || 0, last = p && p.streak_day;
+  const ready = last !== today, next = ready ? (last === yest ? (streak % 7) + 1 : 1) : streak;
+  const prices = {};
+  for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id) prices[k + ":" + id] = coinPrice(k, id);
+  return { coins: (p && p.coins) || 0, coinPrices: prices, daily: { ready, day: next, rewards: DAILY },
+    ach: { done, games: (p && p.games) || 0, best: (p && p.best) || 0, bestCombo: (p && p.best_combo) || 0, streak: ready && last !== yest ? 0 : streak } };
+}
+const recentCoins = new Map();
+async function coinsApi(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await authUser(env, d, true);
+    if (!user) return json(env, { error: "auth" }, 401);
+    if (!shopOpen(env, user.uid)) return json(env, { error: "closed" }, 403);
+    if (d.action !== "daily") return json(env, { error: "bad" }, 400);
+    const t = now(), last = recentCoins.get(user.uid) || 0;
+    if (t - last < 3) return json(env, { error: "too often" }, 429);
+    recentCoins.set(user.uid, t); if (recentCoins.size > 20000) recentCoins.clear();
+    const today = dayStr(Date.now()), yest = dayStr(Date.now() - 86400000);
+    await env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
+      .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode)).run();
+    const p = await env.DB.prepare("SELECT streak, streak_day FROM players WHERE uid=?").bind(user.uid).first();
+    if (p.streak_day === today) return json(env, Object.assign({ error: "already" }, await coinState(env, user.uid)), 409);
+    const n = p.streak_day === yest ? (p.streak % 7) + 1 : 1;
+    const chest = n === 7 ? 20 + Math.floor(Math.random() * 81) : 0, got = DAILY[n - 1] + chest;
+    // условие streak_day<>today в самом запросе — два одновременных нажатия не дадут награду дважды
+    const r = await env.DB.prepare("UPDATE players SET streak=?, streak_day=?, coins=coins+? WHERE uid=? AND (streak_day IS NULL OR streak_day<>?)")
+      .bind(n, today, got, user.uid, today).run();
+    if (!r || !r.meta || !r.meta.changes) return json(env, Object.assign({ error: "already" }, await coinState(env, user.uid)), 409);
+    await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, got, "daily" + n).run();
+    let ach = [];
+    if (n === 7) {
+      ach = await awardAch(env, user.uid, { best: 0, bestCombo: 0, games: 0, streak: 7 }, t);
+      for (const a of ach) await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO ach(uid,id,ts) VALUES(?,?,?)").bind(user.uid, a.id, t),
+        env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=?").bind(a.coins, user.uid),
+        env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, a.coins, "ach:" + a.id)]);
+    }
+    return json(env, Object.assign({ ok: true, got, chest, day: n, achGot: ach }, await coinState(env, user.uid)));
+  } catch (e) {
+    console.log("coinsApi", e && e.message);
+    return json(env, { error: "bad" }, 400);
+  }
+}
+// Топ-3 недели (понедельник 00:00 UTC): 300/200/100 монет. Вызывается минутным cron; неделя отмечается в meta ДО начисления,
+// поэтому повторно не платит. Пока магазин открыт не всем — получают только те, кому он открыт.
+const WEEK_PRIZE = [300, 200, 100];
+async function weeklyPrize(env) {
+  const d = new Date(Date.now()), dow = (d.getUTCDay() + 6) % 7;
+  const mon = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - dow * 86400000, wk = dayStr(mon);
+  const m = await env.DB.prepare("SELECT v FROM meta WHERE k='wk_prize'").first();
+  if (m && m.v === wk) return;
+  await env.DB.prepare("INSERT INTO meta(k,v) VALUES('wk_prize',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(wk).run();
+  if (!m) return; // первый запуск — прошлую неделю не награждаем
+  const from = Math.floor(mon / 1000) - 7 * 86400, to = Math.floor(mon / 1000);
+  const top = ((await env.DB.prepare(
+    "SELECT g.uid, max(g.score) s, min(g.ts) f, p.tg_id, p.pm, p.lang FROM games g JOIN players p ON p.uid=g.uid WHERE g.ts>=? AND g.ts<? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY s DESC, f LIMIT 3"
+  ).bind(from, to).all()).results || []);
+  const t = now();
+  for (let i = 0; i < top.length; i++) {
+    const w = top[i], c = WEEK_PRIZE[i];
+    if (!shopOpen(env, w.uid)) continue;
+    await env.DB.batch([env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=?").bind(c, w.uid),
+      env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, w.uid, c, "week" + (i + 1))]);
+    if (w.pm && w.tg_id) {
+      const en = w.lang === "en";
+      await tg(env, "sendMessage", { chat_id: w.tg_id, text: en ? `🏅 You took place #${i + 1} in last week's ranking! Reward: +${c} coins 🪙. Spend them in the shop.` : `🏅 Ты занял ${i + 1}-е место в рейтинге прошлой недели! Награда: +${c} монет 🪙. Потрать их в магазине.`,
+        reply_markup: { inline_keyboard: [[{ text: en ? "▶ Play" : "▶ Играть", web_app: { url: env.GAME_URL } }]] } }).catch(() => {});
+    }
+  }
+}
+
 async function tgUid(env, id) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bm:" + id + ":" + env.BOT_TOKEN));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
@@ -787,13 +915,16 @@ async function linkFromBot(env, msg, code) {
     env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,?,1,?,'tg',?) ON CONFLICT(uid) DO UPDATE SET pm=1, tg_id=excluded.tg_id")
       .bind(main, cleanName(msg.from.first_name), t, t, msg.from.id, en ? "en" : "ru"),
     env.DB.prepare(`UPDATE players SET best=max(best,${sub("best")}), games=games+${sub("games")}, total_score=total_score+${sub("total_score")},
-      best_combo=max(best_combo,${sub("best_combo")}), best_lines=max(best_lines,${sub("best_lines")}),
+      best_combo=max(best_combo,${sub("best_combo")}), best_lines=max(best_lines,${sub("best_lines")}), coins=coins+${sub("coins")},
       first_ts=min(coalesce(first_ts,?3),coalesce((SELECT first_ts FROM players o WHERE o.uid=?2),?3)),
       last_ts=max(coalesce(last_ts,0),${sub("last_ts")}) WHERE uid=?1`).bind(main, other, t),
     env.DB.prepare("UPDATE games SET uid=? WHERE uid=?").bind(main, other),
     // магазин: предметы объединяются, надетое — профиля Telegram, а если там стартовое — из приложения
     env.DB.prepare("INSERT OR IGNORE INTO items(uid,item,ts) SELECT ?, item, ts FROM items WHERE uid=?").bind(main, other),
     env.DB.prepare("DELETE FROM items WHERE uid=?").bind(other),
+    env.DB.prepare("INSERT OR IGNORE INTO ach(uid,id,ts) SELECT ?, id, ts FROM ach WHERE uid=?").bind(main, other),
+    env.DB.prepare("DELETE FROM ach WHERE uid=?").bind(other),
+    env.DB.prepare("UPDATE coin_log SET uid=? WHERE uid=?").bind(main, other),
     env.DB.prepare(`UPDATE players SET theme=coalesce(theme,(SELECT theme FROM players o WHERE o.uid=?2)), fx=coalesce(fx,(SELECT fx FROM players o WHERE o.uid=?2)),
       avatar=coalesce(avatar,(SELECT avatar FROM players o WHERE o.uid=?2)) WHERE uid=?1`).bind(main, other),
     env.DB.prepare("DELETE FROM players WHERE uid=?").bind(other),
