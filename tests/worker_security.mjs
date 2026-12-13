@@ -643,7 +643,7 @@ fresh();
   check("магазин: не больше 10 действий за 10 с", lim > 0);
   // ---- игровые монеты ----
   const coinsOf = async () => q("SELECT coins FROM players WHERE name='Хозяин'")[0].coins;
-  check("монеты: за проверенную партию 1 🪙 за 100 очков", q("SELECT coalesce(sum(amount),0) s FROM coin_log WHERE reason='game' AND uid=(SELECT uid FROM players WHERE name='Хозяин')")[0].s === Math.min(10, Math.floor(g0.score / 100)), [g0.score, await coinsOf()]);
+  check("монеты: за проверенную партию 1 🪙 за 100 очков", q("SELECT coalesce(sum(amount),0) s FROM coin_log WHERE reason='game' AND uid=(SELECT uid FROM players WHERE name='Хозяин')")[0].s === Math.floor(g0.score / 100), [g0.score, await coinsOf()]);
   clock += 9000; r = await call("/api/game", game({ initData: initData(guest), score: 900 }));
   check("монеты: игроку без магазина не начисляются", !r.j.coins && q("SELECT coins FROM players WHERE name='Гость'")[0].coins === 0, r.j);
   const cB = await coinsOf();

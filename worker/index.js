@@ -828,7 +828,7 @@ async function verifyGame(env, uid, d, g) {
 }
 
 /* ---------- Игровые монеты (13.12.2026) ----------
-   За партию: 1 монета за каждые 100 очков, не больше 10 за партию и COINS_DAY_CAP (150) в сутки за партии.
+   За партию: 1 монета за каждые 100 очков (без предела на партию — решение владельца 14.12) и не больше COINS_DAY_CAP в сутки за партии.
    Ежедневная награда за вход: серия 1..7 дней (5,10,15,20,25,30,60 + сундук 20–100 на 7-й), пропуск дня — серия сначала.
    Достижения — один раз. Топ-3 недели — 300/200/100 (cron, weeklyPrize). Монеты начисляет ТОЛЬКО сервер и только за честные партии. */
 const DAILY = [5, 10, 15, 20, 25, 30, 60];
@@ -872,7 +872,7 @@ async function awardGame(env, uid, g) {
   const t = now(), today = dayStr(Date.now()), cap = parseInt(env.COINS_DAY_CAP || "150", 10);
   const p = await env.DB.prepare("SELECT coins, coins_day, coins_today, games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
   if (!p) return null;
-  const want = Math.max(0, Math.min(10, Math.floor(g.score / 100)));
+  const want = Math.max(0, Math.floor(g.score / 100));
   // дневной предел: запись «сравни и замени» (coins_today не изменился с момента чтения) — параллельные партии не превысят предел
   let earned = 0, cur = p;
   for (let k = 0; k < 5 && cur; k++) {

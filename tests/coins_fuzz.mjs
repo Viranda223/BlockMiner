@@ -160,11 +160,11 @@ for (let s = 0; s < N; s++) {
       const buys = log.filter((x) => x.reason.startsWith("buy:")); for (const b of buys) if (!items.has(b.reason.slice(4))) viol.push("списано, а предмета нет " + b.reason);
       const achs = log.filter((x) => x.reason.startsWith("ach:")); if (new Set(achs.map((x) => x.reason)).size !== achs.length) viol.push("достижение дважды " + p.uid);
       for (const x of achs) if (ACHC[x.reason.slice(4)] !== x.amount) viol.push("неверная награда достижения " + x.reason);
-      const per = {}; for (const x of log.filter((y) => y.reason === "game")) { if (x.amount > 10 || x.amount < 1) viol.push("за партию " + x.amount); const d = new Date(x.ts * 1000).toISOString().slice(0, 10); per[d] = (per[d] || 0) + x.amount; }
+      const per = {}; for (const x of log.filter((y) => y.reason === "game")) { if (x.amount < 1) viol.push("за партию " + x.amount); const d = new Date(x.ts * 1000).toISOString().slice(0, 10); per[d] = (per[d] || 0) + x.amount; }
       for (const [d, v] of Object.entries(per)) if (v > 150) viol.push(`за ${d} за партии ${v} > 150`);
       const dl = {}; for (const x of log.filter((y) => y.reason.startsWith("daily"))) { const n = +x.reason.slice(5), d = new Date(x.ts * 1000).toISOString().slice(0, 10);
         if (dl[d]) viol.push("ежедневная дважды за день " + d); dl[d] = 1; const base = DAILY[n - 1]; if (!(x.amount === base || (n === 7 && x.amount >= 80 && x.amount <= 160))) viol.push("неверная ежедневная " + x.reason + "=" + x.amount); }
-      const ver = q("SELECT score FROM games WHERE uid=? AND vr=1 AND flag=0", p.uid).reduce((x, y) => x + Math.min(10, Math.floor(y.score / 100)), 0);
+      const ver = q("SELECT score FROM games WHERE uid=? AND vr=1 AND flag=0", p.uid).reduce((x, y) => x + Math.floor(y.score / 100), 0);
       if (log.filter((y) => y.reason === "game").reduce((x, y) => x + y.amount, 0) > ver) viol.push("монеты за непроверенные партии " + p.uid);
     }
     if (viol.length) break;
@@ -202,6 +202,9 @@ check("второе вращение в тот же день — «уже был
   clock += 86400000; const c0 = q("SELECT coins FROM players WHERE uid=?", U)[0].coins, r2 = await spin(X); crypto.getRandomValues = orig;
   check("колесо: всё уже куплено — вместо предмета 100 монет", r2.status === 200 && r2.j.prize.coins === 100 && q("SELECT coins FROM players WHERE uid=?", U)[0].coins === c0 + 100, r2.j);
   env.DB.db.prepare("DELETE FROM items WHERE uid=? AND ts=0").run(U); }
+{ const Z = { id: 7003, first_name: "Мастер" }; await daily(Z); clock += 9000; const r = await vgame(Z, 3000), sc = r.j && r.j.coins ? r.j.coins.earned : -1;
+  const g = q("SELECT score FROM games WHERE uid=? ORDER BY ts DESC LIMIT 1", uidOf(Z))[0];
+  check("большая партия: монет = очки/100, больше прежних 10", g && sc > 10 && sc === Math.floor(g.score / 100), [g, r.j && r.j.coins]); }
 // параллельные партии у дневного предела
 env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=145 WHERE uid=?").run(day(), U);
 const bodies = []; for (let i = 0; i < 6; i++) { const sd = (await call("/api/seed", { initData: initData(X) })).j.seed; bodies.push(vplay(sd, 1100)); }
