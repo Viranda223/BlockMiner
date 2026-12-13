@@ -1,3 +1,4 @@
+import { replay } from "./replay.js";
 // Сервер бота Block Miner (Cloudflare Worker).
 // Telegram присылает сюда сообщения (webhook). На /start бот отвечает приветствием с кнопками.
 // BOT_TOKEN — секрет Cloudflare (кладётся автоматически из GitHub Secrets при деплое).
@@ -57,6 +58,7 @@ function api(path, req, env) {
   if (path === "/api/app/link") return appLink(req, env);
   if (path === "/api/shop") return shop(req, env);
   if (path === "/api/coins") return coinsApi(req, env);
+  if (path === "/api/seed") return seedApi(req, env);
   if (path === "/api/app/delete") return appDelete(req, env);
   return new Response("not found", { status: 404 });
 }
@@ -85,7 +87,7 @@ const now = () => Math.floor(Date.now() / 1000);
 
 async function readBody(req) {
   const raw = await req.text();
-  if (raw.length > 6000) throw new Error("too big");
+  if (raw.length > 16000) throw new Error("too big"); // ходы партии: 2 символа на ход
   return JSON.parse(raw || "{}");
 }
 
@@ -121,7 +123,13 @@ async function saveGame(req, env) {
     if (used >= cap) return json(env, { ok: true, capped: true });
 
     // 4) Проверка правдоподобия: очки не могут быть больше, чем позволяют правила игры.
-    const flag = plausible({ score, moves, lines, combo, dur }) ? 0 : 1;
+    let flag = plausible({ score, moves, lines, combo, dur }) ? 0 : 1;
+    // 4б) Повтор партии: сервер сам переигрывает ходы по своему зерну и сверяет счёт (см. replay.js).
+    const chk = await verifyGame(env, user.uid, d, { score, moves, lines, combo, t });
+    if (chk.dup) return json(env, { ok: true, dup: true }); // эту партию уже записали (повторная отправка)
+    if (chk.vr < 0 && !flag) flag = 2;
+    if (chk.vr === 0 && !flag && env.REPLAY_ENFORCE === "1") flag = 3;
+    if (chk.vr < 0) console.log("replay mismatch", user.uid, chk.why);
 
     // 5) Новый лидер рейтинга? (только честная, законченная партия). Чтобы не читать базу на каждой партии,
     //    сначала сравниваем с лидером из таблицы мест в памяти: она может отставать, но рекорд только растёт,
@@ -145,11 +153,11 @@ async function saveGame(req, env) {
     const stmts = [
       env.DB.prepare("INSERT INTO daily_counter(day,n) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET n=n+1").bind(day),
       env.DB.prepare(
-        "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver,flag) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        "INSERT INTO games(ts,gid,uid,score,moves,lines,max_combo,dur,revived,reason,board,tray,ver,flag,seed,vr) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
       ).bind(
         t, str(d.gid, 16, /^[a-z0-9]+$/), user.uid, score, moves, lines, combo, dur,
         d.revived ? 1 : 0, d.reason === "quit" ? "quit" : "no_moves",
-        str(d.board, 64, /^[01]{64}$/), str(d.tray, 200, /^[01,;|]*$/), str(d.ver, 24, /^[\w.-]+$/), flag
+        str(d.board, 64, /^[01]{64}$/), str(d.tray, 200, /^[01,;|]*$/), str(d.ver, 24, /^[\w.-]+$/), flag, chk.seed, chk.vr
       ),
     ];
     if (!flag) {
@@ -171,11 +179,13 @@ async function saveGame(req, env) {
         "INSERT INTO meta(k,v) VALUES('bc_score',?),('bc_uid',?),('bc_ts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v"
       ).bind(String(score), user.uid, String(t)));
     }
-    await env.DB.batch(stmts);
+    try { await env.DB.batch(stmts); }
+    catch (e) { if (chk.seed && /UNIQUE/i.test(String(e && e.message))) return json(env, { ok: true, dup: true }); throw e; }
     if (newTop) memCache.clear();
     // монеты за партию и достижения — только честная партия и пока только тем, кому открыт магазин
     let coins = null;
-    if (!flag && shopOpen(env, user.uid)) coins = await awardGame(env, user.uid, { score, combo }).catch((e) => { console.log("awardGame", e && e.message); return null; });
+    // монеты — только за партию, которую сервер сам переиграл и счёт сошёлся (vr=1)
+    if (!flag && chk.vr === 1 && shopOpen(env, user.uid)) coins = await awardGame(env, user.uid, { score, combo }).catch((e) => { console.log("awardGame", e && e.message); return null; });
     return json(env, coins ? { ok: true, coins } : { ok: true });
   } catch (e) {
     console.log("saveGame", e && e.message);
@@ -775,6 +785,43 @@ async function payCommand(env, msg) {
   return say(en ? "✅ Message received. We'll get back to you here." : "✅ Сообщение получено. Ответим здесь, в чате с ботом.");
 }
 
+/* ---------- Анти-чит: зерно партии и повтор на сервере (13.12.2026) ----------
+   /api/seed выдаёт подписанное зерно «n.срок.подпись» (подпись = HMAC от uid, n и срока; ключ — от BOT_TOKEN).
+   Игра берёт его в начале партии, фигуры выпадают из генератора по этому зерну, на сервер уходит список ходов.
+   Сервер переигрывает (replay.js) и сверяет счёт, линии, комбо, число ходов, поле и «ходов нет». Зерно одноразовое. */
+const SEED_TTL = 7 * 86400, REPLAY_MAX_MOVES = 2000;
+async function seedSig(env, uid, n, exp) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode("bm-seed:" + env.BOT_TOKEN), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(uid + "." + n + "." + exp)));
+  return [...sig.slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const recentSeeds = new Map();
+async function seedApi(req, env) {
+  if (req.method !== "POST") return json(env, { error: "method" }, 405);
+  try {
+    const d = await readBody(req);
+    const user = await authUser(env, d, true);
+    if (!user) return json(env, { error: "auth" }, 401);
+    const t = now(), l = (recentSeeds.get(user.uid) || []).filter((x) => t - x < 3600);
+    if (l.length >= 40) return json(env, { error: "too often" }, 429); // зёрна «на выбор» не набрать
+    l.push(t); recentSeeds.set(user.uid, l); if (recentSeeds.size > 20000) recentSeeds.clear();
+    const n = crypto.getRandomValues(new Uint32Array(1))[0], exp = t + SEED_TTL;
+    return json(env, { seed: n + "." + exp + "." + (await seedSig(env, user.uid, n, exp)) });
+  } catch (e) { return json(env, { error: "bad" }, 400); }
+}
+async function verifyGame(env, uid, d, g) {
+  const m = /^(\d{1,10})\.(\d{1,12})\.([0-9a-f]{24})$/.exec(typeof d.seed === "string" ? d.seed : "");
+  if (!m || d.revived) return { vr: 0, seed: null };
+  const n = Number(m[1]), exp = Number(m[2]);
+  if (n > 4294967295 || exp < g.t || m[3] !== (await seedSig(env, uid, n, exp))) return { vr: -1, seed: null, why: "seed" };
+  if (await env.DB.prepare("SELECT 1 x FROM games WHERE seed=?").bind(d.seed).first()) return { dup: true };
+  if (typeof d.mv !== "string" || d.mv.length > REPLAY_MAX_MOVES * 2) return { vr: 0, seed: d.seed, why: "long" };
+  const r = replay(n, d.mv);
+  const ok = r.ok && r.score === g.score && r.lines === g.lines && r.maxCombo === g.combo && r.moves === g.moves &&
+    (d.reason === "quit" || r.over) && (typeof d.board !== "string" || r.board === d.board);
+  return ok ? { vr: 1, seed: d.seed } : { vr: -1, seed: d.seed, why: r.ok ? "result" : r.why };
+}
+
 /* ---------- Игровые монеты (13.12.2026) ----------
    За партию: 1 монета за каждые 100 очков, не больше 10 за партию и COINS_DAY_CAP (150) в сутки за партии.
    Ежедневная награда за вход: серия 1..7 дней (5,10,15,20,25,30,60 + сундук 20–100 на 7-й), пропуск дня — серия сначала.
@@ -866,7 +913,7 @@ async function weeklyPrize(env) {
   if (!m) return; // первый запуск — прошлую неделю не награждаем
   const from = Math.floor(mon / 1000) - 7 * 86400, to = Math.floor(mon / 1000);
   const top = ((await env.DB.prepare(
-    "SELECT g.uid, max(g.score) s, min(g.ts) f, p.tg_id, p.pm, p.lang FROM games g JOIN players p ON p.uid=g.uid WHERE g.ts>=? AND g.ts<? AND g.flag=0 AND p.hidden=0 GROUP BY g.uid ORDER BY s DESC, f LIMIT 3"
+    "SELECT g.uid, max(g.score) s, min(g.ts) f, p.tg_id, p.pm, p.lang FROM games g JOIN players p ON p.uid=g.uid WHERE g.ts>=? AND g.ts<? AND g.flag=0 AND g.vr=1 AND p.hidden=0 GROUP BY g.uid ORDER BY s DESC, f LIMIT 3"
   ).bind(from, to).all()).results || []);
   const t = now();
   for (let i = 0; i < top.length; i++) {
@@ -909,6 +956,9 @@ async function linkFromBot(env, msg, code) {
   const other = tok.uid, main = await tgUid(env, msg.from.id);
   const acc = await env.DB.prepare("SELECT a.uid FROM app_accounts a LEFT JOIN aliases al ON al.uid=a.uid WHERE a.uid=? AND al.uid IS NULL").bind(other).first();
   if (!acc) return say(en ? "This app is already linked to Telegram." : "Это приложение уже привязано к Telegram.");
+  // не больше LINK_MAX_DEVICES телефонов на профиль — иначе можно «наферить» монеты на куче аккаунтов приложения и слить в один
+  const devs = await env.DB.prepare("SELECT count(*) n FROM aliases WHERE profile=?").bind(main).first();
+  if (devs && devs.n >= parseInt(env.LINK_MAX_DEVICES || "3", 10)) return say(en ? "⚠️ This Telegram account already has the maximum number of linked phones." : "⚠️ К этому Telegram уже привязано максимальное число телефонов.");
   const sub = (col) => `coalesce((SELECT ${col} FROM players o WHERE o.uid=?2),0)`;
   await env.DB.batch([
     // профиль Telegram (если игрок ещё не играл в Telegram); он сам запустил бота — писать ему можно

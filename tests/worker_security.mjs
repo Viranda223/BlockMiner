@@ -9,6 +9,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const worker = (await import(pathToFileURL(path.join(ROOT, "worker/index.js")).href)).default;
+const { newGame } = await import(pathToFileURL(path.join(ROOT, "worker/replay.js")).href);
 
 // ---------- D1 поверх SQLite ----------
 function makeD1() {
@@ -64,6 +65,18 @@ const call = async (p, body, headers = {}) => {
 const q = (sql, ...a) => env.DB.db.prepare(sql).all(...a);
 const game = (o = {}) => ({ gid: "g" + Math.random().toString(36).slice(2, 8), score: 300, moves: 40, lines: 12, maxCombo: 3, dur: 120, reason: "no_moves", board: "0".repeat(64), tray: "111", ver: "test", ...o });
 
+// честная партия по зерну сервера: бот играет (жадно сжигает линии) до minScore или до конца, отправляются ходы
+const vplay = (seed, minScore) => {
+  const n = Number(seed.split(".")[0]), g = newGame(n); let mv = "";
+  while (g.score < minScore) {
+    const L = g.legal(); if (!L.length) break;
+    let b = L[0], bv = -1; for (const [i, rc] of L) { const v = g.peek(i, rc) * 100 - rc; if (v > bv) { bv = v; b = [i, rc]; } }
+    g.play(b[0], b[1]); mv += (b[0] * 64 + b[1]).toString(36).padStart(2, "0");
+  }
+  return { gid: "v" + Math.random().toString(36).slice(2, 8), score: g.score, moves: g.moves, lines: g.lines, maxCombo: g.maxCombo, dur: g.moves * 2 + 5,
+    reason: g.legal().length ? "quit" : "no_moves", board: g.board(), tray: "", ver: "test", seed, mv };
+};
+const vgame = async (u, minScore = 300, o = {}) => { const s = (await call("/api/seed", { initData: initData(u) })).j.seed; return call("/api/game", { ...vplay(s, minScore), initData: initData(u), ...o }); };
 let pass = 0; const failed = [];
 const check = (name, cond, info = "") => { if (cond) pass++; else failed.push(name + (info ? " — " + JSON.stringify(info) : "")); };
 const alice = { id: 1001, first_name: "Алиса" }, bob = { id: 1002, first_name: "Боб" };
@@ -544,6 +557,13 @@ fresh();
   r = await call("/api/app/link", { app: C.j.token });
   await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: carl.id }, from: carl } }, H);
   check("привязка: второй телефон к тому же Telegram", q("SELECT count(*) c FROM aliases WHERE profile=?", carlRow.uid)[0].c === 2 && q("SELECT games FROM players WHERE uid=?", carlRow.uid)[0].games === 7);
+  // не больше LINK_MAX_DEVICES телефонов на один Telegram (иначе можно копить монеты на куче аккаунтов и сливать в один)
+  env.LINK_MAX_DEVICES = "2";
+  const D = await reg("5.5.5.4"); clock += 11000;
+  r = await call("/api/app/link", { app: D.j.token }); tgCalls = [];
+  await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: carl.id }, from: carl } }, H);
+  check("привязка: третий телефон сверх лимита — отказ", /максимальное/.test(tgCalls[0]?.body.text || "") && q("SELECT count(*) c FROM aliases WHERE profile=?", carlRow.uid)[0].c === 2, tgCalls);
+  delete env.LINK_MAX_DEVICES;
   // удаление из привязанного приложения стирает весь профиль
   r = await call("/api/app/delete", { app: C.j.token });
   check("привязка: удаление стирает общий профиль, оба телефона и ники", r.status === 200 && q("SELECT count(*) c FROM players WHERE uid=?", carlRow.uid)[0].c === 0 && q("SELECT count(*) c FROM games WHERE uid=?", carlRow.uid)[0].c === 0 && q("SELECT count(*) c FROM aliases")[0].c === 0 && q("SELECT count(*) c FROM nicks WHERE uid=?", carlRow.uid)[0].c === 0, r);
@@ -613,7 +633,7 @@ fresh();
   r = await sh(own, "equip", "theme:gold");
   check("магазин: надеть тему", r.status === 200 && r.j.equip.theme === "gold", r);
   await pay(own, await P(own, "avatar:gnome"), 50, "CH3"); r = await sh(own, "equip", "avatar:gnome");
-  await call("/api/game", game({ initData: initData(own), score: 777 }));
+  const g0 = (await (async () => { const s = (await call("/api/seed", { initData: initData(own) })).j.seed; const b = vplay(s, 700); await call("/api/game", { ...b, initData: initData(own) }); return b; })());
   clock += 61000;
   r = await call("/api/stats", { initData: initData(guest) });
   check("магазин: аватар виден в рейтинге", r.j.top.some((x) => x.name === "Хозяин" && x.av === "gnome"), r.j.top);
@@ -623,7 +643,7 @@ fresh();
   check("магазин: не больше 10 действий за 10 с", lim > 0);
   // ---- игровые монеты ----
   const coinsOf = async () => q("SELECT coins FROM players WHERE name='Хозяин'")[0].coins;
-  check("монеты: за партию 777 очков — 7 монет", (await coinsOf()) === 7, await coinsOf());
+  check("монеты: за проверенную партию 1 🪙 за 100 очков", (await coinsOf()) === Math.min(10, Math.floor(g0.score / 100)), [g0.score, await coinsOf()]);
   clock += 9000; r = await call("/api/game", game({ initData: initData(guest), score: 900 }));
   check("монеты: игроку без магазина не начисляются", !r.j.coins && q("SELECT coins FROM players WHERE name='Гость'")[0].coins === 0, r.j);
   r = await call("/api/me", { initData: initData(own) });
@@ -651,10 +671,11 @@ fresh();
   r = await sh(own, "coins", "avatar:miner");
   check("монеты: стартовый предмет не продаётся", r.status === 400, r);
   env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=148 WHERE name='Хозяин'").run(new Date(clock).toISOString().slice(0, 10));
-  clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 1000 }));
+  env.DB.db.prepare("UPDATE players SET best=1000 WHERE name='Хозяин'").run();
+  clock += 9000; r = await vgame(own, 250);
   check("монеты: дневной предел за партии (148 + 2 = 150)", r.j.coins && r.j.coins.earned === 2 && r.j.coins.capped === true, r.j);
   check("достижение «Первые 1 000 очков» — +25 один раз", r.j.coins.ach.some((a) => a.id === "score1000" && a.coins === 25), r.j.coins);
-  clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 1000 }));
+  clock += 9000; r = await vgame(own, 100);
   check("достижение второй раз не даётся", !r.j.coins.ach.some((a) => a.id === "score1000"), r.j.coins);
   clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 99999, moves: 3 }));
   check("монеты: за подозрительную партию — ничего", !r.j.coins, r.j);
@@ -662,12 +683,48 @@ fresh();
   env.DB.db.prepare("DELETE FROM meta WHERE k='wk_prize'").run();
   await worker.scheduled({ cron: "* * * * *" }, env);
   const c0 = await coinsOf();
-  clock += 9000; await call("/api/game", game({ initData: initData(own), score: 2000 }));
+  clock += 9000; await vgame(own, 100);
   const c1 = await coinsOf();
   clock += 7 * 86400000; await worker.scheduled({ cron: "* * * * *" }, env);
   check("топ-3 недели: 1-е место — +300", (await coinsOf()) === c1 + 300, [c0, c1, await coinsOf()]);
   await worker.scheduled({ cron: "* * * * *" }, env);
   check("топ-3 недели: второй раз за ту же неделю не платит", (await coinsOf()) === c1 + 300);
+  // ---- анти-чит: повтор партии на сервере ----
+  {
+    const rows = () => q("SELECT count(*) c FROM games")[0].c;
+    const seedOf = async (u) => (await call("/api/seed", { initData: initData(u) })).j.seed;
+    let s = await seedOf(own);
+    check("зерно: выдаётся подписанным «n.срок.подпись»", /^\d+\.\d+\.[0-9a-f]{24}$/.test(s || ""), s);
+    check("зерно: без подписи Telegram не выдаётся", (await call("/api/seed", { initData: "user=1" })).status === 401);
+    const b = vplay(s, 150), c0 = await coinsOf();
+    clock += 9000; r = await call("/api/game", { ...b, initData: initData(own) });
+    const last = () => q("SELECT score, flag, vr, seed FROM games ORDER BY rowid DESC LIMIT 1")[0];
+    check("повтор: честная партия проверена (vr=1) и даёт монеты", r.status === 200 && last().vr === 1 && last().flag === 0 && (await coinsOf()) > c0 - 1, [r.j, last()]);
+    const n0 = rows();
+    clock += 9000; r = await call("/api/game", { ...b, initData: initData(own) });
+    check("повтор: та же партия второй раз не записывается", r.j.dup === true && rows() === n0, r.j);
+    const bad = async (name, mut, u = own) => { const s2 = await seedOf(u); const x = vplay(s2, 120); mut(x); clock += 9000; const c1 = await coinsOf(); const rr = await call("/api/game", { ...x, initData: initData(own) });
+      check("подделка ловится: " + name, rr.status === 200 && last().flag === 2 && last().vr === -1 && (await coinsOf()) === c1, [rr.j, last()]); };
+    await bad("счёт +50", (x) => { x.score += 50; });
+    await bad("другие ходы при том же счёте", (x) => { x.mv = x.mv.slice(0, -2) + "zz"; });
+    await bad("поле в конце подправлено", (x) => { x.board = (x.board[0] === "1" ? "0" : "1") + x.board.slice(1); });
+    await bad("поддельная подпись зерна", (x) => { x.seed = x.seed.replace(/[0-9a-f]$/, (ch) => (ch === "0" ? "1" : "0")); });
+    await bad("другое число в зерне", (x) => { x.seed = x.seed.replace(/^\d+/, (d) => String((Number(d) + 1) % 4294967296)); });
+    await bad("зерно другого игрока", () => {}, guest);
+    await bad("«ходов нет», а ходы есть", (x) => { if (x.reason === "quit") x.reason = "no_moves"; else { x.mv = x.mv.slice(0, -2); x.moves--; } });
+    const s3 = await seedOf(own); clock += 8 * 86400000;
+    const x3 = vplay(s3, 100); r = await call("/api/game", { ...x3, initData: initData(own) });
+    check("подделка ловится: просроченное зерно", last().flag === 2, last());
+    clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 300 }));
+    check("без зерна (старая версия игры): пока в рейтинге, но без монет", last().vr === 0 && last().flag === 0 && !r.j.coins, [r.j, last()]);
+    env.REPLAY_ENFORCE = "1"; clock += 9000; r = await call("/api/game", game({ initData: initData(own), score: 300 }));
+    check("REPLAY_ENFORCE=1: партия без проверки в рейтинг не идёт", last().flag === 3, last());
+    clock += 9000; r = await vgame(own, 100);
+    check("REPLAY_ENFORCE=1: проверенная партия идёт", last().flag === 0 && last().vr === 1, last());
+    env.REPLAY_ENFORCE = "0";
+    let lim = 0; for (let i = 0; i < 45; i++) if ((await call("/api/seed", { initData: initData(guest) })).status === 429) lim++;
+    check("зерно: не больше 40 в час (нельзя выбирать «удачное»)", lim > 0, lim);
+  }
   // привязка приложения: предметы приложения переходят в профиль Telegram
   env.SHOP_OPEN = "1";
   clock += 11000;
