@@ -115,8 +115,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.click("#taskClose"); await p.waitForTimeout(200);
   await p.click("#homeWheel"); await p.waitForTimeout(300);
   ok("колесо: окно открылось, 10 секторов, кнопка «Крутить»", (await p.isVisible("#wheel")) && (await p.$$eval("#whRot path", (x) => x.length)) === 10 && (await p.textContent("#whSpin")) === "Крутить");
-  await p.click("#whOddsB"); await p.waitForTimeout(100);
-  ok("колесо: шансы видны, в сумме 100%", (await p.isVisible("#whOdds")) && (await p.$$eval("#whOdds div", (x) => x.length)) === 7);
+  ok("колесо: шансов на экране нет (решение владельца)", !(await p.textContent("#wheel")).includes("%"));
   await p.screenshot({ path: path.join(TMP, "wheel.png") });
   await p.click("#whSpin"); await p.waitForTimeout(800);
   ok("колесо: во время вращения окно не закрывается", (await p.evaluate(() => { document.getElementById("whClose").click(); return document.getElementById("wheel").classList.contains("show"); })));

@@ -187,7 +187,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .whp{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #fff;z-index:2;filter:drop-shadow(0 2px 2px #0009)}
 .whh{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#ffcf4d,#c98410);border:3px solid #0b0d14;display:flex;align-items:center;justify-content:center;font-size:22px}
 #whSpin:disabled{background:#2a3040;color:#8d94a8;opacity:1}.whres{min-height:28px;font-size:18px;font-weight:700;color:#ffcf4d;margin-top:6px}
-.whodds{font-size:13px;color:var(--muted);text-align:left;max-width:240px;margin:4px auto 0;line-height:1.7}.whodds b{color:var(--ink);float:right}
+
 .tile.shopt{border-color:#6b4a12;background:linear-gradient(160deg,#2a1e08,#1a1d27);color:#ffd9a0;position:relative}
 .tile .newb{position:absolute;top:-7px;right:-5px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:7px;padding:1px 6px}
 .hme{position:absolute;left:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cfdf;max-width:52%}
@@ -487,8 +487,6 @@ body.th-retro .cell{border-radius:0}
     <div class="whw"><div class="whp"></div><div class="whr" id="whRot"></div><div class="whh">⛏</div></div>
     <div class="whres" id="whRes"></div>
     <button class="primary" id="whSpin">Крутить</button>
-    <button class="linkbtn" id="whOddsB">ℹ Шансы</button>
-    <div class="whodds" id="whOdds" hidden></div>
   </div>
 </div>
 <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="sett">
@@ -565,7 +563,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  try{c.push(...(navigator.languages||[]),navigator.language||'')}catch(e){}
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
-const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','ℹ Шансы':'ℹ Odds','Следующее вращение — завтра':'Next spin — tomorrow','Предмет из магазина':'Shop item','Сегодня уже крутил — приходи завтра':'Already spun today — come back tomorrow','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
+const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Сегодня уже крутил — приходи завтра':'Already spun today — come back tomorrow','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков (до 10 за партию)':'🎮 Per game: 1 🪙 for every 100 points (up to 10 per game)',
 '🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
@@ -1208,9 +1206,8 @@ $('tdaily').onclick=async()=>{const b=$('tdaily'),h=$('thint');if(b.disabled)ret
  if(r&&r.ok){sfx.revive();buzz('heavy');h.textContent='+'+r.got+' 🪙'+(r.chest?' — '+LL('в сундуке было')+' '+r.chest+'!':'')+((r.achGot||[]).length?' 🏅 +'+r.achGot.reduce((x,y)=>x+y.coins,0):'')}
  else{b.disabled=!(coinSt&&coinSt.daily.ready);h.textContent=r&&r.error==='already'?LL('Сегодня уже забрано — приходи завтра'):LL('Нет связи с сервером. Попробуйте позже.')}};
 /* КОЛЕСО ФОРТУНЫ (13.12.2026, одобрено владельцем): 1 вращение в день, приз решает сервер (/api/coins {action:"spin"}),
-   колесо лишь докручивается до выпавшего сектора. Шансы — как SPIN в worker/index.js. */
+   колесо лишь докручивается до выпавшего сектора. Шансы игроку НЕ показываем (решение владельца 13.12: для бесплатного колеса не обязательно). */
 const WSEG=[2,5,10,25,2,50,5,100,10,'item'],WCOL=['#2b3a5c','#3b2b5c','#2b5c4a','#5c4a2b','#2b3a5c','#5c2b3a','#3b2b5c','#7a5a12','#2b5c4a','#a06a00'];
-const SPIN_UI=[[2,35],[5,30],[10,20],[25,10],[50,4],[100,.9],['item',.1]];
 function wheelSvg(lbl){const n=WSEG.length,R=110;let o='';WSEG.forEach((v,i)=>{const a0=(i-.5)/n*2*Math.PI-Math.PI/2,a1=(i+.5)/n*2*Math.PI-Math.PI/2,
   col=lbl?WCOL[i]:['#4a79f0','#9a55f0','#1fc98f','#f7931a','#f0446f'][i%5];
   o+=`<path d="M0 0L${(R*Math.cos(a0)).toFixed(1)} ${(R*Math.sin(a0)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}Z" fill="${col}" stroke="#0b0d14" stroke-width="2"/>`;
@@ -1223,10 +1220,9 @@ let whAng=0,whBusy=false;
 function itemLabel(key){const [k,id]=key.split(':'),it=(SHOP_ITEMS[k]||[]).find(x=>x[0]===id);return (k==='theme'?LL('Тема'):k==='fx'?LL('Эффект'):LL('Аватар'))+' «'+(it?LL(it[1]):id)+'»'}
 function wheelState(){const b=$('whSpin'),rdy=!!(coinSt&&coinSt.spin&&coinSt.spin.ready);if(whBusy)return;b.disabled=!rdy;b.textContent=rdy?LL('Крутить'):LL('Следующее вращение — завтра')}
 function openWheel(){if(!coinSt)return;const r=$('whRot');if(!r.firstChild)r.appendChild(wheelSvg(true));$('whRes').textContent='';
- const od=$('whOdds');od.textContent='';SPIN_UI.forEach(([v,p])=>{const d=el('div','',v==='item'?'🎁 '+LL('Предмет из магазина'):'🪙 '+v);d.appendChild(el('b','',p.toLocaleString(LOC)+'%'));od.appendChild(d)});
  wheelState();show('wheel')}
 try{$('hwIco').appendChild(wheelSvg(false))}catch(e){}
-$('homeWheel').onclick=openWheel;$('whClose').onclick=()=>{if(!whBusy)hide('wheel')};$('whOddsB').onclick=()=>{$('whOdds').hidden=!$('whOdds').hidden};
+$('homeWheel').onclick=openWheel;$('whClose').onclick=()=>{if(!whBusy)hide('wheel')};
 $('whSpin').onclick=async()=>{const b=$('whSpin'),res=$('whRes');if(b.disabled||whBusy)return;b.disabled=true;whBusy=true;res.textContent='';let r=null;
  try{audioCtx()}catch(e){}
  try{r=await post('/api/coins',Object.assign({action:'spin'},auth()))}catch(e){}
