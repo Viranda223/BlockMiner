@@ -85,7 +85,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("монеты: главный экран прежний — картинка и «Пригласить» на месте, плиток 4", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 4);
   await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(150);
   const cn = await p.$("#shopGrid .shc:nth-child(3) button.cn");
-  ok("монеты: у крота кнопка «🪙 250 · ещё 130», неактивна", cn && (await cn.textContent()) === "🪙 250 · ещё 130" && (await cn.isDisabled()));
+  ok("монеты: у крота кнопка «🪙 250» без «ещё», неактивна (монет мало)", cn && (await cn.textContent()) === "🪙 250" && (await cn.isDisabled()));
   ok("цена в монетах не подписана отдельной строкой", !(await p.textContent("#shop")).includes("Цены в монетах"));
   await p.click("#scoin"); await p.waitForTimeout(300);
   ok("задания: окно открылось, 7 дней, кнопка «Забрать +10 🪙»", (await p.isVisible("#tasks")) && (await p.$$eval("#tdays div", (x) => x.length)) === 7 && (await p.textContent("#tdaily")) === "Забрать +10 🪙");

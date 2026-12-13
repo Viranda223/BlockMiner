@@ -1176,7 +1176,7 @@ function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;c
   if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
   const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
   b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);
-  const cp=coinSt&&coinSt.coinPrices[key];if(!has&&cp){const lack=cp-coinSt.coins,cb=el('button','cn','🪙 '+fmtN(cp)+(lack>0?' · '+LL('ещё')+' '+fmtN(lack):''));cb.disabled=lack>0;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb)}
+  const cp=coinSt&&coinSt.coinPrices[key];if(!has&&cp){const lack=cp-coinSt.coins,cb=el('button','cn','🪙 '+fmtN(cp));cb.disabled=lack>0;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb)}
   g.appendChild(c)}));
  if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — купи что-нибудь в магазине')));
  document.querySelectorAll('#shopTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.t===shopTab))}
