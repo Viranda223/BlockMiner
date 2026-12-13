@@ -78,7 +78,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("покупка золота: окно оплаты открылось, куплено и сразу надето", (await p.evaluate(() => window.__inv)) === 2 && srv.items.includes("theme:gold") && srv.equip.theme === "gold" && (await p.textContent("#shopGrid .shc.on")).includes("Золото"), srv);
   ok("тема применилась к игре", await p.evaluate(() => document.body.classList.contains("th-gold")));
   await p.click('#shopTabs [data-t="avatar"]'); await p.waitForTimeout(200);
-  ok("вкладка «Аватары»: 6 аватаров", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
+  ok("вкладка «Аватары»: 14 аватаров", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 14);
   await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(1200);
   ok("аватар «Золотой гном» куплен и надет", srv.equip.avatar === "gnome");
   await p.screenshot({ path: path.join(TMP, "shop_avatars.png") });

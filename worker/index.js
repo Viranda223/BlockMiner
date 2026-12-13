@@ -606,8 +606,8 @@ async function getMe(req, env) {
    (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
 const SHOP = {
   theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300 },
-  fx: { std: 0, gold: 100, dia: 120, fire: 120, bolt: 150 },
-  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60 },
+  fx: { std: 0, gold: 100, dia: 120, fire: 120, bolt: 150, confetti: 40, stars: 70, bubbles: 60, sakura: 90, pixel: 90, snow: 70 },
+  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60, cat: 60, panda: 40, owl: 60, pirate: 90, astro: 100, ninja: 100, frog: 90, dragon: 150 },
 };
 const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };
 const SHOP_NAMES = {
@@ -616,6 +616,8 @@ const SHOP_NAMES = {
   "fx:gold": ["Эффект «Золотые монеты»", "Gold coins effect"], "fx:dia": ["Эффект «Кристаллы»", "Crystals effect"], "fx:fire": ["Эффект «Огонь»", "Fire effect"], "fx:bolt": ["Эффект «Молния»", "Lightning effect"],
   "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-майнер»", "Robot Miner avatar"],
   "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],
+  "avatar:cat": ["Аватар «Кот-шахтёр»", "Miner Cat avatar"], "avatar:panda": ["Аватар «Панда»", "Panda avatar"], "avatar:owl": ["Аватар «Сова-мудрец»", "Wise Owl avatar"], "avatar:pirate": ["Аватар «Пират-кладоискатель»", "Treasure Pirate avatar"], "avatar:astro": ["Аватар «Космонавт»", "Astronaut avatar"], "avatar:ninja": ["Аватар «Ниндзя»", "Ninja avatar"], "avatar:frog": ["Аватар «Король-лягушка»", "Frog King avatar"], "avatar:dragon": ["Аватар «Дракон-хранитель»", "Guardian Dragon avatar"],
+  "fx:confetti": ["Эффект «Конфетти»", "Confetti effect"], "fx:stars": ["Эффект «Звездопад»", "Starfall effect"], "fx:bubbles": ["Эффект «Пузыри»", "Bubbles effect"], "fx:sakura": ["Эффект «Лепестки сакуры»", "Sakura Petals effect"], "fx:pixel": ["Эффект «Пиксели 8-бит»", "8-bit Pixels effect"], "fx:snow": ["Эффект «Снежинки»", "Snowflakes effect"],
 };
 const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
 const parseItem = (v) => { const m = /^(theme|fx|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && SHOP[m[1]][m[2]] !== undefined ? { kind: m[1], id: m[2] } : null; };

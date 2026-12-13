@@ -324,6 +324,8 @@
   плашка «🎁 Открытие магазина». Вкладки: Темы (classic/gold/dia/neon + 12 тем от 13.12: ice/lava/space/jungle/candy/retro/matrix/ocean/sakura/wood/mine/ruby — поле, узор поля, стиль и цвета блоков, класс `th-*` на body + `tcol()`), Эффекты
   (std «Кубики»/gold «Золотые монеты»/dia «Кристаллы»/fire «Огонь»/bolt «Молния» — `fxKind`, класс `.shard.nx`; у игроков без магазина осколки прежние),
   Аватары (miner/gnome/mole/robot/golem/fox — мультяшные векторные SVG, вариант A владельца 13.12, `AVS`, `svgEl` делает id градиентов уникальными),
+  13.12 добавлены (по макету, одобрено владельцем): аватары cat/panda/owl/pirate/astro/ninja/frog/dragon и эффекты confetti/stars/bubbles/sakura/pixel/snow
+  (превью — `pvFx2`, частицы — CSS `.shard.fx-*`, пузыри летят вверх, сакура/снег падают). Новые предметы — и в `SHOP`/`SHOP_NAMES` воркера,
   у каждого предмета редкость (обычный/редкий/эпический/легендарный — рамка и подпись),
   Моё. Сервер: `/api/shop` {action: claim|equip, item:"theme:gold"}, таблица `items`, `players.theme/fx/avatar` (миграция 0011),
   `/api/me` отдаёт shop/items/equip; аватар виден в рейтинге (`av`) и на главном экране (`#hme`). Привязка склеивает предметы,
