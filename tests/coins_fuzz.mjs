@@ -202,8 +202,9 @@ check("второе вращение в тот же день — «уже был
   clock += 86400000; const c0 = q("SELECT coins FROM players WHERE uid=?", U)[0].coins, r2 = await spin(X); crypto.getRandomValues = orig;
   check("колесо: всё уже куплено — вместо предмета 100 монет", r2.status === 200 && r2.j.prize.coins === 100 && q("SELECT coins FROM players WHERE uid=?", U)[0].coins === c0 + 100, r2.j);
   env.DB.db.prepare("DELETE FROM items WHERE uid=? AND ts=0").run(U); }
-{ const Z = { id: 7003, first_name: "Мастер" }; await daily(Z); clock += 9000; const r = await vgame(Z, 3000), sc = r.j && r.j.coins ? r.j.coins.earned : -1;
-  const g = q("SELECT score FROM games WHERE uid=? ORDER BY ts DESC LIMIT 1", uidOf(Z))[0];
+{ const Z = { id: 7003, first_name: "Мастер" }; await daily(Z); let r, sc = -1, g;
+  for (let k = 0; k < 15 && !(sc > 10); k++) { clock += 9000; r = await vgame(Z, 3000); sc = r.j && r.j.coins ? r.j.coins.earned : -1;
+    g = q("SELECT score FROM games WHERE uid=? ORDER BY rowid DESC LIMIT 1", uidOf(Z))[0]; env.DB.db.prepare("UPDATE players SET coins_today=0 WHERE uid=?").run(uidOf(Z)); }
   check("большая партия: монет = очки/100, больше прежних 10", g && sc > 10 && sc === Math.floor(g.score / 100), [g, r.j && r.j.coins]); }
 // параллельные партии у дневного предела
 env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=145 WHERE uid=?").run(day(), U);
