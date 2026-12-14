@@ -691,6 +691,19 @@ fresh();
   check("топ-3 недели: 1-е место — +300", (await coinsOf()) === c1 + 300, [c0, c1, await coinsOf()]);
   await worker.scheduled({ cron: "* * * * *" }, env);
   check("топ-3 недели: второй раз за ту же неделю не платит", (await coinsOf()) === c1 + 300);
+  { // итоги недели — в понедельник 13:00 по Минску (10:00 UTC); переход со старого времени (00:00 UTC) без двойной выплаты
+    const save = clock, pays = () => q("SELECT count(*) c FROM coin_log WHERE reason LIKE 'week%'")[0].c;
+    env.DB.db.prepare("INSERT INTO meta(k,v) VALUES('wk_prize','2026-12-14') ON CONFLICT(k) DO UPDATE SET v=excluded.v").run();
+    clock = Date.UTC(2026, 11, 14, 6, 16); const p0 = pays(); await worker.scheduled({ cron: "* * * * *" }, env);
+    clock = Date.UTC(2026, 11, 14, 10, 1); await worker.scheduled({ cron: "* * * * *" }, env);
+    check("неделя: 14.12 (уже выплачено ночью) — днём повторно не платит", pays() === p0);
+    clock = Date.UTC(2026, 11, 17, 12, 0); await vgame(own, 100);
+    clock = Date.UTC(2026, 11, 21, 9, 59); await worker.scheduled({ cron: "* * * * *" }, env);
+    check("неделя: в понедельник 12:59 по Минску ещё не платит", pays() === p0);
+    clock = Date.UTC(2026, 11, 21, 10, 0); await worker.scheduled({ cron: "* * * * *" }, env);
+    check("неделя: в понедельник 13:00 по Минску платит", pays() > p0 && q("SELECT v FROM meta WHERE k='wk_prize'")[0].v === "2026-12-21");
+    clock = save;
+  }
   // ---- анти-чит: повтор партии на сервере ----
   {
     const rows = () => q("SELECT count(*) c FROM games")[0].c;

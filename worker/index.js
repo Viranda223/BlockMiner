@@ -281,9 +281,15 @@ async function saveSettings(req, env) {
 function periodStart(period) {
   const n = new Date(Date.now());
   if (period === "day") return Math.floor(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()) / 1000);
-  // неделя с понедельника (UTC)
-  const dow = (n.getUTCDay() + 6) % 7;
-  return Math.floor(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() - dow) / 1000);
+  return Math.floor(weekStartMs(Date.now()) / 1000);
+}
+// Неделя рейтинга: с понедельника 13:00 по Минску (10:00 UTC) — решение владельца 14.12 (итоги не ночью)
+const WEEK_RESET_UTC_H = 10;
+function weekStartMs(ms) {
+  const d = new Date(ms), dow = (d.getUTCDay() + 6) % 7;
+  let s = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow, WEEK_RESET_UTC_H);
+  if (s > ms) s -= 7 * 86400000;
+  return s;
 }
 
 async function periodBest(env, uid, period) {
@@ -956,14 +962,13 @@ async function spinApi(env, uid, today, t) {
   if (item) out.items = ((await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all()).results || []).map((x) => x.item);
   return json(env, out);
 }
-// Топ-3 недели (понедельник 00:00 UTC): 300/200/100 монет. Вызывается минутным cron; неделя отмечается в meta ДО начисления,
+// Топ-3 недели (понедельник 13:00 по Минску = 10:00 UTC): 300/200/100 монет. Вызывается минутным cron; неделя отмечается в meta ДО начисления,
 // поэтому повторно не платит. Пока магазин открыт не всем — получают только те, кому он открыт.
 const WEEK_PRIZE = [300, 200, 100];
 async function weeklyPrize(env) {
-  const d = new Date(Date.now()), dow = (d.getUTCDay() + 6) % 7;
-  const mon = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - dow * 86400000, wk = dayStr(mon);
+  const mon = weekStartMs(Date.now()), wk = dayStr(mon);
   const m = await env.DB.prepare("SELECT v FROM meta WHERE k='wk_prize'").first();
-  if (m && m.v === wk) return;
+  if (m && m.v >= wk) return; // уже платили за эту (или более позднюю) смену недели
   await env.DB.prepare("INSERT INTO meta(k,v) VALUES('wk_prize',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(wk).run();
   if (!m) return; // первый запуск — прошлую неделю не награждаем
   const from = Math.floor(mon / 1000) - 7 * 86400, to = Math.floor(mon / 1000);
