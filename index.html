@@ -133,6 +133,8 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .linkbtn{background:none;color:var(--muted);font-size:14px;min-height:40px;margin-top:6px}
 .scard{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:18px 16px}
 .shead{display:flex;justify-content:space-between;align-items:center}
+/* домик в углу итогов — на главный экран (вариант D владельца 17.12) */
+#over .card{position:relative}#over h2{padding:0 38px}.ovhome{position:absolute;left:14px;top:14px;width:44px;min-height:44px;font-size:20px;border-radius:12px;padding:0}
 .xbtn{width:40px;min-height:40px;margin:0;background:#262b38;color:var(--ink);font-size:15px}
 .ssec{font-size:13px;color:var(--muted);margin:14px 0 6px}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -396,6 +398,7 @@ body.th-retro .cell{border-radius:0}
 </div>
 <div class="modal" id="over" role="dialog" aria-modal="true" aria-labelledby="ovt">
   <div class="card">
+    <button class="xbtn ovhome" id="ovHome" aria-label="Главное меню">🏠</button>
     <h2 id="ovt">Итоги партии</h2>
     <div class="big" id="final">0</div>
     <p id="finsub">блоков добыто</p>
@@ -613,7 +616,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'В Telegram нажмите «Запустить» (Start) в боте, затем вернитесь в игру.':'In Telegram, tap “Start” in the bot, then come back to the game.',
 'Готово! В рейтинге снова имя из Telegram.':'Done! The ranking shows your Telegram name again.',
 'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
-'Пауза':'Pause','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
+'Пауза':'Pause','Главное меню':'Main menu','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
 'Майни блоки, а не нервы':'Mine blocks, not nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
 'лучшее комбо':'best combo','время':'time','Майнить заново':'Mine again','Пригласить друга':'Invite a friend',
@@ -1015,6 +1018,7 @@ window.addEventListener('pagehide',saveGame);
 function start(){grid=Array(N*N).fill(null);statsReset();const sd=takeSeed();st.seed=sd?sd.t:null;grng=mkRng(sd?sd.n:(Math.random()*4294967296)>>>0);fetchSeed();
  tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;setScore(0);$('combo').textContent='';if(FX)try{fx.glow(0)}catch(e){}drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
+$('ovHome').onclick=()=>{$('over').classList.remove('show');start();showHome(false)};
 $('revive').onclick=()=>{if(revived||!SECOND_CHANCE)return;secondChance()};
 
 /* ---------- Статистика и рейтинг ---------- */
