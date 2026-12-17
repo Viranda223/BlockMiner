@@ -21,10 +21,10 @@ function makeD1() {
       async first() { await jitter(); return db.prepare(sql).get(...o.args) ?? null; },
       async all() { await jitter(); return { results: db.prepare(sql).all(...o.args) }; },
       async run() { await jitter(); const r = db.prepare(sql).run(...o.args); return { success: true, meta: { changes: Number(r.changes) } }; },
-      _sync() { db.prepare(sql).run(...o.args); } };
+      _sync() { const r = db.prepare(sql).run(...o.args); return { success: true, meta: { changes: Number(r.changes) } }; } };
     return o;
   };
-  return { db, prepare: stmt, async batch(list) { await jitter(); db.exec("BEGIN"); try { for (const s of list) s._sync(); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); throw e; } } };
+  return { db, prepare: stmt, async batch(list) { await jitter(); db.exec("BEGIN"); try { const out = list.map((s) => s._sync()); db.exec("COMMIT"); return out; } catch (e) { db.exec("ROLLBACK"); throw e; } } };
 }
 
 const TOKEN = "123456:TEST_TOKEN";

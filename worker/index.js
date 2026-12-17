@@ -894,8 +894,10 @@ async function awardGame(env, uid, g) {
   return { earned, ach, total: now_ ? now_.coins : p.coins, capped: !!(now_ && now_.coins_today >= cap) };
 }
 async function coinState(env, uid) {
-  const p = await env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo, spin_day FROM players WHERE uid=?").bind(uid).first();
-  const done = ((await env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()).results || []).map((x) => x.id);
+  // два запроса параллельно — ответ быстрее (жалоба владельца 17.12: «Забрать» думало ~2 с)
+  const [p, a] = await Promise.all([env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo, spin_day FROM players WHERE uid=?").bind(uid).first(),
+    env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()]);
+  const done = ((a && a.results) || []).map((x) => x.id);
   const today = dayStr(Date.now()), yest = dayStr(Date.now() - 86400000);
   const streak = (p && p.streak) || 0, last = p && p.streak_day;
   const ready = last !== today, next = ready ? (last === yest ? (streak % 7) + 1 : 1) : streak;
@@ -925,12 +927,15 @@ async function coinsApi(req, env) {
     const n = p.streak_day === yest ? (p.streak % 7) + 1 : 1;
     const chest = n === 7 ? 20 + Math.floor(Math.random() * 81) : 0, got = DAILY[n - 1] + chest;
     // условие streak_day<>today в самом запросе — два одновременных нажатия не дадут награду дважды
-    const r = await env.DB.prepare("UPDATE players SET streak=?, streak_day=?, coins=coins+? WHERE uid=? AND (streak_day IS NULL OR streak_day<>?)")
-      .bind(n, today, got, user.uid, today).run();
+    // начисление и запись в журнал — одной пачкой (журнал пишется, только если начисление прошло)
+    const rs = await env.DB.batch([env.DB.prepare("UPDATE players SET streak=?, streak_day=?, coins=coins+? WHERE uid=? AND (streak_day IS NULL OR streak_day<>?)")
+      .bind(n, today, got, user.uid, today),
+      env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM coin_log WHERE uid=? AND reason LIKE 'daily%' AND ts>=?)")
+        .bind(t, user.uid, got, "daily" + n, user.uid, Math.floor(Date.now() / 86400000) * 86400)]);
+    const r = rs && rs[0];
     if (!r || !r.meta || !r.meta.changes) return json(env, Object.assign({ error: "already" }, await coinState(env, user.uid)), 409);
-    await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, user.uid, got, "daily" + n).run();
-    let ach = [];
-    ach = await achCheck(env, user.uid, t);
+    // за вход может выполниться только «7 дней подряд» — остальные достижения выдаются в конце партии
+    const ach = n === 7 ? await achCheck(env, user.uid, t) : [];
     return json(env, Object.assign({ ok: true, got, chest, day: n, achGot: ach }, await coinState(env, user.uid)));
   } catch (e) {
     console.log("coinsApi", e && e.message);

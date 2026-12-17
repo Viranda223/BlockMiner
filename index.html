@@ -1200,11 +1200,17 @@ function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards
   row.append(el('i','',ic),t,el('div','c',ok?'✓ +'+rw:'+'+rw+' 🪙'));a.appendChild(row)})}
 function openTasks(){if(!coinSt)return;$('thint').textContent='';renderTasks();show('tasks')}
 $('hcoin').onclick=openTasks;$('homeTasks').onclick=openTasks;$('scoin').onclick=openTasks;$('taskClose').onclick=()=>hide('tasks');
-$('tdaily').onclick=async()=>{const b=$('tdaily'),h=$('thint');if(b.disabled)return;b.disabled=true;let r=null;
+/* награда за вход показывается СРАЗУ (17.12, жалоба владельца на паузу ~2 с), сервер подтверждает в фоне;
+   не подтвердил — возвращаем как было. Сумму сундука (7-й день) знает только сервер — дописываем, когда ответит. */
+$('tdaily').onclick=async()=>{const b=$('tdaily'),h=$('thint');if(b.disabled||!coinSt||!coinSt.daily.ready)return;b.disabled=true;let r=null;
+ const prev=JSON.stringify(coinSt),dl=coinSt.daily,rw=(dl.rewards||[])[dl.day-1]||0;
+ const opt=JSON.parse(prev);opt.coins+=rw;opt.daily.ready=false;setCoins(opt);renderTasks();
+ sfx.revive();buzz('heavy');h.textContent='+'+rw+' 🪙';
  try{r=await post('/api/coins',Object.assign({action:'daily'},auth()))}catch(e){}
- if(r&&r.coins!=null)setCoins(r);
- if(r&&r.ok){sfx.revive();buzz('heavy');h.textContent='+'+r.got+' 🪙'+(r.chest?' — '+LL('в сундуке было')+' '+r.chest+'!':'')+((r.achGot||[]).length?' 🏅 +'+r.achGot.reduce((x,y)=>x+y.coins,0):'')}
- else{b.disabled=!(coinSt&&coinSt.daily.ready);h.textContent=r&&r.error==='already'?LL('Сегодня уже забрано — приходи завтра'):LL('Нет связи с сервером. Попробуйте позже.')}};
+ if(r&&r.coins!=null){setCoins(r);renderTasks()}
+ if(r&&r.ok){h.textContent='+'+r.got+' 🪙'+(r.chest?' — '+LL('в сундуке было')+' '+r.chest+'!':'')+((r.achGot||[]).length?' 🏅 +'+r.achGot.reduce((x,y)=>x+y.coins,0):'')}
+ else if(r&&r.error==='already')h.textContent=LL('Сегодня уже забрано — приходи завтра');
+ else{setCoins(JSON.parse(prev));renderTasks();h.textContent=LL('Нет связи с сервером. Попробуйте позже.')}};
 /* КОЛЕСО ФОРТУНЫ (13.12.2026, одобрено владельцем): 1 вращение в день, приз решает сервер (/api/coins {action:"spin"}),
    колесо лишь докручивается до выпавшего сектора. Шансы игроку НЕ показываем (решение владельца 13.12: для бесплатного колеса не обязательно). */
 const WSEG=[2,5,10,25,2,50,5,100,10,'item'],WCOL=['#2b3a5c','#3b2b5c','#2b5c4a','#5c4a2b','#2b3a5c','#5c2b3a','#3b2b5c','#7a5a12','#2b5c4a','#a06a00'];
