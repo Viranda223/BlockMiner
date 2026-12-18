@@ -628,6 +628,8 @@ const parseItem = (v) => { const m = /^(theme|avatar):([a-z]{2,12})$/.exec(Strin
 async function shopState(env, uid, row) {
   const r = await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all();
   const own = Object.entries(SHOP_DEFAULT).map(([k, v]) => k + ":" + v).concat((r.results || []).map((x) => x.item));
+  // администратору (владельцу игры) — все предметы бесплатно, чтобы проверять их (решение владельца 18.12.2026)
+  if (uid && uid === adminUid(env)) for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) own.push(k + ":" + id);
   return { items: [...new Set(own)], equip: { theme: (row && row.theme) || "classic", avatar: (row && row.avatar) || "miner" } };
 }
 const recentShop = new Map();
@@ -679,7 +681,7 @@ async function shop(req, env) {
       if (!j.ok || !j.result) return json(env, { error: "invoice" }, 502);
       return json(env, { ok: true, link: j.result });
     } else {
-      if (!free && !(await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first())) return json(env, { error: "not owned" }, 403);
+      if (!free && user.uid !== adminUid(env) && !(await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(user.uid, key).first())) return json(env, { error: "not owned" }, 403);
       await env.DB.batch([ensure, env.DB.prepare(`UPDATE players SET ${it.kind}=? WHERE uid=?`).bind(free ? null : it.id, user.uid)]);
       if (it.kind === "avatar") memCache.clear();
     }
