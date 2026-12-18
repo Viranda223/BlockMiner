@@ -138,6 +138,7 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .shead{display:flex;justify-content:space-between;align-items:center}
 /* домик в углу итогов — на главный экран (вариант D владельца 17.12) */
 #over .card{position:relative}#over h2{padding:0 38px}.ovhome{position:absolute;left:14px;top:14px;width:44px;min-height:44px;font-size:20px;border-radius:12px;padding:0}
+#nickHint:empty{display:none} /* подсказка про символы убрана (владелец 18.12) — строка видна только для «Сохраняю…»/ошибок */
 .xbtn{width:40px;min-height:40px;margin:0;background:#262b38;color:var(--ink);font-size:15px}
 .ssec{font-size:13px;color:var(--muted);margin:14px 0 6px}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -508,7 +509,7 @@ body.th-retro .cell{border-radius:0}
     <div class="hint" id="noRate" hidden>Рейтинг доступен при игре через Telegram.</div>
     <div class="nickrow" id="nickRow" hidden><span>👤 Ник: <b id="nickName">—</b></span><button class="nickbtn" id="nickEdit">Изменить</button></div>
     <div class="nickedit" id="nickForm" hidden><input id="nickIn" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый ник"><button class="nickbtn" id="nickSave">Сохранить</button></div>
-    <div class="hint" id="nickHint" hidden>3–16 символов: буквы, цифры, _ . -</div>
+    <div class="hint" id="nickHint" hidden></div>
     <button class="mrow" id="nickReset" hidden><span>↩ Вернуть имя из Telegram</span><span>›</span></button>
     <button class="mrow" id="linkTg" hidden><span id="linkTxt">🔗 Привязать Telegram</span><span id="linkArr">›</span></button>
     <div class="hint" id="linkHint" hidden>Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.</div>
@@ -1132,7 +1133,7 @@ async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textC
  if(IS_APP)$('noRate').textContent=LL('Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.');
  $('nickRow').hidden=$('nickHint').hidden=!init;$('delAcc').hidden=!IS_APP||!appAcc;if($('delAcc').hidden)$('delHint').hidden=true;$('delAcc').dataset.sure='';$('nickForm').hidden=true;
  $('nickName').textContent=IS_APP?(appAcc?appAcc.name:'—'):(me.name||tgName()||'—');$('nickReset').hidden=IS_APP||!me.custom;
- $('nickHint').textContent=LL('3–16 символов: буквы, цифры, _ . -');updLink();
+ $('nickHint').textContent='';updLink();
  if(init)loadMe();
  if(IS_APP&&!appAcc)appRegister().then(a=>{if(a&&$('settings').classList.contains('show'))openSettings()});
  if(init){try{const d=await post('/api/stats',Object.assign({period:'all'},auth()));if(d&&d.personal&&$('settings').classList.contains('show'))$('showMe').checked=!d.personal.hidden}catch(e){}}}
