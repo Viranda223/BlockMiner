@@ -6,7 +6,10 @@
 <title>Block Miner</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- шрифт грузится НЕ блокируя игру (17.12): если Google Fonts медленный или недоступен, игра открывается сразу обычным шрифтом,
+     фирменный подменяется, когда загрузится (тест tests/browser_slow.js) -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';try{document.fonts.ready.then(function(){window.fitHome&&fitHome()})}catch(e){}">
 <style>
 /* VOICE: playful, punchy arcade housing
    IDEA: a mining rig's console — the board is the rig, cleared lines are mined blocks
@@ -986,7 +989,7 @@ function pendingList(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||
 function pendingSave(l){try{localStorage.setItem(PENDING_KEY,JSON.stringify(l.slice(-10)))}catch(e){}}
 async function postOnce(body){try{let o=JSON.parse(body);if(!o.lang){o.lang=LANG;body=JSON.stringify(o)}
  if(!o.initData&&!o.app){if(!IS_APP)return'done';await appRegister();const a=auth();if(!a.app)return'retry';body=JSON.stringify(Object.assign(o,a))}
- const r=await fetch(STATS_URL,{method:'POST',body,keepalive:true,headers:{'Content-Type':'text/plain'}});
+ const r=await fetch(STATS_URL,{method:'POST',body,keepalive:true,headers:{'Content-Type':'text/plain'},signal:tmo(20000)});
  if(r.ok){try{const j=await r.json();if(j&&j.coins)showCoinGain(j.coins)}catch(e){}}
  return r.ok||r.status===401||r.status===429||r.status===413?'done':'retry'}catch(e){return'retry'}}
 async function sendReport(body){for(const wait of [0,2000,5000]){if(wait)await new Promise(r=>setTimeout(r,wait));if(await postOnce(body)==='done'){flushPending();return}}
@@ -1040,7 +1043,10 @@ let appReg=null;
 function appRegister(){if(!IS_APP||appAcc)return Promise.resolve(appAcc);if(appReg)return appReg;
  appReg=post('/api/app/register',{}).then(d=>{if(d&&typeof d.token==='string'&&d.name){appAcc={token:d.token,name:String(d.name)};saveAcc()}return appAcc})
   .catch(()=>null).finally(()=>{appReg=null});return appReg}
-const post=(path,data)=>fetch(API+path,{method:'POST',body:JSON.stringify(Object.assign({lang:LANG},data)),headers:{'Content-Type':'text/plain'}}).then(r=>r.json());
+/* слабый интернет (17.12): запрос к серверу ждём не дольше 15 с — иначе «Нет связи», кнопки и окна не залипают */
+const NET_TIMEOUT=15000;
+function tmo(ms){try{return AbortSignal.timeout(ms)}catch(e){try{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}catch(e2){return undefined}}}
+const post=(path,data)=>fetch(API+path,{method:'POST',body:JSON.stringify(Object.assign({lang:LANG},data)),headers:{'Content-Type':'text/plain'},signal:tmo(NET_TIMEOUT)}).then(r=>r.json());
 let ratingPeriod='day',statsReq=0;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 /* имя в рейтинге: только первое слово, не длиннее 16 символов (ник приложения — до 16) */
@@ -1226,20 +1232,28 @@ function wheelSvg(lbl){const n=WSEG.length,R=110;let o='';WSEG.forEach((v,i)=>{c
  if(lbl)for(let i=0;i<20;i++){const a=i/20*2*Math.PI;o+=`<circle cx="${(104*Math.cos(a)).toFixed(1)}" cy="${(104*Math.sin(a)).toFixed(1)}" r="2.4" fill="#ffe2a8"/>`}
  else o+='<circle r="26" fill="#ffcf4d" stroke="#0b0d14" stroke-width="6"/>';
  return svgEl(o,'-115 -115 230 230',lbl?260:28,lbl?260:28)}
-let whAng=0,whBusy=false;
+let whAng=0,whBusy=false,whWait=null;
 function itemLabel(key){const [k,id]=key.split(':'),it=(SHOP_ITEMS[k]||[]).find(x=>x[0]===id);return (k==='theme'?LL('Тема'):k==='fx'?LL('Эффект'):LL('Аватар'))+' «'+(it?LL(it[1]):id)+'»'}
-function wheelState(){const b=$('whSpin'),rdy=!!(coinSt&&coinSt.spin&&coinSt.spin.ready);if(whBusy)return;b.disabled=!rdy;b.textContent=rdy?LL('Крутить'):LL('Следующее вращение — завтра')}
-function openWheel(){if(!coinSt)return;const r=$('whRot');if(!r.firstChild)r.appendChild(wheelSvg(true));$('whRes').textContent='';
+function wheelState(){const b=$('whSpin'),rdy=!!(coinSt&&coinSt.spin&&coinSt.spin.ready);if(whBusy||whWait)return;b.disabled=!rdy;b.textContent=rdy?LL('Крутить'):LL('Следующее вращение — завтра')}
+function openWheel(){if(!coinSt)return;const r=$('whRot');if(!r.firstChild)r.appendChild(wheelSvg(true));if(!whBusy&&!whWait)$('whRes').textContent='';
  wheelState();show('wheel')}
 try{$('hwIco').appendChild(wheelSvg(false))}catch(e){}
 $('homeWheel').onclick=openWheel;$('whClose').onclick=()=>{if(!whBusy)hide('wheel')};
-$('whSpin').onclick=async()=>{const b=$('whSpin'),res=$('whRes');if(b.disabled||whBusy)return;b.disabled=true;whBusy=true;res.textContent='';let r=null;
+/* пока ждём ответ сервера, колесо уже крутится ровно (по обороту за 0,7 с); окно можно закрыть — приз всё равно запишется.
+   Закрыть нельзя только последние ~4 с, когда колесо останавливается на призе. */
+const whRotEl=()=>$('whRot');
+function whSpinWait(on){const w=whRotEl();clearInterval(whWait);whWait=null;
+ if(on){w.style.transition='transform .7s linear';const step=()=>{whAng+=360;w.style.transform='rotate('+whAng+'deg)'};step();whWait=setInterval(step,700)}
+ else w.style.transition=''}
+$('whSpin').onclick=async()=>{const b=$('whSpin'),res=$('whRes');if(b.disabled||whBusy||whWait)return;b.disabled=true;res.textContent='';let r=null;
  try{audioCtx()}catch(e){}
+ whSpinWait(true);buzz('light');
  try{r=await post('/api/coins',Object.assign({action:'spin'},auth()))}catch(e){}
+ whSpinWait(false);whBusy=true;
  if(!r||!r.ok){whBusy=false;if(r&&r.coins!=null)setCoins(r);wheelState();res.textContent=r&&r.error==='already'?LL('Сегодня уже крутил — приходи завтра'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');return}
  const pz=r.prize||{},want=pz.item?'item':pz.coins,idx=WSEG.map((v,i)=>v===want?i:-1).filter(i=>i>=0),i=idx.length?idx[Math.floor(Math.random()*idx.length)]:0;
  const tgt=-i*36+(Math.random()*20-10),base=whAng-((whAng%360)+360)%360;whAng=base+360*6+((tgt%360)+360)%360;
- $('whRot').style.transform='rotate('+whAng+'deg)';buzz('light');
+ $('whRot').style.transform='rotate('+whAng+'deg)';
  let k=0;const tick=setInterval(()=>{if(++k>24){clearInterval(tick);return}if(!muted)tone(900+k*8,0,.03,'square',.03)},70+0);
  setTimeout(()=>{clearInterval(tick);whBusy=false;setCoins(r);if(r.items&&shopSt){shopSt={items:r.items,equip:shopSt.equip};setShop(shopSt)}
   wheelState();const big=pz.item||pz.coins>=25;res.textContent=pz.item?'🎁 '+itemLabel(pz.item)+'!':'+'+pz.coins+' 🪙';
