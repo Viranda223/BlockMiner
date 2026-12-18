@@ -751,7 +751,7 @@ async function paid(env, msg) {
   ]);
   memCache.clear();
   const nm = (SHOP_NAMES[pl.key] || [pl.key, pl.key])[en ? 1 : 0];
-  let text = (en ? "✅ Purchase complete: " : "✅ Покупка: ") + nm + (en ? ". It's already in “Mine” in the shop." : ". Уже в «Моё» в магазине.");
+  let text = (en ? "✅ Purchase complete: " : "✅ Покупка: ") + nm + (en ? ". It's already in the shop — tap “Select”." : ". Уже в магазине — нажми «Выбрать».");
   // владелец проверяет оплату на себе — сразу даём команду вернуть звёзды
   if (pl.uid === adminUid(env)) {
     const row = await env.DB.prepare("SELECT id FROM payments WHERE charge=?").bind(sp.telegram_payment_charge_id).first();

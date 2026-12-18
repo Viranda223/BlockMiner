@@ -36,7 +36,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
         srv.acts.push(body); const [k, id] = body.item.split(":");
         if (body.action === "buy") { srv.buys = (srv.buys || 0) + 1; if (!srv.cancel && !srv.items.includes(body.item)) srv.items.push(body.item); return j({ ok: true, link: "https://t.me/$inv" }); }
         if (body.action === "coins") { const pr = prices[body.item]; if (srv.coins < pr) return j(Object.assign({ error: "no coins" }, cs()), 402); srv.coins -= pr; srv.items.push(body.item); return j(Object.assign({ ok: true, items: srv.items, equip: srv.equip }, cs())); }
-        if (body.action === "equip") srv.equip[k] = id;
+        if (body.action === "equip") { if (srv.eqDelay) await new Promise((res) => setTimeout(res, srv.eqDelay)); if (srv.eqFail) return j({ error: "bad" }, 500); srv.equip[k] = id; }
         return j({ ok: true, items: srv.items, equip: srv.equip });
       }
       if (u.endsWith("/api/stats")) return j({ mode: "all", period: "all", top: [{ name: "ХитрыйКрот", score: 345, me: true, av: srv.equip.avatar === "miner" ? undefined : srv.equip.avatar }, { name: "Карина", score: 300 }], me: { score: 345, place: 1 }, personal: { best: 345, games: 1, avg: 345, bestCombo: 2, hidden: false } });
@@ -89,9 +89,22 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.screenshot({ path: path.join(TMP, "shop_avatars.png") });
   ok("вкладки «Эффекты» больше нет — эффект входит в тему", !(await p.$('#shopTabs [data-t="fx"]')));
   await p.click('#shopTabs [data-t="theme"]'); await p.waitForTimeout(200);
-  ok("в карточке темы — её фон и эффект", /Ночной город/.test(await p.textContent("#shopGrid")) && /Молния/.test(await p.textContent("#shopGrid")));
-  await p.click('#shopTabs [data-t="mine"]'); await p.waitForTimeout(200);
-  ok("«Моё»: только купленное (2 стартовых + 2 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 4);
+  ok("в карточке темы — её фон и эффект", /Неоновое сияние/.test(await p.textContent("#shopGrid")) && /Молния/.test(await p.textContent("#shopGrid")));
+  ok("вкладки «Моё» нет — только «Темы» и «Аватары»", (await p.$$eval("#shopTabs .tab", (x) => x.map((t) => t.dataset.t).join(","))) === "theme,avatar");
+  // выбор темы — сразу, даже если сервер отвечает 2 с (жалоба владельца 18.12)
+  srv.eqDelay = 2000;
+  await p.click("#shopGrid .shc:nth-child(1) button"); await p.waitForTimeout(120);
+  ok("«Выбрать»: тема сменилась сразу, не дожидаясь сервера", !(await p.evaluate(() => document.body.classList.contains("th-gold"))) && (await p.textContent("#shopGrid .shc:nth-child(1) button")) === "✓ Выбрано");
+  await p.waitForTimeout(2200);
+  ok("«Выбрать»: сервер подтвердил", srv.equip.theme === "classic");
+  srv.eqDelay = 300; srv.eqFail = true;
+  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(80);
+  const inst = await p.evaluate(() => document.body.classList.contains("th-gold"));
+  await p.waitForTimeout(600);
+  ok("«Выбрать» без связи: сначала сразу, потом откат и подсказка", inst && !(await p.evaluate(() => document.body.classList.contains("th-gold"))) && (await p.textContent("#shopHint")).includes("Нет связи"));
+  srv.eqDelay = 0; srv.eqFail = false;
+  await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(300);
+  ok("на кнопках «Выбрать», а не «Надеть»", (await p.textContent("#shopGrid")).includes("Выбрать") && !(await p.textContent("#shopGrid")).includes("Надет"));
   // монеты
   ok("монеты: на главном 🪙 120 и красная точка (награда ждёт)", (await p.textContent("#hcoin")).includes("120") && (await p.isVisible("#hcoin .dot")));
   ok("главный: картинка и «Пригласить» на месте, 6 плиток (Задания, Колесо фортуны + 4)", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.isVisible("#homeWheel")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 6);
@@ -154,7 +167,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   {
     const { p, c } = await run(true, "en-US");
     await p.click("#homeShop"); await p.waitForTimeout(300);
-    for (const t of ["theme", "avatar", "mine"]) {
+    for (const t of ["theme", "avatar"]) {
       await p.click(`#shopTabs [data-t="${t}"]`); await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(TMP, "en_shop_" + t + ".png") });
       const tx = await p.textContent("#shop");

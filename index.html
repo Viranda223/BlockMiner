@@ -492,7 +492,7 @@ body.th-retro .cell{border-radius:0}
   <div class="card shopc">
     <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="scoin" id="scoin" hidden>🪙 <b>0</b></button><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
     <div class="promo"><b id="promoT">⭐ Звёзды Telegram или 🪙 игровые монеты</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
-    <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
+    <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="avatar">Аватары</button></div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
   </div>
@@ -632,8 +632,8 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Алмазный голем':'Diamond Golem',
 'Лис':'Fox',
 'Бесплатно':'Free',
-'✓ Надето':'✓ Equipped',
-'Надеть':'Equip',
+'✓ Выбрано':'✓ Selected',
+'Выбрать':'Select',
 
 'Пока пусто — забери что-нибудь в магазине':'Nothing here yet — grab something in the shop',
 '↩ Вернуть имя из Telegram':'↩ Use my Telegram name',
@@ -682,7 +682,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.':'Tap “Allow” again — it’s just one tap. Or close this screen with the cross.',
 'Текст скопирован — вставьте его в чат':'Text copied — paste it into a chat','Выйти из игры?':'Exit the game?','Партия сохранится — продолжишь с того же места':'Your game is saved — you’ll continue where you left off','Остаться':'Stay','Выйти':'Exit','⭐ Оценить игру':'⭐ Rate the game'};
 Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone','Золотая жила':'Gold Vein','Алмазные пещеры':'Diamond Caves','Лавовое ядро':'Lava Core','⬇ НОВЫЙ СЛОЙ':'⬇ NEW LAYER',
- 'Глубина шахты':'Mine depth','Золотая пещера':'Golden cave','Кристальный грот':'Crystal grotto','Ночной город':'Night city','Снежные горы':'Snowy peaks','Вулкан':'Volcano',
+ 'Глубина шахты':'Mine depth','Золотая пещера':'Golden cave','Кристальный грот':'Crystal grotto','Неоновое сияние':'Neon glow','Снежные горы':'Snowy peaks','Вулкан':'Volcano',
  'Открытый космос':'Outer space','Тропический лес':'Rainforest','Листопад':'Falling leaves','Карамельная страна':'Candyland','Пиксельные горы':'Pixel hills','Цифровой дождь':'Digital rain',
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
@@ -831,7 +831,7 @@ function mineArt(l,k){let s=k*97+13;const r=()=>(s=(s*9301+49297)%233280)/233280
 // ТЕМА = ГОТОВЫЙ КОМПЛЕКТ (18.12.2026, решение владельца): поле и блоки + свой фон + свой эффект.
 // fx — вид осколков, pal=1 — осколки в цветах темы; bg/fn — подписи в магазине.
 const TSET={classic:{fx:'std',bg:'Глубина шахты',fn:'Кубики'},gold:{fx:'gold',bg:'Золотая пещера',fn:'Золотые монеты'},dia:{fx:'dia',bg:'Кристальный грот',fn:'Кристаллы'},
- neon:{fx:'bolt',bg:'Ночной город',fn:'Молния'},ice:{fx:'snow',bg:'Снежные горы',fn:'Снежинки'},lava:{fx:'fire',bg:'Вулкан',fn:'Огонь'},
+ neon:{fx:'bolt',bg:'Неоновое сияние',fn:'Молния'},ice:{fx:'snow',bg:'Снежные горы',fn:'Снежинки'},lava:{fx:'fire',bg:'Вулкан',fn:'Огонь'},
  space:{fx:'stars',bg:'Открытый космос',fn:'Звездопад'},jungle:{fx:'sakura',pal:1,bg:'Тропический лес',fn:'Листопад'},candy:{fx:'confetti',bg:'Карамельная страна',fn:'Конфетти'},
  retro:{fx:'pixel',pal:1,bg:'Пиксельные горы',fn:'Пиксели 8-бит'},matrix:{fx:'pixel',pal:1,bg:'Цифровой дождь',fn:'Цифровые пиксели'},ocean:{fx:'bubbles',bg:'Морское дно',fn:'Пузыри'},
  sakura:{fx:'sakura',bg:'Цветущий сад',fn:'Лепестки сакуры'},wood:{fx:'std',pal:1,bg:'Мастерская',fn:'Щепки'},mine:{fx:'gold',bg:'Старая штольня',fn:'Самородки'},
@@ -849,14 +849,8 @@ function bgDeco(k,a){let s=k.length*977+31;const r=()=>(s=(s*9301+49297)%233280)
  if(k==='cave'){for(let i=0;i<9;i++){const x=i*48-14;o+=`<path d='M${x} 0 l24 ${f(50+r()*90)} l24 ${f(-50-r()*90)}z' fill='%231e1403' opacity='.85'/><path d='M${x} 800 l24 ${f(-40-r()*70)} l24 ${f(40+r()*70)}z' fill='%231e1403' opacity='.85'/>`}
   for(let i=0;i<10;i++)o+=`<path d='M${f(r()*400)} ${f(150+r()*560)} l7 -4 l4 8 l-8 3z' fill='%23ffcc33' opacity='.45'/>`;dots(26,0,800,'%23ffe28a')}
  if(k==='gems'){for(let i=0;i<7;i++){const x=r()*400,y=r()<.5?40+r()*110:640+r()*130;o+=gem(x,y,10+r()*16,['%236fd3ff','%23b98bff','%237fffd4'][i%3],.4)}dots(30,0,800,'%23bff0ff')}
- if(k==='city'){/* ночной город: дальний ряд домов, ближний ряд с окнами по сетке, мягкое неоновое зарево над крышами */
-  o+=`<defs><linearGradient id='cb' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232a1352'/><stop offset='1' stop-color='%230d0622'/></linearGradient><radialGradient id='ch' cx='.5' cy='1' r='.8'><stop offset='0' stop-color='%23ff3df0' stop-opacity='.28'/><stop offset='.6' stop-color='%237d3dff' stop-opacity='.08'/><stop offset='1' stop-color='%237d3dff' stop-opacity='0'/></radialGradient></defs><rect x='0' y='470' width='400' height='330' fill='url(%23ch)'/>`;
-  let x=-6;while(x<400){const w=30+r()*40,h=110+r()*110;o+=`<rect x='${f(x)}' y='${f(800-h)}' width='${f(w)}' height='${f(h)}' fill='%23180a38' opacity='.8'/>`;x+=w}
-  x=-4;while(x<400){const w=36+r()*34,h=70+r()*120,top=800-h,c=r()<.5?'%23ff3df0':'%233dfcff';
-   o+=`<rect x='${f(x)}' y='${f(top)}' width='${f(w)}' height='${f(h)}' fill='url(%23cb)'/><rect x='${f(x)}' y='${f(top)}' width='${f(w)}' height='1.5' fill='${c}' opacity='.55'/>`;
-   for(let wy=top+10;wy<790;wy+=13)for(let wx=x+6;wx<x+w-6;wx+=10)if(r()<.3)o+=`<rect x='${f(wx)}' y='${f(wy)}' width='4' height='6' rx='1' fill='${r()<.7?'%23ffd27a':c}' opacity='${f(.35+r()*.3)}'/>`;
-   x+=w+3}
-  dots(36,0,420,'%23fff',1.1)}
+ if(k==='city'){/* «Неон» — только мягкое сияние и звёзды (выбор владельца 18.12: дома мешали видеть фигуры) */s=55;const r2=()=>(s=(s*9301+49297)%233280)/233280,f=n=>n.toFixed(1);o+="<defs><radialGradient id='p'><stop offset='0' stop-color='%23ff3df0' stop-opacity='.22'/><stop offset='1' stop-color='%23ff3df0' stop-opacity='0'/></radialGradient><radialGradient id='c'><stop offset='0' stop-color='%233dfcff' stop-opacity='.16'/><stop offset='1' stop-color='%233dfcff' stop-opacity='0'/></radialGradient></defs><circle cx='40' cy='120' r='200' fill='url(%23p)'/><circle cx='380' cy='760' r='230' fill='url(%23c)'/><circle cx='360' cy='330' r='120' fill='url(%23p)' opacity='.6'/>";
+ for(let i=0;i<60;i++)o+="<circle cx='"+f(r2()*400)+"' cy='"+f(r2()*800)+"' r='"+f(.6+r2()*1.1)+"' fill='%23fff' opacity='"+f(.15+r2()*.45)+"'/>";}
  if(k==='peaks'){o+=`<path d='M-10 800 L60 620 L110 690 L190 560 L260 680 L320 600 L410 720 L410 800Z' fill='%23a9d8f5' opacity='.16'/><path d='M-10 800 L40 700 L120 760 L210 660 L300 750 L410 680 L410 800Z' fill='%23e6f7ff' opacity='.12'/>`;dots(60,0,800,'%23fff',1.8)}
  if(k==='volcano'){o+=`<path d='M-10 800 L120 640 L170 660 L230 640 L410 800Z' fill='%23140301' opacity='.9'/><path d='M150 650 q10 40 -6 80 q-10 30 6 70' stroke='%23ff6a00' stroke-width='3' fill='none' opacity='.6'/>`;
   for(let i=0;i<6;i++){const x=r()*400,y=r()*800;o+=`<path d='M${f(x)} ${f(y)} l${f(20+r()*30)} ${f(8+r()*14)} l${f(10+r()*20)} ${f(-10-r()*20)}' stroke='%23ff5a1a' stroke-width='1.6' fill='none' opacity='.35'/>`}dots(34,0,800,'%23ffae3d',1.8)}
@@ -1437,7 +1431,7 @@ let sd={std:3,gold:11,dia:5,fire:9,bolt:13}[id]||3;const rn=()=>(sd=(sd*9301+492
  const w=el('div','pvfx fx-'+id);w.appendChild(svgEl(FXD+(art[id]||art.std)(),'0 0 220 170',112,87));return w}
 const RAR={c:['Обычный','common'],r:['Редкий','rare'],e:['Эпический','epic'],l:['Легендарный','leg']};
 function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
- const kinds=shopTab==='mine'?['theme','avatar']:[shopTab];let n=0;
+ if(shopTab==='mine')shopTab='theme';const kinds=[shopTab];let n=0;
  kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag,rar])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
   const on=(eq[k]||SHOP_ITEMS[k][0][0])===id,c=el('div','shc'+(on?' on':''));
   if(tag&&!has)c.appendChild(el('span','tg',LL(tag)));
@@ -1450,13 +1444,21 @@ function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;c
   /* В приложении Google Play нельзя продавать за звёзды и отсылать платить в Telegram (правила Play) — там только монеты */
   if(IS_APP&&!canPay&&!has){const cp0=coinSt&&coinSt.coinPrices[key],cb=el('button','cn','🪙 '+fmtN(cp0||0));cb.disabled=!cp0||cp0>coinSt.coins;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb);g.appendChild(c);return}
   if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
-  const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Надето'):has?LL('Надеть'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
+  const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Выбрано'):has?LL('Выбрать'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
   b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);
   const cp=coinSt&&coinSt.coinPrices[key];if(!has&&cp){const lack=cp-coinSt.coins,cb=el('button','cn','🪙 '+fmtN(cp));cb.disabled=lack>0;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb)}
   g.appendChild(c)}));
  if(!n)g.appendChild(el('div','sempty',LL('Пока пусто — купи что-нибудь в магазине')));
  document.querySelectorAll('#shopTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.t===shopTab))}
-async function shopAct(action,key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;let r=null;
+/* выбор темы/аватара — сразу на экране, сервер подтверждает в фоне (просьба владельца 18.12: без «затупа» 1–2 с); не подтвердил — откат */
+let eqSeq=0;
+function shopEquip(key){const h=$('shopHint'),[k,id]=key.split(':'),prev=Object.assign({},shopSt.equip),n=++eqSeq;
+ shopSt=Object.assign({},shopSt,{equip:Object.assign({},shopSt.equip,{[k]:id})});setShop(shopSt);h.textContent='';buzz('light');renderShop();
+ post('/api/shop',Object.assign({action:'equip',item:key},auth())).then(r=>{if(n!==eqSeq)return;
+  if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){};if($('shop').classList.contains('show'))renderShop()}
+  else throw r}).catch(r=>{if(n!==eqSeq)return;shopSt=Object.assign({},shopSt,{equip:prev});setShop(shopSt);if($('shop').classList.contains('show'))renderShop();
+  h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.')})}
+async function shopAct(action,key,btn){if(action==='equip')return shopEquip(key);const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;let r=null;
  try{r=await post('/api/shop',Object.assign({action,item:key},auth()))}catch(e){}
  if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);h.textContent='';
   if(action==='claim'){/* забрал — сразу надеваем */return shopAct('equip',key,{disabled:false})}
