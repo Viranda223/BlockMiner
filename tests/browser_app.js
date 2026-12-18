@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), os = require("os");
 const ROOT = path.join(__dirname, "..");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "bm-app-"));
 let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
-  .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '<script>window.__shared=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{Share:{share:async(o)=>{window.__shared.push(o);return{}}}}}</script>')
+  .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '<script>window.__shared=[];window.__exit=0;window.__ext=[];window.__goExt=u=>window.__ext.push(u);window.Capacitor={isNativePlatform:()=>true,Plugins:{App:{addListener:(e,f)=>{if(e=="backButton")window.__back=f},exitApp:()=>{window.__exit++}},Share:{share:async(o)=>{window.__shared.push(o);return{}}}}}</script>')
   .replace("\n/* при открытии — продолжаем", "\nwindow.__T={endGame:()=>{st.moves=12;score=345;gameOver()}};\n/* при открытии — продолжаем");
 fs.writeFileSync(path.join(TMP, "app.html"), html);
 
@@ -97,6 +97,29 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   const sh = await p.evaluate(() => window.__shared);
   ok("пригласить: открыто окно «Поделиться» Android", sh.length === 1 && sh[0].dialogTitle === "Пригласить друга", sh);
   ok("пригласить: ссылка сразу в игру в Telegram", sh[0] && sh[0].text.includes("▶ Играть: https://t.me/MineTheBlock_bot?startapp=invite") && !sh[0].text.includes("github.io"), sh);
+  // 6б) кнопка «Назад» Android и «Оценить игру» (18.12.2026)
+  {
+    const back = () => p.evaluate(() => window.__back && window.__back());
+    await p.evaluate(() => { document.querySelectorAll(".modal.show").forEach((m) => m.classList.remove("show")); });
+    ok("назад: обработчик кнопки подключён", await p.evaluate(() => typeof window.__back === "function"));
+    await back(); await p.waitForTimeout(200);
+    ok("назад: из игры — на главный экран", await p.isVisible("#home"));
+    await p.click("#homeSet"); await p.waitForTimeout(200); await back(); await p.waitForTimeout(200);
+    ok("назад: закрывает окно настроек, главный остаётся", !(await p.isVisible("#settings")) && (await p.isVisible("#home")));
+    await back(); await p.waitForTimeout(200);
+    ok("назад: на главном — вопрос «Выйти из игры?»", await p.isVisible("#exitAsk"));
+    await back(); await p.waitForTimeout(200);
+    ok("назад: повторное «Назад» закрывает вопрос, не выходит", !(await p.isVisible("#exitAsk")) && (await p.evaluate(() => window.__exit)) === 0);
+    await back(); await p.click("#exitNo"); await p.waitForTimeout(150);
+    ok("«Остаться» — вопрос закрыт, из игры не вышли", !(await p.isVisible("#exitAsk")) && (await p.evaluate(() => window.__exit)) === 0);
+    await back(); await p.click("#exitYes"); await p.waitForTimeout(150);
+    ok("«Выйти» — приложение закрывается", (await p.evaluate(() => window.__exit)) === 1);
+    await p.click("#homeSet"); await p.waitForTimeout(200);
+    ok("настройки: в приложении есть «Оценить игру»", await p.isVisible("#setRate"));
+    await p.click("#setRate");
+    ok("«Оценить игру» ведёт на страницу в Google Play", (await p.evaluate(() => window.__ext)).includes("https://play.google.com/store/apps/details?id=com.blockminer.puzzle"));
+    await p.click("#setClose"); await p.click("#homePlay"); await p.waitForTimeout(200);
+  }
   // 7) удаление аккаунта: двойное нажатие, данные стираются, игра заводит новый аккаунт
   await p.click("#menuBtn"); await p.click("#mSet"); await p.waitForTimeout(300);
   ok("настройки: кнопка удаления видна в приложении", await p.isVisible("#delAcc"));

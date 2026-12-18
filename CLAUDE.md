@@ -295,6 +295,9 @@
   и серверный повтор партии. Удалил приложение — ник/рекорд потеряны (вход Google/Telegram — возможное развитие).
   Тест: `NODE_PATH=<playwright> node tests/browser_app.js` (17 проверок). Сборку приложения после изменений игры запускать вручную:
   `gh api -X POST repos/Viranda223/BlockMiner/actions/workflows/android-build.yml/dispatches -f ref=main`.
+- КНОПКА «НАЗАД» И «ОЦЕНИТЬ ИГРУ» (18.12.2026, по отчёту тестеров, только в приложении): плагин @capacitor/app; `appBack()` — «Назад» закрывает
+  верхнее окно, из игры ведёт на главный, на главном — окно `#exitAsk` «Выйти из игры?» (Остаться/Выйти → App.exitApp). Настройки → «⭐ Оценить игру»
+  (`#setRate`) открывает страницу Play Market. Заработает с новой сборкой APK (после окончания закрытого теста). В Telegram этого нет.
 - ПРИГЛАШЕНИЕ В ПРИЛОЖЕНИИ (11.12, выбор владельца): системное окно Android «Поделиться» (плагин @capacitor/share, `appInvite()`),
   ссылка ПОКА `https://t.me/MineTheBlock_bot?startapp=invite` (в тексте с https://, на языке игры) — сразу в игру (владелец 11.12: до Play Market без github-ссылки).
   ПОСЛЕ ПУБЛИКАЦИИ: `APP_INVITE` → «умная» ссылка `https://viranda223.github.io/BlockMiner/play/` (страница `play/index.html`):

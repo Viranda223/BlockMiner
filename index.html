@@ -449,6 +449,14 @@ body.th-retro .cell{border-radius:0}
     <div class="hint" id="newhint"></div>
   </div>
 </div>
+<div class="modal" id="exitAsk" role="dialog" aria-modal="true" aria-labelledby="ext">
+  <div class="card">
+    <h2 id="ext">Выйти из игры?</h2>
+    <p>Партия сохранится — продолжишь с того же места</p>
+    <button class="primary" id="exitNo">Остаться</button>
+    <button class="secondary" id="exitYes">Выйти</button>
+  </div>
+</div>
 <div class="modal" id="stats" role="dialog" aria-modal="true" aria-labelledby="stt">
   <div class="card scard">
     <div class="shead"><h2 id="stt">Статистика</h2><button class="xbtn" id="statsClose" aria-label="Закрыть">✕</button></div>
@@ -535,6 +543,7 @@ body.th-retro .cell{border-radius:0}
     <div class="ssec">Об игре</div>
     <button class="mrow" id="setHome" hidden><span>📲 Добавить на экран телефона</span><span>›</span></button>
     <div class="hint" id="homeNote" hidden>Игра уже на экране вашего телефона ✓</div>
+    <button class="mrow" id="setRate" hidden><span>⭐ Оценить игру</span><span>›</span></button>
     <button class="mrow" id="setHow"><span>📖 Как играть</span><span>›</span></button>
     <div class="hint" id="setVer"></div>
   </div>
@@ -671,7 +680,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Нет связи с сервером. Попробуйте позже.':'No connection to the server. Try again later.','Сохраняю…':'Saving…',
 'Готово! Новый ник уже в рейтинге.':'Done! Your new nickname is already in the ranking.',
 'Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.':'Tap “Allow” again — it’s just one tap. Or close this screen with the cross.',
-'Текст скопирован — вставьте его в чат':'Text copied — paste it into a chat'};
+'Текст скопирован — вставьте его в чат':'Text copied — paste it into a chat','Выйти из игры?':'Exit the game?','Партия сохранится — продолжишь с того же места':'Your game is saved — you’ll continue where you left off','Остаться':'Stay','Выйти':'Exit','⭐ Оценить игру':'⭐ Rate the game'};
 Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone','Золотая жила':'Gold Vein','Алмазные пещеры':'Diamond Caves','Лавовое ядро':'Lava Core','⬇ НОВЫЙ СЛОЙ':'⬇ NEW LAYER',
  'Глубина шахты':'Mine depth','Золотая пещера':'Golden cave','Кристальный грот':'Crystal grotto','Ночной город':'Night city','Снежные горы':'Snowy peaks','Вулкан':'Volcano',
  'Открытый космос':'Outer space','Тропический лес':'Rainforest','Листопад':'Falling leaves','Карамельная страна':'Candyland','Пиксельные горы':'Pixel hills','Цифровой дождь':'Digital rain',
@@ -1221,6 +1230,18 @@ $('homeRate').onclick=openStats;
 $('homeInvite').onclick=()=>invite(flash);
 $('homeSet').onclick=()=>openSettings();
 $('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
+/* ПРИЛОЖЕНИЕ (18.12.2026, по отчёту тестеров): кнопка «Назад» Android закрывает окна по очереди, из игры ведёт на главный,
+   на главном спрашивает «Выйти из игры?». В Telegram этого нет — там «Назад» обрабатывает сам Telegram. */
+const PLAY_URL='https://play.google.com/store/apps/details?id=com.blockminer.puzzle';
+function appBack(){const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
+ if(top){if(top.id==='exitAsk')return hide('exitAsk');if(top.id==='over')return $('ovHome').click();if(top.id==='pause')return $('resume').click();
+  if(top.id==='sheet')return hide('sheet');const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
+ if($('home').classList.contains('show'))return show('exitAsk');
+ if(!$('endBlock').classList.contains('on')){try{saveGame()}catch(e){}showHome(st.moves>0&&!st.over)}}
+$('exitNo').onclick=()=>hide('exitAsk');
+$('exitYes').onclick=()=>{try{saveGame()}catch(e){}try{Capacitor.Plugins.App.exitApp()}catch(e){}hide('exitAsk')};
+$('setRate').onclick=()=>{if(window.__goExt)window.__goExt(PLAY_URL);else location.href=PLAY_URL};
+if(IS_APP){$('setRate').hidden=false;try{const A=Capacitor.Plugins.App;if(A&&A.addListener)A.addListener('backButton',()=>{try{appBack()}catch(e){}})}catch(e){}}
 $('menuBtn').onclick=()=>{if(anyModal())return;$('mNewHint').textContent='';$('mNew').dataset.sure='';show('sheet')};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))hide('sheet')};
 $('mContinue').onclick=()=>hide('sheet');
