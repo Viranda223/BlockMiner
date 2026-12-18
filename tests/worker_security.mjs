@@ -606,6 +606,13 @@ fresh();
   check("оплата: «забрать» без оплаты не выдаёт предмет", !(r.j && r.j.items) && q("SELECT count(*) c FROM items")[0].c === 0, r);
   r = await sh(own, "buy", "theme:classic");
   check("оплата: стартовый предмет не продаётся", r.status === 400, r);
+  // 18.12: эффекты больше не продаются — ни счётом, ни подделкой оплаты, ни выбором
+  let ansFx = await pcq(own, await P(own, "fx:bolt"), 150);
+  check("эффекты: счёт на старый эффект отклоняется перед оплатой", ansFx && ansFx.ok === false, ansFx);
+  await pay(own, await P(own, "fx:bolt"), 150, "CHFX");
+  check("эффекты: поддельная «оплата» эффекта ничего не выдаёт", q("SELECT count(*) c FROM items WHERE item LIKE 'fx:%'")[0].c === 0);
+  for (const a of ["equip", "coins", "claim"]) { r = await sh(own, a, "fx:fire"); if (r.status !== 400 && r.status !== 429) break; }
+  check("эффекты: выбрать/купить за монеты/забрать — отказ", r.status === 400 || r.status === 429, r);
   let ans = await pcq(own, await P(own, "theme:gold"), 1);
   check("оплата: неверная сумма — отказ перед оплатой", ans && ans.ok === false, ans);
   ans = await pcq(guest, await P(own, "theme:gold"), 150);
@@ -632,6 +639,11 @@ fresh();
   check("админ: можно надеть некупленную тему", r.status === 200 && r.j.equip.theme === "space", r);
   r = await sh(guest, "equip", "theme:space");
   check("не админ: некупленную тему надеть нельзя", r.status === 403 || r.status === 429, r);
+  clock += 11000; let bad = 0;
+  for (const t of ["gold", "dia", "neon", "ice", "lava", "ruby"]) { clock += 1100; r = await sh(guest, "equip", "theme:" + t); if (r.status === 200) bad++; }
+  check("не админ: ни одну чужую тему выбрать нельзя (подбор)", bad === 0);
+  r = await call("/api/me", { initData: initData(guest) });
+  check("не админ: бесплатные «все темы» ему не видны", !(r.j.items || []).includes("theme:ruby"), r.j.items);
   tgCalls.length = 0; await hook({ message: { text: "/refund_" + pid, chat: { id: guest.id }, from: guest } });
   check("возврат: чужой не может", tgCalls.length === 0 && q("SELECT refunded FROM payments WHERE id=?", pid)[0].refunded === 0);
   tgCalls.length = 0; await hook({ message: { text: "/refund_" + pid, chat: { id: own.id }, from: own } });
