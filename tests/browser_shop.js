@@ -71,7 +71,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("владелец: аватар и имя на главном экране", (await p.isVisible("#hme")) && (await p.textContent("#hme")).includes("ХитрыйКрот"));
   await p.screenshot({ path: path.join(TMP, "home.png") });
   await p.click("#homeShop"); await p.waitForTimeout(300);
-  ok("магазин открылся: 16 тем, «Классика» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 16 && (await p.textContent("#shopGrid .shc.on")).includes("Классика"));
+  ok("магазин открылся: 16 тем, «Шахта» надета", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 16 && (await p.textContent("#shopGrid .shc.on")).includes("Шахта"));
   ok("цены в звёздах, кнопка «Купить ⭐ 150»", (await p.textContent("#shopGrid .shc:nth-child(2) button")) === "Купить ⭐ 150" && !(await p.textContent("#shopGrid")).includes("Забрать"));
   ok("цена не дублируется: в карточке только на кнопке", (await p.textContent("#shopGrid .shc:nth-child(2)")).split("150").length === 2);
   await p.screenshot({ path: path.join(TMP, "shop_themes.png") });
@@ -87,12 +87,11 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   await p.click("#shopGrid .shc:nth-child(2) button"); await p.waitForTimeout(1200);
   ok("аватар «Золотой гном» куплен и надет", srv.equip.avatar === "gnome");
   await p.screenshot({ path: path.join(TMP, "shop_avatars.png") });
-  await p.click('#shopTabs [data-t="fx"]'); await p.waitForTimeout(200);
-  await p.screenshot({ path: path.join(TMP, "shop_fx.png") });
-  await p.click("#shopGrid .shc:nth-child(4) button"); await p.waitForTimeout(1200);
-  ok("эффект «Огонь» куплен и надет", srv.equip.fx === "fire");
+  ok("вкладки «Эффекты» больше нет — эффект входит в тему", !(await p.$('#shopTabs [data-t="fx"]')));
+  await p.click('#shopTabs [data-t="theme"]'); await p.waitForTimeout(200);
+  ok("в карточке темы — её фон и эффект", /Ночной город/.test(await p.textContent("#shopGrid")) && /Молния/.test(await p.textContent("#shopGrid")));
   await p.click('#shopTabs [data-t="mine"]'); await p.waitForTimeout(200);
-  ok("«Моё»: только купленное (3 стартовых + 3 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 6);
+  ok("«Моё»: только купленное (2 стартовых + 2 новых)", (await p.$$eval("#shopGrid .shc", (x) => x.length)) === 4);
   // монеты
   ok("монеты: на главном 🪙 120 и красная точка (награда ждёт)", (await p.textContent("#hcoin")).includes("120") && (await p.isVisible("#hcoin .dot")));
   ok("главный: картинка и «Пригласить» на месте, 6 плиток (Задания, Колесо фортуны + 4)", (await p.isVisible("#home .pmart")) && (await p.isVisible("#homeInvite")) && (await p.isVisible("#homeWheel")) && (await p.$$eval("#homeRow .tile:not([hidden])", (x) => x.length)) === 6);
@@ -155,7 +154,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   {
     const { p, c } = await run(true, "en-US");
     await p.click("#homeShop"); await p.waitForTimeout(300);
-    for (const t of ["theme", "fx", "avatar", "mine"]) {
+    for (const t of ["theme", "avatar", "mine"]) {
       await p.click(`#shopTabs [data-t="${t}"]`); await p.waitForTimeout(150);
       await p.screenshot({ path: path.join(TMP, "en_shop_" + t + ".png") });
       const tx = await p.textContent("#shop");

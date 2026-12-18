@@ -33,6 +33,20 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .score{text-align:center;line-height:1}
 .score .val{font-size:clamp(36px,10vw,46px);font-weight:700;font-variant-numeric:tabular-nums}
 .score .unit{font-size:13px;color:var(--btc);margin-top:4px}
+/* ФОН ТЕМЫ (18.12.2026): у каждой темы свой фон; у бесплатной «Шахты» — 5 слоёв глубины и плашка под счётом */
+#mine{position:fixed;inset:0;z-index:0;pointer-events:none}
+#mine>i{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background-size:100% 100%}
+#mine>i.on{opacity:1}
+.app{position:relative;z-index:1}
+.depth{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--dacc,#c9965c);white-space:nowrap}
+.dbar{display:flex;gap:3px;width:150px}.dbar>i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.dbar>i>b{display:block;height:100%;width:0;background:var(--dacc,#c9965c);transition:width .4s}
+body.dep .rig{border-color:var(--drig,var(--line))!important}
+.ltoast{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;text-align:center;background:rgba(0,0,0,.78);border:2px solid var(--dacc);border-radius:18px;padding:10px 22px;opacity:0;white-space:nowrap}
+.ltoast small{display:block;font-size:11px;letter-spacing:2px;color:#ddd}.ltoast b{display:block;font-size:24px;color:var(--dacc);margin:2px 0}.ltoast span{font-size:13px;color:#ddd}
+.ltoast.go{animation:ltoast 2.4s ease forwards}
+@media (max-height:700px){body.dep .app{gap:8px}.depth{margin-top:3px;gap:3px}body.dep .combo{margin-top:2px}}
+@keyframes ltoast{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .combo{height:16px;font-size:13px;color:#2ee6a6;font-weight:700;margin-top:4px}
 .rig{position:relative;padding:8px;border-radius:18px;background:linear-gradient(180deg,#252a37,#171a23);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(247,147,26,.06),inset 0 1px 0 rgba(255,255,255,.06)}
 #board{width:min(90vw,392px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:var(--slot);border-radius:12px;position:relative}
@@ -243,7 +257,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .shc button.ok{background:#173a2e;color:#2ee6a6}
 .shc .tg{position:absolute;z-index:2;top:7px;left:7px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:6px;padding:1px 6px}
 .sempty{grid-column:1/-1;color:var(--muted);font-size:14px;text-align:center;padding:16px 0}
-.pv{width:112px}
+.pv{width:112px;padding:9px;border-radius:12px;background-size:100% 100%}
+.shc .inc{font-size:11px;color:#9aa3b8;line-height:1.45;margin:0 0 7px}
+body.th-ruby .shard.fx-dia{background:linear-gradient(135deg,#fff 0,var(--c) 45%,#7a0a22 100%)}
 .pv .bd{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px;border-radius:8px;background:#0c0e14;border:1px solid #2a2f3d}
 .pv .bd>i{aspect-ratio:1;border-radius:3px;background:#161a24}
 .pv .bd>i.b{background:linear-gradient(145deg,var(--hi) 0%,var(--c) 45%,var(--lo) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.28)}
@@ -343,6 +359,7 @@ body.th-retro .cell{border-radius:0}
 </style>
 </head>
 <body>
+<div id="mine" aria-hidden="true"></div>
 <div class="app">
   <header>
     <div class="logo">
@@ -356,8 +373,8 @@ body.th-retro .cell{border-radius:0}
       <div class="best">Рекорд<b id="best">0</b></div>
     </div>
   </header>
-  <div class="score"><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="combo" id="combo"></div></div>
-  <div class="rig"><div id="board"></div></div>
+  <div class="score"><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="depth" id="depth" hidden><span id="dTxt"></span><div class="dbar" id="dBar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div><div class="combo" id="combo"></div></div>
+  <div class="rig"><div id="board"></div><div class="ltoast" id="ltoast"><small></small><b></b><span></span></div></div>
   <div class="tray" id="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 </div>
 <div id="float"></div>
@@ -467,7 +484,7 @@ body.th-retro .cell{border-radius:0}
   <div class="card shopc">
     <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="scoin" id="scoin" hidden>🪙 <b>0</b></button><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
     <div class="promo"><b id="promoT">⭐ Звёзды Telegram или 🪙 игровые монеты</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
-    <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="fx">Эффекты</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
+    <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="avatar">Аватары</button><button class="tab" data-t="mine">Моё</button></div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
   </div>
@@ -589,7 +606,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Классика':'Classic',
 'Золото':'Gold',
 'Алмаз':'Diamond',
-'Неон':'Neon','Ледник':'Glacier','Лава':'Lava','Космос':'Space','Изумрудные джунгли':'Emerald Jungle','Сладости':'Candy','Ретро 8-бит':'Retro 8-bit','Матрица':'Matrix','Океан':'Ocean','Сакура':'Sakura','Деревянная мастерская':'Woodshop','Шахта':'Mineshaft','Рубин':'Ruby',
+'Неон':'Neon','Ледник':'Glacier','Лава':'Lava','Космос':'Space','Изумрудные джунгли':'Emerald Jungle','Сладости':'Candy','Ретро 8-бит':'Retro 8-bit','Матрица':'Matrix','Океан':'Ocean','Сакура':'Sakura','Деревянная мастерская':'Woodshop','Шахта':'Mine','Штольня':'Old Tunnel','Рубин':'Ruby',
 'Кубики':'Cubes','Кот-шахтёр':'Miner Cat','Панда':'Panda','Сова-мудрец':'Wise Owl','Пират-кладоискатель':'Treasure Pirate','Космонавт':'Astronaut','Ниндзя':'Ninja','Король-лягушка':'Frog King','Дракон-хранитель':'Guardian Dragon','Конфетти':'Confetti','Звездопад':'Starfall','Пузыри':'Bubbles','Лепестки сакуры':'Sakura Petals','Пиксели 8-бит':'8-bit Pixels','Снежинки':'Snowflakes',
 'Золотые монеты':'Gold Coins',
 'Кристаллы':'Crystals',
@@ -655,6 +672,12 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Готово! Новый ник уже в рейтинге.':'Done! Your new nickname is already in the ranking.',
 'Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.':'Tap “Allow” again — it’s just one tap. Or close this screen with the cross.',
 'Текст скопирован — вставьте его в чат':'Text copied — paste it into a chat'};
+Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone','Золотая жила':'Gold Vein','Алмазные пещеры':'Diamond Caves','Лавовое ядро':'Lava Core','⬇ НОВЫЙ СЛОЙ':'⬇ NEW LAYER',
+ 'Глубина шахты':'Mine depth','Золотая пещера':'Golden cave','Кристальный грот':'Crystal grotto','Ночной город':'Night city','Снежные горы':'Snowy peaks','Вулкан':'Volcano',
+ 'Открытый космос':'Outer space','Тропический лес':'Rainforest','Листопад':'Falling leaves','Карамельная страна':'Candyland','Пиксельные горы':'Pixel hills','Цифровой дождь':'Digital rain',
+ 'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
+ 'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
+ 'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -783,7 +806,84 @@ function lines(g){const rows=[],cols=[];for(let r=0;r<N;r++){let f=true;for(let 
  for(let c=0;c<N;c++){let f=true;for(let r=0;r<N;r++)if(!g[r*N+c]){f=false;break}if(f)cols.push(c)}return{rows,cols}}
 function lineCells({rows,cols}){const set=new Set();rows.forEach(r=>{for(let c=0;c<N;c++)set.add(r*N+c)});cols.forEach(c=>{for(let r=0;r<N;r++)set.add(r*N+c)});return set}
 
-function setScore(v){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC)}
+// ГЛУБИНА ШАХТЫ — фон бесплатной темы «Шахта» (18.12.2026): 5 слоёв, 7 блоков = 1 метр
+const LAYERS=[{m:0,n:'Земля',a:'#c9965c',b:['#3b2a1c','#120c07'],d:'root'},{m:100,n:'Камень',a:'#aab3c2',b:['#363b46','#0e1014'],d:'stone'},
+ {m:250,n:'Золотая жила',a:'#ffd24a',b:['#46360f','#120d04'],d:'gold'},{m:500,n:'Алмазные пещеры',a:'#7fe3ff',b:['#143058','#060d1c'],d:'dia'},
+ {m:800,n:'Лавовое ядро',a:'#ff7a2e',b:['#561a0c','#150402'],d:'lava'}];
+const M_PER=7;let layerNow=-1,bgFor=null;
+function mineArt(l,k){let s=k*97+13;const r=()=>(s=(s*9301+49297)%233280)/233280;let o='';
+ for(let i=0;i<16;i++){const x=(r()*400).toFixed(0),y=(170+r()*630).toFixed(0),z=4+r()*10;
+  if(l.d==='root')o+=`<path d='M${x} ${y} q8 14 2 28 q-6 12 4 22' stroke='%236b4a2c' stroke-width='3' fill='none' opacity='.45'/>`;
+  if(l.d==='stone')o+=`<ellipse cx='${x}' cy='${y}' rx='${(z*1.6).toFixed(1)}' ry='${z.toFixed(1)}' fill='%23545b69' opacity='.4'/>`;
+  if(l.d==='gold')o+=`<path d='M${x} ${y} l${z.toFixed(1)} ${(-z/2).toFixed(1)} l${(z/2).toFixed(1)} ${z.toFixed(1)} l${(-z).toFixed(1)} ${(z/3).toFixed(1)}z' fill='%23ffcc33' opacity='.6'/>`;
+  if(l.d==='dia')o+=`<path d='M${x} ${y-z} l${(z*.7).toFixed(1)} ${z.toFixed(1)} l${(-z*.7).toFixed(1)} ${z.toFixed(1)} l${(-z*.7).toFixed(1)} ${(-z).toFixed(1)}z' fill='%238fe9ff' opacity='.5'/>`;
+  if(l.d==='lava')o+=`<circle cx='${x}' cy='${y}' r='${(z/2).toFixed(1)}' fill='%23ff8a2a' opacity='.5'/>`}
+ return svgBg(o,'none')+`,linear-gradient(${l.b[0]},${l.b[1]})`}
+// ТЕМА = ГОТОВЫЙ КОМПЛЕКТ (18.12.2026, решение владельца): поле и блоки + свой фон + свой эффект.
+// fx — вид осколков, pal=1 — осколки в цветах темы; bg/fn — подписи в магазине.
+const TSET={classic:{fx:'std',bg:'Глубина шахты',fn:'Кубики'},gold:{fx:'gold',bg:'Золотая пещера',fn:'Золотые монеты'},dia:{fx:'dia',bg:'Кристальный грот',fn:'Кристаллы'},
+ neon:{fx:'bolt',bg:'Ночной город',fn:'Молния'},ice:{fx:'snow',bg:'Снежные горы',fn:'Снежинки'},lava:{fx:'fire',bg:'Вулкан',fn:'Огонь'},
+ space:{fx:'stars',bg:'Открытый космос',fn:'Звездопад'},jungle:{fx:'sakura',pal:1,bg:'Тропический лес',fn:'Листопад'},candy:{fx:'confetti',bg:'Карамельная страна',fn:'Конфетти'},
+ retro:{fx:'pixel',pal:1,bg:'Пиксельные горы',fn:'Пиксели 8-бит'},matrix:{fx:'pixel',pal:1,bg:'Цифровой дождь',fn:'Цифровые пиксели'},ocean:{fx:'bubbles',bg:'Морское дно',fn:'Пузыри'},
+ sakura:{fx:'sakura',bg:'Цветущий сад',fn:'Лепестки сакуры'},wood:{fx:'std',pal:1,bg:'Мастерская',fn:'Щепки'},mine:{fx:'gold',bg:'Старая штольня',fn:'Самородки'},
+ ruby:{fx:'dia',pal:1,bg:'Рубиновая пещера',fn:'Рубины'}};
+// фон темы: градиент + рисунок (SVG 400×800, рисуем кодом, без файлов). Анимаций нет — фон не тормозит игру.
+const TBG={gold:['radial-gradient(120% 80% at 50% 15%,#4a3307,#120b02)','cave','#ffcc44'],dia:['radial-gradient(120% 80% at 50% 20%,#123a66,#040a16)','gems','#8fe9ff'],
+ neon:['linear-gradient(#1c0a3c,#05020c)','city','#ff3df0'],ice:['linear-gradient(#1d4266,#071422)','peaks','#d9f6ff'],lava:['linear-gradient(#2e0a04,#120302 60%,#3a0c02)','volcano','#ff7a2e'],
+ space:['radial-gradient(120% 70% at 70% 10%,#22164a,#04030c)','cosmos','#c08cff'],jungle:['linear-gradient(#0d3a22,#03120a)','leaves','#5fe08a'],candy:['linear-gradient(#3a1e48,#170b20)','sprinkles','#ff9ecf'],
+ retro:['linear-gradient(#22104a 0,#3d1250 55%,#0a0614 56%)','pixhills','#ff5ca8'],matrix:['linear-gradient(#03170a,#000)','code','#3dff7a'],ocean:['linear-gradient(#0a4a78,#021428)','sea','#5ee0ff'],
+ sakura:['linear-gradient(#3a1a2e,#12060e)','blossom','#ffb3d1'],wood:['linear-gradient(#2c1b0c,#0f0905)','planks','#c98a4a'],mine:['linear-gradient(#262019,#0b0907)','tunnel','#ffcf4d'],
+ ruby:['radial-gradient(120% 80% at 50% 20%,#4a0a1a,#0f0205)','rubies','#ff4d6d']};
+function bgDeco(k,a){let s=k.length*977+31;const r=()=>(s=(s*9301+49297)%233280)/233280,f=n=>n.toFixed(1);let o='';
+ const dots=(n,y0,y1,c,mx)=>{for(let i=0;i<n;i++)o+=`<circle cx='${f(r()*400)}' cy='${f(y0+r()*(y1-y0))}' r='${f(.6+r()*(mx||1.6))}' fill='${c}' opacity='${f(.25+r()*.55)}'/>`};
+ const gem=(x,y,z,c,op)=>`<path d='M${f(x)} ${f(y-z)} l${f(z*.7)} ${f(z*.8)} l${f(-z*.7)} ${f(z*1.2)} l${f(-z*.7)} ${f(-z*1.2)}z' fill='${c}' opacity='${op}'/><path d='M${f(x)} ${f(y-z)} l${f(z*.7)} ${f(z*.8)} l${f(-z*.7)} 0z' fill='%23fff' opacity='${op*.6}'/>`;
+ if(k==='cave'){for(let i=0;i<9;i++){const x=i*48-14;o+=`<path d='M${x} 0 l24 ${f(50+r()*90)} l24 ${f(-50-r()*90)}z' fill='%231e1403' opacity='.85'/><path d='M${x} 800 l24 ${f(-40-r()*70)} l24 ${f(40+r()*70)}z' fill='%231e1403' opacity='.85'/>`}
+  for(let i=0;i<10;i++)o+=`<path d='M${f(r()*400)} ${f(150+r()*560)} l7 -4 l4 8 l-8 3z' fill='%23ffcc33' opacity='.45'/>`;dots(26,0,800,'%23ffe28a')}
+ if(k==='gems'){for(let i=0;i<7;i++){const x=r()*400,y=r()<.5?40+r()*110:640+r()*130;o+=gem(x,y,10+r()*16,['%236fd3ff','%23b98bff','%237fffd4'][i%3],.4)}dots(30,0,800,'%23bff0ff')}
+ if(k==='city'){let x=0;while(x<400){const w=24+r()*36,h=70+r()*170;o+=`<rect x='${f(x)}' y='${f(800-h)}' width='${f(w)}' height='${f(h)}' fill='%23130928'/>`;
+   for(let q=0;q<5;q++)o+=`<rect x='${f(x+4+r()*(w-10))}' y='${f(800-h+8+r()*(h-20))}' width='3' height='4' fill='${r()<.5?'%23ff3df0':'%233dfcff'}' opacity='.75'/>`;x+=w+2}
+  o+=`<path d='M0 ${f(800-60)} H400' stroke='%23ff3df0' stroke-width='1' opacity='.25'/>`;dots(40,0,380,'%23fff',1.1)}
+ if(k==='peaks'){o+=`<path d='M-10 800 L60 620 L110 690 L190 560 L260 680 L320 600 L410 720 L410 800Z' fill='%23a9d8f5' opacity='.16'/><path d='M-10 800 L40 700 L120 760 L210 660 L300 750 L410 680 L410 800Z' fill='%23e6f7ff' opacity='.12'/>`;dots(60,0,800,'%23fff',1.8)}
+ if(k==='volcano'){o+=`<path d='M-10 800 L120 640 L170 660 L230 640 L410 800Z' fill='%23140301' opacity='.9'/><path d='M150 650 q10 40 -6 80 q-10 30 6 70' stroke='%23ff6a00' stroke-width='3' fill='none' opacity='.6'/>`;
+  for(let i=0;i<6;i++){const x=r()*400,y=r()*800;o+=`<path d='M${f(x)} ${f(y)} l${f(20+r()*30)} ${f(8+r()*14)} l${f(10+r()*20)} ${f(-10-r()*20)}' stroke='%23ff5a1a' stroke-width='1.6' fill='none' opacity='.35'/>`}dots(34,0,800,'%23ffae3d',1.8)}
+ if(k==='cosmos'){o+=`<ellipse cx='120' cy='560' rx='200' ry='70' fill='%23ff5ca8' opacity='.07'/><circle cx='330' cy='110' r='42' fill='%237d5cff' opacity='.5'/><ellipse cx='330' cy='110' rx='70' ry='12' fill='none' stroke='%23c08cff' stroke-width='3' opacity='.45'/>`;dots(90,0,800,'%23fff',1.4)}
+ if(k==='leaves'){for(let i=0;i<14;i++){const x=r()<.5?r()*70:330+r()*70,y=r()*800,rot=r()*360,z=18+r()*24;o+=`<path transform='translate(${f(x)} ${f(y)}) rotate(${f(rot)})' d='M0 0 Q${f(z*.6)} ${f(-z*.5)} ${f(z*1.6)} 0 Q${f(z*.6)} ${f(z*.5)} 0 0Z' fill='%232e8f4e' opacity='.45'/>`}
+  for(let i=0;i<4;i++){const x=40+r()*320;o+=`<path d='M${f(x)} 0 q-12 60 6 120 q12 50 -4 ${f(60+r()*80)}' stroke='%231f6b3a' stroke-width='3' fill='none' opacity='.5'/>`}dots(16,0,800,'%23b6f27a',1.3)}
+ if(k==='sprinkles'){const C=['%23ff9ecf','%239ee7ff','%23ffe29e','%23c9a7ff','%23a7ffcf'];for(let i=0;i<46;i++)o+=`<rect transform='translate(${f(r()*400)} ${f(r()*800)}) rotate(${f(r()*180)})' width='10' height='3' rx='1.5' fill='${C[i%5]}' opacity='.45'/>`;dots(20,0,800,'%23fff',2.2)}
+ if(k==='pixhills'){o+=`<circle cx='200' cy='300' r='70' fill='%23ff5ca8' opacity='.35'/>`;for(let i=0;i<8;i++)o+=`<rect x='0' y='${300+i*8}' width='400' height='3' fill='%2322104a' opacity='.9'/>`;
+  let y=440;for(let x=0;x<400;x+=20){y+=(r()-.5)*40;y=Math.max(380,Math.min(480,y));o+=`<rect x='${x}' y='${f(y)}' width='20' height='${f(800-y)}' fill='%23120826'/>`}
+  for(let i=1;i<9;i++)o+=`<rect x='0' y='${520+i*i*4}' width='400' height='1.5' fill='%2340c0ff' opacity='.3'/>`;for(let i=0;i<30;i++)o+=`<rect x='${f(r()*400)}' y='${f(r()*280)}' width='3' height='3' fill='%23fff' opacity='.5'/>`}
+ if(k==='code'){for(let x=6;x<400;x+=18){const n=6+(r()*24|0),y0=r()*700;for(let j=0;j<n;j++)o+=`<rect x='${x}' y='${f(y0+j*14)}' width='${r()<.5?8:5}' height='9' fill='%233dff7a' opacity='${f(j===n-1?.6:.06+j/n*.22)}'/>`}}
+ if(k==='sea'){for(let i=0;i<5;i++)o+=`<path d='M${i*90} 0 l40 0 l-90 800 l-30 0z' fill='%239fe8ff' opacity='.05'/>`;for(let i=0;i<7;i++){const x=10+i*62;o+=`<path d='M${x} 800 q-10 -40 5 -80 q12 -30 -4 -70' stroke='%231f9a6a' stroke-width='7' fill='none' opacity='.5'/>`}
+  for(let i=0;i<16;i++)o+=`<circle cx='${f(r()*400)}' cy='${f(r()*800)}' r='${f(2+r()*5)}' fill='none' stroke='%23bff3ff' opacity='.4'/>`}
+ if(k==='blossom'){o+=`<path d='M-10 70 Q90 90 160 40 M60 80 Q90 140 70 190 M410 650 Q320 640 260 700 M330 645 Q310 590 330 540' stroke='%23241018' stroke-width='9' fill='none' stroke-linecap='round'/>`;
+  [[70,60],[140,45],[100,95],[75,170],[300,690],[260,700],[330,560],[360,640]].forEach(([x,y])=>{for(let j=0;j<5;j++){const a=j*1.256;o+=`<ellipse cx='${f(x+Math.cos(a)*7)}' cy='${f(y+Math.sin(a)*7)}' rx='6' ry='4' transform='rotate(${f(a*57)} ${f(x+Math.cos(a)*7)} ${f(y+Math.sin(a)*7)})' fill='%23ffb3d1' opacity='.55'/>`}o+=`<circle cx='${x}' cy='${y}' r='2.5' fill='%23fff0a0' opacity='.7'/>`});
+  for(let i=0;i<18;i++)o+=`<ellipse transform='translate(${f(r()*400)} ${f(r()*800)}) rotate(${f(r()*180)})' rx='4' ry='2.5' fill='%23ffc1d9' opacity='.4'/>`}
+ if(k==='planks'){for(let x=0;x<400;x+=50){o+=`<rect x='${x}' y='0' width='2' height='800' fill='%23000' opacity='.35'/>`;for(let j=0;j<5;j++){const y=r()*800;o+=`<path d='M${x+8} ${f(y)} q16 ${f(10+r()*20)} 0 ${f(50+r()*40)}' stroke='%235a3a1a' stroke-width='1.5' fill='none' opacity='.35'/>`}
+   o+=`<circle cx='${x+25}' cy='60' r='2.5' fill='%23a08060' opacity='.5'/><circle cx='${x+25}' cy='740' r='2.5' fill='%23a08060' opacity='.5'/>`}}
+ if(k==='tunnel'){o+=`<path d='M0 0 H70 V800 H0Z M330 0 H400 V800 H330Z' fill='%2314100b' opacity='.7'/><rect x='52' y='0' width='16' height='800' fill='%235a3a1a' opacity='.75'/><rect x='332' y='0' width='16' height='800' fill='%235a3a1a' opacity='.75'/><rect x='40' y='40' width='320' height='18' fill='%235a3a1a' opacity='.75'/>`;
+  [[60,110],[340,110]].forEach(([x,y])=>{o+=`<circle cx='${x}' cy='${y}' r='38' fill='%23ffcf4d' opacity='.08'/><rect x='${x-5}' y='${y-8}' width='10' height='14' rx='3' fill='%23ffcf4d' opacity='.7'/>`});
+  o+=`<path d='M120 800 L180 690 M280 800 L220 690' stroke='%237a6a58' stroke-width='4' opacity='.55'/>`;for(let i=0;i<5;i++){const y=700+i*22;o+=`<rect x='${f(176-i*13)}' y='${y}' width='${f(48+i*26)}' height='5' fill='%235a3a1a' opacity='.6'/>`}dots(14,100,700,'%23ffcf4d',1.2)}
+ if(k==='rubies'){for(let i=0;i<8;i++){const x=r()*400,y=r()<.5?40+r()*110:640+r()*130;o+=gem(x,y,10+r()*16,['%23ff4d6d','%23c2185b','%23ff8fa3'][i%3],.42)}dots(26,0,800,'%23ffc2cf')}
+ return o}
+const svgBg=(inner,par)=>`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='${par||'xMidYMid slice'}'>${inner}</svg>")`;
+function themeArt(id){const t=TBG[id];return t?svgBg(bgDeco(t[1],t[2]))+','+t[0]:mineArt(LAYERS[0],0)}
+
+/* ставим фон текущей темы (один раз на смену темы) */
+function bgSet(){try{const m=$('mine');if(!m||bgFor===curTheme)return;bgFor=curTheme;m.textContent='';layerNow=-1;
+ const dep=curTheme==='classic',arts=dep?LAYERS.map((l,k)=>mineArt(l,k)):[themeArt(curTheme)];
+ arts.forEach(a=>{const i=document.createElement('i');i.style.backgroundImage=a;m.appendChild(i)});
+ document.body.classList.toggle('dep',dep);$('depth').hidden=!dep;if(dep)depthUpd(0);else m.firstChild.classList.add('on')}catch(e){}}
+function depthUpd(live){try{if(bgFor===null)bgSet();if(curTheme!=='classic')return;const m=Math.floor(score/M_PER);let k=0;LAYERS.forEach((l,j)=>{if(m>=l.m)k=j});const L0=LAYERS[k];
+ $('dTxt').textContent='⛏ '+LL('{0} м',m.toLocaleString(LOC))+' · '+LL(L0.n);
+ [...$('dBar').children].forEach((seg,j)=>{const nx=LAYERS[j+1];seg.firstChild.style.width=(j<k?100:j>k?0:nx?Math.min(100,(m-L0.m)/(nx.m-L0.m)*100):100)+'%'});
+ if(k!==layerNow){const de=document.documentElement.style;de.setProperty('--dacc',L0.a);de.setProperty('--drig',L0.a+'66');
+  [...$('mine').children].forEach((el,j)=>el.classList.toggle('on',j===k));
+  if(live&&k>layerNow&&layerNow>=0){const t=$('ltoast');t.querySelector('small').textContent=LL('⬇ НОВЫЙ СЛОЙ');t.querySelector('b').textContent=LL(L0.n);
+   t.querySelector('span').textContent=LL('{0} м',L0.m.toLocaleString(LOC));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');
+   try{sfx.revive();buzz('medium')}catch(e){}}
+  layerNow=k}}catch(e){}}
+function setScore(v,live){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC);depthUpd(live)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 /* drag */
@@ -860,7 +960,7 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv
   toast(cnt>1?LL('Мульти-блок ×{0}! +{1}',cnt,gain):LL('Блок добыт! +{0}',gain));sfx.drop();sfx.clear(cnt,combo);
   if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
- $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain);
+ $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
  after();saveGame()}
 let boardVer=0;
@@ -1142,14 +1242,13 @@ $('setClose').onclick=()=>hide('settings');
    цены в звёздах Telegram — только показ. Предметы — в профиле на сервере (общие для Telegram и привязанного приложения).
    Тема меняет поле и блоки (класс th-* на body, цвета через tcol), эффект — осколки при сгорании линии, аватар — в рейтинге. ===== */
 const SHOP_ITEMS={
- theme:[['classic','Классика',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Шахта',220,'','e'],['ruby','Рубин',300,'','l']],
- fx:[['std','Кубики',0,'','c'],['gold','Золотые монеты',100,'','r'],['dia','Кристаллы',120,'','e'],['fire','Огонь',120,'','e'],['bolt','Молния',150,'','l'],['confetti','Конфетти',40,'','c'],['stars','Звездопад',70,'','r'],['bubbles','Пузыри',60,'','r'],['sakura','Лепестки сакуры',90,'NEW','e'],['pixel','Пиксели 8-бит',90,'','e'],['snow','Снежинки',70,'','r']],
+ theme:[['classic','Шахта',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Штольня',220,'','e'],['ruby','Рубин',300,'','l']],
  avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l']]};
 const TPAL={gold:['#f5c542','#e8a93a','#ffd76a','#d4a02c','#f0b84a','#ffcf4d'],dia:['#6fd3ff','#9ad8ff','#4aa8ff','#b9f0ff','#7fb8ff','#5fe0f0'],neon:['#ff3df2','#3dfff2','#fff23d','#7d5cff','#3dff7a','#ff7a3d'],ice:['#bfefff', '#8fd8ff', '#d9f6ff', '#9fd0ff', '#e6fbff', '#7fc8ff'],lava:['#ff6a00', '#ff3d00', '#ffb000', '#ff8a00', '#e8360f', '#ffcf3d'],space:['#7d5cff', '#3dc8ff', '#ff5ca8', '#ffb84d', '#5cffb0', '#c08cff'],jungle:['#2ee6a6', '#7be05a', '#16b37a', '#b6f27a', '#3ccf8e', '#a0e8c0'],candy:['#ff9ecf', '#9ee7ff', '#ffe29e', '#c9a7ff', '#a7ffcf', '#ffb89e'],retro:['#ff4040', '#40c0ff', '#ffd040', '#60e060', '#d060ff', '#ff9040'],matrix:['#3dff7a', '#2ee66a', '#6bff9a', '#22c95a', '#8dffb0', '#52f08a'],ocean:['#3db8ff', '#2ee6d6', '#5b8cff', '#7fd8ff', '#21a0c8', '#6ff0e0'],sakura:['#ffb3d1', '#ff8fbf', '#ffd6e6', '#f47aa8', '#ffc7dc', '#e86a9a'],wood:['#c98a4b', '#a86a32', '#e0a868', '#8a5428', '#d69a5a', '#b47a40'],mine:['#8a8178', '#a59a8e', '#6f665e', '#b8935a', '#7a8590', '#9c8a70'],ruby:['#ff2d55', '#e0103a', '#ff6a85', '#c0002a', '#ff4d6d', '#ff8098']};
 const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f'],bolt:['#c9f3ff','#5fd0ff','#ffffff'],confetti:['#ff5c6c','#ffcf4d','#2ee6a6','#5b8cff','#b86bff','#ff9f43'],stars:['#ffe066','#fff3b0','#ffb02e'],bubbles:['#bff0ff','#9fe8ff','#e6fbff'],sakura:['#ffc1d9','#ff9fc4','#ffe0ec'],pixel:['#2ee6a6','#5b8cff','#ff5c6c','#ffcf4d','#b86bff'],snow:['#ffffff','#e6f7ff','#cfeeff']};
-let shopSt=null,curTheme='classic',fxKind='std',shopTab='theme';
+let shopSt=null,curTheme='classic',fxKind='std',fxPal=null,shopTab='theme';
 function tcol(c){const P=TPAL[curTheme];if(!P)return c;const i=COLORS.indexOf(c);return P[(i<0?0:i)%P.length]}
-function fxCol(c,q){const P=FXPAL[fxKind];return P?P[Math.floor(Math.random()*P.length)]:(c?tcol(c):'#f7931a')}
+function fxCol(c,q){const P=fxPal||FXPAL[fxKind];return P?P[Math.floor(Math.random()*P.length)]:(c?tcol(c):'#f7931a')}
 /* аватары — мультяшные векторные (вариант A владельца 13.12): SVG 100×100, рисуем кодом */
 const AVD={sk:'<radialGradient id="sk" cx="45%" cy="40%"><stop offset="0" stop-color="#ffe0c2"/><stop offset="1" stop-color="#e9a97c"/></radialGradient>',
 hy:'<linearGradient id="hy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient>',
@@ -1179,9 +1278,9 @@ function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div'
  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
 function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
-function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';fxKind=FXPAL[e.fx]?e.fx:'std';
+function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
- try{drawBoard();drawTray()}catch(e){}
+ try{drawBoard();drawTray()}catch(e){}bgSet();
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
 /* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
 let coinSt=null;
@@ -1276,6 +1375,7 @@ async function shopCoins(key,btn){const h=$('shopHint');if(btn.disabled)return;b
 function setShop(v){shopSt=v;$('homeShop').hidden=$('mShop').hidden=!v;$('homeRow').classList.toggle('four',!!v);
  try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip()}
 function pvTheme(id){const w=el('div','pv '+id),b=el('div','bd'),P=TPAL[id]||COLORS;w.appendChild(b);
+ w.style.backgroundImage=id==='classic'?'linear-gradient('+LAYERS.map(l=>l.b[0]).join(',')+')':themeArt(id);
  '1100011011000111011111111'.split('').forEach((v,i)=>{const c=el('i');if(v==='1'){const col=P[i%P.length];c.className='b';c.style.cssText=`--c:${col};--hi:${shade(col,.35)};--lo:${shade(col,-.35)};--g:${rgba(col,.35)}`}b.appendChild(c)});return w}
 /* превью эффектов в магазине (кадр из середины взрыва, слегка «дышит») */
 const FXD='<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#f0b429"/></radialGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d00"/><stop offset=".6" stop-color="#ff9100"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
@@ -1311,13 +1411,14 @@ let sd={std:3,gold:11,dia:5,fire:9,bolt:13}[id]||3;const rn=()=>(sd=(sd*9301+492
  const w=el('div','pvfx fx-'+id);w.appendChild(svgEl(FXD+(art[id]||art.std)(),'0 0 220 170',112,87));return w}
 const RAR={c:['Обычный','common'],r:['Редкий','rare'],e:['Эпический','epic'],l:['Легендарный','leg']};
 function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
- const kinds=shopTab==='mine'?['theme','fx','avatar']:[shopTab];let n=0;
+ const kinds=shopTab==='mine'?['theme','avatar']:[shopTab];let n=0;
  kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag,rar])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
   const on=(eq[k]||SHOP_ITEMS[k][0][0])===id,c=el('div','shc'+(on?' on':''));
   if(tag&&!has)c.appendChild(el('span','tg',LL(tag)));
   const R_=RAR[rar]||RAR.c;
-  c.appendChild(k==='theme'?pvTheme(id):k==='fx'?pvFx(id):(()=>{const a=avEl(id,72);a.classList.add('pva','rf-'+R_[1]);return a})());
+  c.appendChild(k==='theme'?pvTheme(id):(()=>{const a=avEl(id,72);a.classList.add('pva','rf-'+R_[1]);return a})());
   c.appendChild(el('div','nm',LL(nm)));c.appendChild(el('div','rar '+R_[1],LL(R_[0])));
+  if(k==='theme'){const ts=TSET[id]||TSET.classic,inc=el('div','inc');inc.append(el('div','','🖼 '+LL(ts.bg)),el('div','','✨ '+LL(ts.fn)));c.appendChild(inc)}
   const canPay=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice&&tgInit());
   /* цена — только на кнопке «Купить ⭐ N» (просьба владельца 13.12); отдельной строкой — лишь там, где купить нельзя (приложение) */
   /* В приложении Google Play нельзя продавать за звёзды и отсылать платить в Telegram (правила Play) — там только монеты */

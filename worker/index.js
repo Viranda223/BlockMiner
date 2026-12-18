@@ -612,25 +612,23 @@ async function getMe(req, env) {
    (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
 const SHOP = {
   theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300 },
-  fx: { std: 0, gold: 100, dia: 120, fire: 120, bolt: 150, confetti: 40, stars: 70, bubbles: 60, sakura: 90, pixel: 90, snow: 70 },
   avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60, cat: 60, panda: 40, owl: 60, pirate: 90, astro: 100, ninja: 100, frog: 90, dragon: 150 },
 };
-const SHOP_DEFAULT = { theme: "classic", fx: "std", avatar: "miner" };
+/* 18.12.2026 (решение владельца): эффект и фон — часть темы, отдельно эффекты не продаются; купленные вернули монетами (миграция 0016) */
+const SHOP_DEFAULT = { theme: "classic", avatar: "miner" };
 const SHOP_NAMES = {
   "theme:gold": ["Тема «Золото»", "Gold theme"], "theme:dia": ["Тема «Алмаз»", "Diamond theme"], "theme:neon": ["Тема «Неон»", "Neon theme"],
-  "theme:ice": ["Тема «Ледник»", "Glacier theme"], "theme:lava": ["Тема «Лава»", "Lava theme"], "theme:space": ["Тема «Космос»", "Space theme"], "theme:jungle": ["Тема «Изумрудные джунгли»", "Emerald Jungle theme"], "theme:candy": ["Тема «Сладости»", "Candy theme"], "theme:retro": ["Тема «Ретро 8-бит»", "Retro 8-bit theme"], "theme:matrix": ["Тема «Матрица»", "Matrix theme"], "theme:ocean": ["Тема «Океан»", "Ocean theme"], "theme:sakura": ["Тема «Сакура»", "Sakura theme"], "theme:wood": ["Тема «Деревянная мастерская»", "Woodshop theme"], "theme:mine": ["Тема «Шахта»", "Mineshaft theme"], "theme:ruby": ["Тема «Рубин»", "Ruby theme"],
-  "fx:gold": ["Эффект «Золотые монеты»", "Gold Coins effect"], "fx:dia": ["Эффект «Кристаллы»", "Crystals effect"], "fx:fire": ["Эффект «Огонь»", "Fire effect"], "fx:bolt": ["Эффект «Молния»", "Lightning effect"],
+  "theme:ice": ["Тема «Ледник»", "Glacier theme"], "theme:lava": ["Тема «Лава»", "Lava theme"], "theme:space": ["Тема «Космос»", "Space theme"], "theme:jungle": ["Тема «Изумрудные джунгли»", "Emerald Jungle theme"], "theme:candy": ["Тема «Сладости»", "Candy theme"], "theme:retro": ["Тема «Ретро 8-бит»", "Retro 8-bit theme"], "theme:matrix": ["Тема «Матрица»", "Matrix theme"], "theme:ocean": ["Тема «Океан»", "Ocean theme"], "theme:sakura": ["Тема «Сакура»", "Sakura theme"], "theme:wood": ["Тема «Деревянная мастерская»", "Woodshop theme"], "theme:mine": ["Тема «Штольня»", "Old Tunnel theme"], "theme:ruby": ["Тема «Рубин»", "Ruby theme"],
   "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-майнер»", "Robot Miner avatar"],
   "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],
   "avatar:cat": ["Аватар «Кот-шахтёр»", "Miner Cat avatar"], "avatar:panda": ["Аватар «Панда»", "Panda avatar"], "avatar:owl": ["Аватар «Сова-мудрец»", "Wise Owl avatar"], "avatar:pirate": ["Аватар «Пират-кладоискатель»", "Treasure Pirate avatar"], "avatar:astro": ["Аватар «Космонавт»", "Astronaut avatar"], "avatar:ninja": ["Аватар «Ниндзя»", "Ninja avatar"], "avatar:frog": ["Аватар «Король-лягушка»", "Frog King avatar"], "avatar:dragon": ["Аватар «Дракон-хранитель»", "Guardian Dragon avatar"],
-  "fx:confetti": ["Эффект «Конфетти»", "Confetti effect"], "fx:stars": ["Эффект «Звездопад»", "Starfall effect"], "fx:bubbles": ["Эффект «Пузыри»", "Bubbles effect"], "fx:sakura": ["Эффект «Лепестки сакуры»", "Sakura Petals effect"], "fx:pixel": ["Эффект «Пиксели 8-бит»", "8-bit Pixels effect"], "fx:snow": ["Эффект «Снежинки»", "Snowflakes effect"],
 };
 const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
-const parseItem = (v) => { const m = /^(theme|fx|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && Object.prototype.hasOwnProperty.call(SHOP[m[1]], m[2]) ? { kind: m[1], id: m[2] } : null; };
+const parseItem = (v) => { const m = /^(theme|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && Object.prototype.hasOwnProperty.call(SHOP[m[1]], m[2]) ? { kind: m[1], id: m[2] } : null; };
 async function shopState(env, uid, row) {
   const r = await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all();
   const own = Object.entries(SHOP_DEFAULT).map(([k, v]) => k + ":" + v).concat((r.results || []).map((x) => x.item));
-  return { items: [...new Set(own)], equip: { theme: (row && row.theme) || "classic", fx: (row && row.fx) || "std", avatar: (row && row.avatar) || "miner" } };
+  return { items: [...new Set(own)], equip: { theme: (row && row.theme) || "classic", avatar: (row && row.avatar) || "miner" } };
 }
 const recentShop = new Map();
 async function shop(req, env) {
@@ -727,7 +725,7 @@ async function appLink(req, env) {
    2) Telegram присылает pre_checkout_query — проверяем: предмет есть, цена та же, платит сам владелец профиля, ещё не куплен;
    3) после оплаты — successful_payment: записываем платёж (номер Telegram уникален — дубль не выдаст второй раз) и предмет. */
 function parsePayload(p) {
-  const m = /^b:([0-9a-f]{16}):((theme|fx|avatar):([a-z]{2,12}))$/.exec(String(p || ""));
+  const m = /^b:([0-9a-f]{16}):((theme|avatar):([a-z]{2,12}))$/.exec(String(p || ""));
   if (!m) return null;
   const it = parseItem(m[2]);
   return it && SHOP_DEFAULT[it.kind] !== it.id ? { uid: m[1], key: m[2], price: SHOP[it.kind][it.id] } : null;

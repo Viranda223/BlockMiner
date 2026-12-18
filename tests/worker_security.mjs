@@ -584,7 +584,9 @@ fresh();
   r = await sh(guest, "claim", "theme:gold");
   check("магазин: обычному игроку закрыт (403)", r.status === 403, r);
   r = await call("/api/me", { initData: initData(own) });
-  check("магазин: владелец видит, стартовые предметы надеты", r.j.shop === true && r.j.equip.theme === "classic" && r.j.equip.avatar === "miner" && r.j.items.includes("fx:std"), r.j);
+  check("магазин: владелец видит, стартовые предметы надеты", r.j.shop === true && r.j.equip.theme === "classic" && r.j.equip.avatar === "miner" && !r.j.items.some((x) => x.startsWith("fx:")), r.j);
+  r = await sh(own, "buy", "fx:bolt");
+  check("магазин: эффекты отдельно не продаются (18.12)", r.status === 400, r);
   r = await sh(own, "equip", "theme:gold");
   check("магазин: надеть незабранное нельзя", r.status === 403, r);
   for (const bad of ["theme:topaz", "avatar:../x", "theme:gold'--", "skin:gold", ""]) { r = await sh(own, "claim", bad); if (r.status !== 400) break; }
@@ -622,12 +624,12 @@ fresh();
   check("оплата: счёт на купленное не выдаётся", r.status === 409, r);
   // возврат — только владелец игры
   env.ADMIN_UID = await uidOf(own.id);
-  await pay(own, await P(own, "fx:bolt"), 150, "CH2"); await sh(own, "equip", "fx:bolt");
+  await pay(own, await P(own, "avatar:robot"), 75, "CH2"); await sh(own, "equip", "avatar:robot");
   const pid = q("SELECT id FROM payments WHERE charge='CH2'")[0].id;
   tgCalls.length = 0; await hook({ message: { text: "/refund_" + pid, chat: { id: guest.id }, from: guest } });
   check("возврат: чужой не может", tgCalls.length === 0 && q("SELECT refunded FROM payments WHERE id=?", pid)[0].refunded === 0);
   tgCalls.length = 0; await hook({ message: { text: "/refund_" + pid, chat: { id: own.id }, from: own } });
-  check("возврат: владелец игры — звёзды вернулись, предмет снят", tgCalls.some((c) => c.url.includes("refundStarPayment") && c.body.telegram_payment_charge_id === "CH2") && q("SELECT refunded FROM payments WHERE id=?", pid)[0].refunded === 1 && q("SELECT count(*) c FROM items WHERE item='fx:bolt'")[0].c === 0 && q("SELECT fx FROM players WHERE name='Хозяин'")[0].fx === null);
+  check("возврат: владелец игры — звёзды вернулись, предмет снят", tgCalls.some((c) => c.url.includes("refundStarPayment") && c.body.telegram_payment_charge_id === "CH2") && q("SELECT refunded FROM payments WHERE id=?", pid)[0].refunded === 1 && q("SELECT count(*) c FROM items WHERE item='avatar:robot'")[0].c === 0);
   tgCalls.length = 0; await hook({ message: { text: "/paysupport не пришёл предмет", chat: { id: guest.id }, from: guest } });
   check("/paysupport: игроку ответ", tgCalls.some((c) => c.url.includes("sendMessage") && c.body.chat_id === guest.id));
   r = await sh(own, "equip", "theme:gold");
@@ -639,7 +641,7 @@ fresh();
   check("магазин: аватар виден в рейтинге", r.j.top.some((x) => x.name === "Хозяин" && x.av === "gnome"), r.j.top);
   r = await sh(own, "equip", "theme:classic");
   check("магазин: вернуть стартовую тему", r.status === 200 && r.j.equip.theme === "classic" && q("SELECT theme FROM players WHERE name='Хозяин'")[0].theme === null, r);
-  let lim = 0; for (let i = 0; i < 12; i++) { r = await sh(own, "equip", "fx:std"); if (r.status === 429) lim++; }
+  let lim = 0; for (let i = 0; i < 12; i++) { r = await sh(own, "equip", "theme:classic"); if (r.status === 429) lim++; }
   check("магазин: не больше 10 действий за 10 с", lim > 0);
   // ---- игровые монеты ----
   const coinsOf = async () => q("SELECT coins FROM players WHERE name='Хозяин'")[0].coins;
@@ -744,15 +746,15 @@ fresh();
   env.SHOP_OPEN = "1";
   clock += 11000;
   const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.1.1" });
-  r = await call("/api/shop", { app: A.j.token, action: "buy", item: "fx:fire" });
+  r = await call("/api/shop", { app: A.j.token, action: "buy", item: "theme:lava" });
   check("оплата: в приложении звёздами купить нельзя", r.status === 403, r);
   const appUid = q("SELECT uid FROM app_accounts ORDER BY rowid DESC LIMIT 1")[0].uid;
-  env.DB.db.prepare("INSERT INTO items(uid,item,ts) VALUES(?,?,?)").run(appUid, "fx:fire", 1);
-  await call("/api/shop", { app: A.j.token, action: "equip", item: "fx:fire" });
+  env.DB.db.prepare("INSERT INTO items(uid,item,ts) VALUES(?,?,?)").run(appUid, "theme:lava", 1);
+  await call("/api/shop", { app: A.j.token, action: "equip", item: "theme:lava" });
   r = await call("/api/app/link", { app: A.j.token });
   await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: own.id }, from: own } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
   r = await call("/api/me", { initData: initData(own) });
-  check("магазин: после привязки предметы общие, надетое объединено", r.j.items.includes("fx:fire") && r.j.items.includes("theme:gold") && r.j.equip.fx === "fire" && r.j.equip.avatar === "gnome", r.j);
+  check("магазин: после привязки предметы общие, надетое объединено", r.j.items.includes("theme:lava") && r.j.items.includes("theme:gold") && r.j.equip.avatar === "gnome", r.j);
   r = await call("/api/me", { app: A.j.token });
   check("магазин: в приложении те же предметы", r.j.items.includes("theme:gold") && r.j.equip.avatar === "gnome", r.j);
   await call("/api/app/delete", { app: A.j.token });

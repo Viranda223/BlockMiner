@@ -96,8 +96,8 @@ const PL = 25, players = [];
 for (let i = 0; i < PL; i++) players.push({ id: 5000 + i, first_name: "Игрок" + i });
 fresh({ SHOP_OPEN: "1", MIN_GAME_GAP: "8" });
 const allItems = []; { const me = (await call("/api/me", { initData: initData(players[0]) })).j; for (const k of Object.keys(me.coinPrices || {})) allItems.push(k); }
-check("каталог: у всех предметов есть цена в монетах", allItems.length === 38 && allItems.includes("avatar:dragon") && allItems.includes("fx:snow"), allItems.length);
-const junk = ["avatar:constructor", "avatar:__proto__", "fx:tostring", "theme:valueof", "avatar:MINER", "avatar:", "skin:gold", "theme:classic", "fx:std", "avatar:miner", "avatar:dragon ", 123, null, { x: 1 }, "theme:gold;DROP TABLE players"];
+check("каталог: у всех предметов есть цена в монетах", allItems.length === 28 && allItems.includes("avatar:dragon") && !allItems.some((x) => x.startsWith("fx:")), allItems.length);
+const junk = ["avatar:constructor", "avatar:__proto__", "fx:tostring", "theme:valueof", "avatar:MINER", "avatar:", "skin:gold", "fx:bolt", "theme:classic", "fx:std", "avatar:miner", "avatar:dragon ", 123, null, { x: 1 }, "theme:gold;DROP TABLE players"];
 const stat = { games: 0, fake: 0, daily: 0, spin: 0, buy: 0, junk: 0, race: 0, equip: 0 };
 const mkFake = (b) => pick([
   () => ({ ...b, score: b.score + 100 + Math.floor(rnd() * 5000) }),
@@ -182,7 +182,7 @@ await daily(X); const U = uidOf(X);
 env.DB.db.prepare("UPDATE players SET coins=1000 WHERE uid=?").run(U); env.DB.db.prepare("INSERT INTO coin_log VALUES(0,?,995,'test')").run(U);
 clock += 11000; let rs = await Promise.all(Array.from({ length: 10 }, () => sh(X, "coins", "avatar:golem")));
 check("10 одновременных покупок одного предмета — списано один раз", rs.filter((r) => r.status === 200).length === 1 && q("SELECT coins FROM players WHERE uid=?", U)[0].coins === 500, rs.map((r) => r.status));
-clock += 11000; rs = await Promise.all(["avatar:dragon", "fx:bolt", "avatar:astro", "avatar:ninja"].map((x) => sh(X, "coins", x)));
+clock += 11000; rs = await Promise.all(["avatar:dragon", "theme:space", "avatar:astro", "avatar:ninja"].map((x) => sh(X, "coins", x)));
 check("одновременные покупки на сумму больше баланса — минуса нет, лишнее не выдано", q("SELECT coins FROM players WHERE uid=?", U)[0].coins >= 0 && q("SELECT count(*) c FROM items WHERE uid=?", U)[0].c === 1 + rs.filter((r) => r.status === 200).length - 0, rs.map((r) => r.status));
 clock += 86400000; rs = await Promise.all(Array.from({ length: 10 }, () => daily(X)));
 check("10 одновременных «Забрать награду» — выдано один раз", rs.filter((r) => r.status === 200).length === 1, rs.map((r) => r.status));
