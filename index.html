@@ -1199,9 +1199,9 @@ function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coin
  const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=$('homeWheel').hidden=!on;$('home').classList.toggle('hastask',on);try{fitHome()}catch(e){}if(!on)return;
  $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
  $('hcoin').querySelector('.dot').hidden=!(coinSt.daily.ready||coinSt.spin.ready);$('hwDot').hidden=!coinSt.spin.ready;$('hwIco').classList.toggle('go',!!coinSt.spin.ready);
- try{const dl=coinSt.daily,a=coinSt.ach||{},done=(a.done||[]).filter(id=>ACH_UI.some(x=>x[0]===id)).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
-  $('htSub').textContent=dl.ready?'+'+rw+' 🪙 '+LL('за вход'):LL('Выполнено')+' '+done+' '+LL('из')+' '+ACH_UI.length;
-  $('htBar').style.width=Math.round(done/ACH_UI.length*100)+'%'}catch(e){}
+ try{const dl=coinSt.daily,a=coinSt.ach||{},ds=new Set(a.done||[]),vis=achRows(ds),done=vis.filter(x=>ds.has(x[0])).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
+  $('htSub').textContent=dl.ready?'+'+rw+' 🪙 '+LL('за вход'):LL('Выполнено')+' '+done+' '+LL('из')+' '+vis.length;
+  $('htBar').style.width=Math.round(done/vis.length*100)+'%'}catch(e){}
  if($('tasks').classList.contains('show'))renderTasks()}
 function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards||[5,10,15,20,25,30,60];$('tbal').textContent=fmtN(c.coins);
  const days=$('tdays');days.textContent='';R_.forEach((v,i)=>{const n=i+1,got=dl.ready?n<dl.day:n<=dl.day,d=el('div',got?'got':(dl.ready&&n===dl.day?'now':''));
