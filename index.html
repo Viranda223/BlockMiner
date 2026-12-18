@@ -33,6 +33,20 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .score{text-align:center;line-height:1}
 .score .val{font-size:clamp(36px,10vw,46px);font-weight:700;font-variant-numeric:tabular-nums}
 .score .unit{font-size:13px;color:var(--btc);margin-top:4px}
+/* ГЛУБИНА ШАХТЫ: фон за игрой меняется по слоям, плашка глубины под счётом */
+#mine{position:fixed;inset:0;z-index:0;pointer-events:none}
+#mine>i{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background-size:100% 100%}
+#mine>i.on{opacity:1}
+.app{position:relative;z-index:1}
+.depth{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--dacc,#c9965c);white-space:nowrap}
+.dbar{display:flex;gap:3px;width:150px}.dbar>i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.dbar>i>b{display:block;height:100%;width:0;background:var(--dacc,#c9965c);transition:width .4s}
+.rig{border-color:var(--drig,var(--line))!important}
+.ltoast{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;text-align:center;background:rgba(0,0,0,.78);border:2px solid var(--dacc);border-radius:18px;padding:10px 22px;opacity:0;white-space:nowrap}
+.ltoast small{display:block;font-size:11px;letter-spacing:2px;color:#ddd}.ltoast b{display:block;font-size:24px;color:var(--dacc);margin:2px 0}.ltoast span{font-size:13px;color:#ddd}
+.ltoast.go{animation:ltoast 2.4s ease forwards}
+@media (max-height:700px){.app{gap:8px}.depth{margin-top:3px;gap:3px}.combo{margin-top:2px}}
+@keyframes ltoast{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .combo{height:16px;font-size:13px;color:#2ee6a6;font-weight:700;margin-top:4px}
 .rig{position:relative;padding:8px;border-radius:18px;background:linear-gradient(180deg,#252a37,#171a23);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(247,147,26,.06),inset 0 1px 0 rgba(255,255,255,.06)}
 #board{width:min(90vw,392px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:var(--slot);border-radius:12px;position:relative}
@@ -343,6 +357,7 @@ body.th-retro .cell{border-radius:0}
 </style>
 </head>
 <body>
+<div id="mine" aria-hidden="true"></div>
 <div class="app">
   <header>
     <div class="logo">
@@ -356,8 +371,8 @@ body.th-retro .cell{border-radius:0}
       <div class="best">Рекорд<b id="best">0</b></div>
     </div>
   </header>
-  <div class="score"><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="combo" id="combo"></div></div>
-  <div class="rig"><div id="board"></div></div>
+  <div class="score"><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="depth" id="depth"><span id="dTxt"></span><div class="dbar" id="dBar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div><div class="combo" id="combo"></div></div>
+  <div class="rig"><div id="board"></div><div class="ltoast" id="ltoast"><small></small><b></b><span></span></div></div>
   <div class="tray" id="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 </div>
 <div id="float"></div>
@@ -655,6 +670,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Готово! Новый ник уже в рейтинге.':'Done! Your new nickname is already in the ranking.',
 'Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.':'Tap “Allow” again — it’s just one tap. Or close this screen with the cross.',
 'Текст скопирован — вставьте его в чат':'Text copied — paste it into a chat'};
+Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone','Золотая жила':'Gold Vein','Алмазные пещеры':'Diamond Caves','Лавовое ядро':'Lava Core','⬇ НОВЫЙ СЛОЙ':'⬇ NEW LAYER'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -783,7 +799,30 @@ function lines(g){const rows=[],cols=[];for(let r=0;r<N;r++){let f=true;for(let 
  for(let c=0;c<N;c++){let f=true;for(let r=0;r<N;r++)if(!g[r*N+c]){f=false;break}if(f)cols.push(c)}return{rows,cols}}
 function lineCells({rows,cols}){const set=new Set();rows.forEach(r=>{for(let c=0;c<N;c++)set.add(r*N+c)});cols.forEach(c=>{for(let r=0;r<N;r++)set.add(r*N+c)});return set}
 
-function setScore(v){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC)}
+// ГЛУБИНА ШАХТЫ (18.12.2026, решение владельца: 5 слоёв бесплатно для всех; 7 блоков = 1 метр)
+const LAYERS=[{m:0,n:'Земля',a:'#c9965c',b:['#3b2a1c','#120c07'],d:'root'},{m:100,n:'Камень',a:'#aab3c2',b:['#363b46','#0e1014'],d:'stone'},
+ {m:250,n:'Золотая жила',a:'#ffd24a',b:['#46360f','#120d04'],d:'gold'},{m:500,n:'Алмазные пещеры',a:'#7fe3ff',b:['#143058','#060d1c'],d:'dia'},
+ {m:800,n:'Лавовое ядро',a:'#ff7a2e',b:['#561a0c','#150402'],d:'lava'}];
+const M_PER=7;let layerNow=-1;
+function mineArt(l,k){let s=k*97+13;const r=()=>(s=(s*9301+49297)%233280)/233280;let o='';
+ for(let i=0;i<16;i++){const x=(r()*400).toFixed(0),y=(170+r()*630).toFixed(0),z=4+r()*10;
+  if(l.d==='root')o+=`<path d='M${x} ${y} q8 14 2 28 q-6 12 4 22' stroke='%236b4a2c' stroke-width='3' fill='none' opacity='.45'/>`;
+  if(l.d==='stone')o+=`<ellipse cx='${x}' cy='${y}' rx='${(z*1.6).toFixed(1)}' ry='${z.toFixed(1)}' fill='%23545b69' opacity='.4'/>`;
+  if(l.d==='gold')o+=`<path d='M${x} ${y} l${z.toFixed(1)} ${(-z/2).toFixed(1)} l${(z/2).toFixed(1)} ${z.toFixed(1)} l${(-z).toFixed(1)} ${(z/3).toFixed(1)}z' fill='%23ffcc33' opacity='.6'/>`;
+  if(l.d==='dia')o+=`<path d='M${x} ${y-z} l${(z*.7).toFixed(1)} ${z.toFixed(1)} l${(-z*.7).toFixed(1)} ${z.toFixed(1)} l${(-z*.7).toFixed(1)} ${(-z).toFixed(1)}z' fill='%238fe9ff' opacity='.5'/>`;
+  if(l.d==='lava')o+=`<circle cx='${x}' cy='${y}' r='${(z/2).toFixed(1)}' fill='%23ff8a2a' opacity='.5'/>`}
+ return `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'>${o}</svg>"),linear-gradient(${l.b[0]},${l.b[1]})`}
+function mineInit(){const m=$('mine');if(!m||m.children.length)return;LAYERS.forEach((l,k)=>{const i=document.createElement('i');i.style.backgroundImage=mineArt(l,k);m.appendChild(i)})}
+function depthUpd(live){try{mineInit();const m=Math.floor(score/M_PER);let k=0;LAYERS.forEach((l,j)=>{if(m>=l.m)k=j});const L0=LAYERS[k];
+ $('dTxt').textContent='⛏ '+LL('{0} м',m.toLocaleString(LOC))+' · '+LL(L0.n);
+ [...$('dBar').children].forEach((seg,j)=>{const nx=LAYERS[j+1];seg.firstChild.style.width=(j<k?100:j>k?0:nx?Math.min(100,(m-L0.m)/(nx.m-L0.m)*100):100)+'%'});
+ if(k!==layerNow){const de=document.documentElement.style;de.setProperty('--dacc',L0.a);de.setProperty('--drig',L0.a+'66');
+  [...$('mine').children].forEach((el,j)=>el.classList.toggle('on',j===k));
+  if(live&&k>layerNow&&layerNow>=0){const t=$('ltoast');t.querySelector('small').textContent=LL('⬇ НОВЫЙ СЛОЙ');t.querySelector('b').textContent=LL(L0.n);
+   t.querySelector('span').textContent=LL('{0} м',L0.m.toLocaleString(LOC));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');
+   try{sfx.revive();buzz('medium')}catch(e){}}
+  layerNow=k}}catch(e){}}
+function setScore(v,live){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC);depthUpd(live)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 /* drag */
@@ -860,7 +899,7 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv
   toast(cnt>1?LL('Мульти-блок ×{0}! +{1}',cnt,gain):LL('Блок добыт! +{0}',gain));sfx.drop();sfx.clear(cnt,combo);
   if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
- $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain);
+ $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
  after();saveGame()}
 let boardVer=0;
