@@ -216,6 +216,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .avb svg{display:block}
 .rrow .avb{width:30px;height:30px;border-radius:9px}
 .shopc{max-height:calc(100% - 24px);overflow-y:auto;text-align:left;padding:16px 14px;width:min(94vw,400px)}
+.shopc>.shead{position:sticky;top:-16px;z-index:5;background:var(--rig);margin:-16px -14px 0;padding:12px 14px;border-radius:20px 20px 0 0;box-shadow:0 6px 12px rgba(0,0,0,.4)}
 .promo{background:linear-gradient(90deg,#3a2306,#2a1a3a);border:1px solid #6b4a12;border-radius:14px;padding:9px 12px;margin:10px 0;font-size:13px;color:#ffd9a0;line-height:1.3}
 .promo b{display:block;font-size:15px;color:#fff;margin-bottom:2px}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
@@ -596,7 +597,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  try{c.push(...(navigator.languages||[]),navigator.language||'')}catch(e){}
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
-const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Сегодня уже крутил — приходи завтра':'Already spun today — come back tomorrow','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
+const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Вращение на сегодня уже было — приходи завтра':'You’ve already spun today — come back tomorrow','Подождите немного и попробуйте снова':'Please wait a moment and try again','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков':'🎮 Per game: 1 🪙 for every 100 points',
 '🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
@@ -647,7 +648,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Готово! В рейтинге снова имя из Telegram.':'Done! The ranking shows your Telegram name again.',
 'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
 'Пауза':'Pause','Главное меню':'Main menu','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
-'Майни блоки, а не нервы':'Mine blocks, not nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
+'Майни блоки, а не нервы':'Mine blocks, not your nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
 'лучшее комбо':'best combo','время':'time','Майнить заново':'Mine again','Пригласить друга':'Invite a friend',
 '🏆 Рейтинг майнеров':'🏆 Miner ranking','▶ Второй шанс':'▶ Second chance','▶ Второй шанс за рекламу':'▶ Second chance (ad)',
@@ -675,7 +676,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Сыграйте партию — и вы в рейтинге.':"Play a game and you're in the ranking.",'Обнуляется каждый день.':'Resets every day.','Обнуляется по понедельникам.':'Resets every Monday.',
 'Не удалось сохранить. Проверьте интернет.':"Couldn't save. Check your connection.",'Партия не закончена: {0} блоков':'Unfinished game: {0} blocks','Версия ':'Version ',
 'Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.':'No connection to the server — your nickname and ranking will appear once you are online.',
-'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата':'Tap again: your nickname, record and stats will be deleted permanently',
+'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата':'Tap again: your nickname, best score and stats will be deleted for good',
 'Не удалось удалить. Проверьте интернет и попробуйте снова.':"Couldn't delete. Check your connection and try again.",
 'Нет связи с сервером. Попробуйте позже.':'No connection to the server. Try again later.','Сохраняю…':'Saving…',
 'Готово! Новый ник уже в рейтинге.':'Done! Your new nickname is already in the ranking.',
@@ -1374,7 +1375,7 @@ $('whSpin').onclick=async()=>{const b=$('whSpin'),res=$('whRes');if(b.disabled||
  whSpinWait(true);buzz('light');
  try{r=await post('/api/coins',Object.assign({action:'spin'},auth()))}catch(e){}
  whSpinWait(false);whBusy=true;
- if(!r||!r.ok){whBusy=false;if(r&&r.coins!=null)setCoins(r);wheelState();res.textContent=r&&r.error==='already'?LL('Сегодня уже крутил — приходи завтра'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');return}
+ if(!r||!r.ok){whBusy=false;if(r&&r.coins!=null)setCoins(r);wheelState();res.textContent=r&&r.error==='already'?LL('Вращение на сегодня уже было — приходи завтра'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');return}
  const pz=r.prize||{},want=pz.item?'item':pz.coins,idx=WSEG.map((v,i)=>v===want?i:-1).filter(i=>i>=0),i=idx.length?idx[Math.floor(Math.random()*idx.length)]:0;
  const tgt=-i*36+(Math.random()*20-10),base=whAng-((whAng%360)+360)%360;whAng=base+360*6+((tgt%360)+360)%360;
  $('whRot').style.transform='rotate('+whAng+'deg)';
