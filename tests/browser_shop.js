@@ -105,7 +105,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("цена в монетах не подписана отдельной строкой", !(await p.textContent("#shop")).includes("Цены в монетах"));
   await p.click("#scoin"); await p.waitForTimeout(300);
   ok("задания: окно открылось, 7 дней, кнопка «Забрать +10 🪙»", (await p.isVisible("#tasks")) && (await p.$$eval("#tdays div", (x) => x.length)) === 7 && (await p.textContent("#tdaily")) === "Забрать +10 🪙");
-  ok("задания: 6 достижений, «Сыграй 10 партий» выполнено", (await p.$$eval("#tach .ach", (x) => x.length)) === 6 && (await p.$$eval("#tach .ach.done", (x) => x.length)) === 1);
+  ok("задания: 4 достижения — после «10 партий» видна следующая ступень «100 партий», «7 дней» нет", (await p.$$eval("#tach .ach", (x) => x.length)) === 4 && /Сыграй 100 партий/.test(await p.textContent("#tach")) && !/10 партий|7 дней/.test((await p.textContent("#tach")).replace("100 партий", "")), await p.textContent("#tach"));
   await p.screenshot({ path: path.join(TMP, "tasks.png") });
   await p.click("#taskClose"); await p.waitForTimeout(150); await p.click("#shopClose"); await p.waitForTimeout(150);
   await p.click("#homeTasks"); await p.waitForTimeout(250);

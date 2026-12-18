@@ -574,7 +574,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков':'🎮 Per game: 1 🪙 for every 100 points',
 '🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
-'Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'chest bonus',
+'Сыграй {0} партий':'Play {0} games','Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'chest bonus',
 'Сегодня уже забрано — приходи завтра':'Already claimed today — come back tomorrow','за партию':'for the game','дневной предел':'daily limit','Не хватает монет':'Not enough coins','ещё':'need',
 
 'ХИТ':'HOT',
@@ -1185,8 +1185,13 @@ function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
 /* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
 let coinSt=null;
-const ACH_UI=[['score1000','🎯','Набери 1 000 очков',s=>[s.best,1000]],['score3000','💎','Набери 3 000 очков',s=>[s.best,3000]],['combo5','🔥','Сделай комбо ×5',s=>[s.bestCombo,5]],
- ['games10','🎮','Сыграй 10 партий',s=>[s.games,10]],['games100','🏅','Сыграй 100 партий',s=>[s.games,100]],['week7','📅','Заходи 7 дней подряд',s=>[s.streak,7]]];
+/* достижения: [id, значок, название, прогресс, награда]. «Сыграй N партий» — ступенями (решение владельца 18.12): видна только
+   следующая ступень; «7 дней подряд» убрано (владелец 18.12: дублировало награду 7-го дня). Ступени — те же, что GAME_TIERS в воркере. */
+const GAME_TIERS=[[10,25],[100,100],[250,150],[500,250],[1000,400],[2000,600],[5000,1000],[10000,2000]];
+const ACH_UI=[['score1000','🎯',LL('Набери 1 000 очков'),s=>[s.best,1000],25],['score3000','💎',LL('Набери 3 000 очков'),s=>[s.best,3000],75],['combo5','🔥',LL('Сделай комбо ×5'),s=>[s.bestCombo,5],50]]
+ .concat(GAME_TIERS.map(([n,c],i)=>['games'+n,i<2?'🎮':i<5?'🏅':'🏆',LL('Сыграй {0} партий',Number(n).toLocaleString(LOC)),s=>[s.games,n],c]));
+/* какие строки показывать: все обычные + одна ступень «партий» (первая невыполненная, либо последняя, если всё пройдено) */
+function achRows(done){const g=ACH_UI.filter(x=>x[0].startsWith('games')),nx=g.find(x=>!done.has(x[0]))||g[g.length-1];return ACH_UI.filter(x=>!x[0].startsWith('games')||x===nx)}
 const fmtN=n=>Number(n||0).toLocaleString(LOC);
 function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coins,coinPrices:d.coinPrices||{},daily:d.daily||{},spin:d.spin||{},ach:d.ach||{done:[]}};
  /* запоминаем — при следующем открытии главный экран сразу полный, без «прыжка» (просьба владельца 13.12) */
@@ -1194,7 +1199,7 @@ function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coin
  const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=$('homeWheel').hidden=!on;$('home').classList.toggle('hastask',on);try{fitHome()}catch(e){}if(!on)return;
  $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
  $('hcoin').querySelector('.dot').hidden=!(coinSt.daily.ready||coinSt.spin.ready);$('hwDot').hidden=!coinSt.spin.ready;$('hwIco').classList.toggle('go',!!coinSt.spin.ready);
- try{const dl=coinSt.daily,a=coinSt.ach||{},done=(a.done||[]).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
+ try{const dl=coinSt.daily,a=coinSt.ach||{},done=(a.done||[]).filter(id=>ACH_UI.some(x=>x[0]===id)).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
   $('htSub').textContent=dl.ready?'+'+rw+' 🪙 '+LL('за вход'):LL('Выполнено')+' '+done+' '+LL('из')+' '+ACH_UI.length;
   $('htBar').style.width=Math.round(done/ACH_UI.length*100)+'%'}catch(e){}
  if($('tasks').classList.contains('show'))renderTasks()}
@@ -1205,9 +1210,8 @@ function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards
   d.append(el('span','d',LL('День')+' '+n),vv);if(got)d.appendChild(el('em','','✓'));days.appendChild(d)});
  const b=$('tdaily');b.disabled=!dl.ready;b.textContent=dl.ready?LL('Забрать')+' +'+R_[dl.day-1]+' 🪙'+(dl.day===7?' '+LL('и сундук'):''):LL('Завтра — новая награда');
  const a=$('tach');a.textContent='';const s=c.ach||{},done=new Set(s.done||[]);
- ACH_UI.forEach(([id,ic,nm,f])=>{const [v,m]=f(s),ok=done.has(id),row=el('div','ach'+(ok?' done':'')),t=el('div','t',LL(nm)),bar=el('div','bar'),sp=el('span');
+ achRows(done).forEach(([id,ic,nm,f,rw])=>{const [v,m]=f(s),ok=done.has(id),row=el('div','ach'+(ok?' done':'')),t=el('div','t',nm),bar=el('div','bar'),sp=el('span');
   sp.style.width=(ok?100:Math.min(100,Math.round((v||0)/m*100)))+'%';bar.appendChild(sp);t.appendChild(bar);
-  const rw={score1000:25,score3000:75,combo5:50,games10:25,games100:100,week7:100}[id];
   row.append(el('i','',ic),t,el('div','c',ok?'✓ +'+rw:'+'+rw+' 🪙'));a.appendChild(row)})}
 function openTasks(){if(!coinSt)return;$('thint').textContent='';renderTasks();show('tasks')}
 $('hcoin').onclick=openTasks;$('homeTasks').onclick=openTasks;$('scoin').onclick=openTasks;$('taskClose').onclick=()=>hide('tasks');
@@ -1262,7 +1266,7 @@ $('whSpin').onclick=async()=>{const b=$('whSpin'),res=$('whRes');if(b.disabled||
 /* монеты за партию: сервер отвечает на /api/game полем coins — показываем на итогах */
 function showCoinGain(c){try{if(!c||!shopSt)return;const g=$('cgain');g.textContent='';
  if(c.earned)g.appendChild(el('div','','+'+c.earned+' 🪙 '+LL('за партию')+(c.capped?' ('+LL('дневной предел')+')':'')));
- (c.ach||[]).forEach(a=>{const u=ACH_UI.find(x=>x[0]===a.id);g.appendChild(el('div','','🏅 '+(u?LL(u[2]):a.id)+' +'+a.coins+' 🪙'))});
+ (c.ach||[]).forEach(a=>{const u=ACH_UI.find(x=>x[0]===a.id);g.appendChild(el('div','','🏅 '+(u?u[2]:a.id)+' +'+a.coins+' 🪙'))});
  g.hidden=!g.childNodes.length;if(coinSt){coinSt.coins=c.total;setCoins(coinSt)}else loadMe()}catch(e){}}
 async function shopCoins(key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;h.textContent='';let r=null;
  try{r=await post('/api/shop',Object.assign({action:'coins',item:key},auth()))}catch(e){}

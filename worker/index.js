@@ -840,8 +840,11 @@ async function verifyGame(env, uid, d, g) {
 const DAILY = [5, 10, 15, 20, 25, 30, 60];
 const ACH = [
   ["score1000", 25, (s) => s.best >= 1000], ["score3000", 75, (s) => s.best >= 3000], ["combo5", 50, (s) => s.bestCombo >= 5],
-  ["games10", 25, (s) => s.games >= 10], ["games100", 100, (s) => s.games >= 100], ["week7", 100, (s) => s.streak >= 7],
 ];
+// «Сыграй N партий» — ступенями, награда растёт (решение владельца 18.12). «7 дней подряд» убрано: дублировало награду 7-го дня.
+// Те же ступени — GAME_TIERS в index.html.
+const GAME_TIERS = [[10, 25], [100, 100], [250, 150], [500, 250], [1000, 400], [2000, 600], [5000, 1000], [10000, 2000]];
+for (const [n, c] of GAME_TIERS) ACH.push(["games" + n, c, (s) => s.games >= n]);
 /* Колесо фортуны: шансы из 1000 (игроку не показываются — решение владельца 13.12; если сделаем платные вращения — показывать ОБЯЗАТЕЛЬНО).
    "item" — случайный предмет магазина, которого у игрока ещё нет (если всё есть — 100 монет). */
 const SPIN = [[2, 350], [5, 300], [10, 200], [25, 100], [50, 40], [100, 9], ["item", 1]];
@@ -934,8 +937,7 @@ async function coinsApi(req, env) {
         .bind(t, user.uid, got, "daily" + n, user.uid, Math.floor(Date.now() / 86400000) * 86400)]);
     const r = rs && rs[0];
     if (!r || !r.meta || !r.meta.changes) return json(env, Object.assign({ error: "already" }, await coinState(env, user.uid)), 409);
-    // за вход может выполниться только «7 дней подряд» — остальные достижения выдаются в конце партии
-    const ach = n === 7 ? await achCheck(env, user.uid, t) : [];
+    const ach = []; // за вход достижений больше нет («7 дней подряд» убрано 18.12) — они выдаются в конце партии и при открытии игры
     return json(env, Object.assign({ ok: true, got, chest, day: n, achGot: ach }, await coinState(env, user.uid)));
   } catch (e) {
     console.log("coinsApi", e && e.message);

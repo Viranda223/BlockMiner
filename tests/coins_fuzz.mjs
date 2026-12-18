@@ -84,7 +84,7 @@ const check = (name, cond, info = "") => { if (cond) pass++; else failed.push(na
 const N = parseInt(process.argv[2] || "20000", 10);
 let seedR = 12345; const rnd = () => (seedR = (seedR * 1103515245 + 12345) % 2147483648) / 2147483648;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
-const DAILY = [5, 10, 15, 20, 25, 30, 60], ACHC = { score1000: 25, score3000: 75, combo5: 50, games10: 25, games100: 100, week7: 100 };
+const DAILY = [5, 10, 15, 20, 25, 30, 60], ACHC = { score1000: 25, score3000: 75, combo5: 50, games10: 25, games100: 100, games250: 150, games500: 250, games1000: 400, games2000: 600, games5000: 1000, games10000: 2000 };
 const day = () => new Date(clock).toISOString().slice(0, 10);
 const sh = (u, action, item) => call("/api/shop", { initData: initData(u), action, item });
 const daily = (u) => call("/api/coins", { initData: initData(u), action: "daily" });
@@ -223,7 +223,14 @@ env.DB.db.prepare("UPDATE players SET streak=6, streak_day=? WHERE uid=?").run(n
 const sdy = (await call("/api/seed", { initData: initData(Y) })).j.seed;
 env.DB.db.prepare("UPDATE players SET streak=7 WHERE uid=?").run(UY);
 rs = await Promise.all([call("/api/game", { ...vplay(sdy, 300), initData: initData(Y) }), (async () => { env.DB.db.prepare("UPDATE players SET streak=6 WHERE uid=?").run(UY); return daily(Y); })()]);
-check("достижение «7 дней подряд» не выдаётся дважды при гонке", q("SELECT count(*) c FROM coin_log WHERE uid=? AND reason='ach:week7'", UY)[0].c <= 1, q("SELECT reason, amount FROM coin_log WHERE uid=?", UY));
+check("достижение «7 дней подряд» больше не выдаётся (убрано 18.12)", q("SELECT count(*) c FROM coin_log WHERE uid=? AND reason='ach:week7'", UY)[0].c === 0, q("SELECT reason, amount FROM coin_log WHERE uid=?", UY));
+
+{ const G = { id: 7004, first_name: "Ветеран" }; await daily(G); const UG = uidOf(G);
+  env.DB.db.prepare("UPDATE players SET games=599 WHERE uid=?").run(UG);
+  const sdg = (await call("/api/seed", { initData: initData(G) })).j.seed; clock += 9000;
+  await Promise.all([call("/api/game", { ...vplay(sdg, 300), initData: initData(G) }), call("/api/me", { initData: initData(G) }), call("/api/me", { initData: initData(G) })]);
+  const got = q("SELECT reason, amount FROM coin_log WHERE uid=? AND reason LIKE 'ach:games%' ORDER BY amount", UG).map((x) => x.reason + "=" + x.amount).join(",");
+  check("ступени «Сыграй N партий»: на 600 партиях — 10/100/250/500 по одному разу, 1000 ещё нет", got === "ach:games10=25,ach:games100=100,ach:games250=150,ach:games500=250", got); }
 
 // ---------- достижения, выполненные раньше (до появления монет), выдаются при открытии игры ----------
 fresh({ SHOP_OPEN: "1" });

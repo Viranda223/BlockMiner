@@ -660,7 +660,7 @@ fresh();
   clock += 2 * 86400000; r = await call("/api/coins", { initData: initData(own), action: "daily" });
   check("ежедневная награда: пропуск дня — серия сначала", r.j.day === 1 && r.j.got === 5, r.j);
   for (let i = 0; i < 6; i++) { clock += 86400000; r = await call("/api/coins", { initData: initData(own), action: "daily" }); }
-  check("ежедневная награда: 7-й день — 60 + сундук и достижение «7 дней»", r.j.day === 7 && r.j.got >= 80 && r.j.got <= 160 && r.j.achGot.some((a) => a.id === "week7"), r.j);
+  check("ежедневная награда: 7-й день — 60 + сундук, без отдельного достижения «7 дней»", r.j.day === 7 && r.j.got >= 80 && r.j.got <= 160 && !r.j.achGot.some((a) => a.id === "week7"), r.j);
   env.DB.db.prepare("UPDATE players SET coins=100 WHERE name='Хозяин'").run();
   const before = await coinsOf();
   r = await sh(own, "coins", "avatar:robot");
