@@ -64,7 +64,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
 
   // 4) рейтинг: виден ник и место
   await p.click("#menuBtn"); await p.click("#mRate"); await p.waitForTimeout(600);
-  ok("рейтинг: строка с ником и меткой «вы»", (await p.textContent("#rlist")).includes("ХитрыйКрот") && (await p.textContent("#rlist")).includes("вы"));
+  ok("рейтинг: строка с ником и меткой «ты»", (await p.textContent("#rlist")).includes("ХитрыйКрот") && (await p.textContent("#rlist")).includes("ты"));
   await p.click("#statsClose"); await p.waitForTimeout(200);
   if (await p.isVisible("#over")) await p.click("#restart");
 

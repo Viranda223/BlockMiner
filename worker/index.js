@@ -389,7 +389,7 @@ async function welcomePm(req, env) {
       chat_id: user.tgId,
       text: lang === "en"
         ? "Done! ✅ The game is now in your chat list — tap “Play” whenever you want to come back.\n\nIf you don't need messages, just mute this chat."
-        : "Готово! ✅ Игра теперь в списке ваших чатов — жмите «Играть», когда захотите вернуться.\n\nЕсли сообщения не нужны, просто выключите звук этого чата.",
+        : "Готово! ✅ Игра теперь в списке твоих чатов — жми «Играть», когда захочешь вернуться.\n\nЕсли сообщения не нужны, просто выключи звук этого чата.",
       reply_markup: { inline_keyboard: [[{ text: lang === "en" ? "▶ Play" : "▶ Играть", web_app: { url: env.GAME_URL } }]] },
     });
     if (!r.ok) return json(env, { ok: true, sent: false });
@@ -528,9 +528,9 @@ function nickKey(n) {
 const NICK_MSG_EN = {
   "Ник не задан": "Nickname is empty", "От 3 до 16 символов": "3 to 16 characters",
   "Только буквы, цифры и знаки _ . -": "Only letters, digits and _ . -",
-  "Такой ник выдаётся автоматически — придумайте другой": "Such nicknames are given automatically — choose another one",
-  "Такой ник нельзя — выберите другой": "This nickname isn't allowed — choose another one",
-  "Подождите немного и попробуйте снова": "Please wait a little and try again", "Этот ник уже занят": "This nickname is already taken",
+  "Такой ник выдаётся автоматически — придумай другой": "Such nicknames are given automatically — choose another one",
+  "Такой ник нельзя — выбери другой": "This nickname isn't allowed — choose another one",
+  "Подожди немного и попробуй снова": "Please wait a little and try again", "Этот ник уже занят": "This nickname is already taken",
 };
 const nickMsg = (m, lang) => (lang === "en" && NICK_MSG_EN[m]) || m;
 function checkNick(raw) {
@@ -538,9 +538,9 @@ function checkNick(raw) {
   const n = raw.trim();
   if (n.length < 3 || n.length > 16) return { error: "От 3 до 16 символов" };
   if (!/^[A-Za-zА-Яа-яЁё0-9_.\-]+$/.test(n)) return { error: "Только буквы, цифры и знаки _ . -" };
-  if (/^user\d*$/i.test(n)) return { error: "Такой ник выдаётся автоматически — придумайте другой" };
+  if (/^user\d*$/i.test(n)) return { error: "Такой ник выдаётся автоматически — придумай другой" };
   const low = n.toLowerCase();
-  if (BAD_NICK.test(low) || BAD_NICK.test(nickKey(n))) return { error: "Такой ник нельзя — выберите другой" };
+  if (BAD_NICK.test(low) || BAD_NICK.test(nickKey(n))) return { error: "Такой ник нельзя — выбери другой" };
   return { name: n, key: nickKey(n) };
 }
 const recentRename = new Map();
@@ -553,7 +553,7 @@ async function rename(req, env, appOnly) {
     const user = appOnly ? (typeof d.app === "string" ? await appUser(env, d.app, true) : null) : await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
     const t = now(), last = recentRename.get(user.uid), lang = pickLang(d, user.langCode);
-    if (last && t - last < 20) return json(env, { error: "too often", msg: nickMsg("Подождите немного и попробуйте снова", lang) }, 429);
+    if (last && t - last < 20) return json(env, { error: "too often", msg: nickMsg("Подожди немного и попробуй снова", lang) }, 429);
     if (d.auto === true) {
       if (user.src !== "app" || !/^user\d+$/i.test(user.name || "")) return json(env, { ok: true, name: user.name });
       const name = await claimFunNick(env, user.uid, lang);
@@ -674,7 +674,7 @@ async function shop(req, env) {
       if (user.src !== "tg" || !user.tgId) return json(env, { error: "tg only" }, 403);
       const en = pickLang(d, user.langCode) === "en", nm = SHOP_NAMES[key] || [key, key], price = SHOP[it.kind][it.id];
       const r = await tg(env, "createInvoiceLink", {
-        title: nm[en ? 1 : 0], description: en ? "Block Miner item. It stays in your profile on all your devices." : "Предмет для Block Miner. Остаётся в профиле на всех ваших устройствах.",
+        title: nm[en ? 1 : 0], description: en ? "Block Miner item. It stays in your profile on all your devices." : "Предмет для Block Miner. Остаётся в профиле на всех твоих устройствах.",
         payload: "b:" + user.uid + ":" + key, currency: "XTR", prices: [{ label: nm[en ? 1 : 0], amount: price }],
       });
       const j = await r.json().catch(() => ({}));
@@ -736,9 +736,9 @@ async function preCheckout(env, q) {
   const en = langOf(q.from && q.from.language_code) === "en";
   const no = (ru, e) => tg(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: false, error_message: en ? e : ru });
   const pl = parsePayload(q.invoice_payload);
-  if (!pl || q.currency !== "XTR" || q.total_amount !== pl.price) return no("Цена изменилась — откройте магазин заново.", "The price has changed — reopen the shop.");
+  if (!pl || q.currency !== "XTR" || q.total_amount !== pl.price) return no("Цена изменилась — открой магазин заново.", "The price has changed — reopen the shop.");
   if (!q.from || (await tgUid(env, q.from.id)) !== pl.uid) return no("Оплатить может только владелец профиля.", "Only the profile owner can pay.");
-  if (await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(pl.uid, pl.key).first()) return no("Этот предмет уже у вас.", "You already own this item.");
+  if (await env.DB.prepare("SELECT 1 x FROM items WHERE uid=? AND item=?").bind(pl.uid, pl.key).first()) return no("Этот предмет уже у тебя.", "You already own this item.");
   return tg(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: true });
 }
 async function paid(env, msg) {
@@ -785,7 +785,7 @@ async function payCommand(env, msg) {
   // /paysupport — обязательная команда для ботов, которые продают за звёзды
   const body = text.replace(/^\/paysupport(@\w+)?/, "").trim();
   if (!body) return say(en ? "💬 Payment support. Describe the problem in one message, starting with /paysupport — for example:\n/paysupport I paid but didn't get the item\nWe'll check and, if needed, refund your Stars."
-                           : "💬 Помощь с оплатой. Опишите проблему одним сообщением, начав с /paysupport — например:\n/paysupport оплатил, но предмет не появился\nМы проверим и при необходимости вернём звёзды.");
+                           : "💬 Помощь с оплатой. Опиши проблему одним сообщением, начав с /paysupport — например:\n/paysupport оплатил, но предмет не появился\nМы проверим и при необходимости вернём звёзды.");
   const adm = adminUid(env) && (await env.DB.prepare("SELECT tg_id FROM players WHERE uid=? AND tg_id IS NOT NULL").bind(adminUid(env)).first());
   if (adm) {
     const u = msg.from ? await tgUid(env, msg.from.id) : "?";
@@ -1018,7 +1018,7 @@ async function linkFromBot(env, msg, code) {
   await env.DB.prepare("DELETE FROM link_tokens WHERE h=?").bind(h).run();
   if (!tok || t - tok.created > LINK_TTL) {
     return say(en ? "⏳ This link has expired. Open the app → Settings → “Link Telegram” and try again."
-                  : "⏳ Ссылка устарела. Откройте приложение → Настройки → «Привязать Telegram» и попробуйте ещё раз.");
+                  : "⏳ Ссылка устарела. Открой приложение → Настройки → «Привязать Telegram» и попробуй ещё раз.");
   }
   const other = tok.uid, main = await tgUid(env, msg.from.id);
   const acc = await env.DB.prepare("SELECT a.uid FROM app_accounts a LEFT JOIN aliases al ON al.uid=a.uid WHERE a.uid=? AND al.uid IS NULL").bind(other).first();
@@ -1052,7 +1052,7 @@ async function linkFromBot(env, msg, code) {
   ]);
   appUsers.clear(); memCache.clear();
   return say(en ? "✅ Done! The app is now linked to your Telegram. Your best score and stats are shared — play wherever you like."
-                : "✅ Готово! Приложение привязано к вашему Telegram. Рекорд и статистика теперь общие — играйте где удобно.");
+                : "✅ Готово! Приложение привязано к твоему Telegram. Рекорд и статистика теперь общие — играй где удобно.");
 }
 
 // Проверяем подпись Telegram initData. Возвращает { uid, name } или null.

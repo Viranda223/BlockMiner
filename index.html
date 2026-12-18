@@ -461,7 +461,7 @@ body.th-retro .cell{border-radius:0}
 <div class="modal" id="stats" role="dialog" aria-modal="true" aria-labelledby="stt">
   <div class="card scard">
     <div class="shead"><h2 id="stt">Статистика</h2><button class="xbtn" id="statsClose" aria-label="Закрыть">✕</button></div>
-    <div class="ssec">Ваши показатели за всё время</div>
+    <div class="ssec">Твои показатели за всё время</div>
     <div class="pgrid">
       <div class="pcell"><b id="p-best">0</b><span>рекорд</span></div>
       <div class="pcell"><b id="p-games">0</b><span>сыграно партий</span></div>
@@ -543,7 +543,7 @@ body.th-retro .cell{border-radius:0}
     <div class="hint" id="delHint" hidden></div>
     <div class="ssec">Об игре</div>
     <button class="mrow" id="setHome" hidden><span>📲 Добавить на экран телефона</span><span>›</span></button>
-    <div class="hint" id="homeNote" hidden>Игра уже на экране вашего телефона ✓</div>
+    <div class="hint" id="homeNote" hidden>Игра уже на экране твоего телефона ✓</div>
     <button class="mrow" id="setRate" hidden><span>⭐ Оценить игру</span><span>›</span></button>
     <button class="mrow" id="setHow"><span>📖 Как играть</span><span>›</span></button>
     <div class="hint" id="setVer"></div>
@@ -597,7 +597,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
  try{c.push(...(navigator.languages||[]),navigator.language||'')}catch(e){}
  return c.some(x=>/^(ru|uk|be|kk|ky)(\b|_|$)/i.test(String(x)))?'ru':'en'})();
 const LOC=LANG==='en'?'en-US':'ru-RU';
-const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Вращение на сегодня уже было — приходи завтра':'You’ve already spun today — come back tomorrow','Подождите немного и попробуйте снова':'Please wait a moment and try again','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
+const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Вращение на сегодня уже было — приходи завтра':'You’ve already spun today — come back tomorrow','Подожди немного и попробуй снова':'Please wait a moment and try again','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков':'🎮 Per game: 1 🪙 for every 100 points',
 '🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
@@ -644,9 +644,9 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Рекорд и статистика общие с Telegram. Ник можно сменить здесь или в Telegram.':'Your best score and stats are shared with Telegram. You can change your nickname here or in Telegram.',
 'Готово! Профиль теперь общий с Telegram.':'Done! Your profile is now shared with Telegram.',
 'Открываю Telegram…':'Opening Telegram…',
-'В Telegram нажмите «Запустить» (Start) в боте, затем вернитесь в игру.':'In Telegram, tap “Start” in the bot, then come back to the game.',
+'В Telegram нажми «Запустить» (Start) в боте, затем вернись в игру.':'In Telegram, tap “Start” in the bot, then come back to the game.',
 'Готово! В рейтинге снова имя из Telegram.':'Done! The ranking shows your Telegram name again.',
-'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
+'Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
 'Пауза':'Pause','Главное меню':'Main menu','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
 'Майни блоки, а не нервы':'Mine blocks, not your nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
@@ -654,34 +654,34 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 '🏆 Рейтинг майнеров':'🏆 Miner ranking','▶ Второй шанс':'▶ Second chance','▶ Второй шанс за рекламу':'▶ Second chance (ad)',
 '1 раз за игру':'once per game','Партия сохранена — можно закрыть игру и вернуться позже':'Game saved — you can close it and come back later',
 '▶ Продолжить':'▶ Continue','Начать заново':'Start over','Статистика':'Statistics','Закрыть':'Close',
-'Ваши показатели за всё время':'Your all-time stats','рекорд':'best','сыграно партий':'games played','средний счёт':'average score',
+'Твои показатели за всё время':'Your all-time stats','рекорд':'best','сыграно партий':'games played','средний счёт':'average score',
 'Рейтинг майнеров':'Miner ranking','Рейтинг майнеров · за всё время':'Miner ranking · all time','Сегодня':'Today','Неделя':'Week','Всё время':'All time',
 '🔄 Новая игра':'🔄 New game','👥 Пригласить друга':'👥 Invite a friend','⚙️ Настройки':'⚙️ Settings','Игра':'Game',
 '🎵 Музыка':'🎵 Music','🔔 Звуки игры':'🔔 Game sounds','📳 Вибрация':'📳 Vibration','🌐 Язык':'🌐 Language',
 'Показывать меня в рейтинге':'Show me in the ranking','Рейтинг доступен при игре через Telegram.':'The ranking is available when playing via Telegram.',
 '👤 Ник:':'👤 Nickname:','Изменить':'Change','Новый ник':'New nickname','Сохранить':'Save',
 '3–16 символов: буквы, цифры, _ . -':'3–16 characters: letters, digits, _ . -','🗑 Удалить аккаунт и данные':'🗑 Delete account and data',
-'Об игре':'About','📲 Добавить на экран телефона':'📲 Add to home screen','Игра уже на экране вашего телефона ✓':'The game is already on your home screen ✓',
+'Об игре':'About','📲 Добавить на экран телефона':'📲 Add to home screen','Игра уже на экране твоего телефона ✓':'The game is already on your home screen ✓',
 '📖 Как играть':'📖 How to play','Как играть':'How to play','Понятно':'Got it','Разреши боту писать тебе':'Allow the bot to message you','Разрешить':'Allow',
 'ДВОЙНОЙ БЛОК!':'DOUBLE BLOCK!','ТРОЙНОЙ БЛОК!':'TRIPLE BLOCK!','×4 БЛОКА!':'×4 BLOCKS!','×5 БЛОКОВ!':'×5 BLOCKS!','×6 БЛОКОВ!':'×6 BLOCKS!',
 'КОМБО ×{0}!':'COMBO ×{0}!','НОВЫЙ РЕКОРД!':'NEW RECORD!','Мульти-блок ×{0}! +{1}':'Multi-block ×{0}! +{1}','Блок добыт! +{0}':'Block mined! +{0}',
 'Комбо ×{0}':'Combo ×{0}',' · рекорд ':' · best ','Новый рекорд!':'New record!','лучшее!':'best!','Некуда поставить':'No room left',
-'Второй шанс!':'Second chance!','Вы остановились здесь. Продолжим?':'You stopped here. Continue?','блоков · ':'blocks · ','блоков · 0:00':'blocks · 0:00',
-'Нажмите ещё раз — текущая партия будет потеряна':'Tap again — the current game will be lost','Нажмите ещё раз — партия будет потеряна':'Tap again — the game will be lost',
-'Игрок':'Player','вы':'you','Вы':'You','Загрузка…':'Loading…','Не удалось загрузить рейтинг. Проверьте интернет.':"Couldn't load the ranking. Check your connection.",
-'Сегодня ещё никто не играл — будьте первым!':'Nobody has played today yet — be the first!','Пока пусто — сыграйте партию!':'Empty for now — play a game!',
-'Вы скрыты из рейтинга.':'You are hidden from the ranking.','Ваше место: {0}.':'Your place: {0}.',
-'Нет связи с сервером — вы появитесь в рейтинге позже.':"No connection to the server — you'll appear in the ranking later.",
-'Откройте игру через Telegram-бота, чтобы попасть в рейтинг.':'Open the game via the Telegram bot to get into the ranking.',
-'Сыграйте партию — и вы в рейтинге.':"Play a game and you're in the ranking.",'Обнуляется каждый день.':'Resets every day.','Обнуляется по понедельникам.':'Resets every Monday.',
-'Не удалось сохранить. Проверьте интернет.':"Couldn't save. Check your connection.",'Партия не закончена: {0} блоков':'Unfinished game: {0} blocks','Версия ':'Version ',
+'Второй шанс!':'Second chance!','Партия ждёт тебя. Продолжим?':'You stopped here. Continue?','блоков · ':'blocks · ','блоков · 0:00':'blocks · 0:00',
+'Нажми ещё раз — текущая партия будет потеряна':'Tap again — the current game will be lost','Нажми ещё раз — партия будет потеряна':'Tap again — the game will be lost',
+'Игрок':'Player','ты':'you','Ты':'You','Загрузка…':'Loading…','Не удалось загрузить рейтинг. Проверь интернет.':"Couldn't load the ranking. Check your connection.",
+'Сегодня ещё никто не играл — будь первым!':'Nobody has played today yet — be the first!','Пока пусто — сыграй партию!':'Empty for now — play a game!',
+'Тебя не видно в рейтинге.':'You are hidden from the ranking.','Твоё место: {0}.':'Your place: {0}.',
+'Нет связи с сервером — ты появишься в рейтинге позже.':"No connection to the server — you'll appear in the ranking later.",
+'Открой игру через Telegram-бота, чтобы попасть в рейтинг.':'Open the game via the Telegram bot to get into the ranking.',
+'Сыграй партию — и ты в рейтинге.':"Play a game and you're in the ranking.",'Обнуляется каждый день.':'Resets every day.','Обнуляется по понедельникам.':'Resets every Monday.',
+'Не удалось сохранить. Проверь интернет.':"Couldn't save. Check your connection.",'Партия не закончена: {0} блоков':'Unfinished game: {0} blocks','Версия ':'Version ',
 'Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.':'No connection to the server — your nickname and ranking will appear once you are online.',
-'Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата':'Tap again: your nickname, best score and stats will be deleted for good',
-'Не удалось удалить. Проверьте интернет и попробуйте снова.':"Couldn't delete. Check your connection and try again.",
-'Нет связи с сервером. Попробуйте позже.':'No connection to the server. Try again later.','Сохраняю…':'Saving…',
+'Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата':'Tap again: your nickname, best score and stats will be deleted for good',
+'Не удалось удалить. Проверь интернет и попробуй снова.':"Couldn't delete. Check your connection and try again.",
+'Нет связи с сервером. Попробуй позже.':'No connection to the server. Try again later.','Сохраняю…':'Saving…',
 'Готово! Новый ник уже в рейтинге.':'Done! Your new nickname is already in the ranking.',
 'Нажми «Разрешить» ещё раз — это одно касание. Или закрой экран крестиком.':'Tap “Allow” again — it’s just one tap. Or close this screen with the cross.',
-'Текст скопирован — вставьте его в чат':'Text copied — paste it into a chat','Выйти из игры?':'Exit the game?','Партия сохранится — продолжишь с того же места':'Your game is saved — you’ll continue where you left off','Остаться':'Stay','Выйти':'Exit','⭐ Оценить игру':'⭐ Rate the game'};
+'Текст скопирован — вставь его в чат':'Text copied — paste it into a chat','Выйти из игры?':'Exit the game?','Партия сохранится — продолжишь с того же места':'Your game is saved — you’ll continue where you left off','Остаться':'Stay','Выйти':'Exit','⭐ Оценить игру':'⭐ Rate the game'};
 Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone','Золотая жила':'Gold Vein','Алмазные пещеры':'Diamond Caves','Лавовое ядро':'Lava Core','⬇ НОВЫЙ СЛОЙ':'⬇ NEW LAYER',
  'Глубина шахты':'Mine depth','Золотая пещера':'Golden cave','Кристальный грот':'Crystal grotto','Неоновое сияние':'Neon glow','Снежные горы':'Snowy peaks','Вулкан':'Volcano',
  'Открытый космос':'Outer space','Тропический лес':'Rainforest','Листопад':'Falling leaves','Карамельная страна':'Candyland','Пиксельные горы':'Pixel hills','Цифровой дождь':'Digital rain',
@@ -1054,7 +1054,7 @@ async function appInvite(hint){
  const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
  try{if(S){await S.share({title:'Block Miner',text,dialogTitle:LL('Пригласить друга')});return}}catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))return}
  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text);hint(LL('Текст скопирован — вставьте его в чат'))}catch(e){hint(APP_INVITE)}}
+ try{await navigator.clipboard.writeText(text);hint(LL('Текст скопирован — вставь его в чат'))}catch(e){hint(APP_INVITE)}}
 async function invite(hint){
  if(IS_APP)return appInvite(hint);
  if(await shareCard())return;
@@ -1063,7 +1063,7 @@ async function invite(hint){
  const tgUrl='https://t.me/share/url?url='+encodeURIComponent(BOT_LINK)+'&text='+encodeURIComponent(text);
  try{const W=window.Telegram&&Telegram.WebApp;if(W&&W.platform&&W.platform!=='unknown'){W.openTelegramLink(tgUrl);return}}catch(e){}
  try{if(navigator.share){await navigator.share({text,url:BOT_LINK});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+' '+BOT_LINK);hint(LL('Текст скопирован — вставьте его в чат'))}catch(e){hint(BOT_LINK)}}
+ try{await navigator.clipboard.writeText(text+' '+BOT_LINK);hint(LL('Текст скопирован — вставь его в чат'))}catch(e){hint(BOT_LINK)}}
 $('share').onclick=()=>invite(t=>{$('sharehint').textContent=t});
 function flash(t){const d=el('div','flash',t);document.body.append(d);setTimeout(()=>d.remove(),3000)}
 function fullestLines(k){const L=[];
@@ -1117,13 +1117,13 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
  if(!d||d.v!==1||!Array.isArray(d.grid)||d.grid.length!==N*N||!Array.isArray(d.tray)||d.tray.length!==3||!d.st)return null;
  if(!d.tray.every(p=>p===null||(p&&Array.isArray(p.shape)&&typeof p.color==='string')))return null;return d}catch(e){return null}}
-function openPause(restored){$('psub').textContent=restored?LL('Вы остановились здесь. Продолжим?'):LL('Партия сохранена — можно закрыть игру и вернуться позже');
+function openPause(restored){$('psub').textContent=restored?LL('Партия ждёт тебя. Продолжим?'):LL('Партия сохранена — можно закрыть игру и вернуться позже');
  $('pscore').textContent=score.toLocaleString(LOC);$('pinfo').textContent=LL('блоков · ')+fmtTime(st.active);
  $('newhint').textContent='';$('newgame').dataset.sure='';$('pause').classList.add('show');saveGame()}
 $('pauseBtn').onclick=()=>{if(!anyModal())openPause(false)};
 $('resume').onclick=()=>$('pause').classList.remove('show');
 $('newgame').onclick=()=>{const b=$('newgame');
- if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';$('newhint').textContent=LL('Нажмите ещё раз — текущая партия будет потеряна');return}
+ if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';$('newhint').textContent=LL('Нажми ещё раз — текущая партия будет потеряна');return}
  report('quit');clearSave();$('pause').classList.remove('show');start()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame()});
 window.addEventListener('pagehide',saveGame);
@@ -1162,7 +1162,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 /* имя в рейтинге: только первое слово, не длиннее 16 символов (ник приложения — до 16) */
 function shortName(n){const w=String(n||LL('Игрок')).trim().split(/\s+/)[0]||LL('Игрок');return w.length>16?w.slice(0,15)+'…':w}
 function rrow(n,name,sc,extra,you,av){const r=el('div','rrow'+(extra?' '+extra:''));r.append(el('span','n',n));if(shopSt&&av!==undefined)r.append(avEl(av||'miner',24));r.append(el('span','nm',name));
- if(you)r.append(el('span','you',LL('вы')));r.append(el('span','sc',Number(sc).toLocaleString(LOC)));return r}
+ if(you)r.append(el('span','you',LL('ты')));r.append(el('span','sc',Number(sc).toLocaleString(LOC)));return r}
 function fillPersonal(p){$('p-best').textContent=Number(p.best||0).toLocaleString(LOC);$('p-games').textContent=p.games||0;
  $('p-avg').textContent=Number(p.avg||0).toLocaleString(LOC);$('p-combo').textContent='×'+(p.bestCombo||0)}
 function localPersonal(){let g=0,t=0;try{g=+localStorage.getItem('bm_games')||0;t=+localStorage.getItem('bm_total')||0}catch(e){}
@@ -1182,20 +1182,20 @@ async function loadRating(){const id=++statsReq,list=$('rlist'),init=canAuth();$
  if(cached)renderRating(cached);else{list.textContent='';list.append(el('div','dots',LL('Загрузка…')));$('rnote').textContent=''}
  const req=ratingPeriod;let d;try{d=await post('/api/stats',Object.assign({period:req},auth()))}catch(e){d=null}
  if(id!==statsReq||!$('stats').classList.contains('show'))return;
- if(!d||d.error){if(!cached){list.textContent='';list.append(el('div','dots',LL('Не удалось загрузить рейтинг. Проверьте интернет.')))}return}
+ if(!d||d.error){if(!cached){list.textContent='';list.append(el('div','dots',LL('Не удалось загрузить рейтинг. Проверь интернет.')))}return}
  cacheRating(req,d);syncRecord(d);renderRating(d)}
 function renderRating(d){const list=$('rlist'),init=canAuth();list.textContent='';
  if(d.personal){fillPersonal(d.personal);$('showMe').checked=!d.personal.hidden}
  $('rtabs').hidden=d.mode!=='periods';ratingPeriod=d.period;
  document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
  $('rtitle').textContent=d.mode==='periods'?LL('Рейтинг майнеров'):LL('Рейтинг майнеров · за всё время');
- if(!d.top.length)list.append(el('div','dots',d.period==='day'?LL('Сегодня ещё никто не играл — будьте первым!'):LL('Пока пусто — сыграйте партию!')));
+ if(!d.top.length)list.append(el('div','dots',d.period==='day'?LL('Сегодня ещё никто не играл — будь первым!'):LL('Пока пусто — сыграй партию!')));
  d.top.forEach((r,i)=>list.append(rrow(i+1,shortName(r.name),r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''),r.me,r.av||'')));
  const hidden=d.personal&&d.personal.hidden;
- if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,LL('Вы'),d.me.score,'me'))}
+ if(d.me&&!hidden&&d.me.place>d.top.length){list.append(el('div','dots','···'));list.append(rrow(d.me.place,LL('Ты'),d.me.score,'me'))}
  let note='';
- if(hidden)note+=LL('Вы скрыты из рейтинга.');else if(d.me)note+=LL('Ваше место: {0}.',d.me.place);else if(!init)note+=IS_APP?LL('Нет связи с сервером — вы появитесь в рейтинге позже.'):LL('Откройте игру через Telegram-бота, чтобы попасть в рейтинг.');
- else if(IS_APP)note+=LL('Сыграйте партию — и вы в рейтинге.');
+ if(hidden)note+=LL('Тебя не видно в рейтинге.');else if(d.me)note+=LL('Твоё место: {0}.',d.me.place);else if(!init)note+=IS_APP?LL('Нет связи с сервером — ты появишься в рейтинге позже.'):LL('Открой игру через Telegram-бота, чтобы попасть в рейтинг.');
+ else if(IS_APP)note+=LL('Сыграй партию — и ты в рейтинге.');
  if(d.mode==='periods')note+=(note?' ':'')+(d.period==='day'?LL('Обнуляется каждый день.'):d.period==='week'?LL('Обнуляется по понедельникам.'):'');
  $('rnote').textContent=note}
 document.querySelectorAll('#rtabs .tab').forEach(t=>t.onclick=()=>{ratingPeriod=t.dataset.p;loadRating()});
@@ -1203,12 +1203,12 @@ $('statsClose').onclick=()=>$('stats').classList.remove('show');
 $('toRating').onclick=()=>{$('over').classList.remove('show');openStats().then(()=>{})};
 $('statsClose').addEventListener('click',()=>{if(st.over)$('over').classList.add('show')});
 $('showMe').onchange=async e=>{const want=e.target.checked;let ok=false;try{const r=await post('/api/settings',Object.assign({hidden:!want},auth()));ok=!!(r&&!r.error)}catch(err){}
- if(!ok){e.target.checked=!want;flash(LL('Не удалось сохранить. Проверьте интернет.'));return}
+ if(!ok){e.target.checked=!want;flash(LL('Не удалось сохранить. Проверь интернет.'));return}
  ratingCache={};try{localStorage.removeItem('bm_rc')}catch(err){}prefetchStats()};
 
 /* ---------- Главный экран, меню ☰, настройки ---------- */
 const show=id=>$(id).classList.add('show'),hide=id=>$(id).classList.remove('show');
-function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.dataset.sure='1';hint.textContent=LL('Нажмите ещё раз — текущая партия будет потеряна');return}
+function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.dataset.sure='1';hint.textContent=LL('Нажми ещё раз — текущая партия будет потеряна');return}
  btn.dataset.sure='';hint.textContent='';if(st.moves>0){report('quit');clearSave()}start();done()}
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  $('homePlay').textContent=resume?LL('▶ Продолжить'):LL('▶ Играть');$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent=LL('Новая игра');
@@ -1224,7 +1224,7 @@ function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;con
 window.addEventListener('resize',()=>{try{fitHome()}catch(e){}});
 let homePrep=false,homeRaf=0;const homeRefit=()=>{if(homeRaf)return;homeRaf=requestAnimationFrame(()=>{homeRaf=0;try{fitHome()}catch(e){}})};
 $('homePlay').onclick=()=>hide('home');
-$('homeNew').onclick=()=>{const b=$('homeNew');if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=LL('Нажмите ещё раз — партия будет потеряна');return}
+$('homeNew').onclick=()=>{const b=$('homeNew');if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=LL('Нажми ещё раз — партия будет потеряна');return}
  b.dataset.sure='';if(st.moves>0){report('quit');clearSave()}start();hide('home')};
 $('homeRate').onclick=openStats;
 $('homeInvite').onclick=()=>invite(flash);
@@ -1345,7 +1345,7 @@ $('tdaily').onclick=async()=>{const b=$('tdaily'),h=$('thint');if(b.disabled||!c
  if(r&&r.coins!=null){setCoins(r);renderTasks()}
  if(r&&r.ok){h.textContent='+'+r.got+' 🪙'+(r.chest?' — '+LL('в сундуке было')+' '+r.chest+'!':'')+((r.achGot||[]).length?' 🏅 +'+r.achGot.reduce((x,y)=>x+y.coins,0):'')}
  else if(r&&r.error==='already')h.textContent=LL('Сегодня уже забрано — приходи завтра');
- else{setCoins(JSON.parse(prev));renderTasks();h.textContent=LL('Нет связи с сервером. Попробуйте позже.')}};
+ else{setCoins(JSON.parse(prev));renderTasks();h.textContent=LL('Нет связи с сервером. Попробуй позже.')}};
 /* КОЛЕСО ФОРТУНЫ (13.12.2026, одобрено владельцем): 1 вращение в день, приз решает сервер (/api/coins {action:"spin"}),
    колесо лишь докручивается до выпавшего сектора. Шансы игроку НЕ показываем (решение владельца 13.12: для бесплатного колеса не обязательно). */
 const WSEG=[2,5,10,25,2,50,5,100,10,'item'],WCOL=['#2b3a5c','#3b2b5c','#2b5c4a','#5c4a2b','#2b3a5c','#5c2b3a','#3b2b5c','#7a5a12','#2b5c4a','#a06a00'];
@@ -1375,7 +1375,7 @@ $('whSpin').onclick=async()=>{const b=$('whSpin'),res=$('whRes');if(b.disabled||
  whSpinWait(true);buzz('light');
  try{r=await post('/api/coins',Object.assign({action:'spin'},auth()))}catch(e){}
  whSpinWait(false);whBusy=true;
- if(!r||!r.ok){whBusy=false;if(r&&r.coins!=null)setCoins(r);wheelState();res.textContent=r&&r.error==='already'?LL('Вращение на сегодня уже было — приходи завтра'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');return}
+ if(!r||!r.ok){whBusy=false;if(r&&r.coins!=null)setCoins(r);wheelState();res.textContent=r&&r.error==='already'?LL('Вращение на сегодня уже было — приходи завтра'):r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.');return}
  const pz=r.prize||{},want=pz.item?'item':pz.coins,idx=WSEG.map((v,i)=>v===want?i:-1).filter(i=>i>=0),i=idx.length?idx[Math.floor(Math.random()*idx.length)]:0;
  const tgt=-i*36+(Math.random()*20-10),base=whAng-((whAng%360)+360)%360;whAng=base+360*6+((tgt%360)+360)%360;
  $('whRot').style.transform='rotate('+whAng+'deg)';
@@ -1391,7 +1391,7 @@ function showCoinGain(c){try{if(!c||!shopSt)return;const g=$('cgain');g.textCont
 async function shopCoins(key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;h.textContent='';let r=null;
  try{r=await post('/api/shop',Object.assign({action:'coins',item:key},auth()))}catch(e){}
  if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);setCoins(r);buzz('heavy');h.textContent=LL('Готово! Предмет твой.');return shopAct('equip',key,{disabled:false})}
- btn.disabled=false;h.textContent=r&&r.error==='no coins'?LL('Не хватает монет'):r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');
+ btn.disabled=false;h.textContent=r&&r.error==='no coins'?LL('Не хватает монет'):r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.');
  if(r&&r.coins!=null)setCoins(r);renderShop()}
 function setShop(v){shopSt=v;$('homeShop').hidden=$('mShop').hidden=!v;$('homeRow').classList.toggle('four',!!v);
  try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip()}
@@ -1458,17 +1458,17 @@ function shopEquip(key){const h=$('shopHint'),[k,id]=key.split(':'),prev=Object.
  post('/api/shop',Object.assign({action:'equip',item:key},auth())).then(r=>{if(n!==eqSeq)return;
   if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){};if($('shop').classList.contains('show'))renderShop()}
   else throw r}).catch(r=>{if(n!==eqSeq)return;shopSt=Object.assign({},shopSt,{equip:prev});setShop(shopSt);if($('shop').classList.contains('show'))renderShop();
-  h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.')})}
+  h.textContent=r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.')})}
 async function shopAct(action,key,btn){if(action==='equip')return shopEquip(key);const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;let r=null;
  try{r=await post('/api/shop',Object.assign({action,item:key},auth()))}catch(e){}
  if(r&&r.ok){shopSt={items:r.items||[],equip:r.equip||{}};setShop(shopSt);h.textContent='';
   if(action==='claim'){/* забрал — сразу надеваем */return shopAct('equip',key,{disabled:false})}
   ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}buzz('light');renderShop()}
- else{btn.disabled=false;h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.')}}
+ else{btn.disabled=false;h.textContent=r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.')}}
 /* покупка за звёзды: сервер даёт ссылку на счёт → окно оплаты Telegram → после чека сервер сам записывает предмет */
 async function shopBuy(key,btn){const h=$('shopHint');if(btn.disabled)return;btn.disabled=true;h.textContent='';let r=null;
  try{r=await post('/api/shop',Object.assign({action:'buy',item:key},auth()))}catch(e){}
- if(!r||!r.ok||!r.link){btn.disabled=false;h.textContent=r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');if(r&&r.error==='owned')loadMe().then(renderShop);return}
+ if(!r||!r.ok||!r.link){btn.disabled=false;h.textContent=r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.');if(r&&r.error==='owned')loadMe().then(renderShop);return}
  try{Telegram.WebApp.openInvoice(r.link,async st=>{btn.disabled=false;
   if(st==='paid'){h.textContent=LL('Проверяем оплату…');
    for(let i=0;i<8;i++){await new Promise(z=>setTimeout(z,i?1500:600));await loadMe();if(shopSt&&shopSt.items.includes(key))break}
@@ -1494,7 +1494,7 @@ function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;m
 $('nickReset').onclick=async()=>{const h=$('nickHint');h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({reset:true},auth()))}catch(e){}
  if(r&&r.ok){me.name=String(r.name);me.custom=false;$('nickName').textContent=me.name;$('nickReset').hidden=true;h.textContent=LL('Готово! В рейтинге снова имя из Telegram.');
   ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}}
- else h.textContent=(r&&r.msg)||LL('Не удалось сохранить. Проверьте интернет.')};
+ else h.textContent=(r&&r.msg)||LL('Не удалось сохранить. Проверь интернет.')};
 /* привязка приложения к Telegram: одноразовая ссылка на бота, бот склеивает профили; ждём подтверждения */
 let linkPoll=0;
 function updLink(){const on=IS_APP&&!!appAcc,ok=on&&!!appAcc.linked;$('linkTg').hidden=!on;if(!on){$('linkHint').hidden=true;return}
@@ -1507,27 +1507,27 @@ function checkLink(){if(!appAcc||appAcc.linked)return;post('/api/app/link',{app:
 $('linkTg').onclick=async()=>{if(!appAcc||appAcc.linked)return;const h=$('linkHint');h.hidden=false;h.textContent=LL('Открываю Telegram…');let r=null;
  try{r=await post('/api/app/link',{app:appAcc.token})}catch(e){}
  if(r&&r.linked){appAcc.linked=true;saveAcc();updLink();return}
- if(!r||!r.url){h.textContent=r&&r.error==='too often'?LL('Подождите немного и попробуйте снова'):LL('Нет связи с сервером. Попробуйте позже.');return}
- h.textContent=LL('В Telegram нажмите «Запустить» (Start) в боте, затем вернитесь в игру.');
+ if(!r||!r.url){h.textContent=r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.');return}
+ h.textContent=LL('В Telegram нажми «Запустить» (Start) в боте, затем вернись в игру.');
  clearInterval(linkPoll);let n=0;linkPoll=setInterval(()=>{if(++n>300){clearInterval(linkPoll);linkPoll=0;return}if(!document.hidden)checkLink()},3000);
  if(window.__goExt)window.__goExt(r.url);else location.href=r.url}; /* __goExt — только для тестов */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&linkPoll)checkLink()});
 /* удаление аккаунта приложения (требование Google Play): двойное нажатие, затем стираем данные на сервере и в телефоне */
 $('delAcc').onclick=async()=>{const b=$('delAcc'),h=$('delHint');
- if(b.dataset.sure!=='1'){b.dataset.sure='1';h.hidden=false;h.textContent=appAcc&&appAcc.linked?LL('Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram'):LL('Нажмите ещё раз: ник, рекорд и статистика будут удалены без возврата');return}
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';h.hidden=false;h.textContent=appAcc&&appAcc.linked?LL('Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram'):LL('Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата');return}
  b.dataset.sure='';let ok=false;try{const r=await post('/api/app/delete',{app:appAcc&&appAcc.token});ok=!!(r&&r.ok)}catch(e){}
- if(!ok){h.hidden=false;h.textContent=LL('Не удалось удалить. Проверьте интернет и попробуйте снова.');return}
+ if(!ok){h.hidden=false;h.textContent=LL('Не удалось удалить. Проверь интернет и попробуй снова.');return}
  try{Object.keys(localStorage).filter(k=>k.indexOf('bm_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
  location.reload()};
 $('nickEdit').onclick=()=>{$('nickForm').hidden=false;$('nickIn').value=myName()||'';$('nickIn').focus()};
 $('nickIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickSave').click()});
 $('nickSave').onclick=async()=>{const v=$('nickIn').value.trim(),h=$('nickHint'),b=$('nickSave');if(b.disabled)return;
- if(!canAuth()){h.textContent=LL('Нет связи с сервером. Попробуйте позже.');return}
+ if(!canAuth()){h.textContent=LL('Нет связи с сервером. Попробуй позже.');return}
  if(v===myName()){$('nickForm').hidden=true;return}
  b.disabled=true;h.textContent=LL('Сохраняю…');let r=null;try{r=await post('/api/name',Object.assign({name:v},auth()))}catch(e){}b.disabled=false;
  if(r&&r.ok){if(appAcc){appAcc.name=String(r.name);saveAcc()}me.name=String(r.name);me.custom=true;$('nickName').textContent=r.name;$('nickReset').hidden=IS_APP;$('nickForm').hidden=true;h.textContent=LL('Готово! Новый ник уже в рейтинге.');
   ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}}
- else h.textContent=(r&&r.msg)||LL('Не удалось сохранить. Проверьте интернет.')};
+ else h.textContent=(r&&r.msg)||LL('Не удалось сохранить. Проверь интернет.')};
 $('setSnd').onchange=e=>{setMute(!e.target.checked);if(!muted)sfx.pick()};
 $('setMus').onchange=e=>setMusic(e.target.checked);
 $('setVib').onchange=e=>{vib=e.target.checked;try{localStorage.setItem('bm_vib',vib?'1':'0')}catch(err){}if(vib)buzz('light')};
