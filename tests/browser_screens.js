@@ -78,7 +78,7 @@ const LAYOUT = `(root)=>{const W=innerWidth,H=innerHeight,bad=[];const R=documen
       const tiles = [...hm.querySelectorAll("button")].filter(e => e.offsetParent && !e.hidden);
       const out = tiles.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > H + 1 || r.top < -1; }).map(e => e.id || e.textContent.trim().slice(0, 12));
       const pics = [...hm.querySelectorAll("svg,canvas,img")].filter(e => e.getBoundingClientRect().height > 40);
-      const pic = pics.length ? Math.round(pics[0].getBoundingClientRect().height) : 0;
+      const pic = Math.round(Math.max(0, ...pics.map(e => e.getBoundingClientRect().height)));
       return { scroll: hm.scrollHeight - hm.clientHeight, out, pic, hscroll: document.documentElement.scrollWidth - innerWidth };
     });
     ok(name + ": главный без прокрутки", home.scroll <= 2, home);
@@ -109,6 +109,7 @@ const LAYOUT = `(root)=>{const W=innerWidth,H=innerHeight,bad=[];const R=documen
     ok(name + ": фигуры целиком на экране", g.trayIn, g);
     ok(name + ": шапка игры без наложений", g.overlap === 0, g);
     if (phone) ok(name + ": поле не слишком мелкое", g.board[4] >= 220, g);
+    else ok(name + ": на планшете игра крупная", g.board[4] >= Math.min(w, h) * 0.44, g);
     const lg = await lay(".app");
     ok(name + ": игра — ничего не вылезает и не обрезано", lg.length === 0, lg);
 
