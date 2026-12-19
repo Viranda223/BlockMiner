@@ -877,7 +877,10 @@ function bgDeco(k,a){let s=k.length*977+31;const r=()=>(s=(s*9301+49297)%233280)
  if(k==='pixhills'){o+=`<circle cx='200' cy='300' r='70' fill='%23ff5ca8' opacity='.35'/>`;for(let i=0;i<8;i++)o+=`<rect x='0' y='${300+i*8}' width='400' height='3' fill='%2322104a' opacity='.9'/>`;
   let y=440;for(let x=0;x<400;x+=20){y+=(r()-.5)*40;y=Math.max(380,Math.min(480,y));o+=`<rect x='${x}' y='${f(y)}' width='20' height='${f(800-y)}' fill='%23120826'/>`}
   for(let i=1;i<9;i++)o+=`<rect x='0' y='${520+i*i*4}' width='400' height='1.5' fill='%2340c0ff' opacity='.3'/>`;for(let i=0;i<30;i++)o+=`<rect x='${f(r()*400)}' y='${f(r()*280)}' width='3' height='3' fill='%23fff' opacity='.5'/>`}
- if(k==='code'){for(let x=6;x<400;x+=18){const n=6+(r()*24|0),y0=r()*700;for(let j=0;j<n;j++)o+=`<rect x='${x}' y='${f(y0+j*14)}' width='${r()<.5?8:5}' height='9' fill='%233dff7a' opacity='${f(j===n-1?.6:.06+j/n*.22)}'/>`}}
+ /* «Матрица» (владелец 19.12): дождь только НАД полем — под полем и фигурами фон чистый (зелёное сливалось с зелёными фигурами).
+    Сверху густота как раньше: по 2 струи на столбец, к верху поля (≈y 250) плавно гаснут. */
+ if(k==='code'){for(let x=6;x<400;x+=18)for(let q=0;q<2;q++){const n=6+(r()*24|0),y0=-160+r()*330;for(let j=0;j<n;j++){const y=y0+j*14,fd=y<180?1:Math.max(0,(250-y)/70);if(y<-10||fd<=0)continue;
+  o+=`<rect x='${x}' y='${f(y)}' width='${r()<.5?8:5}' height='9' fill='%233dff7a' opacity='${f((j===n-1?.6:.06+j/n*.22)*fd)}'/>`}}}
  if(k==='sea'){for(let i=0;i<5;i++)o+=`<path d='M${i*90} 0 l40 0 l-90 800 l-30 0z' fill='%239fe8ff' opacity='.05'/>`;for(let i=0;i<7;i++){const x=10+i*62;o+=`<path d='M${x} 800 q-10 -40 5 -80 q12 -30 -4 -70' stroke='%231f9a6a' stroke-width='7' fill='none' opacity='.5'/>`}
   for(let i=0;i<16;i++)o+=`<circle cx='${f(r()*400)}' cy='${f(r()*800)}' r='${f(2+r()*5)}' fill='none' stroke='%23bff3ff' opacity='.4'/>`}
  if(k==='blossom'){o+=`<path d='M-10 70 Q90 90 160 40 M60 80 Q90 140 70 190 M410 650 Q320 640 260 700 M330 645 Q310 590 330 540' stroke='%23241018' stroke-width='9' fill='none' stroke-linecap='round'/>`;
