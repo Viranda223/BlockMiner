@@ -53,7 +53,7 @@ body.dep .rig{border-color:var(--drig,var(--line))!important}
 @keyframes ltoast{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .combo{height:16px;font-size:13px;color:#2ee6a6;font-weight:700;margin-top:4px}
 .rig{position:relative;padding:8px;border-radius:18px;background:linear-gradient(180deg,#252a37,#171a23);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(247,147,26,.06),inset 0 1px 0 rgba(255,255,255,.06)}
-#board{width:var(--bw);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:var(--slot);border-radius:12px;position:relative}
+#board{width:var(--bw);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:var(--slot);border-radius:12px;position:relative}
 .cell{border-radius:5px;background:#161a24;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .blk{border-radius:5px;background:linear-gradient(145deg,var(--hi) 0%,var(--c) 45%,var(--lo) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.28),0 0 10px var(--g)}
 .cell.prev{background:var(--p);box-shadow:none}
