@@ -155,6 +155,8 @@ body.dbg-boom .cell.boom,body.dbg-boom .cell.boom::before{animation:none!importa
 .confetti{position:fixed;top:-20px;width:9px;height:12px;border-radius:2px;pointer-events:none;z-index:15;animation:conf var(--t) linear forwards}
 @keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),calc(var(--vh1,1vh)*110)) rotate(var(--rot))}}
 .fxbig.fxpre{animation:none;opacity:.002;transform:translate(-50%,-50%);will-change:transform,opacity}
+body.dbg-pre .cell{position:relative;will-change:transform}body.dbg-pre .cell::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;will-change:opacity;pointer-events:none}body.dbg-pre .cell.boom::before{opacity:.55}body.dbg-pre.dbg-boom .cell.boom::before{opacity:0}
+.shard.pl{animation:none;opacity:0}.toast.pl{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){.shard,.confetti{display:none}.rig.glow{animation:none}.fxbig{animation-duration:.6s}}
 /* ===== /ЭФФЕКТЫ ===== */
 /* конец игры: перед итогами показываем фигуры, которым некуда встать */
@@ -936,7 +938,7 @@ function depthUpd(live){try{if(bgFor===null)bgSet();if(curTheme!=='classic')retu
    try{sfx.revive();buzz('medium')}catch(e){}}
   layerNow=k}}catch(e){}}
 function setScore(v,live){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC);depthUpd(live)}
-function toast(t){if(dbgOff('txt'))return;const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function toast(t){if(dbgOff('txt'))return;if(DBG.pre){try{toastPre(t);return}catch(e){}}const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 /* drag */
 let drag=null,startBest=0;
@@ -969,14 +971,14 @@ const fx={
   /* координаты клеток — ОДНИМ чтением до вставки осколков (раньше чтение после каждой вставки пересчитывало раскладку страницы 30–70 раз → фризы) */
   if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);const P=del.map(k=>cellC[k]||null),frag=document.createDocumentFragment(),made2=[];
   del.forEach((k,j)=>{if(!P[j])return;const x=P[j][0],y=P[j][1];
-   for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');
+   for(let q=0;q<per&&made<max;q++,made++){const d=DBG.pre?shPool(made):document.createElement('div');
     /* искорки-звёздочки у монет и кристаллов — каждая третья частица */
     const star=(fxKind==='gold'||fxKind==='dia')&&made%3===2,fire=fxKind==='fire'||fxKind==='bubbles',fall=fxKind==='sakura'||fxKind==='snow';
-    d.className=nx?'shard nx '+(star?'star':'fx-'+fxKind):'shard';if(fxKind==='gold'&&!star)d.appendChild(document.createElement('i'));
+    d.className=nx?'shard nx '+(star?'star':'fx-'+fxKind):'shard';if(fxKind==='gold'&&!star&&!d.firstChild)d.appendChild(document.createElement('i'));
     const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7;
     const dx=fire?(Math.random()-.5)*50:fall?(Math.random()-.5)*110:Math.cos(a)*r,dy=fire?-50-Math.random()*70:fall?30+Math.random()*70:Math.sin(a)*r-25,rot=fire?0:fxKind==='pixel'?0:(Math.random()*540-270)|0;
     d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${fxCol(cols[j],q)};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg`;
-    d._m=[dx,dy,rot];frag.appendChild(d);made2.push(d)}});
+    d._m=[dx,dy,rot];if(!d.isConnected)frag.appendChild(d);made2.push(d)}});
   boardEl.appendChild(frag);
   /* движение осколков — через Web Animations с готовыми числами (те же ключевые кадры, что в CSS shard/shard2):
      CSS-анимация с var() в кадрах считается основным потоком каждый кадр, а эта — видеокартой */
@@ -984,14 +986,15 @@ const fx={
    dur=nx?(fxKind==='sakura'||fxKind==='snow'?1100:800):650;
    made2.forEach(d=>{if(!d.animate)return;const[a,b,c]=d._m;d.style.animation='none';
     d.animate(nx?[{offset:0,transform:T(0,a,b,c,.5),opacity:1,easing:E},{offset:.15,transform:T(.2,a,b,c,1.25),opacity:1,easing:E},{offset:.65,opacity:1,easing:E},{offset:1,transform:T(1,a,b,c,.45),opacity:0}]
-     :[{transform:T(0,a,b,c,1),opacity:1,easing:E},{transform:T(1,a,b,c,.3),opacity:0}],{duration:dur,fill:'forwards'})})}catch(e){}setTimeout(()=>made2.forEach(d=>d.remove()),nx?1150:700);
+     :[{transform:T(0,a,b,c,1),opacity:1,easing:E},{transform:T(1,a,b,c,.3),opacity:0}],{duration:dur,fill:'forwards'})})}catch(e){}if(!DBG.pre)setTimeout(()=>made2.forEach(d=>d.remove()),nx?1150:700);
   if(fxKind==='bolt')this.zap(del)},
  /* «Молния»: разряд вдоль каждой сгоревшей строки/столбца */
  zap(del){const S=new Set(del),lines=[];for(let i=0;i<8;i++){let r=1,c=1;for(let j=0;j<8;j++){if(!S.has(i*8+j))r=0;if(!S.has(j*8+i))c=0}if(r)lines.push([i*8,i*8+7]);if(c)lines.push([i,56+i])}
   if(!lines.length)return;const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','zap');
   sv.setAttribute('width',boardEl.clientWidth);sv.setAttribute('height',boardEl.clientHeight);
-  lines.forEach(([a,b])=>{const A=cells[a],B=cells[b];if(!A||!B)return;const x1=A.offsetLeft+A.offsetWidth/2,y1=A.offsetTop+A.offsetHeight/2,x2=B.offsetLeft+B.offsetWidth/2,y2=B.offsetTop+B.offsetHeight/2;
-   let d='M'+x1+' '+y1;const n=9,j=A.offsetWidth*.35;for(let k=1;k<n;k++){const t=k/n,o=(Math.random()-.5)*2*j;d+=' L'+(x1+(x2-x1)*t+(y1===y2?0:o))+' '+(y1+(y2-y1)*t+(y1===y2?o:0))}d+=' L'+x2+' '+y2;
+  lines.forEach(([a,b])=>{const A=cells[a],B=cells[b];if(!A||!B)return;const CA=DBG.pre&&cellC&&cellC[a],CB=DBG.pre&&cellC&&cellC[b];
+   const x1=CA?CA[0]:A.offsetLeft+A.offsetWidth/2,y1=CA?CA[1]:A.offsetTop+A.offsetHeight/2,x2=CB?CB[0]:B.offsetLeft+B.offsetWidth/2,y2=CB?CB[1]:B.offsetTop+B.offsetHeight/2;
+   let d='M'+x1+' '+y1;const n=9,j=(CA?CA[2]:A.offsetWidth)*.35;for(let k=1;k<n;k++){const t=k/n,o=(Math.random()-.5)*2*j;d+=' L'+(x1+(x2-x1)*t+(y1===y2?0:o))+' '+(y1+(y2-y1)*t+(y1===y2?o:0))}d+=' L'+x2+' '+y2;
    [['#5fd0ff',9,.35],['#c9f3ff',3,1]].forEach(([c,w,op])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('fill','none');p.setAttribute('opacity',op);p.setAttribute('stroke-linejoin','round');sv.appendChild(p)})});
   boardEl.appendChild(sv);setTimeout(()=>sv.remove(),500)},
  big(cnt,cb){if(dbgOff('txt'))return;const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
@@ -1020,7 +1023,7 @@ const fx={
    Игрокам не видно; всё хранится только в этом телефоне (bm_dbg). ===== */
 let DBG={};try{DBG=JSON.parse(localStorage.getItem('bm_dbg')||'{}')||{}}catch(e){}
 const DBG_OPT=[['on','Показывать замер после каждого сгорания'],['sh','Выкл. осколки'],['txt','Выкл. надписи (КОМБО, +очки)'],['boom','Выкл. анимацию сгорания клеток'],
- ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['pre','ПРОБА: надписи КОМБО готовятся заранее (вид тот же)']];
+ ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['pre','ПРОБА: эффекты готовятся заранее (вид тот же)']];
 /* ПРОБА (20.12, только через диагностику): надписи КОМБО/БЛОК создаются заранее и лежат невидимыми (уже нарисованные),
    в момент сгорания их только проигрывают — та же картинка, но телефону не нужно рисовать размытое свечение в самый тяжёлый момент */
 const fxPool={};let fxCur=null;
@@ -1032,10 +1035,16 @@ const FXK=[{opacity:0,transform:'translate(-50%,-50%) scale(.4)',easing:'ease',o
  {transform:'translate(-50%,-50%) scale(1)',easing:'ease',offset:.3},{opacity:1,easing:'ease',offset:.78},{opacity:0,transform:'translate(-50%,-75%) scale(1)',offset:1}];
 function fxPreShow(top,sub,rb,c){const d=fxPreEl(top,sub,rb,c);if(fxCur&&fxCur.a)fxCur.a.cancel();
  const red=matchMedia('(prefers-reduced-motion:reduce)').matches,a=d.animate(FXK,{duration:red?600:1000});fxCur={d,a}}
-function fxPreWarm(){if(!DBG.pre)return;const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!')];
+/* осколки и строка «+очки» тоже заранее: элементы не создаются и не удаляются, а переиспользуются */
+const shP=[];function shPool(i){let d=shP[i];if(!d||!d.isConnected){d=document.createElement('div');d.className='shard pl';shP[i]=d}
+ else{d.getAnimations().forEach(a=>a.cancel());d.textContent=''}return d}
+let toP=null,toA=null;function toastPre(t){if(!toP||!toP.isConnected){toP=document.createElement('div');toP.className='toast pl';boardEl.appendChild(toP)}
+ if(toA)toA.cancel();toP.textContent=t;toA=toP.animate([{offset:0,opacity:0,transform:'translate(-50%,-20%) scale(.8)',easing:'ease-out'},{offset:.2,opacity:1,transform:'translate(-50%,-50%) scale(1.06)',easing:'ease-out'},{offset:1,opacity:0,transform:'translate(-50%,-120%)'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?10:1000})}
+function fxPreWarm(){if(!DBG.pre)return;try{if(!toP||!toP.isConnected){toP=document.createElement('div');toP.className='toast pl';boardEl.appendChild(toP)}
+ const f=document.createDocumentFragment();for(let i=0;i<40;i++){const d=shPool(i);if(!d.isConnected)f.appendChild(d)}boardEl.appendChild(f)}catch(e){}const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!')];
  for(let cb=2;cb<=5;cb++){const c=FXC[Math.min(cb,5)-1];fxPreEl(LL('КОМБО ×{0}!',cb),'',false,c);fxPreEl(LL('КОМБО ×{0}!',cb),multi[2],false,c)}
  fxPreEl(multi[2],'',false,FXC[1]);fxPreEl(multi[3],'',false,FXC[1])}
-function dbgApply(){try{const b=document.body.classList;['boom','glow','rig','bg'].forEach(k=>b.toggle('dbg-'+k,!!(DBG[k]||DBG.bdl)))}catch(e){}}
+function dbgApply(){try{const b=document.body.classList;['boom','glow','rig','bg'].forEach(k=>b.toggle('dbg-'+k,!!(DBG[k]||DBG.bdl)));b.toggle('dbg-pre',!!DBG.pre)}catch(e){}}
 function dbgSave(){try{localStorage.setItem('bm_dbg',JSON.stringify(DBG))}catch(e){}dbgApply()}
 const dbgOff=k=>!!(DBG[k]||DBG.bdl);
 let dbgLast='';
