@@ -818,7 +818,9 @@ for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';
 boardEl.addEventListener('click',e=>{if(!pickMode)return;const c=e.target.closest&&e.target.closest('.cell');const i=cells.indexOf(c);if(i>=0)pickHit(i)});
 $('pickBtn').onclick=()=>{if(!st.pk){ptip(LL('КИРКА'),'⛏',LL('Кирку дают за {0} и {1} блоков',PICK_AT[0].toLocaleString(LOC),PICK_AT[1].toLocaleString(LOC)));return}pickSet(!pickMode);if(pickMode)ptip(LL('КИРКА'),'⛏',LL('Нажми на блок, который разбить'))};
 
-function drawBoard(){cells.forEach((d,i)=>{d.className='cell';d.removeAttribute('style');if(grid[i])paint(d,grid[i])})}
+/* перерисовываем только клетки, которые поменялись (раньше все 64 каждый ход → лишняя перерисовка поля во время эффектов) */
+function drawBoard(){cells.forEach((d,i)=>{const g=grid[i],k=g?g+curTheme:'';if(d._k===k&&d.className===(g?'cell blk':'cell'))return;
+ d.className='cell';d.removeAttribute('style');d._k=k;if(g)paint(d,g)})}
 
 /* Анти-чит (13.12.2026): фигуры выпадают из генератора по «зерну» партии, которое выдал сервер (/api/seed);
    на сервер вместе с итогом уходит список ходов (st.mv), сервер сам переигрывает партию (worker/replay.js) и сверяет счёт.
@@ -844,7 +846,8 @@ function pieceEl(p,size,gap){const el=document.createElement('div');el.className
  p.shape.forEach(row=>row.forEach(v=>{const b=document.createElement('div');if(v)paint(b,p.color);else b.style.visibility='hidden';el.appendChild(b)}));return el}
 
 function drawTray(){const s=Math.max(12,cellSize()*.5);
- slots.forEach((sl,i)=>{sl.innerHTML='';const p=tray[i];if(!p)return;const el=pieceEl(p,s,2);if(!fitsAny(p.shape))el.classList.add('dim');sl.appendChild(el)})}
+ slots.forEach((sl,i)=>{const p=tray[i];if(sl._p===p&&sl._s===s&&sl._th===curTheme){if(p&&sl.firstChild)sl.firstChild.classList.toggle('dim',!fitsAny(p.shape));return}
+  sl._p=p;sl._s=s;sl._th=curTheme;sl.innerHTML='';if(!p)return;const el=pieceEl(p,s,2);if(!fitsAny(p.shape))el.classList.add('dim');sl.appendChild(el)})}
 
 function lines(g){const rows=[],cols=[];for(let r=0;r<N;r++){let f=true;for(let c=0;c<N;c++)if(!g[r*N+c]){f=false;break}if(f)rows.push(r)}
  for(let c=0;c<N;c++){let f=true;for(let r=0;r<N;r++)if(!g[r*N+c]){f=false;break}if(f)cols.push(c)}return{rows,cols}}
@@ -934,15 +937,17 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* drag */
 let drag=null,startBest=0;
-function target(e){const G=geom(),cs=G.size,step=cs+GAP,b={top:G.y0,left:G.x0};
+function target(e){const G=(drag&&drag.G)||geom(),cs=G.size,step=cs+GAP,b={top:G.y0,left:G.x0};
  const r=Math.round((drag.top-b.top)/step),c=Math.round((drag.left-b.left)/step);return{r,c}}
-function clearPrev(){cells.forEach((d,i)=>{d.classList.remove('prev','hit');if(!grid[i]){d.style.removeProperty('--p')}})}
+let prevOn=[];function clearPrev(){prevOn.forEach(i=>{const d=cells[i];d.classList.remove('prev','hit');if(!grid[i]){d.style.removeProperty('--p')}});prevOn=[]}
 function showPrev(){clearPrev();if(!drag.ok)return;const{shape,color}=tray[drag.i],{r,c}=drag.pos;const g=grid.slice();
- shape.forEach((row,y)=>row.forEach((v,x)=>{if(!v)return;const k=(r+y)*N+c+x;g[k]=color;const d=cells[k];d.classList.add('prev');d.style.setProperty('--p',rgba(tcol(color),.45))}));
- lineCells(lines(g)).forEach(k=>cells[k].classList.add('hit'))}
-function move(e){if(!drag)return;const lift=e.pointerType==='mouse'?drag.h/2:drag.h+cellSize()*1.1;
+ shape.forEach((row,y)=>row.forEach((v,x)=>{if(!v)return;const k=(r+y)*N+c+x;g[k]=color;const d=cells[k];d.classList.add('prev');prevOn.push(k);d.style.setProperty('--p',rgba(tcol(color),.45))}));
+ lineCells(lines(g)).forEach(k=>{cells[k].classList.add('hit');prevOn.push(k)})}
+function move(e){if(!drag)return;if(!drag.G)drag.G=geom();const lift=e.pointerType==='mouse'?drag.h/2:drag.h+drag.G.size*1.1;
  drag.left=e.clientX/ZM-drag.w/2;drag.top=e.clientY/ZM-lift;floatEl.style.transform=`translate(${drag.left}px,${drag.top}px)`;
- drag.pos=target(e);drag.ok=fits(tray[drag.i].shape,drag.pos.r,drag.pos.c);showPrev()}
+ drag.pos=target(e);drag.ok=fits(tray[drag.i].shape,drag.pos.r,drag.pos.c);
+ /* подсветку меняем, только если место под пальцем сменилось (палец шлёт до 240 событий в секунду) */
+ const key=drag.pos.r+','+drag.pos.c+','+drag.ok;if(key!==drag.pk){drag.pk=key;showPrev()}}
 slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||$('over').classList.contains('show'))return;e.preventDefault();
  const cs=cellSize(),el=pieceEl(tray[i],cs,GAP);floatEl.innerHTML='';floatEl.appendChild(el);floatEl.style.display='block';
  const sh=tray[i].shape;drag={i,w:sh[0].length*cs+(sh[0].length-1)*GAP,h:sh.length*cs+(sh.length-1)*GAP};sl.style.opacity='0';sfx.pick();buzz();move(e)}));
@@ -958,7 +963,9 @@ const FXC=['#f7931a','#f7931a','#2ee6a6','#b86bff','#5b8cff'];/* цвет по �
 const fxCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const fx={
  shards(del,cols){if(fxCalm())return;let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
-  del.forEach((k,j)=>{const c=cells[k];if(!c)return;const x=c.offsetLeft+c.offsetWidth/2,y=c.offsetTop+c.offsetHeight/2;
+  /* координаты клеток — ОДНИМ чтением до вставки осколков (раньше чтение после каждой вставки пересчитывало раскладку страницы 30–70 раз → фризы) */
+  if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);const P=del.map(k=>cellC[k]||null),frag=document.createDocumentFragment(),made2=[];
+  del.forEach((k,j)=>{if(!P[j])return;const x=P[j][0],y=P[j][1];
    for(let q=0;q<per&&made<max;q++,made++){const d=document.createElement('div');
     /* искорки-звёздочки у монет и кристаллов — каждая третья частица */
     const star=(fxKind==='gold'||fxKind==='dia')&&made%3===2,fire=fxKind==='fire'||fxKind==='bubbles',fall=fxKind==='sakura'||fxKind==='snow';
@@ -966,7 +973,15 @@ const fx={
     const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7;
     const dx=fire?(Math.random()-.5)*50:fall?(Math.random()-.5)*110:Math.cos(a)*r,dy=fire?-50-Math.random()*70:fall?30+Math.random()*70:Math.sin(a)*r-25,rot=fire?0:fxKind==='pixel'?0:(Math.random()*540-270)|0;
     d.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;--sz:${sz}px;--c:${fxCol(cols[j],q)};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg`;
-    boardEl.appendChild(d);setTimeout(()=>d.remove(),nx?850:700)}});
+    d._m=[dx,dy,rot];frag.appendChild(d);made2.push(d)}});
+  boardEl.appendChild(frag);
+  /* движение осколков — через Web Animations с готовыми числами (те же ключевые кадры, что в CSS shard/shard2):
+     CSS-анимация с var() в кадрах считается основным потоком каждый кадр, а эта — видеокартой */
+  try{const E='cubic-bezier(.2,.7,.4,1)',T=(f,a,b,c,s2)=>`translate(${a*f}px,${b*f}px) rotate(${c*f}deg) scale(${s2})`,
+   dur=nx?(fxKind==='sakura'||fxKind==='snow'?1100:800):650;
+   made2.forEach(d=>{if(!d.animate)return;const[a,b,c]=d._m;d.style.animation='none';
+    d.animate(nx?[{offset:0,transform:T(0,a,b,c,.5),opacity:1,easing:E},{offset:.15,transform:T(.2,a,b,c,1.25),opacity:1,easing:E},{offset:.65,opacity:1,easing:E},{offset:1,transform:T(1,a,b,c,.45),opacity:0}]
+     :[{transform:T(0,a,b,c,1),opacity:1,easing:E},{transform:T(1,a,b,c,.3),opacity:0}],{duration:dur,fill:'forwards'})})}catch(e){}setTimeout(()=>made2.forEach(d=>d.remove()),nx?1150:700);
   if(fxKind==='bolt')this.zap(del)},
  /* «Молния»: разряд вдоль каждой сгоревшей строки/столбца */
  zap(del){const S=new Set(del),lines=[];for(let i=0;i<8;i++){let r=1,c=1;for(let j=0;j<8;j++){if(!S.has(i*8+j))r=0;if(!S.has(j*8+i))c=0}if(r)lines.push([i*8,i*8+7]);if(c)lines.push([i,56+i])}
@@ -1009,7 +1024,7 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv
  $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
  after();saveGame()}
-let boardVer=0;
+let boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
    Дают за 500 и за 5000 добытых блоков (PICK_AT). Нажал ⛏ → нажал на блок → блок разбит (ход в st.mv: 192+клетка).
@@ -1362,7 +1377,7 @@ function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div'
  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
 function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
-function applyEquip(){const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
+function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
  try{drawBoard();drawTray()}catch(e){}bgSet();
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
