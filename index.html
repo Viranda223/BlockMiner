@@ -1048,9 +1048,9 @@ function dbgApply(){try{const b=document.body.classList;['boom','glow','rig','bg
 function dbgSave(){try{localStorage.setItem('bm_dbg',JSON.stringify(DBG))}catch(e){}dbgApply()}
 const dbgOff=k=>!!(DBG[k]||DBG.bdl);
 let dbgLast='';
-function dbgMeasure(js,cnt){if(!DBG.on)return;let last=performance.now(),t0=last,worst=0,miss=0,fr=0;
- const tick=t=>{const d=t-last;last=t;fr++;if(d>worst)worst=d;if(d>20)miss+=Math.round(d/16.7)-1;if(t-t0<1000)requestAnimationFrame(tick);
-  else{dbgLast=`Линий ${cnt}: ход ${js.toFixed(1)} мс · худший кадр ${worst.toFixed(0)} мс · пропущено кадров ${miss} · кадров/с ${fr}`;try{if(cv.ok()){const q=cv.stat();dbgLast+=` · холст: подготовка ${q.prep.toFixed(0)} мс, рисование до ${q.max.toFixed(1)} мс`}}catch(e){}
+function dbgMeasure(js,cnt){if(!DBG.on)return;let last=performance.now(),t0=last,worst=0,miss=0,fr=0,lg=[];
+ const tick=t=>{const d=t-last;last=t;fr++;if(d>worst)worst=d;if(d>20)miss+=Math.round(d/16.7)-1;if(d>25&&lg.length<5)lg.push(d.toFixed(0)+' мс на '+(t-t0-d).toFixed(0));if(t-t0<1000)requestAnimationFrame(tick);
+  else{dbgLast=`Линий ${cnt}: ход ${js.toFixed(1)} мс · худший кадр ${worst.toFixed(0)} мс · пропущено кадров ${miss} · кадров/с ${fr}`;try{if(cv.ok()){const q=cv.stat();dbgLast+=` · холст: подготовка ${q.prep.toFixed(0)} мс, рисование до ${q.max.toFixed(1)} мс`}}catch(e){}if(lg.length)dbgLast+=' · долгие кадры: '+lg.join(', ');
    try{const d=document.createElement('div');d.className='dbgline';d.textContent=dbgLast;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}catch(e){}
    const el=document.getElementById('dbgRes');if(el)el.textContent=dbgLast}};requestAnimationFrame(tick)}
 function dbgOpen(){let m=document.getElementById('dbgBox');if(m)m.remove();m=document.createElement('div');m.id='dbgBox';
@@ -1120,19 +1120,29 @@ const cv=(()=>{
  const bm=o=>{try{if(window.createImageBitmap)createImageBitmap(o.c).then(b=>{o.c=b}).catch(()=>{})}catch(e){}return o};
  function blit(s){X.drawImage(s.c,-s.w/2-s.o,-s.h/2-s.o,s.W,s.H)}
  /* --- осколки: те же случайные числа в том же порядке, что у прежних осколков --- */
- function shards(del,cols){ensure();let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
+ /* запас готовых осколков: рисуются заранее, в свободное время, с теми же случайными размерами — при сгорании только берутся */
+ let pool={},pKey='',need={},pT=0;
+ const pCheck=()=>{const k=curTheme+'|'+fxKind+'|'+S+'|'+!!shopSt;if(k!==pKey){pKey=k;pool={}}};
+ function pTake(pk){pCheck();const a=pool[pk];return a&&a.length?a.pop():null}
+ function szGen(){const nx=!!shopSt,fire=fxKind==='fire'||fxKind==='bubbles';return nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7}
+ function pFill(list,delay){clearTimeout(pT);pT=setTimeout(function step(){try{pCheck();const t=performance.now();
+   for(const it of list){const a=pool[it.kind+'|'+it.col]||(pool[it.kind+'|'+it.col]=[]);while(a.length<it.n){const sz=szGen();a.push({sz,sp:spr(it.kind,it.col,sz),coin:it.kind==='gold'?spr('coin',it.col,sz):null});if(performance.now()-t>4){pT=setTimeout(step,50);return}}}}catch(e){}},delay)}
+ function pWarm(){try{pCheck();const nx=!!shopSt,P=fxPal||FXPAL[fxKind],cols=P?P:COLORS.map(c=>tcol(c)),L=[];
+   cols.forEach(col=>{L.push({kind:nx?fxKind:'plain',col,n:6});if(nx&&(fxKind==='gold'||fxKind==='dia'))L.push({kind:'star',col,n:3})});pFill(L,200)}catch(e){}}
+ function shards(del,cols){ensure();need={};let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
   del.forEach((k,j)=>{const P=cellC[k];if(!P)return;const x=P[0],y=P[1];
    for(let q=0;q<per&&made<max;q++,made++){
     const star=(fxKind==='gold'||fxKind==='dia')&&made%3===2,fire=fxKind==='fire'||fxKind==='bubbles',fall=fxKind==='sakura'||fxKind==='snow';
     const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7;
     const dx=fire?(Math.random()-.5)*50:fall?(Math.random()-.5)*110:Math.cos(a)*r,dy=fire?-50-Math.random()*70:fall?30+Math.random()*70:Math.sin(a)*r-25,rot=fire?0:fxKind==='pixel'?0:(Math.random()*540-270)|0;
-    const col=fxCol(cols[j],q),kind=!nx?'plain':star?'star':fxKind,sp=spr(kind,col,sz),cy=kind==='confetti'?y-sz/2+sz*.225:y,
-     dur=nx?(fall?1100:800):650,coin=kind==='gold'?spr('coin',col,sz):null;
+    const col=fxCol(cols[j],q),kind=!nx?'plain':star?'star':fxKind,pk=kind+'|'+col,pe=pTake(pk),z=pe?pe.sz:sz,sp=pe?pe.sp:spr(kind,col,z),cy=kind==='confetti'?y-z/2+z*.225:y,
+     dur=nx?(fall?1100:800):650,coin=kind==='gold'?(pe?pe.coin:spr('coin',col,z)):null;need[pk]={kind,col,n:((need[pk]||{}).n||0)+1};
     add({L:2,dur,d:el=>{const p=el/dur;let f,s,o;
      if(nx){f=seg([[0,0,E],[.15,.2,E],[1,1]],p);s=seg([[0,.5,E],[.15,1.25,E],[1,.45]],p);o=seg([[0,1,E],[.65,1,E],[1,0]],p)}
      else{const e=E(p);f=e;s=1+(.3-1)*e;o=1-e}
      X.translate(x+dx*f,cy+dy*f);X.rotate(rot*f*Math.PI/180);X.scale(s,s);X.globalAlpha=Math.max(0,o);blit(sp);
-     if(coin){const ph=(el%300)/300,sx=ph<.5?1-.85*ph/.5:.15+.85*(ph-.5)/.5;X.scale(sx,1);blit(coin)}}})}})}
+     if(coin){const ph=(el%300)/300,sx=ph<.5?1-.85*ph/.5:.15+.85*(ph-.5)/.5;X.scale(sx,1);blit(coin)}}})}});
+   pFill(Object.values(need).map(o=>({kind:o.kind,col:o.col,n:Math.min(12,o.n+2)})),1300)}
  /* --- надписи --- */
  let fam='',FB=0,FI=0,FT=0,TH=0,BTC='#f7931a';const txC={};
  function probe(){if(FB)return;try{fam=getComputedStyle(document.body).fontFamily;
@@ -1170,7 +1180,7 @@ const cv=(()=>{
    d.remove();const T=w+2*PB,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${T*S}" height="${T*S}"><foreignObject x="0" y="0" width="${T*S}" height="${T*S}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:content-box;margin:0;padding:${PB}px;width:${w}px;height:${w}px;transform:scale(${S});transform-origin:0 0"><div style="${esc(st)}position:relative;width:${w}px;height:${w}px;margin:0">${inner}</div></div></foreignObject></svg>`;
    const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(T*S);c.height=Math.ceil(T*S);c.getContext('2d').drawImage(img,0,0);bC[key]=bm({c,w,T,R})}catch(e){bFail=true}delete bP[key]};
    img.onerror=()=>{bFail=true;delete bP[key]};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){bFail=true}}
- function warm(){if(!ok())return;clearTimeout(warmT);warmT=setTimeout(()=>{try{ensure();probe();COLORS.forEach(c=>{snap(c,0);if(curTheme==='matrix')snap(c,1)})}catch(e){}},300)}
+ function warm(){if(!ok())return;clearTimeout(warmT);warmT=setTimeout(()=>{try{ensure();probe();COLORS.forEach(c=>{snap(c,0);if(curTheme==='matrix')snap(c,1)});pWarm()}catch(e){}},300)}
  function boom(del){if(!ok()||bFail)return false;try{ensure();const L=[...del].map(k=>({k,c:grid[k],b:grid[k]&&bC[bKey(grid[k],k)]}));if(L.some(o=>!o.b)){warm();return false}
    const dur=320;L.forEach(o=>{cells[o.k].classList.add('cvh')});
    L.forEach(({k,b})=>{const P=cellC[k];add({L:0,dur,d:el=>{const e=EOUT(el/dur),s=1+(.15-1)*e,f=1-EOUT(Math.min(1,el/200));
