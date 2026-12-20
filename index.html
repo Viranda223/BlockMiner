@@ -1050,7 +1050,7 @@ const dbgOff=k=>!!(DBG[k]||DBG.bdl);
 let dbgLast='';
 function dbgMeasure(js,cnt){if(!DBG.on)return;let last=performance.now(),t0=last,worst=0,miss=0,fr=0;
  const tick=t=>{const d=t-last;last=t;fr++;if(d>worst)worst=d;if(d>20)miss+=Math.round(d/16.7)-1;if(t-t0<1000)requestAnimationFrame(tick);
-  else{dbgLast=`Линий ${cnt}: ход ${js.toFixed(1)} мс · худший кадр ${worst.toFixed(0)} мс · пропущено кадров ${miss} · кадров/с ${fr}`;
+  else{dbgLast=`Линий ${cnt}: ход ${js.toFixed(1)} мс · худший кадр ${worst.toFixed(0)} мс · пропущено кадров ${miss} · кадров/с ${fr}`;try{if(cv.ok()){const q=cv.stat();dbgLast+=` · холст: подготовка ${q.prep.toFixed(0)} мс, рисование до ${q.max.toFixed(1)} мс`}}catch(e){}
    try{const d=document.createElement('div');d.className='dbgline';d.textContent=dbgLast;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}catch(e){}
    const el=document.getElementById('dbgRes');if(el)el.textContent=dbgLast}};requestAnimationFrame(tick)}
 function dbgOpen(){let m=document.getElementById('dbgBox');if(m)m.remove();m=document.createElement('div');m.id='dbgBox';
@@ -1077,9 +1077,11 @@ const cv=(()=>{
   if(!C||!C.isConnected){C=document.createElement('canvas');C.className='fxcv';C.style.cssText=`position:absolute;left:${-M}px;top:${-M}px;pointer-events:none;z-index:4`;boardEl.appendChild(C);X=C.getContext('2d');C._w=0}
   if(C._w!==W||C._h!==H||S!==s){S=s;C._w=W;C._h=H;C.width=Math.round(W*S);C.height=Math.round(H*S);C.style.width=W+'px';C.style.height=H+'px'}}
  function add(it){it.t0=performance.now();items.push(it);items.sort((a,b)=>a.L-b.L);if(!raf)raf=requestAnimationFrame(loop)}
- function loop(now){raf=0;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);
+ let sPrep=0,sMax=0,sN=0;const tm=f=>function(){const t=performance.now();try{return f.apply(this,arguments)}finally{sPrep+=performance.now()-t}};
+ function loop(now){const t1=performance.now();raf=0;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);
   items=items.filter(it=>{const el=now-it.t0;if(el>=it.dur)return false;X.setTransform(S,0,0,S,M*S,M*S);X.globalAlpha=1;try{it.d(Math.max(0,el))}catch(e){return false}return true});
-  X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;if(items.length)raf=requestAnimationFrame(loop)}
+  X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;if(items.length)raf=requestAnimationFrame(loop);const dt=performance.now()-t1;if(dt>sMax)sMax=dt;sN++}
+ function stat(){const r={prep:sPrep,max:sMax,n:sN};sPrep=0;sMax=0;sN=0;return r}
  /* --- помощники рисования «как в CSS» --- */
  const oc=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*S));c.height=Math.max(1,Math.ceil(h*S));const x=c.getContext('2d');x.scale(S,S);return[c,x]};
  function lin(x,w,h,deg,stops,ox=0,oy=0){const a=deg*Math.PI/180,L=Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)),dx=Math.sin(a)*L/2,dy=-Math.cos(a)*L/2,cx=ox+w/2,cy=oy+h/2;
@@ -1114,7 +1116,8 @@ const cv=(()=>{
    case 'pixel':x.fillStyle=col;x.fillRect(o,o,w,h);break;
    case 'snow':poly(x,P_SNOW,w,h,o,o);sh(3,'#bfe9ff');x.fillStyle=col;x.fill();break;
    default:rr(x,o,o,w,h,3);x.fillStyle=col;x.fill()}
-  return spC[k]={c,o,w,h,W:w+2*p,H:h+2*p}}
+  return spC[k]=bm({c,o,w,h,W:w+2*p,H:h+2*p})}
+ const bm=o=>{try{if(window.createImageBitmap)createImageBitmap(o.c).then(b=>{o.c=b}).catch(()=>{})}catch(e){}return o};
  function blit(s){X.drawImage(s.c,-s.w/2-s.o,-s.h/2-s.o,s.W,s.H)}
  /* --- осколки: те же случайные числа в том же порядке, что у прежних осколков --- */
  function shards(del,cols){ensure();let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
@@ -1144,7 +1147,7 @@ const cv=(()=>{
   if(rb){x.fillStyle=lin(x,w,lb,90,[[0,'#ff5c8a'],[.25,'#ffd23f'],[.5,'#2ee6a6'],[.75,'#5b8cff'],[1,'#b86bff']],p,p);x.shadowColor='rgba(255,255,255,.45)';x.shadowBlur=10*S;x.fillText(top,cx,yb)}
   else{x.fillStyle=fc;x.shadowColor='rgba(0,0,0,.45)';x.shadowOffsetY=3*S;x.shadowBlur=0;x.fillText(top,cx,yb);x.shadowOffsetY=0;x.shadowColor=fc;x.shadowBlur=18*S;x.fillText(top,cx,yb)}
   if(sub){const yi=p+lb+metr(x,fi,li);x.font=fi;x.fillStyle='#fff';x.shadowOffsetY=0;x.shadowColor=fc;x.shadowBlur=10*S;x.fillText(sub,cx,yi)}
-  return txC[k]={c,w,h,o:p,W:w+2*p,H:h+2*p}}
+  return txC[k]=bm({c,w,h,o:p,W:w+2*p,H:h+2*p})}
  function big(top,sub,rb,fc){ensure();const sp=bigSpr(top,sub,rb,fc),ax=bw/2,ay=bh*.26,dur=1000;items=items.filter(it=>!it.big);
   add({L:3,big:1,dur,d:el=>{const p=el/dur,s=seg([[0,.4,EOUT],[.18,1.15,EOUT],[.3,1,EOUT],[1,1]],p),ty=seg([[0,-.5,EOUT],[.3,-.5,EOUT],[1,-.75]],p),o=seg([[0,0,EOUT],[.18,1,EOUT],[.78,1,EOUT],[1,0]],p);
    X.translate(ax,ay+(ty+.5)*sp.h);X.scale(s,s);X.globalAlpha=Math.max(0,o);X.drawImage(sp.c,-sp.w/2-sp.o,-sp.h/2-sp.o,sp.W,sp.H)}})}
@@ -1165,7 +1168,7 @@ const cv=(()=>{
    if(cnt&&cnt!=='none'&&cnt!=='normal'){let txt=cnt.replace(/^["']|["']$/g,'');if(curTheme==='matrix')txt=v?'0':'1';inner=`<span style="${esc(cssOf(ca,SKIPA))}">${esc(txt)}</span>`}
    const st=cssOf(cs,SKIP),R=['borderTopLeftRadius','borderTopRightRadius','borderBottomRightRadius','borderBottomLeftRadius'].map(p=>{const z=cs[p].split(' ')[0];return z.endsWith('%')?parseFloat(z)/100*w:parseFloat(z)||0});
    d.remove();const T=w+2*PB,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${T*S}" height="${T*S}"><foreignObject x="0" y="0" width="${T*S}" height="${T*S}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:content-box;margin:0;padding:${PB}px;width:${w}px;height:${w}px;transform:scale(${S});transform-origin:0 0"><div style="${esc(st)}position:relative;width:${w}px;height:${w}px;margin:0">${inner}</div></div></foreignObject></svg>`;
-   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(T*S);c.height=Math.ceil(T*S);c.getContext('2d').drawImage(img,0,0);bC[key]={c,w,T,R}}catch(e){bFail=true}delete bP[key]};
+   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(T*S);c.height=Math.ceil(T*S);c.getContext('2d').drawImage(img,0,0);bC[key]=bm({c,w,T,R})}catch(e){bFail=true}delete bP[key]};
    img.onerror=()=>{bFail=true;delete bP[key]};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){bFail=true}}
  function warm(){if(!ok())return;clearTimeout(warmT);warmT=setTimeout(()=>{try{ensure();probe();COLORS.forEach(c=>{snap(c,0);if(curTheme==='matrix')snap(c,1)})}catch(e){}},300)}
  function boom(del){if(!ok()||bFail)return false;try{ensure();const L=[...del].map(k=>({k,c:grid[k],b:grid[k]&&bC[bKey(grid[k],k)]}));if(L.some(o=>!o.b)){warm();return false}
@@ -1174,7 +1177,7 @@ const cv=(()=>{
     X.translate(P[0],P[1]);X.scale(s,s);X.rotate(25*e*Math.PI/180);X.globalAlpha=Math.max(0,1-e);X.drawImage(b.c,-b.T/2,-b.T/2,b.T,b.T);
     if(f>0){X.globalAlpha=Math.max(0,1-e)*.55*f;X.fillStyle='#fff';rr(X,-b.w/2,-b.w/2,b.w,b.w,b.R);X.fill()}}})});return true}catch(e){return false}}
  function reset(){for(const q in bC)delete bC[q];for(const q in txC)delete txC[q];FB=0;bw=0;warm()}
- return{ok,shards,big,toast,boom,warm,reset}})();
+ return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,stat}})();
 window.addEventListener('resize',()=>{try{cv.reset()}catch(e){}});
 
 setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
