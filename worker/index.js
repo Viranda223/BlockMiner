@@ -599,7 +599,7 @@ async function getMe(req, env) {
     const user = await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
     const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
-    const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked };
+    const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked, pick: pickOn(env, user.uid) || undefined };
     if (shopOpen(env, user.uid)) { const got = await achCheck(env, user.uid, now()); Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid), got.length ? { achGot: got } : {}); }
     return json(env, out);
   } catch (e) {
@@ -623,6 +623,8 @@ const SHOP_NAMES = {
   "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],
   "avatar:cat": ["Аватар «Кот-шахтёр»", "Miner Cat avatar"], "avatar:panda": ["Аватар «Панда»", "Panda avatar"], "avatar:owl": ["Аватар «Сова-мудрец»", "Wise Owl avatar"], "avatar:pirate": ["Аватар «Пират-кладоискатель»", "Treasure Pirate avatar"], "avatar:astro": ["Аватар «Космонавт»", "Astronaut avatar"], "avatar:ninja": ["Аватар «Ниндзя»", "Ninja avatar"], "avatar:frog": ["Аватар «Король-лягушка»", "Frog King avatar"], "avatar:dragon": ["Аватар «Дракон-хранитель»", "Guardian Dragon avatar"],
 };
+// Кирка (20.12.2026): пробная версия — только PICK_BETA (uid профилей через запятую); для всех — PICK_OPEN="1".
+const pickOn = (env, uid) => env.PICK_OPEN === "1" || String(env.PICK_BETA || "").split(",").map((x) => x.trim()).includes(uid);
 const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
 const parseItem = (v) => { const m = /^(theme|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && Object.prototype.hasOwnProperty.call(SHOP[m[1]], m[2]) ? { kind: m[1], id: m[2] } : null; };
 async function shopState(env, uid, row) {
@@ -827,7 +829,7 @@ async function verifyGame(env, uid, d, g) {
   if (n > 4294967295 || exp < g.t || m[3] !== (await seedSig(env, uid, n, exp))) return { vr: -1, seed: null, why: "seed" };
   if (await env.DB.prepare("SELECT 1 x FROM games WHERE seed=?").bind(d.seed).first()) return { dup: true };
   if (typeof d.mv !== "string" || d.mv.length > REPLAY_MAX_MOVES * 2) return { vr: 0, seed: d.seed, why: "long" };
-  const r = replay(n, d.mv);
+  const r = replay(n, d.mv, { pick: d.pick === 1 && pickOn(env, uid) });
   const ok = r.ok && r.score === g.score && r.lines === g.lines && r.maxCombo === g.combo && r.moves === g.moves &&
     (d.reason === "quit" || r.over) && (typeof d.board !== "string" || r.board === d.board);
   return ok ? { vr: 1, seed: d.seed } : { vr: -1, seed: d.seed, why: r.ok ? "result" : r.why };

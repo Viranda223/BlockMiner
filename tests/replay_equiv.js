@@ -42,6 +42,7 @@ T.place = place; T.fits = fits; T.noMoves = noMoves; T.start = start; T.lines = 
 T.saveGame = saveGame; T.restore = (d) => { grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});
  if(st.rs!=null&&st.seed)grng=mkRng(st.rs);else{st.seed=null;grng=Math.random} setScore(d.score||0); };
 T.report = report;
+T.setPick = (v) => { PICK_ON = v; }; T.pickCan = pickCan; T.pickHit = (i) => { pickSet(true); pickHit(i); };
 `);
 function options() { const { tray } = T.get(); const o = []; tray.forEach((p, i) => { if (!p) return; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (T.fits(p.shape, r, c)) o.push([i, r, c]); }); return o; }
 function linesAfter(i, r, c) { const { grid, tray } = T.get(); const g = grid.slice(); tray[i].shape.forEach((row, y) => row.forEach((v, x) => { if (v) g[(r + y) * 8 + c + x] = 1; })); const L = T.lines(g); return L.rows.length + L.cols.length; }
@@ -59,21 +60,36 @@ function smart(o) { // бот посильнее: сжигает линии и �
 const bots = [smart, (o) => o[Math.floor(Math.random() * o.length)], (o) => { let best = o[0], bv = -1; for (const m of o) { const v = linesAfter(...m) * 100 + Math.random(); if (v > bv) { bv = v; best = m; } } return best; }];
 (async () => {
   const { replay } = await import("../worker/replay.js");
+  let pickGames = 0, picksUsed = 0, pickNoAllow = 0, pickNoAllowCaught = 0;
   let bad = 0, games = 0, totalMoves = 0, restored = 0, maxMoves = 0, tamperCaught = 0, tamperTried = 0;
   for (let g = 0; g < GAMES; g++) {
     const n = (Math.random() * 4294967296) >>> 0;
     store.bm_seed = n + "." + (Math.floor(Date.now() / 1000) + 86400) + ".00112233445566778899aabb";
-    sent = []; T.start(); flush();
+    const PK = g % 2 === 0; T.setPick(PK); // каждая вторая партия — с киркой
+    sent = []; T.start(); flush(); let used = 0;
     if (T.get().st.seed !== store.bm_seed && !T.get().st.seed) { bad++; console.log("зерно не взято"); continue; }
     const bot = bots[g % 3];
     for (let step = 0; step < 3000; step++) {
-      const o = options(); if (!o.length) break;
+      let o = options();
+      // кирка: когда ходов нет и она может помочь — разбить клетку, после которой есть ход; иногда — просто так (любую занятую)
+      const st0 = T.get().st;
+      if (PK && st0.pk > 0 && (!o.length ? T.pickCan() : Math.random() < 0.02)) {
+        const gr = T.get().grid, f = []; for (let k = 0; k < 64; k++) if (gr[k]) f.push(k);
+        let pickI = -1;
+        if (!o.length) { for (const k of f) { const keep = gr[k]; gr[k] = null; const ok = options().length > 0; gr[k] = keep; if (ok) { pickI = k; break; } } if (pickI < 0) pickI = f[0]; }
+        else pickI = f[Math.floor(Math.random() * f.length)];
+        if (pickI >= 0) { T.pickHit(pickI); used++; flush(); o = options(); }
+      }
+      if (!o.length) break;
       T.place(...bot(o)); flush();
       if (step === 7 && g % 5 === 0 && store.bm_save) { T.restore(JSON.parse(store.bm_save)); restored++; } // «закрыл и открыл игру»
     }
     T.report("no_moves"); flush();
     const s = sent.filter((x) => x.gid === T.get().st.gid && x.reason === "no_moves")[0] || {};
-    const r = replay(n, s.mv);
+    if (PK) { pickGames++; picksUsed += used; if (s.pick !== 1) { bad++; console.log("нет пометки pick"); } }
+    const r = replay(n, s.mv, { pick: PK });
+    if (PK) { pickNoAllow++; const early = replay(n, (192 + 27).toString(36) + s.mv, { pick: true }); if (!early.ok) pickNoAllowCaught++; } // кирка до 500 очков — подделка
+    if (used) { pickNoAllow++; const rn = replay(n, s.mv); if (!rn.ok) pickNoAllowCaught++; }
     games++; totalMoves += s.moves; maxMoves = Math.max(maxMoves, s.moves);
     const ok = r.ok && r.score === s.score && r.lines === s.lines && r.maxCombo === s.maxCombo && r.moves === s.moves && r.over && r.board === s.board;
     if (!ok) { bad++; if (bad < 4) console.log("РАСХОЖДЕНИЕ", { game: s.score, lines: s.lines, combo: s.maxCombo, moves: s.moves }, r); }
@@ -87,8 +103,9 @@ const bots = [smart, (o) => o[Math.floor(Math.random() * o.length)], (o) => { le
   }
   console.log(`партий ${games}, ходов в среднем ${Math.round(totalMoves / games)}, самая длинная ${maxMoves}, с восстановлением ${restored}`);
   console.log(`подделок поймано ${tamperCaught} из ${tamperTried}`);
+  console.log(`партий с киркой ${pickGames}, ударов киркой ${picksUsed}; кирка без разрешения или раньше 500 очков отклонена ${pickNoAllowCaught} из ${pickNoAllow}`);
   // изменённый ход иногда даёт ту же самую партию (переставили одинокий кубик) — это не выгода, поэтому ≥ 99%
-  const okAll = bad === 0 && tamperCaught >= tamperTried * 0.99 && games === GAMES;
+  const okAll = bad === 0 && pickNoAllowCaught === pickNoAllow && picksUsed > 0 && tamperCaught >= tamperTried * 0.99 && games === GAMES;
   console.log(okAll ? "ИГРА И СЕРВЕР СОВПАДАЮТ" : "ЕСТЬ РАСХОЖДЕНИЯ: " + bad);
   process.exit(okAll ? 0 : 1);
 })();

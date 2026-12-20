@@ -80,9 +80,12 @@ function helperTray(lo, hi, R) {
   return fairTray(lo, hi, R);
 }
 // Партия по шагам (для повтора и для тестов): play(слот, строка·8+столбец) → false, если такой ход невозможен
-export function newGame(seed) {
-  const R = mkRng(seed);
-  const g = { lo: 0, hi: 0, tray: [rnd(R), rnd(R), rnd(R)], score: 0, combo: 0, lines: 0, maxCombo: 0, moves: 0 };
+/* Кирка (20.12.2026): даётся за 500 и 5000 очков (PICK_AT — как в index.html), разбивает одну занятую клетку.
+   Ход кирки в mv: 192 + номер клетки. Партия считается законченной, только если ходов нет и кирка не может помочь. */
+export const PICK_AT = [500, 5000];
+export function newGame(seed, opt = {}) {
+  const R = mkRng(seed), PK = !!opt.pick;
+  const g = { lo: 0, hi: 0, tray: [rnd(R), rnd(R), rnd(R)], score: 0, combo: 0, lines: 0, maxCombo: 0, moves: 0, pk: 0, pe: 0 };
   g.play = (i, rc) => {
     if (!(i >= 0 && i <= 2) || g.tray[i] == null) return false;
     const s = SH[g.tray[i]], q = s.byRC.get(rc);
@@ -91,22 +94,40 @@ export function newGame(seed) {
     const cnt = full(g.lo, g.hi); let gain = s.cells;
     if (cnt) { g.combo++; g.lines += cnt; if (g.combo > g.maxCombo) g.maxCombo = g.combo; gain += cnt * cnt * 10 * g.combo; g.lo = (g.lo & ~FL) >>> 0; g.hi = (g.hi & ~FH) >>> 0; } else g.combo = 0;
     g.score += gain;
+    if (PK) while (g.pe < PICK_AT.length && g.score >= PICK_AT[g.pe]) { g.pe++; g.pk++; }
     if (g.tray.every((x) => x == null)) g.tray = helperTray(g.lo, g.hi, R);
     return true;
   };
   g.peek = (i, rc) => { const p = g.tray[i], q = p == null ? null : SH[p].byRC.get(rc); return !q || (g.lo & q[0]) || (g.hi & q[1]) ? -1 : full((g.lo | q[0]) >>> 0, (g.hi | q[1]) >>> 0); };
   g.legal = () => { const out = []; g.tray.forEach((p, i) => { if (p != null) for (const q of SH[p].pos) if (!(g.lo & q[0]) && !(g.hi & q[1])) out.push([i, q[2] * N + q[3]]); }); return out; };
+  g.pick = (k) => {
+    if (!PK || g.pk < 1 || !(k >= 0 && k < 64)) return false;
+    if (k < 32) { if (!((g.lo >>> k) & 1)) return false; g.lo = (g.lo & ~(1 << k)) >>> 0; } else { if (!((g.hi >>> (k - 32)) & 1)) return false; g.hi = (g.hi & ~(1 << (k - 32))) >>> 0; }
+    g.pk--; return true;
+  };
+  // может ли кирка спасти, когда ходов нет: разбить 1 клетку (или 2, если кирок 2+) так, чтобы встала хоть одна фигура
+  g.canSave = () => {
+    if (!PK || g.pk < 1) return false;
+    const f = []; for (let k = 0; k < 64; k++) if (k < 32 ? (g.lo >>> k) & 1 : (g.hi >>> (k - 32)) & 1) f.push(k);
+    const bit = (k) => (k < 32 ? [(1 << k) >>> 0, 0] : [0, (1 << (k - 32)) >>> 0]);
+    const lo0 = g.lo, hi0 = g.hi; let ok = false;
+    const test = (ml, mh) => { g.lo = (lo0 & ~ml) >>> 0; g.hi = (hi0 & ~mh) >>> 0; const r = g.legal().length > 0; g.lo = lo0; g.hi = hi0; return r; };
+    for (const a of f) { const [l, h] = bit(a); if (test(l, h)) return true; }
+    if (g.pk > 1) for (let x = 0; x < f.length && !ok; x++) for (let y = x + 1; y < f.length; y++) { const [l1, h1] = bit(f[x]), [l2, h2] = bit(f[y]); if (test(l1 | l2, h1 | h2)) return true; }
+    return false;
+  };
   g.board = () => { let b = ""; for (let k = 0; k < 64; k++) b += (k < 32 ? (g.lo >>> k) & 1 : (g.hi >>> (k - 32)) & 1); return b; };
   return g;
 }
-// mv — строка ходов: по 2 символа (base36) на ход, значение = слот·64 + строка·8 + столбец
-export function replay(seed, mv) {
+// mv — строка ходов: по 2 символа (base36) на ход, значение = слот·64 + строка·8 + столбец (или 192 + клетка — удар кирки)
+export function replay(seed, mv, opt = {}) {
   if (typeof mv !== "string" || mv.length % 2 || !/^[0-9a-z]*$/.test(mv)) return { ok: false, why: "format" };
-  const g = newGame(seed);
+  const g = newGame(seed, opt);
   for (let k = 0; k < mv.length; k += 2) {
     const v = parseInt(mv.slice(k, k + 2), 36);
+    if (v >= 192) { if (!g.pick(v - 192)) return { ok: false, why: "pick", at: g.moves }; continue; }
     if (!g.play((v / 64) | 0, v % 64)) return { ok: false, why: "move", at: g.moves };
   }
-  const over = !g.legal().length;
+  const over = !g.legal().length && !g.canSave();
   return { ok: true, score: g.score, lines: g.lines, maxCombo: g.maxCombo, moves: g.moves, over, board: g.board() };
 }

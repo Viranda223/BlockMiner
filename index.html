@@ -34,6 +34,19 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .best{font-size:13px;color:var(--muted);text-align:right;line-height:1.2}
 .best b{color:var(--ink);display:block;font-size:16px}
 .score{text-align:center;line-height:1}
+/* КИРКА */
+.score{position:relative;width:var(--bw)}
+.pickb{position:absolute;right:0;top:4px;width:auto!important;min-height:0!important;margin:0!important;display:flex;flex-direction:column;align-items:center;min-width:52px;padding:5px 7px;border-radius:14px;background:#2a2010;border:1.5px solid #ffb02e;color:#ffd76a;font:inherit;line-height:1;cursor:pointer;z-index:3}
+.pickb .pi{font-size:22px}.pickb b{font-size:13px;background:#ffb02e;color:#2a1600;border-radius:8px;padding:1px 7px;margin-top:3px}
+.pickb small{font-size:9.5px;color:var(--muted);margin-top:3px;white-space:nowrap}.pickb small:empty{display:none}
+.pickb.zero{background:rgba(255,255,255,.05);border-color:#3a3f50;color:#999}.pickb.zero .pi{opacity:.5}.pickb.zero b{background:#3a3f50;color:#bbb}
+.pickb.sel{box-shadow:0 0 0 3px #fff,0 0 16px #ffb02e;background:#4a3410}
+.pickb.nudge{animation:pnud 1s ease-in-out infinite}.pickb.got{animation:pgot .6s ease 2}
+@keyframes pnud{50%{transform:scale(1.14)}}@keyframes pgot{50%{transform:scale(1.3)}}
+body.pickmode #board .cell:not(.blk){opacity:.3}
+body.pickmode #board .cell.blk{outline:2px solid rgba(255,255,255,.8);outline-offset:-3px;cursor:pointer}
+.nomove small{display:block;font-size:12px;font-weight:600;color:#ffb02e;margin-top:4px;text-align:center}
+@media (max-width:360px){.pickb{min-width:42px;padding:4px 5px}.pickb .pi{font-size:18px}}
 .score .val{font-size:clamp(36px,calc(var(--vw1,1vw)*10),46px);font-weight:700;font-variant-numeric:tabular-nums}
 .score .unit{font-size:13px;color:var(--btc);margin-top:4px}
 /* ФОН ТЕМЫ (18.12.2026): у каждой темы свой фон; у бесплатной «Шахты» — 5 слоёв глубины и плашка под счётом */
@@ -381,7 +394,7 @@ body.th-retro .cell{border-radius:0}
       <div class="best">Рекорд<b id="best">0</b></div>
     </div>
   </header>
-  <div class="score"><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="depth" id="depth" hidden><span id="dTxt"></span><div class="dbar" id="dBar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div><div class="combo" id="combo"></div></div>
+  <div class="score"><button class="pickb" id="pickBtn" hidden aria-label="Кирка"><span class="pi">⛏</span><b id="pickN">0</b><small id="pickNext"></small></button><div class="val" id="score">0</div><div class="unit">блоков добыто</div><div class="depth" id="depth" hidden><span id="dTxt"></span><div class="dbar" id="dBar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div><div class="combo" id="combo"></div></div>
   <div class="rig"><div id="board"></div><div class="ltoast" id="ltoast"><small></small><b></b><span></span></div></div>
   <div class="tray" id="tray"><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
 </div>
@@ -606,7 +619,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
 const LOC=LANG==='en'?'en-US':'ru-RU';
 const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Вращение на сегодня уже было — приходи завтра':'You’ve already spun today — come back tomorrow','Подожди немного и попробуй снова':'Please wait a moment and try again','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков':'🎮 Per game: 1 🪙 for every 100 points',
-'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','Завтра':'Tomorrow','сундук':'chest','и сундук':'+ chest',
+'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','Завтра':'Tomorrow','Кирка':'Pickaxe','ХОДОВ НЕТ':'NO MOVES','⛏ Используй кирку':'⛏ Use the pickaxe','Нажми ⛏, потом на блок':'Tap ⛏, then a block','КИРКА':'PICKAXE','НАГРАДА ЗА {0} БЛОКОВ':'REWARD FOR {0} BLOCKS','⛏ +1 КИРКА!':'⛏ +1 PICKAXE!','Нажми ⛏ и разбей любой блок':'Tap ⛏ and break any block','ещё {0}':'{0} to go','Ходов нет — используй кирку ⛏':'No moves — use the pickaxe ⛏','Кирку дают за {0} и {1} блоков':'You get a pickaxe at {0} and {1} blocks','Нажми на блок, который разбить':'Tap the block to break','Даже кирка тут не поможет':'A pickaxe won’t help here','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
 'Сыграй {0} партий':'Play {0} games','Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'chest bonus',
 'Сегодня уже забрано — приходи завтра':'Already claimed today — come back tomorrow','за партию':'for the game','дневной предел':'daily limit','Не хватает монет':'Not enough coins','ещё':'need',
@@ -748,7 +761,9 @@ const sfx={
  bad(){tone(140,0,.12,'sawtooth',.05,110)},
  clear(n,combo){const base=Math.min(combo-1,4);for(let i=0;i<2+n;i++)tone(NOTES[Math.min(base+i,8)],i*.06,.22,'triangle',.14);tone(90,0,.25,'sine',.25,45)},
  over(){[392,330,262,196].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.12))},
- revive(){[262,392,523].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.12))}
+ revive(){[262,392,523].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.12))},
+ pickGet(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.2,'triangle',.12))},
+ pickHit(){tone(220,0,.08,'square',.12,80);tone(1800,0,.05,'sawtooth',.05,600);tone(90,.02,.2,'sine',.25,40)}
 };
 let vib=true;try{vib=localStorage.getItem('bm_vib')!=='0'}catch(e){}
 function buzz(kind){if(!vib)return;try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
@@ -800,6 +815,8 @@ function paint(el,c){c=tcol(c);el.classList.add('blk');el.style.setProperty('--c
 
 const cells=[];
 for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';boardEl.appendChild(d);cells.push(d)}
+boardEl.addEventListener('click',e=>{if(!pickMode)return;const c=e.target.closest&&e.target.closest('.cell');const i=cells.indexOf(c);if(i>=0)pickHit(i)});
+$('pickBtn').onclick=()=>{if(!st.pk){ptip(LL('КИРКА'),'⛏',LL('Кирку дают за {0} и {1} блоков',PICK_AT[0].toLocaleString(LOC),PICK_AT[1].toLocaleString(LOC)));return}pickSet(!pickMode);if(pickMode)ptip(LL('КИРКА'),'⛏',LL('Нажми на блок, который разбить'))};
 
 function drawBoard(){cells.forEach((d,i)=>{d.className='cell';d.removeAttribute('style');if(grid[i])paint(d,grid[i])})}
 
@@ -989,11 +1006,37 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv
   toast(cnt>1?LL('Мульти-блок ×{0}! +{1}',cnt,gain):LL('Блок добыт! +{0}',gain));sfx.drop();sfx.clear(cnt,combo);
   if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
- $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);
+ $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
  after();saveGame()}
 let boardVer=0;
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
+/* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
+   Дают за 500 и за 5000 добытых блоков (PICK_AT). Нажал ⛏ → нажал на блок → блок разбит (ход в st.mv: 192+клетка).
+   Партия не кончается, пока кирка может помочь (pickCan). ТЕ ЖЕ правила — в worker/replay.js. */
+const PICK_AT=[500,5000];let PICK_ON=false,pickMode=false;try{PICK_ON=localStorage.getItem('bm_pick')==='1'}catch(e){}
+function pickAward(){if(!st.po)return;let g=0;while(st.pe<PICK_AT.length&&score>=PICK_AT[st.pe]){st.pe++;st.pk++;g++}
+ if(g){try{const t=$('ltoast');t.querySelector('small').textContent=LL('НАГРАДА ЗА {0} БЛОКОВ',PICK_AT[st.pe-1].toLocaleString(LOC));t.querySelector('b').textContent=LL('⛏ +1 КИРКА!');
+  t.querySelector('span').textContent=LL('Нажми ⛏ и разбей любой блок');t.classList.remove('go');void t.offsetWidth;t.classList.add('go');
+  setTimeout(()=>{try{sfx.pickGet();buzz('heavy')}catch(e){}},250);const b=$('pickBtn');b.classList.remove('got');void b.offsetWidth;b.classList.add('got')}catch(e){}}
+ pickUi()}
+function pickUi(){try{const b=$('pickBtn');b.hidden=!st.po;if(!st.po)return;$('pickN').textContent=st.pk;b.classList.toggle('zero',!st.pk);
+ const nx=PICK_AT[st.pe];$('pickNext').textContent=!st.pk&&nx?LL('ещё {0}',Math.max(0,nx-score).toLocaleString(LOC)):'';
+ if(!st.pk&&pickMode)pickSet(false)}catch(e){}}
+function pickSet(on){pickMode=!!on&&st.pk>0;try{document.body.classList.toggle('pickmode',pickMode);$('pickBtn').classList.toggle('sel',pickMode)}catch(e){}}
+/* может ли кирка спасти: разбить 1 клетку (или 2, если кирок две) так, чтобы встала хоть одна фигура */
+function pickCan(){if(!st.po||!st.pk||!noMoves())return false;const f=[];for(let i=0;i<N*N;i++)if(grid[i])f.push(i);
+ const ok=()=>!noMoves();
+ for(const a of f){const ka=grid[a];grid[a]=null;const r=ok();grid[a]=ka;if(r)return true}
+ if(st.pk>1)for(let x=0;x<f.length;x++)for(let y=x+1;y<f.length;y++){const a=f[x],b=f[y],ka=grid[a],kb=grid[b];grid[a]=null;grid[b]=null;const r=ok();grid[a]=ka;grid[b]=kb;if(r)return true}
+ return false}
+function ptip(a,b,c){try{const t=$('ltoast');t.querySelector('small').textContent=a;t.querySelector('b').textContent=b;t.querySelector('span').textContent=c;t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}catch(e){}}
+function pickNudge(){try{const b=$('pickBtn');b.classList.add('nudge');ptip(LL('ХОДОВ НЕТ'),LL('⛏ Используй кирку'),LL('Нажми ⛏, потом на блок'))}catch(e){}}
+function pickHit(i){if(!pickMode||!st.pk||!grid[i]||st.over)return;const col=grid[i];grid[i]=null;st.pk--;
+ st.mv=(st.mv||'')+(192+i).toString(36).padStart(2,'0');boardVer++;drawBoard();pickSet(false);
+ try{sfx.pickHit();buzz('heavy');cells[i].classList.add('boom');if(FX)fx.shards([i],[col])}catch(e){}
+ try{$('pickBtn').classList.remove('nudge')}catch(e){}pickUi();saveGame();
+ if(noMoves()){if(pickCan())pickNudge();else setTimeout(()=>{if(noMoves()&&!pickCan()&&!$('over').classList.contains('show'))gameOver()},350)}}
 /* ---------- «Честный рандом» (решение владельца 01.12.2026) ----------
    Фигуры случайные (все 29 видов с равными шансами), но набор из трёх ВСЕГДА можно поставить целиком
    в каком-то порядке (с учётом сгорающих линий). Без подстройки под игрока — правила одинаковые для всех. */
@@ -1025,7 +1068,7 @@ function helperTray(){const g=grid.map(v=>v?1:0),fill=g.reduce((a,b)=>a+b,0)/(N*
  return fairTray()}
 function after(){if(tray.every(p=>!p))tray=helperTray();drawTray();
  /* конец игры показываем, только если и через паузу ходов действительно нет */
- if(noMoves())setTimeout(()=>{if(noMoves()&&!$('over').classList.contains('show'))gameOver()},350)}
+ if(noMoves()){if(pickCan())pickNudge();else setTimeout(()=>{if(noMoves()&&!pickCan()&&!$('over').classList.contains('show'))gameOver()},350)}}
 
 /* «Второй шанс»: 1 раз за игру. Пока реклама не подключена (ADS_ENABLED=false) — бесплатно.
    Когда подключим рекламу: ADS_ENABLED=true и показать ролик перед secondChance(). */
@@ -1055,7 +1098,7 @@ function gameOver(){clearSave();try{$('cgain').hidden=true;$('cgain').textConten
 /* пауза перед итогами: «Некуда поставить» + трясём фигуры, которые не влезли; тап по экрану — сразу итоги */
 let endT=0;
 function showNoMove(){const blk=$('endBlock');let m=null;const done=()=>{clearTimeout(endT);blk.classList.remove('on');try{if(m)m.remove()}catch(e){}m=null;if(st.over)$('over').classList.add('show')};
- try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')});m=document.createElement('div');m.className='nomove';m.textContent=LL('Некуда поставить');boardEl.appendChild(m)}catch(e){}
+ try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')});m=document.createElement('div');m.className='nomove';m.textContent=LL('Некуда поставить');if(st.po&&st.pk>0){const sm=document.createElement('small');sm.textContent=LL('Даже кирка тут не поможет');m.appendChild(sm)}boardEl.appendChild(m)}catch(e){}
  blk.classList.add('on');blk.onclick=done;endT=setTimeout(done,3500)}
 /* «Пригласить друга» (итоги партии): в Telegram — окно выбора чата, иначе системное «Поделиться» или копирование */
 /* ссылка ?startapp сразу открывает игру (Main Mini App), без захода в чат с ботом */
@@ -1101,7 +1144,7 @@ function secondChance(){revived=true;st.seed=null;st.over=false;st.quit=false;$(
 const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-13-replay';
 const APP_VER='1.0.11'; // версия игры для Настроек (как в Android: 1.0.N). Сборка android-build.yml подставляет свой номер; после сборки APK — поставить здесь тот же номер
 let st={};
-function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false,mv:'',seed:null}}
+function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false,mv:'',seed:null,po:PICK_ON?1:0,pk:0,pe:0}}
 function report(reason){
  if(reason==='no_moves'){if(st.over)return;st.over=true}else{if(st.quit||st.over||!st.moves)return;st.quit=true}
  const a=auth();
@@ -1109,7 +1152,7 @@ function report(reason){
     В приложении ключ мог ещё не прийти (нет сети) — тогда партия ждёт в очереди и уйдёт позже. */
  if(!IS_APP&&!a.initData)return;
  const body=JSON.stringify(Object.assign({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
-  revived,reason,seed:st.seed||undefined,mv:st.seed?st.mv:undefined,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER},a));
+  revived,reason,pick:st.po?1:undefined,seed:st.seed||undefined,mv:st.seed?st.mv:undefined,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER},a));
  try{if(reason==='quit'&&navigator.sendBeacon&&(a.initData||a.app)){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
   return sendReport(body)}catch(e){}}
 /* отправка с повтором: если сервер не ответил (нет сети, перегрузка), партия ждёт в очереди на телефоне
@@ -1148,7 +1191,7 @@ $('newgame').onclick=()=>{const b=$('newgame');
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame()});
 window.addEventListener('pagehide',saveGame);
 
-function start(){grid=Array(N*N).fill(null);statsReset();const sd=takeSeed();st.seed=sd?sd.t:null;grng=mkRng(sd?sd.n:(Math.random()*4294967296)>>>0);fetchSeed();
+function start(){grid=Array(N*N).fill(null);statsReset();pickSet(false);setTimeout(pickUi,0);const sd=takeSeed();st.seed=sd?sd.t:null;grng=mkRng(sd?sd.n:(Math.random()*4294967296)>>>0);fetchSeed();
  tray=[rnd(),rnd(),rnd()];combo=0;revived=false;startBest=best;setScore(0);$('combo').textContent='';if(FX)try{fx.glow(0)}catch(e){}drawBoard();drawTray()}
 $('restart').onclick=()=>{$('over').classList.remove('show');start()};
 $('ovHome').onclick=()=>{$('over').classList.remove('show');start();showHome(false)};
@@ -1508,7 +1551,7 @@ $('mShop').onclick=()=>{hide('sheet');openShop()};
 let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
-function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
   try{if(d.achGot&&d.achGot.length)flash('🏅 '+LL('Достижения')+': +'+d.achGot.reduce((x,y)=>x+y.coins,0)+' 🪙')}catch(e){}
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
@@ -1582,7 +1625,7 @@ if(homePrep){$('home').classList.add('prep');const done=()=>{if(!homePrep)return
 (()=>{let sp='';try{sp=String((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.start_param)||'')}catch(e){}
  const direct=/^ad_/.test(sp),d=loadSave();
  if(!d){start();if(!direct)showHome(false);return}
- grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});
+ grid=d.grid;tray=d.tray;combo=d.combo||0;revived=false;startBest=d.startBest||best;st=Object.assign({active:0,moves:0,lines:0,maxCombo:0},d.st,{over:false,quit:false});pickSet(false);setTimeout(pickUi,0);
  if(st.rs!=null&&st.seed)grng=mkRng(st.rs);else{st.seed=null;grng=Math.random}
  setScore(d.score||0);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();
  if(tray.every(p=>!p)||noMoves()){after();return}
