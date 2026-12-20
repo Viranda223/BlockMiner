@@ -252,10 +252,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .days .dc .v{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:3px;font-size:14px;white-space:nowrap}.days .dc b{font-size:17px;color:#ffcf4d}
 .days .dc small{font-size:11px;color:#ffcf4d;margin-left:2px}
 .days .dc.w{grid-column:span 2;background:linear-gradient(160deg,#3a2a0c,#1a1e2b);border-color:#7a5410}
-.days .dc.got{opacity:.55}.days .dc em{position:absolute;top:-7px;right:-5px;width:17px;height:17px;border-radius:50%;background:#2ee6a6;color:#06231a;font:900 11px/17px sans-serif;font-style:normal}
+.days .dc.got{background:#123326;border-color:#2ee6a6}.dc.got .d{color:#2ee6a6;font-weight:700}.dc.got .v{color:#2ee6a6;font-weight:700;font-size:17px}.dc.w.got{background:#123326}.dc.tom{border:1.5px dashed #ffb02e}.dc.tom .d{color:#ffb02e;font-weight:700}.days .dc em{position:absolute;top:-7px;right:-5px;width:17px;height:17px;border-radius:50%;background:#2ee6a6;color:#06231a;font:900 11px/17px sans-serif;font-style:normal}
 .days .dc.now{border-color:#ffb02e;background:#2a2010;box-shadow:0 0 12px rgba(255,176,46,.35)}.days .dc.now .d{color:#ffb02e;font-weight:700}
 #taskt{white-space:nowrap;font-size:clamp(17px,calc(var(--vw1,1vw)*5.4),21px)}
-@media (max-width:360px){.days{gap:5px}.days .dc{padding:6px 1px}.days .dc .d{font-size:10.5px}.days .dc .v{font-size:12px;gap:2px}.days .dc b{font-size:15px}.days .dc small{font-size:9.5px}}
+@media (max-width:360px){.days{gap:5px}.days .dc{padding:6px 1px}.dc.got .v{font-size:14px}.days .dc .d{font-size:10.5px}.days .dc .v{font-size:12px;gap:2px}.days .dc b{font-size:15px}.days .dc small{font-size:9.5px}.days .dc.got .v{font-size:14px}}
 .ach{display:flex;align-items:center;gap:10px;background:#141822;border:1px solid #2a2f3d;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:left}.ach i{font-style:normal;font-size:20px}
 .ach .t{flex:1;font-size:13px}.ach .bar{height:6px;background:#262d42;border-radius:3px;margin-top:5px;overflow:hidden}.ach .bar span{display:block;height:100%;background:#f7931a}
 .ach .c{font-size:13px;color:#ffd27a;white-space:nowrap}.ach.done{border-color:#2ee6a6}.ach.done .c{color:#2ee6a6}.ach.done .bar span{background:#2ee6a6}
@@ -606,7 +606,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
 const LOC=LANG==='en'?'en-US':'ru-RU';
 const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Вращение на сегодня уже было — приходи завтра':'You’ve already spun today — come back tomorrow','Подожди немного и попробуй снова':'Please wait a moment and try again','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков':'🎮 Per game: 1 🪙 for every 100 points',
-'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','сундук':'chest','и сундук':'+ chest',
+'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','Завтра':'Tomorrow','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
 'Сыграй {0} партий':'Play {0} games','Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'chest bonus',
 'Сегодня уже забрано — приходи завтра':'Already claimed today — come back tomorrow','за партию':'for the game','дневной предел':'daily limit','Не хватает монет':'Not enough coins','ещё':'need',
@@ -1345,9 +1345,10 @@ function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coin
  if($('tasks').classList.contains('show'))renderTasks()}
 function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards||[5,10,15,20,25,30,60];$('tbal').textContent=fmtN(c.coins);
  const days=$('tdays');days.textContent='';R_.forEach((v,i)=>{const n=i+1,got=dl.ready?n<dl.day:n<=dl.day,d=el('div',got?'got':(dl.ready&&n===dl.day?'now':''));
-  d.className='dc'+(n===7?' w':'')+(got?' got':dl.ready&&n===dl.day?' now':'');
-  const vv=el('span','v',(n===7?'🎁 ':'')+'🪙 ');vv.appendChild(el('b','',String(v)));if(n===7)vv.appendChild(el('small','','+ '+LL('сундук')));
-  d.append(el('span','d',LL('День')+' '+n),vv);if(got)d.appendChild(el('em','','✓'));days.appendChild(d)});
+  const tom=!dl.ready&&dl.day<7&&n===dl.day+1;
+  d.className='dc'+(n===7?' w':'')+(got?' got':dl.ready&&n===dl.day?' now':tom?' tom':'');
+  let vv;if(got)vv=el('span','v','✓ +'+v);else{vv=el('span','v',(n===7?'🎁 ':'')+'🪙 ');vv.appendChild(el('b','',String(v)));if(n===7)vv.appendChild(el('small','','+ '+LL('сундук')))}
+  d.append(el('span','d',tom?LL('Завтра'):LL('День')+' '+n),vv);days.appendChild(d)});
  const b=$('tdaily');b.disabled=!dl.ready;b.textContent=dl.ready?LL('Забрать')+' +'+R_[dl.day-1]+' 🪙'+(dl.day===7?' '+LL('и сундук'):''):LL('Завтра — новая награда');
  const a=$('tach');a.textContent='';const s=c.ach||{},done=new Set(s.done||[]);
  achRows(done).forEach(([id,ic,nm,f,rw])=>{const [v,m]=f(s),ok=done.has(id),row=el('div','ach'+(ok?' done':'')),t=el('div','t',nm),bar=el('div','bar'),sp=el('span');
