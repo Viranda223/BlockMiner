@@ -74,6 +74,8 @@ body.dep .rig{border-color:var(--drig,var(--line))!important}
 .cell.boom{animation:boom .32s ease-out forwards}
 @keyframes boom{0%{transform:scale(1)}100%{transform:scale(.15) rotate(25deg);opacity:0}}
 .cell.boom{position:relative;will-change:transform,opacity}.cell.boom::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:.55;animation:boomf .2s ease-out forwards}@keyframes boomf{to{opacity:0}}
+body.dbg-boom .cell.boom,body.dbg-boom .cell.boom::before{animation:none!important}body.dbg-glow .cell.blk{box-shadow:none!important}body.dbg-rig .rig.glow,body.dbg-rig .rig.glow::after{box-shadow:none!important;animation:none!important}body.dbg-bg #mine{display:none!important}
+#dbgBox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}.dbgc{background:#1b1f2b;border:1px solid #3a3f50;border-radius:14px;padding:14px;max-width:360px;width:100%;color:#ddd;font-size:14px;max-height:90%;overflow:auto}.dbgc b{display:block;font-size:16px;margin-bottom:6px;color:#ffd76a}.dbgc label{display:block;padding:7px 0;border-top:1px solid #2a2f3c}.dbgc p{margin:6px 0;font-size:12.5px;color:#aaa}#dbgRes{color:#2ee6a6!important;font-size:13px!important}.dbgline{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--tg-safe-area-inset-bottom,0px));z-index:9998;background:rgba(0,0,0,.85);color:#2ee6a6;font-size:12px;padding:6px 8px;border-radius:8px;pointer-events:none;text-align:center}
 .tray{width:var(--bw);flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:110px}
 .slot{display:flex;justify-content:center;align-items:center;touch-action:none;cursor:grab}
 .piece{display:grid;transition:opacity .2s}
@@ -750,7 +752,7 @@ let muted=false,ac=null;
 try{muted=localStorage.getItem('bm_mute')==='1'}catch(e){}
 function audioCtx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
 function actx(){return muted?null:audioCtx()}
-function tone(f,t0,dur,type,vol,f2){const a=actx();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+function tone(f,t0,dur,type,vol,f2){if(dbgOff('snd'))return;const a=actx();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.02)}
@@ -766,7 +768,7 @@ const sfx={
  pickHit(){tone(220,0,.08,'square',.12,80);tone(1800,0,.05,'sawtooth',.05,600);tone(90,.02,.2,'sine',.25,40)}
 };
 let vib=true;try{vib=localStorage.getItem('bm_vib')!=='0'}catch(e){}
-function buzz(kind){if(!vib)return;try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
+function buzz(kind){if(!vib||dbgOff('vib'))return;try{const W=window.Telegram&&Telegram.WebApp,h=W&&W.platform&&W.platform!=='unknown'&&W.HapticFeedback;
  if(h){kind==='heavy'?h.impactOccurred('heavy'):kind==='medium'?h.impactOccurred('medium'):kind==='ok'?h.notificationOccurred('success'):kind==='err'?h.notificationOccurred('error'):h.impactOccurred('light');return}
  if(navigator.vibrate)navigator.vibrate(kind==='heavy'?[30,20,40]:kind==='ok'?[20,40,20,40,60]:kind==='medium'?25:kind==='err'?60:12)}catch(e){}}
 
@@ -933,7 +935,7 @@ function depthUpd(live){try{if(bgFor===null)bgSet();if(curTheme!=='classic')retu
    try{sfx.revive();buzz('medium')}catch(e){}}
   layerNow=k}}catch(e){}}
 function setScore(v,live){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC);depthUpd(live)}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function toast(t){if(dbgOff('txt'))return;const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 /* drag */
 let drag=null,startBest=0;
@@ -962,7 +964,7 @@ const FX=true;
 const FXC=['#f7931a','#f7931a','#2ee6a6','#b86bff','#5b8cff'];/* цвет по уровню комбо: 1–2 оранжевый, 3 зелёный, 4 фиолетовый, 5 синий, 6+ радуга */
 const fxCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const fx={
- shards(del,cols){if(fxCalm())return;let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
+ shards(del,cols){if(fxCalm()||dbgOff('sh'))return;let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
   /* координаты клеток — ОДНИМ чтением до вставки осколков (раньше чтение после каждой вставки пересчитывало раскладку страницы 30–70 раз → фризы) */
   if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);const P=del.map(k=>cellC[k]||null),frag=document.createDocumentFragment(),made2=[];
   del.forEach((k,j)=>{if(!P[j])return;const x=P[j][0],y=P[j][1];
@@ -991,7 +993,7 @@ const fx={
    let d='M'+x1+' '+y1;const n=9,j=A.offsetWidth*.35;for(let k=1;k<n;k++){const t=k/n,o=(Math.random()-.5)*2*j;d+=' L'+(x1+(x2-x1)*t+(y1===y2?0:o))+' '+(y1+(y2-y1)*t+(y1===y2?o:0))}d+=' L'+x2+' '+y2;
    [['#5fd0ff',9,.35],['#c9f3ff',3,1]].forEach(([c,w,op])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('fill','none');p.setAttribute('opacity',op);p.setAttribute('stroke-linejoin','round');sv.appendChild(p)})});
   boardEl.appendChild(sv);setTimeout(()=>sv.remove(),500)},
- big(cnt,cb){const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
+ big(cnt,cb){if(dbgOff('txt'))return;const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
   let top='',sub='';if(cb>=2){top=LL('КОМБО ×{0}!',cb);if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
   if(!top)return;boardEl.querySelectorAll('.fxbig').forEach(e=>e.remove());
   const d=document.createElement('div');d.className='fxbig'+(cb>=6?' rainbow':'');d.style.setProperty('--fc',FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');
@@ -1011,7 +1013,30 @@ const fx={
    document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 };
 /* ===== /ЭФФЕКТЫ ===== */
-function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
+/* ===== ДИАГНОСТИКА ПЛАВНОСТИ (20.12.2026, только для проверки владельцем): 5 нажатий на «Версия» в Настройках.
+   Меряет каждый ход со сгоранием и позволяет по одному выключать эффекты — чтобы найти, что тормозит на конкретном телефоне.
+   Игрокам не видно; всё хранится только в этом телефоне (bm_dbg). ===== */
+let DBG={};try{DBG=JSON.parse(localStorage.getItem('bm_dbg')||'{}')||{}}catch(e){}
+const DBG_OPT=[['on','Показывать замер после каждого сгорания'],['sh','Выкл. осколки'],['txt','Выкл. надписи (КОМБО, +очки)'],['boom','Выкл. анимацию сгорания клеток'],
+ ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом']];
+function dbgApply(){try{const b=document.body.classList;['boom','glow','rig','bg'].forEach(k=>b.toggle('dbg-'+k,!!(DBG[k]||DBG.bdl)))}catch(e){}}
+function dbgSave(){try{localStorage.setItem('bm_dbg',JSON.stringify(DBG))}catch(e){}dbgApply()}
+const dbgOff=k=>!!(DBG[k]||DBG.bdl);
+let dbgLast='';
+function dbgMeasure(js,cnt){if(!DBG.on)return;let last=performance.now(),t0=last,worst=0,miss=0,fr=0;
+ const tick=t=>{const d=t-last;last=t;fr++;if(d>worst)worst=d;if(d>20)miss+=Math.round(d/16.7)-1;if(t-t0<1000)requestAnimationFrame(tick);
+  else{dbgLast=`Линий ${cnt}: ход ${js.toFixed(1)} мс · худший кадр ${worst.toFixed(0)} мс · пропущено кадров ${miss} · кадров/с ${fr}`;
+   try{const d=document.createElement('div');d.className='dbgline';d.textContent=dbgLast;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}catch(e){}
+   const el=document.getElementById('dbgRes');if(el)el.textContent=dbgLast}};requestAnimationFrame(tick)}
+function dbgOpen(){let m=document.getElementById('dbgBox');if(m)m.remove();m=document.createElement('div');m.id='dbgBox';
+ const c=document.createElement('div');c.className='dbgc';const h=document.createElement('b');h.textContent='🔧 Диагностика плавности';c.appendChild(h);
+ const p=document.createElement('p');p.textContent='Включи замер, сожги 2–3 линии и смотри строку внизу. Потом выключай эффекты по одному и сравни.';c.appendChild(p);
+ DBG_OPT.forEach(([k,t])=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=!!DBG[k];
+  i.onchange=()=>{DBG[k]=i.checked?1:0;dbgSave()};l.appendChild(i);l.appendChild(document.createTextNode(' '+t));c.appendChild(l)});
+ const r=document.createElement('p');r.id='dbgRes';r.textContent=dbgLast||'Замеров ещё нет';c.appendChild(r);
+ const x=document.createElement('button');x.textContent='Закрыть';x.onclick=()=>m.remove();c.appendChild(x);m.appendChild(c);document.body.appendChild(m)}
+setTimeout(dbgApply,0);
+function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
  if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();del.forEach(k=>cells[k].classList.add('boom'));
@@ -1023,7 +1048,7 @@ function place(i,r,c){const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
  $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
- after();saveGame()}
+ after();saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
 let boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
@@ -1327,6 +1352,7 @@ $('mNew').onclick=()=>newGameFlow($('mNew'),$('mNewHint'),()=>hide('sheet'));
 $('mRate').onclick=()=>{hide('sheet');openStats()};
 $('mInvite').onclick=()=>{hide('sheet');invite(flash)};
 $('mSet').onclick=()=>{hide('sheet');openSettings()};
+let dbgTap=[];document.addEventListener('click',e=>{if(e.target&&e.target.id==='setVer'){const t=Date.now();dbgTap=dbgTap.filter(x=>t-x<3000);dbgTap.push(t);if(dbgTap.length>=5){dbgTap=[];dbgOpen()}}});
 async function openSettings(){updSnd();$('setVib').checked=vib;$('setVer').textContent=LL('Версия ')+(APP_VER||GAME_VER);
  const init=canAuth();$('hideRow').hidden=!init;$('noRate').hidden=!!init;show('settings');homeStatus();
  if(IS_APP)$('noRate').textContent=LL('Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.');
