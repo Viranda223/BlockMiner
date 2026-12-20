@@ -154,6 +154,7 @@ body.dbg-boom .cell.boom,body.dbg-boom .cell.boom::before{animation:none!importa
 @keyframes rigpulse{50%{opacity:1}}
 .confetti{position:fixed;top:-20px;width:9px;height:12px;border-radius:2px;pointer-events:none;z-index:15;animation:conf var(--t) linear forwards}
 @keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),calc(var(--vh1,1vh)*110)) rotate(var(--rot))}}
+.fxbig.fxpre{animation:none;opacity:.002;transform:translate(-50%,-50%);will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){.shard,.confetti{display:none}.rig.glow{animation:none}.fxbig{animation-duration:.6s}}
 /* ===== /ЭФФЕКТЫ ===== */
 /* конец игры: перед итогами показываем фигуры, которым некуда встать */
@@ -995,7 +996,8 @@ const fx={
   boardEl.appendChild(sv);setTimeout(()=>sv.remove(),500)},
  big(cnt,cb){if(dbgOff('txt'))return;const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
   let top='',sub='';if(cb>=2){top=LL('КОМБО ×{0}!',cb);if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
-  if(!top)return;boardEl.querySelectorAll('.fxbig').forEach(e=>e.remove());
+  if(!top)return;if(DBG.pre){try{fxPreShow(top,sub,cb>=6,FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');return}catch(e){}}
+  boardEl.querySelectorAll('.fxbig').forEach(e=>e.remove());
   const d=document.createElement('div');d.className='fxbig'+(cb>=6?' rainbow':'');d.style.setProperty('--fc',FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');
   const b=document.createElement('b');b.textContent=top;d.appendChild(b);if(sub){const i=document.createElement('i');i.textContent=sub;d.appendChild(i)}
   boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)},
@@ -1018,7 +1020,21 @@ const fx={
    Игрокам не видно; всё хранится только в этом телефоне (bm_dbg). ===== */
 let DBG={};try{DBG=JSON.parse(localStorage.getItem('bm_dbg')||'{}')||{}}catch(e){}
 const DBG_OPT=[['on','Показывать замер после каждого сгорания'],['sh','Выкл. осколки'],['txt','Выкл. надписи (КОМБО, +очки)'],['boom','Выкл. анимацию сгорания клеток'],
- ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом']];
+ ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['pre','ПРОБА: надписи КОМБО готовятся заранее (вид тот же)']];
+/* ПРОБА (20.12, только через диагностику): надписи КОМБО/БЛОК создаются заранее и лежат невидимыми (уже нарисованные),
+   в момент сгорания их только проигрывают — та же картинка, но телефону не нужно рисовать размытое свечение в самый тяжёлый момент */
+const fxPool={};let fxCur=null;
+function fxPreEl(top,sub,rb,c){const k=top+'|'+sub+'|'+(rb?1:0)+'|'+c;let d=fxPool[k];if(d&&d.isConnected)return d;
+ d=document.createElement('div');d.className='fxbig fxpre'+(rb?' rainbow':'');d.style.setProperty('--fc',c);
+ const b=document.createElement('b');b.textContent=top;d.appendChild(b);if(sub){const i=document.createElement('i');i.textContent=sub;d.appendChild(i)}
+ boardEl.appendChild(d);return fxPool[k]=d}
+const FXK=[{opacity:0,transform:'translate(-50%,-50%) scale(.4)',easing:'ease',offset:0},{opacity:1,transform:'translate(-50%,-50%) scale(1.15)',easing:'ease',offset:.18},
+ {transform:'translate(-50%,-50%) scale(1)',easing:'ease',offset:.3},{opacity:1,easing:'ease',offset:.78},{opacity:0,transform:'translate(-50%,-75%) scale(1)',offset:1}];
+function fxPreShow(top,sub,rb,c){const d=fxPreEl(top,sub,rb,c);if(fxCur&&fxCur.a)fxCur.a.cancel();
+ const red=matchMedia('(prefers-reduced-motion:reduce)').matches,a=d.animate(FXK,{duration:red?600:1000});fxCur={d,a}}
+function fxPreWarm(){if(!DBG.pre)return;const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!')];
+ for(let cb=2;cb<=5;cb++){const c=FXC[Math.min(cb,5)-1];fxPreEl(LL('КОМБО ×{0}!',cb),'',false,c);fxPreEl(LL('КОМБО ×{0}!',cb),multi[2],false,c)}
+ fxPreEl(multi[2],'',false,FXC[1]);fxPreEl(multi[3],'',false,FXC[1])}
 function dbgApply(){try{const b=document.body.classList;['boom','glow','rig','bg'].forEach(k=>b.toggle('dbg-'+k,!!(DBG[k]||DBG.bdl)))}catch(e){}}
 function dbgSave(){try{localStorage.setItem('bm_dbg',JSON.stringify(DBG))}catch(e){}dbgApply()}
 const dbgOff=k=>!!(DBG[k]||DBG.bdl);
@@ -1032,10 +1048,10 @@ function dbgOpen(){let m=document.getElementById('dbgBox');if(m)m.remove();m=doc
  const c=document.createElement('div');c.className='dbgc';const h=document.createElement('b');h.textContent='🔧 Диагностика плавности';c.appendChild(h);
  const p=document.createElement('p');p.textContent='Включи замер, сожги 2–3 линии и смотри строку внизу. Потом выключай эффекты по одному и сравни.';c.appendChild(p);
  DBG_OPT.forEach(([k,t])=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=!!DBG[k];
-  i.onchange=()=>{DBG[k]=i.checked?1:0;dbgSave()};l.appendChild(i);l.appendChild(document.createTextNode(' '+t));c.appendChild(l)});
+  i.onchange=()=>{DBG[k]=i.checked?1:0;dbgSave();if(k==='pre')try{fxPreWarm()}catch(e){}};l.appendChild(i);l.appendChild(document.createTextNode(' '+t));c.appendChild(l)});
  const r=document.createElement('p');r.id='dbgRes';r.textContent=dbgLast||'Замеров ещё нет';c.appendChild(r);
  const x=document.createElement('button');x.textContent='Закрыть';x.onclick=()=>m.remove();c.appendChild(x);m.appendChild(c);document.body.appendChild(m)}
-setTimeout(dbgApply,0);
+setTimeout(dbgApply,0);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
 function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
