@@ -1212,46 +1212,51 @@ const cv=(()=>{
 const bd=(()=>{
  const PB=24,SKB=/^(position|left|top|right|bottom|inset|margin|transform|translate|rotate|scale|animation|transition|will-change|contain|grid|z-index|visibility|opacity|cursor|pointer-events|width|height|min-|max-|inline-size|block-size|perspective|offset)/,
   SKA=/^(animation|transition|will-change|cursor|pointer-events)/;
- let C=null,X=null,S=1,W=0,H=0,mo=null,fail=false,q=false,act=false,nSn=0,GG=null;const sn={},pd={};
+ let C=null,X=null,S=1,W=0,H=0,mo=null,fail=false,q=false,act=false,nSn=0,GG=null;const sn={},pd={},lk=[];
  const h=()=>cv._h;
- function ok(){try{return !!DBG.bd&&!fail&&!!window.MutationObserver&&!!document.createElement('canvas').getContext}catch(e){return false}}
- /* точные (дробные) координаты клеток — как их ставит браузер */
- function geo(){if(GG)return;const b=boardEl.getBoundingClientRect();GG=cells.map(c=>{const r=c.getBoundingClientRect();return[(r.left-b.left)/ZM+r.width/ZM/2,(r.top-b.top)/ZM+r.height/ZM/2,r.width/ZM]})}
- function ensure(){geo();const s=(window.devicePixelRatio||1)*ZM,w=boardEl.clientWidth+2*PB,hh=boardEl.clientHeight+2*PB;
+ function ok(){try{return !!DBG.bd&&!fail&&curTheme!=='matrix'&&ZM===1&&!!window.MutationObserver&&!!document.createElement('canvas').getContext}catch(e){return false}}
+ /* браузер округляет края каждой клетки до целого CSS-пикселя (потом увеличивает под экран) — холст делает так же, иначе края расходятся */
+ function geo(){if(GG)return;const cr=C.getBoundingClientRect(),ox=Math.round(cr.left),oy=Math.round(cr.top);
+  GG=cells.map(c=>{const r=c.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top);return[l-ox,t-oy,Math.round(r.right)-l,Math.round(r.bottom)-t]});
+  /* клетка в движении (анимация) даёт кривой размер — тогда пересчитаем чуть позже */
+  const ws=GG.map(g=>g[2]),hs=GG.map(g=>g[3]);if(Math.max(...ws)-Math.min(...ws)>1||Math.max(...hs)-Math.min(...hs)>1){GG=null;setTimeout(later,120)}}
+ function ensure(){const s=(window.devicePixelRatio||1)*ZM,w=boardEl.clientWidth+2*PB,hh=boardEl.clientHeight+2*PB;
   if(!C||!C.isConnected){C=document.createElement('canvas');C.className='bdcv';C.style.cssText=`position:absolute;left:${-PB}px;top:${-PB}px;pointer-events:none;z-index:0`;boardEl.appendChild(C);X=C.getContext('2d');W=0}
-  if(W!==w||H!==hh||S!==s){S=s;W=w;H=hh;C.width=Math.round(w*S);C.height=Math.round(hh*S);C.style.width=w+'px';C.style.height=hh+'px'}}
- const gk=()=>curTheme+'|'+(GG?GG[0][2].toFixed(2):0)+'|'+S+'|'+[...document.body.classList].filter(c=>/^(th-|dbg-|pickmode)/.test(c)).sort().join('.');
+  if(W!==w||H!==hh||S!==s){S=s;W=w;H=hh;C.width=Math.round(w*S);C.height=Math.round(hh*S);C.style.width=w+'px';C.style.height=hh+'px';GG=null}geo()}
+ const gk=()=>curTheme+'|'+S+'|'+[...document.body.classList].filter(c=>/^(th-|dbg-|pickmode)/.test(c)).sort().join('.');
  function ck(d,i){const cl=d.classList;if(cl.contains('cvh')||cl.contains('boom'))return null;
   let k=d.className.replace(/\s*\bbdv\b/,'')+'|'+(d.getAttribute('style')||'');if(curTheme==='matrix'&&cl.contains('blk'))k+='|'+((i+1)%3===0?0:1);return k}
  /* фотография клетки: копия с теми же классами и стилем, вне экрана, переносится в картинку */
- function shot(cls,style,v,key){if(pd[key]||fail)return;pd[key]=1;
-  try{const{cssOf,esc,bm}=h(),w=GG[0][2],e=document.createElement('div');e.className=cls+' snapc';e.setAttribute('style',style);
-   e.style.cssText+=`;position:absolute;left:-9999px;top:0;width:${w}px;height:${w}px;animation:none`;boardEl.appendChild(e);
-   const cs=getComputedStyle(e),o=parseFloat(cs.opacity);let inner='';
+ function shot(cls,style,v,key,wD,hD){if(pd[key]||fail)return;pd[key]=1;
+  try{const{cssOf,esc,bm}=h(),w=wD/ZM,hg=hD/ZM,P=Math.ceil(PB*S),pb=P/S,e=document.createElement('div');e.className=cls+' snapc';e.setAttribute('style',style);
+   e.style.cssText+=`;position:absolute;left:-9999px;top:0;width:${w}px;height:${hg}px;animation:none`;boardEl.appendChild(e);
+   const cs=getComputedStyle(e),o=parseFloat(cs.opacity),late=cs.filter!=='none'||o<1||cs.transform!=='none';let inner='';
    for(const ps of ['::before','::after']){const ca=getComputedStyle(e,ps),cnt=ca.content;if(cnt&&cnt!=='none'&&cnt!=='normal'){let txt=cnt.replace(/^["']|["']$/g,'');
      if(ps==='::after'&&curTheme==='matrix'&&/\bblk\b/.test(cls))txt=v?'0':'1';inner+=`<span style="${esc(cssOf(ca,SKA))}">${esc(txt)}</span>`}}
-   const st=cssOf(cs,SKB);e.remove();const T=w+2*PB,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${T*S}" height="${T*S}"><foreignObject x="0" y="0" width="${T*S}" height="${T*S}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:content-box;margin:0;padding:${PB}px;width:${w}px;height:${w}px;transform:scale(${S});transform-origin:0 0"><div style="${esc(st)}position:relative;width:${w}px;height:${w}px;margin:0">${inner}</div></div></foreignObject></svg>`;
-   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(T*S);c.height=Math.ceil(T*S);c.getContext('2d').drawImage(img,0,0);
-     if(++nSn>400){for(const q in sn)delete sn[q];nSn=0}sn[key]=bm({c,T,o:isNaN(o)?1:o})}catch(e){fail=true}delete pd[key];later()};
+   const st=cssOf(cs,SKB);e.remove();const T=Math.ceil(wD*S)+2*P,TH=Math.ceil(hD*S)+2*P,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${TH}"><foreignObject x="0" y="0" width="${T}" height="${TH}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:content-box;margin:0;padding:${pb}px;width:${w}px;height:${hg}px;transform:scale(${S});transform-origin:0 0"><div style="${esc(st)}position:relative;width:${w}px;height:${hg}px;margin:0">${inner}</div></div></foreignObject></svg>`;
+   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=T;c.height=TH;c.getContext('2d').drawImage(img,0,0);
+     if(++nSn>400){for(const q in sn)delete sn[q];nSn=0}sn[key]=bm({c,pb,late,o:isNaN(o)?1:o})}catch(e){fail=true}delete pd[key];later()};
    img.onerror=()=>{fail=true;delete pd[key];later()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){fail=true;delete pd[key]}}
  function later(){if(!q){q=true;queueMicrotask(draw)}}
- function draw(){q=false;if(!ok()){off();return}try{ensure();const G=gk();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);X.setTransform(S,0,0,S,PB*S,PB*S);
-  if(!act){act=true;boardEl.classList.add('bdc')}
-  for(let i=0;i<cells.length;i++){const d=cells[i],k=ck(d,i);if(k==null){if(d.classList.contains('bdv'))d.classList.remove('bdv');continue}
-   const key=G+'#'+k,s=sn[key];if(!s){if(!d.classList.contains('bdv'))d.classList.add('bdv');
-     shot(d.className.replace(/\s*\bbdv\b/,''),d.getAttribute('style')||'',curTheme==='matrix'&&(i+1)%3===0,key);continue}
-   if(d.classList.contains('bdv'))d.classList.remove('bdv');const P=GG[i];X.globalAlpha=s.o;X.drawImage(s.c,P[0]-s.T/2,P[1]-s.T/2,s.T,s.T)}
+ function draw(){q=false;if(!ok()){off();return}try{ensure();if(!GG){if(act){act=false;boardEl.classList.remove('bdc')}return}const G=gk();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);
+  if(!act){act=true;boardEl.classList.add('bdc')}let lt=null;
+  for(let i=0;i<cells.length;i++){const d=cells[i],k=ck(d,i);if(k==null){lk[i]=null;if(d.classList.contains('bdv'))d.classList.remove('bdv');continue}
+   const g=GG[i],key=G+'|'+g[2]+'x'+g[3]+'#'+k,s=sn[key];lk[i]=s?key:null;if(!s){if(!d.classList.contains('bdv'))d.classList.add('bdv');
+     shot(d.className.replace(/\s*\bbdv\b/,''),d.getAttribute('style')||'',curTheme==='matrix'&&(i+1)%3===0,key,g[2],g[3]);continue}
+   if(d.classList.contains('bdv'))d.classList.remove('bdv');if(s.late){(lt||(lt=[])).push(s,g);continue}X.globalAlpha=s.o;X.drawImage(s.c,g[0]*S/ZM-s.pb*S,g[1]*S/ZM-s.pb*S)}
+  /* клетки с фильтром/прозрачностью браузер рисует поверх соседей — так же и здесь */
+  if(lt)for(let j=0;j<lt.length;j+=2){const s=lt[j],g=lt[j+1];X.globalAlpha=s.o;X.drawImage(s.c,g[0]*S/ZM-s.pb*S,g[1]*S/ZM-s.pb*S)}
   X.globalAlpha=1}catch(e){fail=true;off()}}
  function off(){if(mo){mo.disconnect();mo=null}if(act){act=false;boardEl.classList.remove('bdc');cells.forEach(d=>d.classList.remove('bdv'))}if(C&&X){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}}
  /* заранее — самые частые состояния: пусто, блок каждого цвета, «встанет сюда», «сгорит» */
- function warm(){if(!ok())return;setTimeout(()=>{try{ensure();const G=gk(),L=[['cell','']];
+ function warm(){if(!ok())return;setTimeout(()=>{try{ensure();if(!GG)return warm();const G=gk(),L=[['cell','']];
    COLORS.forEach(c=>{const e=document.createElement('div');e.className='cell';paint(e,c);const st=e.getAttribute('style')||'';L.push(['cell blk',st],['cell blk hit',st]);
     const p=document.createElement('div');p.className='cell';p.style.setProperty('--p',rgba(tcol(c),.45));const ps=p.getAttribute('style');L.push(['cell prev',ps],['cell prev hit',ps])});
-   L.forEach(([cl,st])=>{shot(cl,st,false,G+'#'+cl+'|'+st);if(curTheme==='matrix'&&/blk/.test(cl))shot(cl,st,true,G+'#'+cl+'|'+st+'|0');if(curTheme==='matrix'&&/blk/.test(cl))shot(cl,st,false,G+'#'+cl+'|'+st+'|1')})}catch(e){}},200)}
+   const Z=[...new Set(GG.map(g=>g[2]+'x'+g[3]))];Z.forEach(z=>{const[a,b]=z.split('x').map(Number),K=G+'|'+z+'#';L.forEach(([cl,st])=>{shot(cl,st,false,K+cl+'|'+st,a,b);if(curTheme==='matrix'&&/blk/.test(cl)){shot(cl,st,true,K+cl+'|'+st+'|0',a,b);shot(cl,st,false,K+cl+'|'+st+'|1',a,b)}})})}catch(e){}},200)}
  function sync(){GG=null;if(!ok()){off();return}if(!mo){mo=new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t===document.body||(t.classList&&t.classList.contains('cell')&&!t.classList.contains('snapc'))){later();return}}});
    mo.observe(boardEl,{attributes:true,subtree:true,attributeFilter:['class','style']});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}warm();later()}
  window.addEventListener('resize',()=>{GG=null;try{if(ok()){W=0;later();warm()}}catch(e){}});
- return{ok,sync,off,draw:later}})();
+ return{ok,sync,off,draw:later,_t:()=>({act,lk,ck:i=>{const k=ck(cells[i],i);return k==null?null:gk()+'|'+GG[i][2]+'x'+GG[i][3]+'#'+k}})}})();
 window.addEventListener('resize',()=>{try{cv.reset()}catch(e){}});
 
 setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{bd.sync()}catch(e){}},300);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
