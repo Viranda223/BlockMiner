@@ -1023,7 +1023,7 @@ const fx={
    Игрокам не видно; всё хранится только в этом телефоне (bm_dbg). ===== */
 let DBG={};try{DBG=JSON.parse(localStorage.getItem('bm_dbg')||'{}')||{}}catch(e){}DBG.pre=0;/* проба «заранее» не помогла (замер владельца 20.12) — выключена */
 const DBG_OPT=[['on','Показывать замер после каждого сгорания'],['sh','Выкл. осколки'],['txt','Выкл. надписи (КОМБО, +очки)'],['boom','Выкл. анимацию сгорания клеток'],
- ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['cv','ПРОБА «Холст»: эффекты сгорания на одном холсте']];
+ ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['nocv','Выкл. «Холст» (эффекты по-старому)']];
 /* ПРОБА (20.12, только через диагностику): надписи КОМБО/БЛОК создаются заранее и лежат невидимыми (уже нарисованные),
    в момент сгорания их только проигрывают — та же картинка, но телефону не нужно рисовать размытое свечение в самый тяжёлый момент */
 const fxPool={};let fxCur=null;
@@ -1064,22 +1064,27 @@ function dbgOpen(){let m=document.getElementById('dbgBox');if(m)m.remove();m=doc
    Осколки, надписи КОМБО/«+очки» и сжатие сгорающих клеток рисуются на ОДНОМ холсте поверх поля,
    а не десятками отдельных элементов страницы. Вид повторяет CSS один в один (те же размеры, цвета, свечение, кадры анимации). */
 const cv=(()=>{
- const M=140,PB=16;let C=null,X=null,S=1,bw=0,bh=0,items=[],raf=0,warmT=0;
+ const M=140,PB=16;let ML=M,MT=M,mK=null,C=null,X=null,S=1,bw=0,bh=0,items=[],raf=0,warmT=0;
  const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by,X=u=>((ax*u+bx)*u+cx)*u,Y=u=>((ay*u+by)*u+cy)*u,D=u=>(3*ax*u+2*bx)*u+cx;
   return t=>{if(t<=0)return 0;if(t>=1)return 1;let u=t;for(let i=0;i<8;i++){const x=X(u)-t;if(Math.abs(x)<1e-5)return Y(u);const d=D(u);if(Math.abs(d)<1e-6)break;u-=x/d}
    let a=0,b=1;u=t;for(let i=0;i<30;i++){const x=X(u);if(Math.abs(x-t)<1e-5)break;if(x<t)a=u;else b=u;u=(a+b)/2}return Y(u)}};
  const E=bez(.2,.7,.4,1),EASE=bez(.25,.1,.25,1),EOUT=bez(0,0,.58,1);
  const seg=(K,p)=>{/* K=[[offset,value,easing],...] */let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const a=K[i],b=K[i+1],q=(p-a[0])/(b[0]-a[0]);const e=(a[2]||(x=>x))(Math.max(0,Math.min(1,q)));return a[1]+(b[1]-a[1])*e};
- function ok(){try{return !!DBG.cv&&!fxCalm()&&!!document.createElement('canvas').getContext}catch(e){return false}}
+ function ok(){try{return !DBG.nocv&&!fxCalm()&&!!document.createElement('canvas').getContext}catch(e){return false}}
  function geo(){if(!cellC||!cellC[0][2]){cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);bw=0}
-  if(!bw){bw=boardEl.clientWidth;bh=boardEl.clientHeight}}
- function ensure(){geo();const s=(window.devicePixelRatio||1)*ZM,W=bw+2*M,H=bh+2*M;
-  if(!C||!C.isConnected){C=document.createElement('canvas');C.className='fxcv';C.style.cssText=`position:absolute;left:${-M}px;top:${-M}px;pointer-events:none;z-index:4`;boardEl.appendChild(C);X=C.getContext('2d');C._w=0}
+  if(!bw){bw=boardEl.clientWidth;bh=boardEl.clientHeight;mK=null}}
+ function ensure(){geo();const s=(window.devicePixelRatio||1)*ZM;
+  /* холст не выходит за края экрана (иначе страницу можно сдвинуть вбок); то, что за краем, всё равно не видно */
+  if(!mK){let mL=M,mT=M,mR=M,mB=M;try{const r=boardEl.getBoundingClientRect(),vw=document.documentElement.clientWidth/ZM,vh=window.innerHeight/ZM,l=r.left/ZM,t=r.top/ZM;
+   mL=Math.max(0,Math.min(M,Math.floor(l)));mR=Math.max(0,Math.min(M,Math.floor(vw-l-bw)));mT=Math.max(0,Math.min(M,Math.floor(t)));mB=Math.max(0,Math.min(M,Math.floor(vh-t-bh)))}catch(e){}mK=[mL,mT,mR,mB]}
+  const [mL,mT,mR,mB]=mK,W=bw+mL+mR,H=bh+mT+mB;
+  if(!C||!C.isConnected){C=document.createElement('canvas');C.className='fxcv';C.style.cssText='position:absolute;pointer-events:none;z-index:4';boardEl.appendChild(C);X=C.getContext('2d');C._w=0;ML=-1}
+  if(ML!==mL||MT!==mT){ML=mL;MT=mT;C.style.left=-mL+'px';C.style.top=-mT+'px'}
   if(C._w!==W||C._h!==H||S!==s){S=s;C._w=W;C._h=H;C.width=Math.round(W*S);C.height=Math.round(H*S);C.style.width=W+'px';C.style.height=H+'px'}}
  function add(it){it.t0=performance.now();items.push(it);items.sort((a,b)=>a.L-b.L);if(!raf)raf=requestAnimationFrame(loop)}
  let sPrep=0,sMax=0,sN=0;const tm=f=>function(){const t=performance.now();try{return f.apply(this,arguments)}finally{sPrep+=performance.now()-t}};
  function loop(now){const t1=performance.now();raf=0;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);
-  items=items.filter(it=>{const el=now-it.t0;if(el>=it.dur)return false;X.setTransform(S,0,0,S,M*S,M*S);X.globalAlpha=1;try{it.d(Math.max(0,el))}catch(e){return false}return true});
+  items=items.filter(it=>{const el=now-it.t0;if(el>=it.dur)return false;X.setTransform(S,0,0,S,ML*S,MT*S);X.globalAlpha=1;try{it.d(Math.max(0,el))}catch(e){return false}return true});
   X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;if(items.length)raf=requestAnimationFrame(loop);const dt=performance.now()-t1;if(dt>sMax)sMax=dt;sN++}
  function stat(){const r={prep:sPrep,max:sMax,n:sN};sPrep=0;sMax=0;sN=0;return r}
  /* --- помощники рисования «как в CSS» --- */
@@ -1229,7 +1234,8 @@ function ptip(a,b,c){try{const t=$('ltoast');t.querySelector('small').textConten
 function pickNudge(){try{const b=$('pickBtn');b.classList.add('nudge');ptip(LL('ХОДОВ НЕТ'),LL('⛏ Используй кирку'),LL('Нажми ⛏, потом на блок'))}catch(e){}}
 function pickHit(i){if(!pickMode||!st.pk||!grid[i]||st.over)return;const col=grid[i];grid[i]=null;st.pk--;
  st.mv=(st.mv||'')+(192+i).toString(36).padStart(2,'0');boardVer++;drawBoard();pickSet(false);
- try{sfx.pickHit();buzz('heavy');cells[i].classList.add('boom');if(FX)fx.shards([i],[col])}catch(e){}
+ try{sfx.pickHit();buzz('heavy');let u=false;try{grid[i]=col;u=!dbgOff('boom')&&cv.boom([i])}catch(e){}grid[i]=null;if(!u)cells[i].classList.add('boom');
+  setTimeout(()=>{if(!grid[i])cells[i].classList.remove('boom','cvh')},340);if(FX)fx.shards([i],[col])}catch(e){}
  try{$('pickBtn').classList.remove('nudge')}catch(e){}pickUi();saveGame();
  if(noMoves()){if(pickCan())pickNudge();else setTimeout(()=>{if(noMoves()&&!pickCan()&&!$('over').classList.contains('show'))gameOver()},350)}}
 /* ---------- «Честный рандом» (решение владельца 01.12.2026) ----------
