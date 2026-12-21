@@ -997,9 +997,12 @@ const fx={
    let d='M'+x1+' '+y1;const n=9,j=(CA?CA[2]:A.offsetWidth)*.35;for(let k=1;k<n;k++){const t=k/n,o=(Math.random()-.5)*2*j;d+=' L'+(x1+(x2-x1)*t+(y1===y2?0:o))+' '+(y1+(y2-y1)*t+(y1===y2?o:0))}d+=' L'+x2+' '+y2;
    [['#5fd0ff',9,.35],['#c9f3ff',3,1]].forEach(([c,w,op])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('fill','none');p.setAttribute('opacity',op);p.setAttribute('stroke-linejoin','round');sv.appendChild(p)})});
   boardEl.appendChild(sv);setTimeout(()=>sv.remove(),500)},
+ args(cnt,cb){const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
+  let top='',sub='';if(cb>=2){top=LL('КОМБО ×{0}!',cb);if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
+  return top?[top,sub,cb>=6,FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a']:null},
  big(cnt,cb){if(dbgOff('txt'))return;const multi=['','',LL('ДВОЙНОЙ БЛОК!'),LL('ТРОЙНОЙ БЛОК!'),LL('×4 БЛОКА!'),LL('×5 БЛОКОВ!'),LL('×6 БЛОКОВ!')];
   let top='',sub='';if(cb>=2){top=LL('КОМБО ×{0}!',cb);if(cnt>=2)sub=multi[Math.min(cnt,6)]}else if(cnt>=2)top=multi[Math.min(cnt,6)];
-  if(!top)return;if(cv.ok()){cv.big(top,sub,cb>=6,FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');return}if(DBG.pre){try{fxPreShow(top,sub,cb>=6,FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');return}catch(e){}}
+  if(!top)return;if(cv.ok()){cv.big(...fx.args(cnt,cb));return}if(DBG.pre){try{fxPreShow(top,sub,cb>=6,FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');return}catch(e){}}
   boardEl.querySelectorAll('.fxbig').forEach(e=>e.remove());
   const d=document.createElement('div');d.className='fxbig'+(cb>=6?' rainbow':'');d.style.setProperty('--fc',FXC[Math.min(Math.max(cb,cnt>=2?2:1),5)-1]||'#f7931a');
   const b=document.createElement('b');b.textContent=top;d.appendChild(b);if(sub){const i=document.createElement('i');i.textContent=sub;d.appendChild(i)}
@@ -1155,7 +1158,7 @@ const cv=(()=>{
   const t=document.createElement('div');t.className='toast';t.style.cssText='visibility:hidden;animation:none';t.textContent='Ж';boardEl.append(d,t);
   FB=parseFloat(getComputedStyle(b).fontSize);FI=parseFloat(getComputedStyle(i).fontSize);FT=parseFloat(getComputedStyle(t).fontSize);TH=t.offsetHeight;BTC=getComputedStyle(t).color;d.remove();t.remove()}catch(e){FB=36;FI=18;FT=22;TH=29}}
  function metr(x,font,lh){x.font=font;const m=x.measureText('Hg'),a=m.fontBoundingBoxAscent||m.actualBoundingBoxAscent,d=m.fontBoundingBoxDescent||m.actualBoundingBoxDescent;return(lh-(a+d))/2+a}
- function bigSpr(top,sub,rb,fc){probe();const k=top+'|'+sub+'|'+rb+'|'+fc+'|'+FB+'|'+S;if(txC[k])return txC[k];
+ function bigSpr(top,sub,rb,fc){probe();const k=top+'|'+sub+'|'+rb+'|'+fc+'|'+FB+'|'+S;if(txC[k])return txC[k];if(Object.keys(txC).length>24)for(const q in txC)delete txC[q];
   const fb=`700 ${FB}px ${fam}`,fi=`700 ${FI}px ${fam}`,[c0,m]=oc(4,4);m.font=fb;const wb=m.measureText(top).width;m.font=fi;const wi=sub?m.measureText(sub).width:0;
   const w=Math.max(wb,wi),lb=FB*1.05,li=sub?FI*1.05:0,h=lb+li,p=40,[c,x]=oc(w+2*p,h+2*p);x.textAlign='center';
   const yb=p+metr(x,fb,lb),cx=p+w/2;x.font=fb;
@@ -1185,12 +1188,21 @@ const cv=(()=>{
    d.remove();const T=w+2*PB,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${T*S}" height="${T*S}"><foreignObject x="0" y="0" width="${T*S}" height="${T*S}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:content-box;margin:0;padding:${PB}px;width:${w}px;height:${w}px;transform:scale(${S});transform-origin:0 0"><div style="${esc(st)}position:relative;width:${w}px;height:${w}px;margin:0">${inner}</div></div></foreignObject></svg>`;
    const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(T*S);c.height=Math.ceil(T*S);c.getContext('2d').drawImage(img,0,0);bC[key]=bm({c,w,T,R})}catch(e){bFail=true}delete bP[key]};
    img.onerror=()=>{bFail=true;delete bP[key]};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){bFail=true}}
- function warm(){if(!ok())return;clearTimeout(warmT);warmT=setTimeout(()=>{try{ensure();probe();COLORS.forEach(c=>{snap(c,0);if(curTheme==='matrix')snap(c,1)});pWarm()}catch(e){}},300)}
+ function warm(){if(!ok())return;clearTimeout(warmT);warmT=setTimeout(()=>{try{ensure();probe();COLORS.forEach(c=>{snap(c,0);if(curTheme==='matrix')snap(c,1)});pWarm();preBig()}catch(e){}},300)}
  function boom(del){if(!ok()||bFail)return false;try{ensure();const L=[...del].map(k=>({k,c:grid[k],b:grid[k]&&bC[bKey(grid[k],k)]}));if(L.some(o=>!o.b)){warm();return false}
    const dur=320;L.forEach(o=>{cells[o.k].classList.add('cvh')});
    L.forEach(({k,b})=>{const P=cellC[k];add({L:0,dur,d:el=>{const e=EOUT(el/dur),s=1+(.15-1)*e,f=1-EOUT(Math.min(1,el/200));
     X.translate(P[0],P[1]);X.scale(s,s);X.rotate(25*e*Math.PI/180);X.globalAlpha=Math.max(0,1-e);X.drawImage(b.c,-b.T/2,-b.T/2,b.T,b.T);
     if(f>0){X.globalAlpha=Math.max(0,1-e)*.55*f;X.fillStyle='#fff';rr(X,-b.w/2,-b.w/2,b.w,b.w,b.R);X.fill()}}})});return true}catch(e){return false}}
+ /* разминка (21.12): самые частые надписи КОМБО рисуются заранее, в свободное время; потом все готовые картинки один раз
+    незаметно (1 пиксель, почти прозрачно) проходят через холст — видеокарта загружает их до первого сгорания */
+ let bT=0,gT=0;
+ function preBig(){clearTimeout(bT);const L=[[0,2],[0,3],[2,1],[2,2],[2,3],[3,1],[3,2],[4,1],[4,2],[5,1]].map(([cb,n])=>fx.args(n,cb)).filter(Boolean);let i=0;
+  bT=setTimeout(function step(){try{const t=performance.now();while(i<L.length){bigSpr(...L[i++]);if(performance.now()-t>4){bT=setTimeout(step,60);return}}gpuWarm()}catch(e){}},400)}
+ function gpuWarm(){clearTimeout(gT);gT=setTimeout(()=>{try{if(items.length||!ok())return;ensure();const all=[];
+   for(const k in spC)all.push(spC[k]);for(const k in txC)all.push(txC[k]);for(const k in bC)all.push(bC[k]);
+   X.setTransform(1,0,0,1,0,0);X.globalAlpha=.01;all.forEach(o=>{try{X.drawImage(o.c,0,0,1,1)}catch(e){}});X.globalAlpha=1;
+   requestAnimationFrame(()=>{if(!items.length){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}})}catch(e){}},1500)}
  function reset(){for(const q in bC)delete bC[q];for(const q in txC)delete txC[q];FB=0;bw=0;warm()}
  return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,stat}})();
 window.addEventListener('resize',()=>{try{cv.reset()}catch(e){}});
@@ -1208,7 +1220,8 @@ function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let 
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
  $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
- after();saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
+ /* при сгорании сохранение — чуть позже, чтобы не мешать первому кадру эффекта (при сворачивании игра всё равно сохраняется) */
+ after();if(cnt)setTimeout(saveGame,150);else saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
 let boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
