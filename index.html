@@ -156,7 +156,7 @@ body.dbg-boom .cell.boom,body.dbg-boom .cell.boom::before{animation:none!importa
 @keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),calc(var(--vh1,1vh)*110)) rotate(var(--rot))}}
 .fxbig.fxpre{animation:none;opacity:.002;transform:translate(-50%,-50%);will-change:transform,opacity}
 body.dbg-pre .cell{position:relative;will-change:transform}body.dbg-pre .cell::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;will-change:opacity;pointer-events:none}body.dbg-pre .cell.boom::before{opacity:.55}body.dbg-pre.dbg-boom .cell.boom::before{opacity:0}
-.shard.pl{animation:none;opacity:0}.cell.cvh{opacity:0}.toast.pl{animation:none;opacity:0}
+.shard.pl{animation:none;opacity:0}.cell.cvh{opacity:0}#board.bdc>.cell:not(.bdv):not(.boom):not(.snapc){opacity:0!important}.toast.pl{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){.shard,.confetti{display:none}.rig.glow{animation:none}.fxbig{animation-duration:.6s}}
 /* ===== /ЭФФЕКТЫ ===== */
 /* конец игры: перед итогами показываем фигуры, которым некуда встать */
@@ -1026,7 +1026,7 @@ const fx={
    Игрокам не видно; всё хранится только в этом телефоне (bm_dbg). ===== */
 let DBG={};try{DBG=JSON.parse(localStorage.getItem('bm_dbg')||'{}')||{}}catch(e){}DBG.pre=0;/* проба «заранее» не помогла (замер владельца 20.12) — выключена */
 const DBG_OPT=[['on','Показывать замер после каждого сгорания'],['sh','Выкл. осколки'],['txt','Выкл. надписи (КОМБО, +очки)'],['boom','Выкл. анимацию сгорания клеток'],
- ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['nocv','Выкл. «Холст» (эффекты по-старому)']];
+ ['glow','Выкл. свечение блоков'],['rig','Выкл. свечение рамки поля'],['bg','Выкл. фон темы'],['vib','Выкл. вибрацию'],['snd','Выкл. звуки'],['bdl','Выкл. все эффекты разом'],['nocv','Выкл. «Холст» (эффекты по-старому)'],['bd','ПРОБА: поле на холсте']];
 /* ПРОБА (20.12, только через диагностику): надписи КОМБО/БЛОК создаются заранее и лежат невидимыми (уже нарисованные),
    в момент сгорания их только проигрывают — та же картинка, но телефону не нужно рисовать размытое свечение в самый тяжёлый момент */
 const fxPool={};let fxCur=null;
@@ -1060,7 +1060,7 @@ function dbgOpen(){let m=document.getElementById('dbgBox');if(m)m.remove();m=doc
  const c=document.createElement('div');c.className='dbgc';const h=document.createElement('b');h.textContent='🔧 Диагностика плавности';c.appendChild(h);
  const p=document.createElement('p');p.textContent='Включи замер, сожги 2–3 линии и смотри строку внизу. Потом выключай эффекты по одному и сравни.';c.appendChild(p);
  DBG_OPT.forEach(([k,t])=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=!!DBG[k];
-  i.onchange=()=>{DBG[k]=i.checked?1:0;dbgSave();try{cv.reset()}catch(e){};if(k==='pre')try{fxPreWarm()}catch(e){}};l.appendChild(i);l.appendChild(document.createTextNode(' '+t));c.appendChild(l)});
+  i.onchange=()=>{DBG[k]=i.checked?1:0;dbgSave();try{cv.reset()}catch(e){};try{bd.sync()}catch(e){};if(k==='pre')try{fxPreWarm()}catch(e){}};l.appendChild(i);l.appendChild(document.createTextNode(' '+t));c.appendChild(l)});
  const r=document.createElement('p');r.id='dbgRes';r.textContent=dbgLast||'Замеров ещё нет';c.appendChild(r);
  const x=document.createElement('button');x.textContent='Закрыть';x.onclick=()=>m.remove();c.appendChild(x);m.appendChild(c);document.body.appendChild(m)}
 /* ===== ХОЛСТ ЭФФЕКТОВ (проба 20.12, галочка в диагностике, только у того, кто её включил) =====
@@ -1204,10 +1204,62 @@ const cv=(()=>{
    X.setTransform(1,0,0,1,0,0);X.globalAlpha=.01;all.forEach(o=>{try{X.drawImage(o.c,0,0,1,1)}catch(e){}});X.globalAlpha=1;
    requestAnimationFrame(()=>{if(!items.length){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}})}catch(e){}},1500)}
  function reset(){for(const q in bC)delete bC[q];for(const q in txC)delete txC[q];FB=0;bw=0;warm()}
- return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,stat}})();
+ return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,stat,_h:{cssOf,esc,bm}}})();
+/* ===== ПОЛЕ НА ХОЛСТЕ (проба 21.12, вариант 3 владельца; галочка в диагностике) =====
+   Клетки поля остаются в странице (касания, кирка, подсветка работают как раньше), но невидимы; вместо них холст рисует
+   «фотографии» клеток — снятые с самих клеток в текущей теме для каждого состояния (пусто / блок / «встанет сюда» / «сгорит» / кирка).
+   Нет фотографии — эта клетка видна по-старому, пока фото готовится. Браузеру больше не нужно перерисовывать 64 клетки на каждом ходу. */
+const bd=(()=>{
+ const PB=24,SKB=/^(position|left|top|right|bottom|inset|margin|transform|translate|rotate|scale|animation|transition|will-change|contain|grid|z-index|visibility|opacity|cursor|pointer-events|width|height|min-|max-|inline-size|block-size|perspective|offset)/,
+  SKA=/^(animation|transition|will-change|cursor|pointer-events)/;
+ let C=null,X=null,S=1,W=0,H=0,mo=null,fail=false,q=false,act=false,nSn=0,GG=null;const sn={},pd={},lk=[];
+ const h=()=>cv._h;
+ function ok(){try{return !!DBG.bd&&!fail&&curTheme!=='matrix'&&ZM===1&&!!window.MutationObserver&&!!document.createElement('canvas').getContext}catch(e){return false}}
+ /* браузер округляет края каждой клетки до целого CSS-пикселя (потом увеличивает под экран) — холст делает так же, иначе края расходятся */
+ function geo(){if(GG)return;const cr=C.getBoundingClientRect(),ox=Math.round(cr.left),oy=Math.round(cr.top);
+  GG=cells.map(c=>{const r=c.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top);return[l-ox,t-oy,Math.round(r.right)-l,Math.round(r.bottom)-t]});
+  /* клетка в движении (анимация) даёт кривой размер — тогда пересчитаем чуть позже */
+  const ws=GG.map(g=>g[2]),hs=GG.map(g=>g[3]);if(Math.max(...ws)-Math.min(...ws)>1||Math.max(...hs)-Math.min(...hs)>1){GG=null;setTimeout(later,120)}}
+ function ensure(){const s=(window.devicePixelRatio||1)*ZM,w=boardEl.clientWidth+2*PB,hh=boardEl.clientHeight+2*PB;
+  if(!C||!C.isConnected){C=document.createElement('canvas');C.className='bdcv';C.style.cssText=`position:absolute;left:${-PB}px;top:${-PB}px;pointer-events:none;z-index:0`;boardEl.appendChild(C);X=C.getContext('2d');W=0}
+  if(W!==w||H!==hh||S!==s){S=s;W=w;H=hh;C.width=Math.round(w*S);C.height=Math.round(hh*S);C.style.width=w+'px';C.style.height=hh+'px';GG=null}geo()}
+ const gk=()=>curTheme+'|'+S+'|'+[...document.body.classList].filter(c=>/^(th-|dbg-|pickmode)/.test(c)).sort().join('.');
+ function ck(d,i){const cl=d.classList;if(cl.contains('cvh')||cl.contains('boom'))return null;
+  let k=d.className.replace(/\s*\bbdv\b/,'')+'|'+(d.getAttribute('style')||'');if(curTheme==='matrix'&&cl.contains('blk'))k+='|'+((i+1)%3===0?0:1);return k}
+ /* фотография клетки: копия с теми же классами и стилем, вне экрана, переносится в картинку */
+ function shot(cls,style,v,key,wD,hD){if(pd[key]||fail)return;pd[key]=1;
+  try{const{cssOf,esc,bm}=h(),w=wD/ZM,hg=hD/ZM,P=Math.ceil(PB*S),pb=P/S,e=document.createElement('div');e.className=cls+' snapc';e.setAttribute('style',style);
+   e.style.cssText+=`;position:absolute;left:-9999px;top:0;width:${w}px;height:${hg}px;animation:none`;boardEl.appendChild(e);
+   const cs=getComputedStyle(e),o=parseFloat(cs.opacity),late=cs.filter!=='none'||o<1||cs.transform!=='none';let inner='';
+   for(const ps of ['::before','::after']){const ca=getComputedStyle(e,ps),cnt=ca.content;if(cnt&&cnt!=='none'&&cnt!=='normal'){let txt=cnt.replace(/^["']|["']$/g,'');
+     if(ps==='::after'&&curTheme==='matrix'&&/\bblk\b/.test(cls))txt=v?'0':'1';inner+=`<span style="${esc(cssOf(ca,SKA))}">${esc(txt)}</span>`}}
+   const st=cssOf(cs,SKB);e.remove();const T=Math.ceil(wD*S)+2*P,TH=Math.ceil(hD*S)+2*P,svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${TH}"><foreignObject x="0" y="0" width="${T}" height="${TH}"><div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:content-box;margin:0;padding:${pb}px;width:${w}px;height:${hg}px;transform:scale(${S});transform-origin:0 0"><div style="${esc(st)}position:relative;width:${w}px;height:${hg}px;margin:0">${inner}</div></div></foreignObject></svg>`;
+   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=T;c.height=TH;c.getContext('2d').drawImage(img,0,0);
+     if(++nSn>400){for(const q in sn)delete sn[q];nSn=0}sn[key]=bm({c,pb,late,o:isNaN(o)?1:o})}catch(e){fail=true}delete pd[key];later()};
+   img.onerror=()=>{fail=true;delete pd[key];later()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){fail=true;delete pd[key]}}
+ function later(){if(!q){q=true;queueMicrotask(draw)}}
+ function draw(){q=false;if(!ok()){off();return}try{ensure();if(!GG){if(act){act=false;boardEl.classList.remove('bdc')}return}const G=gk();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);
+  if(!act){act=true;boardEl.classList.add('bdc')}let lt=null;
+  for(let i=0;i<cells.length;i++){const d=cells[i],k=ck(d,i);if(k==null){lk[i]=null;if(d.classList.contains('bdv'))d.classList.remove('bdv');continue}
+   const g=GG[i],key=G+'|'+g[2]+'x'+g[3]+'#'+k,s=sn[key];lk[i]=s?key:null;if(!s){if(!d.classList.contains('bdv'))d.classList.add('bdv');
+     shot(d.className.replace(/\s*\bbdv\b/,''),d.getAttribute('style')||'',curTheme==='matrix'&&(i+1)%3===0,key,g[2],g[3]);continue}
+   if(d.classList.contains('bdv'))d.classList.remove('bdv');if(s.late){(lt||(lt=[])).push(s,g);continue}X.globalAlpha=s.o;X.drawImage(s.c,g[0]*S/ZM-s.pb*S,g[1]*S/ZM-s.pb*S)}
+  /* клетки с фильтром/прозрачностью браузер рисует поверх соседей — так же и здесь */
+  if(lt)for(let j=0;j<lt.length;j+=2){const s=lt[j],g=lt[j+1];X.globalAlpha=s.o;X.drawImage(s.c,g[0]*S/ZM-s.pb*S,g[1]*S/ZM-s.pb*S)}
+  X.globalAlpha=1}catch(e){fail=true;off()}}
+ function off(){if(mo){mo.disconnect();mo=null}if(act){act=false;boardEl.classList.remove('bdc');cells.forEach(d=>d.classList.remove('bdv'))}if(C&&X){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}}
+ /* заранее — самые частые состояния: пусто, блок каждого цвета, «встанет сюда», «сгорит» */
+ function warm(){if(!ok())return;setTimeout(()=>{try{ensure();if(!GG)return warm();const G=gk(),L=[['cell','']];
+   COLORS.forEach(c=>{const e=document.createElement('div');e.className='cell';paint(e,c);const st=e.getAttribute('style')||'';L.push(['cell blk',st],['cell blk hit',st]);
+    const p=document.createElement('div');p.className='cell';p.style.setProperty('--p',rgba(tcol(c),.45));const ps=p.getAttribute('style');L.push(['cell prev',ps],['cell prev hit',ps])});
+   const Z=[...new Set(GG.map(g=>g[2]+'x'+g[3]))];Z.forEach(z=>{const[a,b]=z.split('x').map(Number),K=G+'|'+z+'#';L.forEach(([cl,st])=>{shot(cl,st,false,K+cl+'|'+st,a,b);if(curTheme==='matrix'&&/blk/.test(cl)){shot(cl,st,true,K+cl+'|'+st+'|0',a,b);shot(cl,st,false,K+cl+'|'+st+'|1',a,b)}})})}catch(e){}},200)}
+ function sync(){GG=null;if(!ok()){off();return}if(!mo){mo=new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t===document.body||(t.classList&&t.classList.contains('cell')&&!t.classList.contains('snapc'))){later();return}}});
+   mo.observe(boardEl,{attributes:true,subtree:true,attributeFilter:['class','style']});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}warm();later()}
+ window.addEventListener('resize',()=>{GG=null;try{if(ok()){W=0;later();warm()}}catch(e){}});
+ return{ok,sync,off,draw:later,_t:()=>({act,lk,ck:i=>{const k=ck(cells[i],i);return k==null?null:gk()+'|'+GG[i][2]+'x'+GG[i][3]+'#'+k}})}})();
 window.addEventListener('resize',()=>{try{cv.reset()}catch(e){}});
 
-setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
+setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{bd.sync()}catch(e){}},300);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
 function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
@@ -1579,7 +1631,7 @@ function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
 function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
- try{drawBoard();drawTray()}catch(e){}bgSet();try{cv.reset()}catch(e){}
+ try{drawBoard();drawTray()}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
 /* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
 let coinSt=null;
