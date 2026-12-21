@@ -862,7 +862,7 @@ function lineCells({rows,cols}){const set=new Set();rows.forEach(r=>{for(let c=0
 const LAYERS=[{m:0,n:'Земля',a:'#c9965c',b:['#3b2a1c','#120c07'],d:'root'},{m:100,n:'Камень',a:'#aab3c2',b:['#363b46','#0e1014'],d:'stone'},
  {m:250,n:'Золотая жила',a:'#ffd24a',b:['#46360f','#120d04'],d:'gold'},{m:500,n:'Алмазные пещеры',a:'#7fe3ff',b:['#143058','#060d1c'],d:'dia'},
  {m:800,n:'Лавовое ядро',a:'#ff7a2e',b:['#561a0c','#150402'],d:'lava'}];
-const M_PER=7;let layerNow=-1,bgFor=null;
+const M_PER=7,DEPTH_END=1200;/* последний слой заполняется до 1200 м (решение владельца 21.12) */let layerNow=-1,bgFor=null;
 function mineArt(l,k){let s=k*97+13;const r=()=>(s=(s*9301+49297)%233280)/233280;let o='';
  for(let i=0;i<16;i++){const x=(r()*400).toFixed(0),y=(170+r()*630).toFixed(0),z=4+r()*10;
   if(l.d==='root')o+=`<path d='M${x} ${y} q8 14 2 28 q-6 12 4 22' stroke='%236b4a2c' stroke-width='3' fill='none' opacity='.45'/>`;
@@ -930,7 +930,7 @@ function bgSet(){try{const m=$('mine');if(!m||bgFor===curTheme)return;bgFor=curT
  document.body.classList.toggle('dep',dep);$('depth').hidden=!dep;if(dep)depthUpd(0);else m.firstChild.classList.add('on')}catch(e){}}
 function depthUpd(live){try{if(bgFor===null)bgSet();if(curTheme!=='classic')return;const m=Math.floor(score/M_PER);let k=0;LAYERS.forEach((l,j)=>{if(m>=l.m)k=j});const L0=LAYERS[k];
  $('dTxt').textContent='⛏ '+LL('{0} м',m.toLocaleString(LOC))+' · '+LL(L0.n);
- [...$('dBar').children].forEach((seg,j)=>{const nx=LAYERS[j+1];seg.firstChild.style.width=(j<k?100:j>k?0:nx?Math.min(100,(m-L0.m)/(nx.m-L0.m)*100):100)+'%'});
+ [...$('dBar').children].forEach((seg,j)=>{const nx=LAYERS[j+1];seg.firstChild.style.width=(j<k?100:j>k?0:Math.min(100,(m-L0.m)/((nx?nx.m:DEPTH_END)-L0.m)*100))+'%'});
  if(k!==layerNow){const de=document.documentElement.style;de.setProperty('--dacc',L0.a);de.setProperty('--drig',L0.a+'66');
   [...$('mine').children].forEach((el,j)=>el.classList.toggle('on',j===k));
   if(live&&k>layerNow&&layerNow>=0){const t=$('ltoast');t.querySelector('small').textContent=LL('⬇ НОВЫЙ СЛОЙ');t.querySelector('b').textContent=LL(L0.n);
