@@ -1246,7 +1246,7 @@ function pickCan(){if(!st.po||!st.pk||!noMoves())return false;const f=[];for(let
 function ptip(a,b,c){try{const t=$('ltoast');t.querySelector('small').textContent=a;t.querySelector('b').textContent=b;t.querySelector('span').textContent=c;t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}catch(e){}}
 function pickNudge(){try{const b=$('pickBtn');b.classList.add('nudge');ptip(LL('ХОДОВ НЕТ'),LL('⛏ Используй кирку'),LL('Нажми ⛏, потом на блок'))}catch(e){}}
 function pickHit(i){if(!pickMode||!st.pk||!grid[i]||st.over)return;const col=grid[i];grid[i]=null;st.pk--;
- st.mv=(st.mv||'')+(192+i).toString(36).padStart(2,'0');boardVer++;drawBoard();pickSet(false);
+ st.mv=(st.mv||'')+(192+i).toString(36).padStart(2,'0');boardVer++;drawBoard();drawTray();pickSet(false);
  try{sfx.pickHit();buzz('heavy');let u=false;try{grid[i]=col;u=!dbgOff('boom')&&cv.boom([i])}catch(e){}grid[i]=null;if(!u)cells[i].classList.add('boom');
   setTimeout(()=>{if(!grid[i])cells[i].classList.remove('boom','cvh')},340);if(FX)fx.shards([i],[col])}catch(e){}
  try{$('pickBtn').classList.remove('nudge')}catch(e){}pickUi();saveGame();
