@@ -1204,7 +1204,8 @@ const cv=(()=>{
    X.setTransform(1,0,0,1,0,0);X.globalAlpha=.01;all.forEach(o=>{try{X.drawImage(o.c,0,0,1,1)}catch(e){}});X.globalAlpha=1;
    requestAnimationFrame(()=>{if(!items.length){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}})}catch(e){}},1500)}
  function reset(){for(const q in bC)delete bC[q];for(const q in txC)delete txC[q];FB=0;bw=0;warm()}
- return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,stat,_h:{cssOf,esc,bm}}})();
+ function soft(){bw=0}
+ return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,soft,stat,_h:{cssOf,esc,bm}}})();
 /* ===== ПОЛЕ НА ХОЛСТЕ (проба 21.12, вариант 3 владельца; галочка в диагностике) =====
    Клетки поля остаются в странице (касания, кирка, подсветка работают как раньше), но невидимы; вместо них холст рисует
    «фотографии» клеток — снятые с самих клеток в текущей теме для каждого состояния (пусто / блок / «встанет сюда» / «сгорит» / кирка).
@@ -1257,7 +1258,10 @@ const bd=(()=>{
    mo.observe(boardEl,{attributes:true,subtree:true,attributeFilter:['class','style']});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}warm();later()}
  window.addEventListener('resize',()=>{GG=null;try{if(ok()){W=0;later();warm()}}catch(e){}});
  return{ok,sync,off,draw:later,_t:()=>({act,lk,ck:i=>{const k=ck(cells[i],i);return k==null?null:gk()+'|'+GG[i][2]+'x'+GG[i][3]+'#'+k}})}})();
-window.addEventListener('resize',()=>{try{cv.reset()}catch(e){}});
+/* Telegram присылает «resize» и по мелочам (строка состояния, зарядка) — заготовки эффектов сбрасываем,
+   только если поле правда поменяло размер; иначе лишь пересчитываем положение холста */
+let cvSz='';window.addEventListener('resize',()=>{try{const k=boardEl.clientWidth+'x'+boardEl.clientHeight+'x'+(window.devicePixelRatio||1)+'x'+ZM;
+ if(k!==cvSz&&cvSz){cvSz=k;cv.reset()}else{cvSz=k;cv.soft()}}catch(e){}});
 
 setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{bd.sync()}catch(e){}},300);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
 function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
