@@ -829,7 +829,7 @@ async function verifyGame(env, uid, d, g) {
   if (n > 4294967295 || exp < g.t || m[3] !== (await seedSig(env, uid, n, exp))) return { vr: -1, seed: null, why: "seed" };
   if (await env.DB.prepare("SELECT 1 x FROM games WHERE seed=?").bind(d.seed).first()) return { dup: true };
   if (typeof d.mv !== "string" || d.mv.length > REPLAY_MAX_MOVES * 2) return { vr: 0, seed: d.seed, why: "long" };
-  const r = replay(n, d.mv, { pick: d.pick === 1 && pickOn(env, uid) });
+  const r = replay(n, d.mv, { pick: pickOn(env, uid) && (d.pick === 1 || d.pick === 3) ? d.pick : 0 });
   const ok = r.ok && r.score === g.score && r.lines === g.lines && r.maxCombo === g.combo && r.moves === g.moves &&
     (d.reason === "quit" || r.over) && (typeof d.board !== "string" || r.board === d.board);
   return ok ? { vr: 1, seed: d.seed } : { vr: -1, seed: d.seed, why: r.ok ? "result" : r.why };

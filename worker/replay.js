@@ -80,11 +80,12 @@ function helperTray(lo, hi, R) {
   return fairTray(lo, hi, R);
 }
 // Партия по шагам (для повтора и для тестов): play(слот, строка·8+столбец) → false, если такой ход невозможен
-/* Кирка (20.12.2026): даётся за 500 и 5000 очков (PICK_AT — как в index.html), разбивает одну занятую клетку.
+/* Кирка (20.12.2026): даётся за 500, 5000 и 10 000 очков (PICK_AT — как в index.html), разбивает одну занятую клетку.
+   opt.pick === 1 — партия старой версии игры (до 21.12.2026): в ней было только две кирки, 500 и 5000.
    Ход кирки в mv: 192 + номер клетки. Партия считается законченной, только если ходов нет и кирка не может помочь. */
-export const PICK_AT = [500, 5000];
+export const PICK_AT = [500, 5000, 10000];
 export function newGame(seed, opt = {}) {
-  const R = mkRng(seed), PK = !!opt.pick;
+  const R = mkRng(seed), PK = !!opt.pick, PMAX = opt.pick === 1 ? 2 : PICK_AT.length;
   const g = { lo: 0, hi: 0, tray: [rnd(R), rnd(R), rnd(R)], score: 0, combo: 0, lines: 0, maxCombo: 0, moves: 0, pk: 0, pe: 0 };
   g.play = (i, rc) => {
     if (!(i >= 0 && i <= 2) || g.tray[i] == null) return false;
@@ -94,7 +95,7 @@ export function newGame(seed, opt = {}) {
     const cnt = full(g.lo, g.hi); let gain = s.cells;
     if (cnt) { g.combo++; g.lines += cnt; if (g.combo > g.maxCombo) g.maxCombo = g.combo; gain += cnt * cnt * 10 * g.combo; g.lo = (g.lo & ~FL) >>> 0; g.hi = (g.hi & ~FH) >>> 0; } else g.combo = 0;
     g.score += gain;
-    if (PK) while (g.pe < PICK_AT.length && g.score >= PICK_AT[g.pe]) { g.pe++; g.pk++; }
+    if (PK) while (g.pe < PMAX && g.score >= PICK_AT[g.pe]) { g.pe++; g.pk++; }
     if (g.tray.every((x) => x == null)) g.tray = helperTray(g.lo, g.hi, R);
     return true;
   };
@@ -105,15 +106,11 @@ export function newGame(seed, opt = {}) {
     if (k < 32) { if (!((g.lo >>> k) & 1)) return false; g.lo = (g.lo & ~(1 << k)) >>> 0; } else { if (!((g.hi >>> (k - 32)) & 1)) return false; g.hi = (g.hi & ~(1 << (k - 32))) >>> 0; }
     g.pk--; return true;
   };
-  // может ли кирка спасти, когда ходов нет: разбить 1 клетку (или 2, если кирок 2+) так, чтобы встала хоть одна фигура
+  // может ли кирка спасти, когда ходов нет: есть ли место, где фигуре мешает не больше клеток, чем осталось кирок
   g.canSave = () => {
     if (!PK || g.pk < 1) return false;
-    const f = []; for (let k = 0; k < 64; k++) if (k < 32 ? (g.lo >>> k) & 1 : (g.hi >>> (k - 32)) & 1) f.push(k);
-    const bit = (k) => (k < 32 ? [(1 << k) >>> 0, 0] : [0, (1 << (k - 32)) >>> 0]);
-    const lo0 = g.lo, hi0 = g.hi; let ok = false;
-    const test = (ml, mh) => { g.lo = (lo0 & ~ml) >>> 0; g.hi = (hi0 & ~mh) >>> 0; const r = g.legal().length > 0; g.lo = lo0; g.hi = hi0; return r; };
-    for (const a of f) { const [l, h] = bit(a); if (test(l, h)) return true; }
-    if (g.pk > 1) for (let x = 0; x < f.length && !ok; x++) for (let y = x + 1; y < f.length; y++) { const [l1, h1] = bit(f[x]), [l2, h2] = bit(f[y]); if (test(l1 | l2, h1 | h2)) return true; }
+    const bits = (v) => { let n = 0; while (v) { v &= v - 1; n++; } return n; };
+    for (const p of g.tray) if (p != null) for (const q of SH[p].pos) if (bits(g.lo & q[0]) + bits(g.hi & q[1]) <= g.pk) return true;
     return false;
   };
   g.board = () => { let b = ""; for (let k = 0; k < 64; k++) b += (k < 32 ? (g.lo >>> k) & 1 : (g.hi >>> (k - 32)) & 1); return b; };
