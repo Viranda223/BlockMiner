@@ -624,7 +624,7 @@ const LANG=(()=>{let s='';try{s=localStorage.getItem('bm_lang')||''}catch(e){}if
 const LOC=LANG==='en'?'en-US':'ru-RU';
 const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','Аватар':'Avatar','Колесо фортуны':'Fortune Wheel','🎡 Колесо фортуны':'🎡 Fortune Wheel','Крутить':'Spin','Следующее вращение — завтра':'Next spin — tomorrow','Вращение на сегодня уже было — приходи завтра':'You’ve already spun today — come back tomorrow','Подожди немного и попробуй снова':'Please wait a moment and try again','🎡 Колесо фортуны: одно вращение каждый день':'🎡 Fortune Wheel: one spin every day','Задания и награды':'Tasks & rewards','Забери':'Claim','за вход':'for logging in','Выполнено':'Done','из':'of','🎯 Задания и награды':'🎯 Tasks & rewards','монет':'coins','Награда за вход каждый день':'Daily login reward','Достижения':'Achievements',
 'Как ещё получить монеты':'More ways to earn coins','🎮 За партию: 1 🪙 за каждые 100 очков':'🎮 Per game: 1 🪙 for every 100 points',
-'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','Завтра':'Tomorrow','Кирка':'Pickaxe','ХОДОВ НЕТ':'NO MOVES','⛏ Используй кирку':'⛏ Use the pickaxe','Нажми ⛏, потом на блок':'Tap ⛏, then a block','КИРКА':'PICKAXE','НАГРАДА ЗА {0} БЛОКОВ':'REWARD FOR {0} BLOCKS','⛏ +1 КИРКА!':'⛏ +1 PICKAXE!','Нажми ⛏ и разбей любой блок':'Tap ⛏ and break any block','ещё {0}':'{0} to go','Ходов нет — используй кирку ⛏':'No moves — use the pickaxe ⛏','Кирку дают за {0} и {1} блоков':'You get a pickaxe at {0} and {1} blocks','Нажми на блок, который разбить':'Tap the block to break','Даже кирка тут не поможет':'A pickaxe won’t help here','сундук':'chest','и сундук':'+ chest',
+'🏆 Топ-3 рейтинга недели: 300 / 200 / 100 🪙':'🏆 Weekly top 3: 300 / 200 / 100 🪙','Забрать':'Claim','Монеты':'Coins','день':'day','День':'Day','Завтра':'Tomorrow','Кирка':'Pickaxe','ХОДОВ НЕТ':'NO MOVES','⛏ Используй кирку':'⛏ Use the pickaxe','Нажми ⛏, потом на блок':'Tap ⛏, then a block','КИРКА':'PICKAXE','НАГРАДА ЗА {0} БЛОКОВ':'REWARD FOR {0} BLOCKS','⛏ +1 КИРКА!':'⛏ +1 PICKAXE!','Нажми ⛏ и разбей любой блок':'Tap ⛏ and break any block','ещё {0}':'{0} to go','Ходов нет — используй кирку ⛏':'No moves — use the pickaxe ⛏','Кирку дают за {0}, {1} и {2} блоков':'Given at {0}, {1} and {2} blocks','Нажми на блок, который разбить':'Tap the block to break','Даже кирка тут не поможет':'A pickaxe won’t help here','сундук':'chest','и сундук':'+ chest',
 'Завтра — новая награда':'New reward tomorrow','Набери 1 000 очков':'Score 1,000 points','Набери 3 000 очков':'Score 3,000 points','Сделай комбо ×5':'Make a ×5 combo',
 'Сыграй {0} партий':'Play {0} games','Сыграй 10 партий':'Play 10 games','Сыграй 100 партий':'Play 100 games','Заходи 7 дней подряд':'Log in 7 days in a row','в сундуке было':'chest bonus',
 'Сегодня уже забрано — приходи завтра':'Already claimed today — come back tomorrow','за партию':'for the game','дневной предел':'daily limit','Не хватает монет':'Not enough coins','ещё':'need',
@@ -821,7 +821,7 @@ function paint(el,c){c=tcol(c);el.classList.add('blk');el.style.setProperty('--c
 const cells=[];
 for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';boardEl.appendChild(d);cells.push(d)}
 boardEl.addEventListener('click',e=>{if(!pickMode)return;const c=e.target.closest&&e.target.closest('.cell');const i=cells.indexOf(c);if(i>=0)pickHit(i)});
-$('pickBtn').onclick=()=>{if(!st.pk){ptip(LL('КИРКА'),'⛏',LL('Кирку дают за {0} и {1} блоков',PICK_AT[0].toLocaleString(LOC),PICK_AT[1].toLocaleString(LOC)));return}pickSet(!pickMode);if(pickMode)ptip(LL('КИРКА'),'⛏',LL('Нажми на блок, который разбить'))};
+$('pickBtn').onclick=()=>{if(!st.pk){ptip(LL('КИРКА'),'⛏',LL('Кирку дают за {0}, {1} и {2} блоков',...PICK_AT.map(x=>x.toLocaleString(LOC))));return}pickSet(!pickMode);if(pickMode)ptip(LL('КИРКА'),'⛏',LL('Нажми на блок, который разбить'))};
 
 /* перерисовываем только клетки, которые поменялись (раньше все 64 каждый ход → лишняя перерисовка поля во время эффектов) */
 function drawBoard(){cells.forEach((d,i)=>{const g=grid[i],k=g?g+curTheme:'';if(d._k===k&&d.className===(g?'cell blk':'cell'))return;
@@ -1281,9 +1281,9 @@ function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let 
 let boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
-   Дают за 500 и за 5000 добытых блоков (PICK_AT). Нажал ⛏ → нажал на блок → блок разбит (ход в st.mv: 192+клетка).
+   Дают за 500, 5000 и 10 000 добытых блоков (PICK_AT). Нажал ⛏ → нажал на блок → блок разбит (ход в st.mv: 192+клетка).
    Партия не кончается, пока кирка может помочь (pickCan). ТЕ ЖЕ правила — в worker/replay.js. */
-const PICK_AT=[500,5000];let PICK_ON=false,pickMode=false;try{PICK_ON=localStorage.getItem('bm_pick')==='1'}catch(e){}
+const PICK_AT=[500,5000,10000];let PICK_ON=false,pickMode=false;try{PICK_ON=localStorage.getItem('bm_pick')==='1'}catch(e){}
 function pickAward(){if(!st.po)return;let g=0;while(st.pe<PICK_AT.length&&score>=PICK_AT[st.pe]){st.pe++;st.pk++;g++}
  if(g){try{const t=$('ltoast');t.querySelector('small').textContent=LL('НАГРАДА ЗА {0} БЛОКОВ',PICK_AT[st.pe-1].toLocaleString(LOC));t.querySelector('b').textContent=LL('⛏ +1 КИРКА!');
   t.querySelector('span').textContent=LL('Нажми ⛏ и разбей любой блок');t.classList.remove('go');void t.offsetWidth;t.classList.add('go');
@@ -1293,11 +1293,10 @@ function pickUi(){try{const b=$('pickBtn');b.hidden=!st.po;if(!st.po)return;$('p
  const nx=PICK_AT[st.pe];$('pickNext').textContent=!st.pk&&nx?LL('ещё {0}',Math.max(0,nx-score).toLocaleString(LOC)):'';
  if(!st.pk&&pickMode)pickSet(false)}catch(e){}}
 function pickSet(on){pickMode=!!on&&st.pk>0;try{document.body.classList.toggle('pickmode',pickMode);$('pickBtn').classList.toggle('sel',pickMode)}catch(e){}}
-/* может ли кирка спасти: разбить 1 клетку (или 2, если кирок две) так, чтобы встала хоть одна фигура */
-function pickCan(){if(!st.po||!st.pk||!noMoves())return false;const f=[];for(let i=0;i<N*N;i++)if(grid[i])f.push(i);
- const ok=()=>!noMoves();
- for(const a of f){const ka=grid[a];grid[a]=null;const r=ok();grid[a]=ka;if(r)return true}
- if(st.pk>1)for(let x=0;x<f.length;x++)for(let y=x+1;y<f.length;y++){const a=f[x],b=f[y],ka=grid[a],kb=grid[b];grid[a]=null;grid[b]=null;const r=ok();grid[a]=ka;grid[b]=kb;if(r)return true}
+/* может ли кирка спасти: есть ли место, где фигуре мешает не больше клеток, чем осталось кирок */
+function pickCan(){if(!st.po||!st.pk||!noMoves())return false;
+ for(const p of tray){if(!p)continue;const s=p.shape;for(let r=0;r+s.length<=N;r++)for(let c=0;c+s[0].length<=N;c++){
+  let k=0;for(let y=0;y<s.length;y++)for(let x=0;x<s[0].length;x++)if(s[y][x]&&grid[(r+y)*N+c+x])k++;if(k<=st.pk)return true}}
  return false}
 function ptip(a,b,c){try{const t=$('ltoast');t.querySelector('small').textContent=a;t.querySelector('b').textContent=b;t.querySelector('span').textContent=c;t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}catch(e){}}
 function pickNudge(){try{const b=$('pickBtn');b.classList.add('nudge');ptip(LL('ХОДОВ НЕТ'),LL('⛏ Используй кирку'),LL('Нажми ⛏, потом на блок'))}catch(e){}}
@@ -1422,7 +1421,7 @@ function report(reason){
     В приложении ключ мог ещё не прийти (нет сети) — тогда партия ждёт в очереди и уйдёт позже. */
  if(!IS_APP&&!a.initData)return;
  const body=JSON.stringify(Object.assign({gid:st.gid,score,moves:st.moves,lines:st.lines,maxCombo:st.maxCombo,dur:st.active,
-  revived,reason,pick:st.po?1:undefined,seed:st.seed||undefined,mv:st.seed?st.mv:undefined,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER},a));
+  revived,reason,pick:st.po?PICK_AT.length:undefined,seed:st.seed||undefined,mv:st.seed?st.mv:undefined,board:grid.map(c=>c?1:0).join(''),tray:tray.filter(Boolean).map(p=>p.shape.map(r=>r.join('')).join(',')).join('|'),ver:GAME_VER},a));
  try{if(reason==='quit'&&navigator.sendBeacon&&(a.initData||a.app)){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain'}));return}
   return sendReport(body)}catch(e){}}
 /* отправка с повтором: если сервер не ответил (нет сети, перегрузка), партия ждёт в очереди на телефоне
