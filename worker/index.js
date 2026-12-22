@@ -599,7 +599,7 @@ async function getMe(req, env) {
     const user = await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
     const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
-    const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked, pick: pickOn(env, user.uid) || undefined };
+    const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked, pick: pickOn(env, user.uid) || undefined, exp: expOn(env, user.uid) || undefined };
     if (shopOpen(env, user.uid)) { const got = await achCheck(env, user.uid, now()); Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid), got.length ? { achGot: got } : {}); }
     return json(env, out);
   } catch (e) {
@@ -625,6 +625,8 @@ const SHOP_NAMES = {
 };
 // Кирка (20.12.2026): пробная версия — только PICK_BETA (uid профилей через запятую); для всех — PICK_OPEN="1".
 const pickOn = (env, uid) => env.PICK_OPEN === "1" || String(env.PICK_BETA || "").split(",").map((x) => x.trim()).includes(uid);
+// Экспедиция (22.12.2026): уровни; пробная версия — только EXP_BETA, для всех — EXP_OPEN="1".
+const expOn = (env, uid) => env.EXP_OPEN === "1" || String(env.EXP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
 const shopOpen = (env, uid) => env.SHOP_OPEN === "1" || String(env.SHOP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
 const parseItem = (v) => { const m = /^(theme|avatar):([a-z]{2,12})$/.exec(String(v || "")); return m && Object.prototype.hasOwnProperty.call(SHOP[m[1]], m[2]) ? { kind: m[1], id: m[2] } : null; };
 async function shopState(env, uid, row) {

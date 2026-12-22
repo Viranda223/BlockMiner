@@ -382,6 +382,39 @@ body.th-retro .cell{border-radius:0}
 .shard.star{border-radius:0;box-shadow:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 .zap{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible;animation:zap .45s ease-out forwards}
 @keyframes zap{0%{opacity:1}30%{opacity:.4}45%{opacity:1}100%{opacity:0}}
+/* ЭКСПЕДИЦИЯ (22.12.2026): кнопка на главном, карта, шапка уровня, итоги */
+.hexp{width:100%;max-width:300px;margin-top:10px;padding:5px 14px;min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(90deg,#4a2d18,#2f2430);border:1.5px solid #d99a55;color:#ffe2b8;line-height:1.15}
+.hexp[hidden]{display:none}.hexp small{display:block;font-size:12.5px;font-weight:600;color:#ffb84d;margin-top:2px}.hexp svg{display:block}.home.tight .hexp{margin-top:6px;min-height:46px;padding:2px 12px}
+.home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
+#lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
+.lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
+.lvr{display:flex;align-items:center;gap:10px;margin-top:6px;height:92px}#lvMole{flex:none;width:96px;height:90px}#lvMole.hop{animation:lvhop .45s ease-out}@keyframes lvhop{40%{transform:translateY(-12px) scale(1.05)}}
+.lvc{flex:1}.lvp{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
+.lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{color:#5fe39a}
+.lvm{text-align:center;border-left:1px solid #fff3;padding-left:11px}.lvm b{font-size:25px;line-height:1}.lvm b.low{color:#ff6b7c}
+#lvSay{display:inline-block;margin-top:6px;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2}
+#lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none;z-index:2}
+#lvOre i{display:grid;place-items:center}#lvOre svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
+@media (max-height:700px){.lvr{margin-top:2px;height:88px}#lvMole{width:78px;height:73px}#lvMole svg{width:78px;height:73px}#lvSay{margin-top:4px;padding:4px 9px;font-size:12px}}
+@media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}#leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
+@media (max-width:340px){.lvr{gap:6px}#lvMole{width:62px;height:58px}#lvMole svg{width:62px;height:58px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
+.modal.full{padding:0;flex-direction:column;backdrop-filter:none;background:linear-gradient(#5b3a20,#2f1d10)}
+.exh{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) 14px 10px}.exh b{font-size:21px}
+.exs{display:flex;align-items:center;gap:5px;background:#0004;border-radius:18px;padding:7px 11px;font-size:15px;font-weight:700}.exs i{font-style:normal}
+.exw{flex:1;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.exw,.exw *{touch-action:pan-y}.exi{position:relative;max-width:420px;margin:0 auto}
+.exl{position:absolute;left:0;top:0;width:100%}.exl path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.exl .a{stroke:#1d110a99;stroke-width:28}.exl .b{stroke:#8b6239;stroke-width:17;stroke-dasharray:5 9;stroke-linecap:butt}.exl .c{stroke:#ffb02e;stroke-width:6}
+.rk{position:absolute;height:9px;border-radius:50%;background:#c08a55}
+.nd{position:absolute;width:52px;height:52px;min-height:0;margin:-26px 0 0 -26px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#fff}
+.nd.done{background:linear-gradient(#ffb84d,#e8811a);box-shadow:0 5px 0 #a3520c}.nd.cur{background:linear-gradient(#5fe39a,#1fa35c);box-shadow:0 6px 0 #11693a,0 0 0 6px #ffffff55;font-size:25px}.nd.lock{background:linear-gradient(#5a5563,#3c3846);box-shadow:0 5px 0 #25222d}.nd.boss{width:68px;height:68px;margin:-34px 0 0 -34px}
+.ss{position:absolute;top:44px;left:50%;width:60px;margin-left:-30px;display:flex;justify-content:center}.nd.boss .ss{top:60px}.st path{fill:#0006;stroke:#ffffff55}.st.on path{fill:#ffd23f;stroke:#c98a12}
+.exm{position:absolute;width:84px;margin-left:-42px;pointer-events:none}.plq{position:absolute;left:12px;top:4px;background:#6b4423;border:2px solid #d99a55;border-radius:12px;padding:5px 11px;font-size:13.5px;font-weight:700;color:#ffe2b8}.plq.nxt{left:50%;transform:translateX(-50%);background:#2b3240;border-color:#8d97a8;color:#dfe6f2;white-space:nowrap}
+.exb{width:100%;max-width:400px;padding:10px 20px calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 14px)}.exb button{margin:0;min-height:54px;font-size:19px}
+#lvEnd{background:radial-gradient(circle at 50% 38%,#9a5a1c,#3c2110 48%,#150c07);overflow:hidden}#lvEnd.lose{background:radial-gradient(circle at 50% 38%,#3d4a63,#1c2230 50%,#0b0d14)}
+.lve{position:relative;width:100%;max-width:380px;max-height:100%;overflow-y:auto;text-align:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 8px) 24px calc(var(--tg-safe-area-inset-bottom,0px) + 14px)}.lve>small{font-size:16px;color:#ffce8a}.lve h2{font-size:34px;line-height:1.1;color:#ffd23f;margin:2px 0 6px}.lose .lve h2{font-size:27px;color:#ffd0d6}
+#leS{display:flex;justify-content:center;align-items:flex-end}#leS .st{animation:lvst .45s cubic-bezier(.3,1.6,.5,1) both}#leS .st:nth-child(1){transform:rotate(-12deg)}#leS .st:nth-child(2){margin-bottom:14px;animation-delay:.15s}#leS .st:nth-child(3){animation-delay:.3s}@keyframes lvst{0%{opacity:0;transform:scale(.2)}}
+#leM{margin:4px 0 6px}#leM svg{max-height:calc(var(--vh1,1vh)*27)}.lep{background:#0006;border:1.5px solid #ffb02e55;border-radius:16px;padding:11px 12px}#leG{display:flex;justify-content:center;gap:24px;font-size:19px}#leG span{display:flex;align-items:center;gap:6px}.lep p{margin:7px 0 0;font-size:13.5px;color:#e8c9a0}.le2{display:flex;gap:10px}
+.lvconf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.lvconf i{position:absolute;top:-14px;width:9px;height:6px;border-radius:2px;animation:lvcf 2.6s linear both}@keyframes lvcf{to{transform:translateY(calc(var(--vh1,1vh)*108)) rotate(600deg)}}
+@media (prefers-reduced-motion:reduce){#lvMole.hop,#leS .st{animation:none}}
 </style>
 </head>
 <body>
@@ -433,6 +466,7 @@ body.th-retro .cell{border-radius:0}
   <div class="hsub" id="hsub">Майни блоки, а не нервы</div>
   <button class="pmbtn" id="homePlay">▶ Играть</button>
   <button class="hnew" id="homeNew" hidden>Новая игра</button>
+  <button class="hexp" id="homeExp" hidden><span id="homeExpM"></span><span><b id="homeExpT">Экспедиция</b><small id="homeExpS"></small></span></button>
   <div class="hrow" id="homeRow">
     <button class="tile tk" id="homeTasks" hidden><em class="dot" id="htDot" hidden></em><i>🎯</i>Задания<span class="tsub" id="htSub"></span><s id="htBar" hidden></s></button>
     <button class="tile wt" id="homeWheel" hidden><em class="dot" id="hwDot" hidden></em><i class="wi" id="hwIco"></i>Колесо фортуны</button>
@@ -713,6 +747,11 @@ Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone'
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
  'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
+Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Сожги линии':'Burn lines','ходов':'moves','Заново':'Restart',
+ 'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
+ 'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
+ 'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
+ 'Для следующей звезды нужно {0}':'The next star needs {0}','Все уровни пройдены!':'All levels complete!'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -937,7 +976,7 @@ function depthUpd(live){try{if(bgFor===null)bgSet();if(curTheme!=='classic')retu
    t.querySelector('span').textContent=LL('{0} м',L0.m.toLocaleString(LOC));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');
    try{sfx.revive();buzz('medium')}catch(e){}}
   layerNow=k}}catch(e){}}
-function setScore(v,live){score=v;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC);depthUpd(live)}
+function setScore(v,live){score=v;if(LV)return;$('score').textContent=score.toLocaleString(LOC);if(score>best){best=score;try{localStorage.setItem('bm_best',best)}catch(e){}}$('best').textContent=best.toLocaleString(LOC);depthUpd(live)}
 function toast(t){if(dbgOff('txt'))return;try{if(cv.ok()){cv.toast(t);return}}catch(e){}if(DBG.pre){try{toastPre(t);return}catch(e){}}const d=document.createElement('div');d.className='toast';d.textContent=t;boardEl.appendChild(d);setTimeout(()=>d.remove(),1000)}
 
 /* drag */
@@ -953,7 +992,7 @@ function move(e){if(!drag)return;if(!drag.G)drag.G=geom();const lift=e.pointerTy
  drag.pos=target(e);drag.ok=fits(tray[drag.i].shape,drag.pos.r,drag.pos.c);
  /* подсветку меняем, только если место под пальцем сменилось (палец шлёт до 240 событий в секунду) */
  const key=drag.pos.r+','+drag.pos.c+','+drag.ok;if(key!==drag.pk){drag.pk=key;showPrev()}}
-slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||$('over').classList.contains('show'))return;e.preventDefault();
+slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||(LV&&LV.over)||$('over').classList.contains('show'))return;e.preventDefault();
  const cs=cellSize(),el=pieceEl(tray[i],cs,GAP);floatEl.innerHTML='';floatEl.appendChild(el);floatEl.style.display='block';
  const sh=tray[i].shape;drag={i,w:sh[0].length*cs+(sh[0].length-1)*GAP,h:sh.length*cs+(sh.length-1)*GAP};sl.style.opacity='0';sfx.pick();buzz();move(e)}));
 window.addEventListener('pointermove',move);
@@ -1270,15 +1309,15 @@ function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let 
  if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();if(!(!dbgOff('boom')&&cv.boom(del)))del.forEach(k=>cells[k].classList.add('boom'));
   /* линии убираются из поля СРАЗУ (анимация — только картинка), чтобы проверка конца игры
      не видела «ещё не сгоревшие» линии, если игрок быстро ставит следующую фигуру */
-  const fxDel=[...del],fxCols=fxDel.map(k=>grid[k]);del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
+  const fxDel=lvDel=[...del],fxCols=fxDel.map(k=>grid[k]);del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
   toast(cnt>1?LL('Мульти-блок ×{0}! +{1}',cnt,gain):LL('Блок добыт! +{0}',gain));sfx.drop();sfx.clear(cnt,combo);
   if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
- $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();
+ $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();if(LV)lvMove(cnt,cnt?lvDel:[]);
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
  /* при сгорании сохранение — чуть позже, чтобы не мешать первому кадру эффекта (при сворачивании игра всё равно сохраняется) */
  after();if(cnt)setTimeout(saveGame,150);else saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
-let boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
+let lvDel=[],boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
    Дают за 500, 5000 и 10 000 добытых блоков (PICK_AT). Нажал ⛏ → нажал на блок → блок разбит (ход в st.mv: 192+клетка).
@@ -1335,7 +1374,7 @@ function helperTray(){const g=grid.map(v=>v?1:0),fill=g.reduce((a,b)=>a+b,0)/(N*
  const pick=()=>{let u=grng()*tot;for(let i=0;i<w.length;i++){u-=w[i];if(u<=0)return{shape:SHAPES[i],color:COLORS[Math.floor(grng()*COLORS.length)]}}return rnd()};
  for(let t=0;t<40;t++){const set=[pick(),pick(),pick()];if(solvable(g,set.map(p=>p.shape)))return set}
  return fairTray()}
-function after(){if(tray.every(p=>!p))tray=helperTray();drawTray();
+function after(){if(LV&&LV.over){drawTray();return}if(tray.every(p=>!p))tray=helperTray();drawTray();
  /* конец игры показываем, только если и через паузу ходов действительно нет */
  if(noMoves()){if(pickCan())pickNudge();else setTimeout(()=>{if(noMoves()&&!pickCan()&&!$('over').classList.contains('show'))gameOver()},350)}}
 
@@ -1349,7 +1388,7 @@ const pb={combo:0,lines:0};
 try{pb.combo=+localStorage.getItem('bm_pb_combo')||0;pb.lines=+localStorage.getItem('bm_pb_lines')||0}catch(e){}
 const fmtTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let lastResult=null;
-function gameOver(){clearSave();try{$('cgain').hidden=true;$('cgain').textContent=''}catch(e){}const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
+function gameOver(){if(LV){lvStuck();return}clearSave();try{$('cgain').hidden=true;$('cgain').textContent=''}catch(e){}const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
  const dur=st.active,isRec=score>startBest&&score>0;
  $('final').textContent=score.toLocaleString(LOC);
  $('finsub').textContent=LL('блоков добыто')+(isRec?'':LL(' · рекорд ')+best.toLocaleString(LOC));
@@ -1414,7 +1453,7 @@ const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VE
 const APP_VER='1.0.11'; // версия игры для Настроек (как в Android: 1.0.N). Сборка android-build.yml подставляет свой номер; после сборки APK — поставить здесь тот же номер
 let st={};
 function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false,mv:'',seed:null,po:PICK_ON?1:0,pk:0,pe:0}}
-function report(reason){
+function report(reason){if(LV)return;
  if(reason==='no_moves'){if(st.over)return;st.over=true}else{if(st.quit||st.over||!st.moves)return;st.quit=true}
  const a=auth();
  /* вне Telegram и вне приложения статистика не пишется: сервер принимает только подписанные запросы.
@@ -1444,7 +1483,7 @@ const SAVE_KEY='bm_save';
 const anyModal=()=>!!document.querySelector('.modal.show');
 /* таймер считает только время игры: вкладка видна и не открыто ни одно окно (пауза, статистика, итоги) */
 setInterval(()=>{if(document.visibilityState==='visible'&&!anyModal()&&!st.over&&st.moves>0)st.active++},1000);
-function saveGame(){if(st.over||!st.moves)return;try{st.rs=grng.s?grng.s():null;localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,grid,tray,score,combo,startBest,st}))}catch(e){}}
+function saveGame(){if(LV||st.over||!st.moves)return;try{st.rs=grng.s?grng.s():null;localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,grid,tray,score,combo,startBest,st}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
  if(!d||d.v!==1||!Array.isArray(d.grid)||d.grid.length!==N*N||!Array.isArray(d.tray)||d.tray.length!==3||!d.st)return null;
@@ -1545,7 +1584,7 @@ function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.d
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  $('homePlay').textContent=resume?LL('▶ Продолжить'):LL('▶ Играть');$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent=LL('Новая игра');
  $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Майни блоки, а не нервы');
- $('homeExit').hidden=!tgInit();show('home');fitHome()}
+ $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}show('home');fitHome()}
 /* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
 function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter');
  const items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0),cs=getComputedStyle(h);
@@ -1567,8 +1606,9 @@ $('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.blockminer.puzzle';
 function appBack(){const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
  if(top){if(top.id==='exitAsk')return hide('exitAsk');if(top.id==='over')return $('ovHome').click();if(top.id==='pause')return $('resume').click();
-  if(top.id==='sheet')return hide('sheet');const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
+  if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
  if($('home').classList.contains('show'))return show('exitAsk');
+ if(LV)return lvPause();
  if(!$('endBlock').classList.contains('on')){try{saveGame()}catch(e){}showHome(st.moves>0&&!st.over)}}
 $('exitNo').onclick=()=>hide('exitAsk');
 $('exitYes').onclick=()=>{try{saveGame()}catch(e){}try{Capacitor.Plugins.App.exitApp()}catch(e){}hide('exitAsk')};
@@ -1821,7 +1861,7 @@ $('mShop').onclick=()=>{hide('sheet');openShop()};
 let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
-function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setExp(d.exp);PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!LV&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
   try{if(d.achGot&&d.achGot.length)flash('🏅 '+LL('Достижения')+': +'+d.achGot.reduce((x,y)=>x+y.coins,0)+' 🪙')}catch(e){}
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
@@ -1891,6 +1931,142 @@ if(homePrep){$('home').classList.add('prep');const done=()=>{if(!homePrep)return
  try{Telegram.WebApp.onEvent('fullscreenChanged',()=>setTimeout(done,60));Telegram.WebApp.onEvent('contentSafeAreaChanged',()=>setTimeout(done,60))}catch(e){}
  const ok=()=>{try{const W=Telegram.WebApp;return W.isFullscreen&&W.contentSafeAreaInset&&W.contentSafeAreaInset.top>0}catch(e){return false}};
  if(ok())setTimeout(done,30);setTimeout(done,600)}
+/* ===== ЭКСПЕДИЦИЯ (22.12.2026): режим «на прохождение» — карта шахты, 20 уровней, герой крот Пухляш =====
+   Пробная версия: только у кого сервер разрешил (EXP_BETA / EXP_OPEN в wrangler.toml → /api/me: exp).
+   LV — текущий уровень (null = обычная бесконечная игра). Уровень идёт на том же поле; бесконечная партия на это время
+   лежит в HOLD и возвращается как была. Уровни НЕ трогают рекорд, рейтинг, статистику, кирку и сохранение партии.
+   Прогресс (звёзды) — пока только в телефоне: bm_exp. Монет за уровни пока нет.
+   Уровень: [тип, сколько линий, поле, ходы, осталось ходов для 2★, для 3★]; тип o — собрать руду, l — сжечь линии;
+   в поле # — блок, g — золото, d — алмаз. Числа ходов подобраны ботами: node tests/levels_bots.js */
+const LEVELS=[
+['o',0,'........ ........ ........ ........ ........ ........ ##g###.. ###g##..',14,10,12],
+['l',4,'........ ........ ........ ........ ........ ........ ........ ........',17,4,5],
+['o',0,'........ ........ ........ ........ ........ #g####.. ####g#.. ##g###..',16,9,12],
+['l',6,'##....## #......# ........ ........ ........ ........ #......# ##....##',19,3,5],
+['o',0,'........ ........ ........ ........ #......# ##g..### ###..g## ##d..###',11,6,7],
+['l',8,'........ ..####.. ........ ........ ........ ........ ..####.. ........',25,3,5],
+['o',0,'........ ..##.... ##.....# #g.##.g# ##..#d## ##.g#.## #g###.d# ##.##.##',25,12,15],
+['o',0,'........ g..##..g ........ ..#..#.. ..d##d.. ..#..#.. ........ g..##..g',41,20,28],
+['l',9,'##....## ........ ........ ........ ........ ........ ........ ##....##',25,2,3],
+['o',0,'........ .######. .#g##g#. .##..##. .##..##. .#d##d#. .######. ........',20,10,14],
+['o',0,'##.##.## #g.##.g# ........ ##.gg.## ##.dd.## ........ #g.##.g# ##.##.##',16,6,8],
+['l',12,'........ .##..##. .##..##. ........ ........ .##..##. .##..##. ........',31,3,5],
+['o',0,'........ .g....g. ..#..#.. ...dd... ...dd... ..#..#.. .g....g. ........',42,14,21],
+['o',0,'........ .d#..#d. ###..### .g#..#g. .g#..#g. ###..### .d#..#d. ........',35,13,20],
+['l',14,'##....## ##....## ........ ...##... ...##... ........ ##....## ##....##',32,2,3],
+['o',0,'.#.##.#. #g#..#g# .######. #..dd..# #..dd..# .######. #g#..#g# .#.##.#.',15,7,9],
+['o',0,'g.#..#.g ........ ##.gg.## #..dd..# #..dd..# ##.gg.## ........ g.#..#.g',52,24,33],
+['l',14,'#..##..# ........ ........ #......# #......# ........ ........ #..##..#',36,2,5],
+['o',0,'#d#..#d# #g#..#g# ##....## ..g##g.. ..g##g.. ##....## #g#..#g# #d#..#d#',15,4,7],
+['o',0,'g##..##g #d#..#d# ##g..g## ...dd... ...dd... ##g..g## #d#..#d# g##..##g',16,3,5]
+];
+let LV=null,HOLD=null,EXP_ON=false,expDone={};
+try{EXP_ON=localStorage.getItem('bm_exp_on')==='1';expDone=JSON.parse(localStorage.getItem('bm_exp')||'{}')||{}}catch(e){expDone={}}
+const expStars=n=>Math.max(0,Math.min(3,expDone[n]|0)),expNext=()=>{for(let n=1;n<=LEVELS.length;n++)if(!expStars(n))return n;return LEVELS.length},
+ expTotal=()=>LEVELS.reduce((a,_,i)=>a+expStars(i+1),0);
+function lvGoals(){return LV.t==='l'?LV.got.l>=LV.goal.l:LV.got.g>=LV.goal.g&&LV.got.d>=LV.goal.d}
+function lvStart(n){const D=LEVELS[n-1];if(!D)return;
+ if(!LV){saveGame();HOLD={grid,tray,score,combo,startBest,st,grng,revived}}
+ LV=null;statsReset();st.po=0;pickSet(false);revived=false;combo=0;startBest=0;setScore(0);
+ grng=mkRng((Math.random()*4294967296)>>>0);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),goal={g:0,d:0,l:D[1]};
+ grid=[...b].map((c,i)=>{if(c==='.')return null;if(c!=='#'){ore[i]=c;goal[c]++}
+  return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
+ LV={n,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,l:0},ore,over:false};
+ tray=helperTray();boardVer++;drawBoard();drawTray();lvUi(true)}
+function lvExit(){if(!LV)return;LV=null;const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
+ boardVer++;pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
+ try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
+/* после каждого хода: минус ход, собранная руда, победа или поражение */
+function lvMove(cnt,del){const L=LV;L.left--;L.got.l+=cnt;let ore=0;del.forEach(k=>{const o=L.ore[k];if(!o)return;L.got[o]++;L.ore[k]=0;ore++;lvFly(k)});
+ if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
+  setTimeout(()=>{if(LV===L)lvEnd(true)},1000)}
+ else if(L.left<=0){L.over=true;setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},900)}
+ lvUi(false,cnt,ore)}
+function lvStuck(){const L=LV;if(L.over)return;L.over=true;lvSay('Некуда поставить','sad');try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')})}catch(e){}
+ setTimeout(()=>{if(LV===L)lvEnd(false,'stuck')},1500)}
+
+/* --- картинки: крот Пухляш (idle / happy / sad), руда, звезда --- */
+let moleN=0;
+function moleSvg(mood,w){const id='ml'+(++moleN), H=mood==='happy',S=mood==='sad',pk='#ff9db4',ink='#241a22',f2='#7a5139';
+ const claw=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s||1})"><path d="M-10 -11l-3 -13M-1 -14v-14M8 -11l5 -12" stroke="#fff4e6" stroke-width="6" stroke-linecap="round"/><ellipse rx="16" ry="15" fill="${pk}"/><path d="M-6 -3q6 5 12 0" stroke="#e87592" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`,
+  arm=(x,y,a,b,c,d)=>`<path d="M${x} ${y}Q${a} ${b} ${c} ${d}" stroke="${f2}" stroke-width="21" stroke-linecap="round" fill="none"/>`,
+  pick=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="-52" width="8" height="92" rx="4" fill="#a86d38"/><path d="M-40 -34Q0 -74 40 -34Q0 -53 -40 -34Z" fill="#dbe3f0" stroke="#7b88a6" stroke-width="2.5" stroke-linejoin="round"/></g>`,
+  arms=H?arm(48,128,22,118,20,84)+claw(18,72,-14)+pick(186,78,16)+arm(152,128,178,118,180,88)+claw(182,78,14):S?arm(48,132,30,150,36,172)+claw(36,180,180,.9)+arm(152,132,170,150,164,172)+claw(164,180,180,.9)
+   :arm(48,130,26,142,32,160)+claw(31,168,200,.95)+pick(178,140,12)+arm(152,130,176,132,175,146)+claw(176,142,20,.95),
+  eye=x=>H?`<path d="M${x-12} 94Q${x} 76 ${x+12} 94" stroke="${ink}" stroke-width="5.5" stroke-linecap="round" fill="none"/>`:`<ellipse cx="${x}" cy="${S?93:91}" rx="9.8" ry="12" fill="${ink}"/><circle cx="${x+3}" cy="86" r="4" fill="#fff"/><circle cx="${x-3}" cy="95" r="2" fill="#fff"/>`,
+  brow=S?`<path d="M64 80L84 73M136 80L116 73" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/><path d="M138 100q9 14 0 18q-9 -4 0 -18Z" fill="#7fd3ff"/>`:'',
+  mouth=H?`<path d="M84 123Q100 129 116 123Q114 142 100 142Q86 142 84 123Z" fill="#7a2338"/><path d="M92 138q8 -7 16 0q-8 6 -16 0Z" fill="#ff7d9b"/><rect x="93" y="125.4" width="14" height="6.5" rx="2" fill="#fff"/>`
+   :S?`<path d="M88 132Q100 123 112 132" stroke="#4a2a30" stroke-width="4" fill="none" stroke-linecap="round"/>`
+   :`<path d="M86 123Q100 134 114 123" stroke="#4a2a30" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M93.5 127.5h13v6q0 3 -3 3h-7q-3 0 -3 -3Z" fill="#fff"/><path d="M100 128v8" stroke="#d9cfd4" stroke-width="1.4"/>`;
+ return `<svg class="mole" viewBox="-8 4 238 224" width="${w}" height="${Math.round(w*224/238)}" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a97a5c"/><stop offset="1" stop-color="${f2}"/></linearGradient><linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
+ <ellipse cx="100" cy="217" rx="66" ry="9" fill="#000" opacity=".35"/><ellipse cx="70" cy="209" rx="23" ry="12" fill="${pk}"/><ellipse cx="130" cy="209" rx="23" ry="12" fill="${pk}"/>
+ <path d="M100 22C146 22 160 60 160 104C168 140 166 208 128 210H72C34 208 32 140 40 104C40 60 54 22 100 22Z" fill="url(#${id}f)"/><ellipse cx="100" cy="176" rx="38" ry="33" fill="#f0d3b4"/>
+ <path d="M42 146Q100 166 158 146Q162 204 128 208H72Q38 204 42 146Z" fill="#3b7be0"/><path d="M52 118L70 152M148 118L130 152" stroke="#3b7be0" stroke-width="11" stroke-linecap="round"/><circle cx="70" cy="153" r="6" fill="#ffe066"/><circle cx="130" cy="153" r="6" fill="#ffe066"/><path d="M82 168h36v11q0 9 -9 9h-18q-9 0 -9 -9Z" fill="#2a58ab"/>
+ <ellipse cx="100" cy="118" rx="36" ry="24.5" fill="#f0d3b4"/><ellipse cx="58" cy="110" rx="9" ry="5.5" fill="#ff8f9f" opacity=".5"/><ellipse cx="142" cy="110" rx="9" ry="5.5" fill="#ff8f9f" opacity=".5"/>${eye(75)}${eye(125)}${brow}${mouth}
+ <ellipse cx="100" cy="110" rx="14" ry="10.6" fill="#ff7d9b"/><ellipse cx="95" cy="106" rx="5" ry="3" fill="#ffd3de"/>
+ <path d="M46 66Q46 16 100 14Q154 16 154 66Z" fill="url(#${id}h)"/><path d="M90 15h20v44h-20Z" fill="#fff" opacity=".28"/><rect x="36" y="58" width="128" height="13" rx="6.5" fill="#e08f12"/><circle cx="100" cy="42" r="15" fill="#5a4a3a"/><circle cx="100" cy="42" r="11" fill="#fffbd6"/><circle cx="100" cy="42" r="20" fill="#fff7b0" opacity=".28"/>${arms}</svg>`}
+const oreSvg=(k,w)=>`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
+  :k==='g'?'<path d="M4 16L3 10l5-6 8-1 5 6-1 8-6 4-7-1z" fill="#ffd23f" stroke="#fff3b0" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8l4-2M7 12l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
+  :'<rect x="1" y="8" width="22" height="8" rx="2" fill="#ff9a2e"/><path d="M6.5 8v8M12 8v8M17.5 8v8" stroke="#8a4a08" stroke-width="1.4"/><path d="M3 4.5h18M3 19.5h18" stroke="#ffd76a" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')+'</svg>',
+ starSvg=(on,w)=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+
+/* --- экран уровня: шапка с целью, крот и его реплики, руда поверх блоков --- */
+let lvOreEl=null,lvSayT=0;
+function lvSay(t,mood,...a){try{$('lvSay').textContent=LL(t,...a);if($('lvMole').dataset.m!==mood){$('lvMole').dataset.m=mood;$('lvMole').innerHTML=moleSvg(mood,96)}
+ clearTimeout(lvSayT);if(mood==='happy')lvSayT=setTimeout(()=>{if(LV&&!LV.over)lvSay(lvHint(),'idle')},1800)}catch(e){}}
+const lvHint=()=>LV.t==='l'?'Заполняй строки и столбцы':LV.got.g+LV.got.d?'Осталось собрать всю руду!':'Сожги линию с рудой — и она твоя';
+function lvUi(first,cnt,ore){try{const L=LV;document.body.classList.add('lv');$('lvN').textContent=LL('Уровень {0}',L.n);$('lvLeft').textContent=L.left;$('lvLeft').classList.toggle('low',L.left<=3);
+ const G=L.t==='l'?['l']:['g','d'].filter(k=>L.goal[k]);
+ if(first){if(!lvOreEl){lvOreEl=document.createElement('div');lvOreEl.id='lvOre';boardEl.appendChild(lvOreEl)}lvOreEl.innerHTML=L.ore.map((o,i)=>o?`<i data-k="${i}" style="grid-area:${(i>>3)+1}/${i%8+1}">${oreSvg(o)}</i>`:'').join('');
+  $('lvWhat').textContent=LL(L.t==='l'?'Сожги линии':'Собери руду');$('lvGoals').innerHTML=G.map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');$('lvMole').dataset.m='';lvSay(lvHint(),'idle')}
+ G.forEach(k=>{const e=$('lvG_'+k),v=Math.min(L.got[k],L.goal[k]);e.querySelector('b').textContent=v+'/'+L.goal[k];e.classList.toggle('ok',v>=L.goal[k])});
+ if(!first){if(L.over&&lvGoals())lvSay('Уровень пройден!','happy');else if(L.over)lvSay('Ходы закончились','sad');else if(ore)lvSay('Есть! Руда наша!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
+  else if(L.left<=3)lvSay('Осталось ходов: {0}','idle',L.left);
+  if(cnt){const m=$('lvMole');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}}}catch(e){}}
+/* собранная руда летит к счётчику цели */
+function lvFly(k){try{const e=lvOreEl.querySelector(`[data-k="${k}"]`),t=e&&$('lvG_'+(LV.got&&e.innerHTML.includes('#5fd3ff')?'d':'g'));if(!e)return;const a=e.getBoundingClientRect(),b=t.getBoundingClientRect();
+ e.animate([{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:1,offset:.25},{transform:`translate(${(b.left+14*ZM-a.left-a.width/2)/ZM}px,${(b.top+b.height/2-a.top-a.height/2)/ZM}px) scale(.8)`,opacity:.9}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()}catch(e){}}
+
+/* --- карта, пауза, итоги уровня (окна собираются один раз, когда режим включён) --- */
+function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;document.body.appendChild(e);return e};
+ const top=document.createElement('div');top.id='lvTop';top.innerHTML=`<div class="lvh"><button class="snd" id="lvPauseB" aria-label="${LL('Пауза')}"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button><b id="lvN"></b><button class="snd" id="lvAgain" aria-label="${LL('Заново')}">↻</button></div>
+  <div class="lvr"><div id="lvMole"></div><div class="lvc"><div class="lvp"><div><small id="lvWhat"></small><div id="lvGoals"></div></div><div class="lvm"><b id="lvLeft"></b><small>${LL('ходов')}</small></div></div><div id="lvSay"></div></div></div>`;
+ document.querySelector('.app').insertBefore(top,document.querySelector('.rig'));
+ add(`<div class="modal full" id="expMap" role="dialog" aria-modal="true" aria-label="${LL('Экспедиция')}"><div class="exh"><button class="xbtn" id="expX" aria-label="${LL('Закрыть')}">✕</button><b>${LL('Экспедиция')}</b><span class="exs">${starSvg(1,20)}<i id="expSum"></i></span></div><div class="exw" id="expW"></div><div class="exb"><button class="primary" id="expGo"></button></div></div>`);
+ add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button></div></div>`);
+ add(`<div class="modal full" id="lvEnd" role="dialog" aria-modal="true"><div class="lvconf" id="lvConf"></div><div class="lve"><small id="leN"></small><h2 id="leT"></h2><div id="leS"></div><div id="leM"></div><div class="lep"><div id="leG"></div><p id="leH"></p></div><button class="primary" id="leGo"></button><div class="le2"><button class="secondary" id="leRe">${LL('Ещё раз')}</button><button class="secondary" id="leMap">${LL('Карта')}</button></div></div></div>`);
+ $('expX').onclick=()=>hide('expMap');$('expGo').onclick=()=>expPlay(expNext());
+ $('lvPauseB').onclick=lvPause;$('lvAgain').onclick=()=>{if(LV&&!LV.over)lvPause()};$('lvRes').onclick=()=>hide('lvPause');$('lvRe').onclick=()=>{hide('lvPause');lvStart(LV.n)};$('lvMap').onclick=lvToMap;
+ $('leRe').onclick=()=>{hide('lvEnd');lvStart(LV.n)};$('leMap').onclick=lvToMap;
+ $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(n<LEVELS.length){hide('lvEnd');lvStart(n+1)}else lvToMap()}}
+function expPlay(n){hide('expMap');hide('home');lvStart(n)}
+function lvPause(){if(!LV||LV.over||anyModal())return;$('lvPs').textContent=LL('Уровень {0}',LV.n)+' · '+LL('Осталось ходов: {0}',LV.left);show('lvPause')}
+function lvToMap(){hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);expOpen()}
+/* дорожка карты: змейка сверху вниз, координаты x — в процентах ширины */
+const expXY=n=>[50+34*Math.sin((n-1)*.95+.9),56+(n-1)*88];
+function expOpen(){expBuild();const cur=expNext(),all=expTotal(),H=56+LEVELS.length*88+110;$('expSum').textContent=all+'/'+LEVELS.length*3;
+ $('expGo').textContent=expStars(cur)?LL('Все уровни пройдены!'):LL('Уровень {0}',cur);$('expGo').disabled=!!expStars(cur);
+ const seg=(a,b)=>{let d='';for(let n=a;n<=b;n++){const[x,y]=expXY(n);if(n===a)d+=`M${x} ${y}`;else{const[px,py]=expXY(n-1),m=(py+y)/2;d+=`C${px} ${m} ${x} ${m} ${x} ${y}`}}return d};
+ let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let rocks='';for(let i=0;i<70;i++)rocks+=`<i class="rk" style="left:${(r()*100).toFixed(1)}%;top:${(r()*H).toFixed(0)}px;width:${(10+r()*22).toFixed(0)}px;opacity:${(.1+r()*.14).toFixed(2)}"></i>`;
+ $('expW').innerHTML=`<div class="exi" style="height:${H}px">${rocks}<svg class="exl" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path class="a" d="${seg(1,LEVELS.length)}"/><path class="b" d="${seg(1,LEVELS.length)}"/><path class="c" d="${seg(1,cur)}"/></svg><span class="plq">${LL('Слой {0}',1)} · ${LL('Земля')}</span>`+
+  LEVELS.map((_,i)=>{const n=i+1,[x,y]=expXY(n),k=expStars(n),st=k?'done':n===cur?'cur':'lock';
+   return `<button class="nd ${st}${n===LEVELS.length?' boss':''}" data-n="${n}" style="left:${x}%;top:${y}px"${st==='lock'?' disabled':''} aria-label="${LL('Уровень {0}',n)}">${st==='lock'?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffffff88"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffffff88" stroke-width="2.6" fill="none"/></svg>':n}${k?`<span class="ss">${[1,2,3].map(q=>starSvg(q<=k,17)).join('')}</span>`:''}</button>`}).join('')+
+  (()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',2)} · ${LL('Камень')} — ${LL('скоро')}</span></div>`;
+ [...$('expW').querySelectorAll('.nd:not([disabled])')].forEach(b=>b.onclick=()=>expPlay(+b.dataset.n));
+ show('expMap');$('expW').scrollTop=Math.max(0,expXY(cur)[1]-$('expW').clientHeight*.45);expHome()}
+function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.stars:0,last=L.n===LEVELS.length;
+ $('leN').textContent=LL('Уровень {0}',L.n);$('leT').textContent=win?LL('Пройден!'):why==='stuck'?LL('Некуда поставить'):LL('Ходы закончились');$('lvEnd').classList.toggle('lose',!win);
+ $('leS').innerHTML=win?[1,2,3].map(q=>starSvg(q<=k,q===2?92:70)).join(''):'';$('leM').innerHTML=moleSvg(win?'happy':'sad',190);
+ $('leG').innerHTML=(L.t==='l'?['l']:['g','d'].filter(x=>L.goal[x])).map(x=>`<span>${oreSvg(x,26)}<b>${Math.min(L.got[x],L.goal[x])}/${L.goal[x]}</b></span>`).join('');
+ $('leH').textContent=!win?LL('Попробуй ещё раз — фигуры будут другие'):(k===3?LL('Лучший результат — три звезды!'):LL('Осталось ходов: {0}',L.left)+'. '+LL('Для следующей звезды нужно {0}',k===2?L.s3:L.s2));
+ $('leGo').textContent=!win?LL('Ещё раз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
+ let c='';if(win&&!fxCalm())for(let i=0;i<26;i++)c+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;$('lvConf').innerHTML=c;
+ if(win){sfx.pickGet();buzz('ok')}else{sfx.over();buzz('err')}show('lvEnd')}catch(e){}}
+/* кнопка на главном экране */
+function expHome(){const b=$('homeExp');if(!b)return;b.hidden=!EXP_ON;if(!EXP_ON)return;expBuild();const n=expNext();$('homeExpT').textContent=LL('Экспедиция');$('homeExpS').textContent=expStars(n)?LL('Все уровни пройдены!'):LL('Уровень {0}',n);if(!$('homeExpM').firstChild)$('homeExpM').innerHTML=moleSvg('idle',46)}
+function setExp(on){const v=!!on;if(v===EXP_ON&&!$('homeExp').hidden===v)return;EXP_ON=v;try{localStorage.setItem('bm_exp_on',v?'1':'0')}catch(e){}expHome();try{fitHome()}catch(e){}}
+$('homeExp').onclick=expOpen;try{expHome()}catch(e){}
+
 /* при открытии — продолжаем сохранённую партию; людям из рекламы (startapp=ad_*) главный экран не показываем — сразу в игру */
 (()=>{let sp='';try{sp=String((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.start_param)||'')}catch(e){}
  const direct=/^ad_/.test(sp),d=loadSave();
