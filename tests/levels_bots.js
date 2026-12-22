@@ -14,7 +14,7 @@ const mk = () => ({
 function mk0() { return { classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, style: { setProperty() {}, removeProperty() {} }, appendChild() {}, set innerHTML(v) {}, addEventListener() {} }; }
 const els = {};
 const store = {};
-global.document = { getElementById: (id) => els[id] || (els[id] = mk()), createElement: () => mk(), addEventListener() {}, visibilityState: "visible", querySelectorAll: () => [], querySelector: () => null };
+global.document = { body: { classList: Object.assign([], { add() {}, remove() {}, toggle() {}, contains: () => false }), appendChild() {}, append() {} }, getElementById: (id) => els[id] || (els[id] = mk()), createElement: () => mk(), addEventListener() {}, visibilityState: "visible", querySelectorAll: () => [], querySelector: () => null };
 global.window = { addEventListener() {}, AudioContext: null };
 global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 global.navigator = {};
