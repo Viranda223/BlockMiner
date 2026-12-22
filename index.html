@@ -354,6 +354,7 @@ body.th-wood #board{background:#1a1008;background-size:120px 120px,auto;box-shad
 body.th-wood .cell,.pv.wood .bd>i{background:rgba(36,24,16,.9)}
 .pv.wood .bd{background:#1a1008;background-size:60px 60px,auto;border-color:#5a3a1a}
 body.th-wood .blk,.pv.wood .bd>i.b{border-radius:4px;background:repeating-linear-gradient(100deg,rgba(0,0,0,0) 0 5px,rgba(60,30,10,.18) 5px 7px),linear-gradient(160deg,var(--hi),var(--c) 55%,var(--lo));box-shadow:inset 0 2px 0 rgba(255,240,200,.35),inset 0 -2px 0 rgba(40,20,0,.45)}
+body.th-earth .rig{background:linear-gradient(#8a5a30,#5a3819);border-color:#b57a42!important}body.th-earth #board{background:#1b100a}body.th-earth .cell:not(.blk):not(.prev){background:#2c1b10}
 body.th-mine #board{background:url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"%3E%3Ccircle cx="12" cy="30" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="80" cy="14" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="104" cy="70" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="40" cy="90" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="66" cy="60" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="20" cy="112" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3C/svg%3E"),#100e0c;background-size:120px 120px,auto;box-shadow:0 0 0 2px #4a4036}
 body.th-mine .cell,.pv.mine .bd>i{background:rgba(26,23,20,.9)}
 .pv.mine .bd{background:url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"%3E%3Ccircle cx="12" cy="30" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="80" cy="14" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="104" cy="70" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="40" cy="90" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="66" cy="60" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="20" cy="112" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3C/svg%3E"),#100e0c;background-size:60px 60px,auto;border-color:#4a4036}
@@ -752,7 +753,7 @@ Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone'
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
  'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
-Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Сожги линии':'Burn lines','ходов':'moves','Заново':'Restart',
+Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
@@ -965,7 +966,11 @@ function bgDeco(k,a){let s=k.length*977+31;const r=()=>(s=(s*9301+49297)%233280)
  if(k==='rubies'){for(let i=0;i<8;i++){const top=i<5,x=top?r()*400:(i%2?8+r()*14:378+r()*14),y=top?40+r()*110:560+r()*220;o+=gem(x,y,top?10+r()*16:7+r()*5,['%23ff4d6d','%23c2185b','%23ff8fa3'][i%3],top?.42:.22)}dots(26,0,800,'%23ffc2cf')}
  return o}
 const svgBg=(inner,par)=>`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='${par||'xMidYMid slice'}'>${inner}</svg>")`;
-function themeArt(id){const t=TBG[id];return t?svgBg(bgDeco(t[1],t[2]))+','+t[0]:mineArt(LAYERS[0],0)}
+/* «Земля» — оформление экспедиции, слой 1 (выбор владельца 22.12: купленная тема в уровнях не действует). Снизу, под полем и фигурами, камни еле видны */
+function earthArt(){let q=11,o='';const r=()=>(q=(q*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const x=r()*400,y=r()*800,w=6+r()*13,h=4+r()*5,c=r()<.5?'%23c08a55':'%231d110a',low=y>230;if(low&&x>24&&x<376&&y<630)continue;o+=`<ellipse cx='${x|0}' cy='${y|0}' rx='${w|0}' ry='${h|0}' fill='${c}' opacity='${low?.1:.24}'/>`}
+ return svgBg(`<path d='M52 0q8 34 -8 62q-10 22 4 40M352 0q-12 40 6 70M318 0q6 22 -4 44M96 0q-6 20 3 38' stroke='%233a2212' stroke-width='5' fill='none' stroke-linecap='round' opacity='.7'/>${o}`)+',linear-gradient(#6b4526,#472c18 45%,#26170d)'}
+function themeArt(id){if(id==='earth')return earthArt();const t=TBG[id];return t?svgBg(bgDeco(t[1],t[2]))+','+t[0]:mineArt(LAYERS[0],0)}
 
 /* ставим фон текущей темы (один раз на смену темы) */
 function bgSet(){try{const m=$('mine');if(!m||bgFor===curTheme)return;bgFor=curTheme;m.textContent='';layerNow=-1;
@@ -1678,7 +1683,7 @@ function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div'
  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
 function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
-function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
+function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?'earth':TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
  try{drawBoard();drawTray()}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
@@ -1978,9 +1983,9 @@ function lvStart(n){const D=LEVELS[n-1];if(!D)return;
  grid=[...b].map((c,i)=>{if(c==='.')return null;if(c!=='#'){ore[i]=c;goal[c]++}
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
  LV={n,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,l:0},ore,over:false};
- tray=helperTray();boardVer++;drawBoard();drawTray();lvUi(true)}
+ tray=helperTray();boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
 function lvExit(){if(!LV)return;LV=null;const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
- boardVer++;pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
+ boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
 /* после каждого хода: минус ход, собранная руда, победа или поражение */
 function lvMove(cnt,del){const L=LV;L.left--;L.got.l+=cnt;let ore=0;del.forEach(k=>{const o=L.ore[k];if(!o)return;L.got[o]++;L.ore[k]=0;ore++;lvFly(k)});
@@ -2035,18 +2040,19 @@ function lvFly(k){try{const e=lvOreEl.querySelector(`[data-k="${k}"]`),t=e&&$('l
 
 /* --- карта, пауза, итоги уровня (окна собираются один раз, когда режим включён) --- */
 function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;document.body.appendChild(e);return e};
- const top=document.createElement('div');top.id='lvTop';top.innerHTML=`<div class="lvh"><button class="snd" id="lvPauseB" aria-label="${LL('Пауза')}"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button><b id="lvN"></b><button class="snd" id="lvAgain" aria-label="${LL('Заново')}">↻</button></div>
+ const top=document.createElement('div');top.id='lvTop';top.innerHTML=`<div class="lvh"><button class="snd" id="lvPauseB" aria-label="${LL('Пауза')}"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button><b id="lvN"></b><button class="snd" id="lvHomeB" aria-label="${LL('Главное меню')}">🏠</button></div>
   <div class="lvr"><div id="lvMole"></div><div class="lvc"><div class="lvp"><div><small id="lvWhat"></small><div id="lvGoals"></div></div><div class="lvm"><b id="lvLeft"></b><small>${LL('ходов')}</small></div></div><div id="lvSay"></div></div></div>`;
  document.querySelector('.app').insertBefore(top,document.querySelector('.rig'));
  add(`<div class="modal full" id="expMap" role="dialog" aria-modal="true" aria-label="${LL('Экспедиция')}"><div class="exh"><button class="xbtn" id="expX" aria-label="${LL('Закрыть')}">✕</button><b>${LL('Экспедиция')}</b><span class="exs">${starSvg(1,20)}<i id="expSum"></i></span></div><div class="exw" id="expW"></div><div class="exb"><button class="primary" id="expGo"></button></div></div>`);
- add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button></div></div>`);
+ add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button><button class="secondary" id="lvMenu">${LL('В главное меню')}</button></div></div>`);
  add(`<div class="modal full" id="lvEnd" role="dialog" aria-modal="true"><div class="lvconf" id="lvConf"></div><div class="lve"><small id="leN"></small><h2 id="leT"></h2><div id="leS"></div><div id="leM"></div><div class="lep"><div id="leG"></div><p id="leH"></p></div><button class="primary" id="leGo"></button><div class="le2"><button class="secondary" id="leRe">${LL('Ещё раз')}</button><button class="secondary" id="leMap">${LL('Карта')}</button></div></div></div>`);
  $('expX').onclick=()=>hide('expMap');$('expGo').onclick=()=>expPlay(expNext());
- $('lvPauseB').onclick=lvPause;$('lvAgain').onclick=()=>{if(LV&&!LV.over)lvPause()};$('lvRes').onclick=()=>hide('lvPause');$('lvRe').onclick=()=>{hide('lvPause');lvStart(LV.n)};$('lvMap').onclick=lvToMap;
+ $('lvPauseB').onclick=lvPause;$('lvHomeB').onclick=()=>{if(!LV||anyModal())return;const b=$('lvHomeB');if(!LV.over&&st.moves&&!b.dataset.sure){b.dataset.sure='1';setTimeout(()=>{b.dataset.sure=''},3000);flash(LL('Нажми ещё раз — уровень придётся начать заново'));return}lvToHome()};$('lvMenu').onclick=lvToHome;$('lvRes').onclick=()=>hide('lvPause');$('lvRe').onclick=()=>{hide('lvPause');lvStart(LV.n)};$('lvMap').onclick=lvToMap;
  $('leRe').onclick=()=>{hide('lvEnd');lvStart(LV.n)};$('leMap').onclick=lvToMap;
  $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(n<LEVELS.length){hide('lvEnd');lvStart(n+1)}else lvToMap()}}
 function expPlay(n){hide('expMap');hide('home');lvStart(n)}
 function lvPause(){if(!LV||LV.over||anyModal())return;$('lvPs').textContent=LL('Уровень {0}',LV.n)+' · '+LL('Осталось ходов: {0}',LV.left);show('lvPause')}
+function lvToHome(){$('lvHomeB').dataset.sure='';hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);document.querySelectorAll('.flash').forEach(e=>e.remove())}
 function lvToMap(){hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);expOpen()}
 /* дорожка карты: змейка сверху вниз, координаты x — в процентах ширины */
 const expXY=n=>[50+34*Math.sin((n-1)*.95+.9),56+(n-1)*88];

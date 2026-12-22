@@ -4,7 +4,7 @@
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
 const SHOTS = process.argv[2] || ""; let html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 html = html.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', "").replace("\n/* при открытии — продолжаем", `
-window.__T={get:()=>({grid,tray,score,moves:st.moves,LV,best,save:localStorage.getItem('bm_save')}),fits,place,lvStart,near:()=>{/* почти готовая победа */LV.ore.forEach((o,k)=>{if(o){LV.got[o]++;LV.ore[k]=0}});LV.got.l=LV.goal.l;const o=Object.keys(LV.goal).find(k=>LV.goal[k]);LV.got[o]--;const i=0;LV.ore[i]=o==='l'?0:o;for(let c=0;c<8;c++)grid[c]=c<7?'#f7931a':null;tray[0]={shape:[[1]],color:'#2ee6a6'};drawBoard();drawTray()},left:n=>{LV.left=n},save:saveGame,setExp};window.fitHome=fitHome;
+window.__T={setShop,lvExit,get:()=>({grid,tray,score,moves:st.moves,LV,best,save:localStorage.getItem('bm_save')}),fits,place,lvStart,near:()=>{/* почти готовая победа */LV.ore.forEach((o,k)=>{if(o){LV.got[o]++;LV.ore[k]=0}});LV.got.l=LV.goal.l;const o=Object.keys(LV.goal).find(k=>LV.goal[k]);LV.got[o]--;const i=0;LV.ore[i]=o==='l'?0:o;for(let c=0;c<8;c++)grid[c]=c<7?'#f7931a':null;tray[0]={shape:[[1]],color:'#2ee6a6'};drawBoard();drawTray()},left:n=>{LV.left=n},save:saveGame,setExp};window.fitHome=fitHome;
 /* при открытии — продолжаем`);
 const URL0 = "http://bm.test/";
 const SCREENS = [["ru", 390, 844, 1], ["en", 390, 844, 1], ["ru", 320, 568, 1], ["en", 280, 653, 1], ["ru", 360, 640, 1], ["ru", 430, 932, 1], ["ru", 820, 1180, 0], ["en", 1280, 800, 0]];
@@ -28,7 +28,14 @@ async function run(b, [lang, w, h, phone]) {
   await T(() => { setShop({ equip: { theme: "classic", avatar: "miner" }, items: [], coins: 1424 }); setCoins({ coins: 1424, daily: { day: 3, ready: true, rewards: [5, 10, 15, 20, 25, 30, 60] }, spin: { ready: true }, ach: { done: [], games: 12, best: 900 } }); fitHome(); }); await wait(200);
   const before = await T(() => { __T.save(); const g = __T.get(); const v = JSON.parse(g.save) || {}; if (v.st) delete v.st.active; delete v.t; delete v.ts; return JSON.stringify([g.grid, g.tray, g.score, g.moves, g.best, v]); });
   ok(`${N}: кнопка видна`, await p.isVisible("#homeExp")); await lay("главный", "#home", true); const al = async (label, strict) => { const q = await T((lb) => { const P = document.getElementById("homePlay"); if (lb) { P.textContent = lb; fitHome(); } const rg = (e) => { const w = document.createTreeWalker(e, 4); let n, t; while ((t = w.nextNode())) if (/\p{L}/u.test(t.nodeValue)) n = t; const r = document.createRange(); r.setStart(n, n.nodeValue.search(/\p{L}/u)); r.setEnd(n, n.nodeValue.length); return r.getBoundingClientRect(); }; const a = rg(P), b = rg(document.getElementById("homeExpT")), c = rg(document.getElementById("homeExpS")), m = document.querySelector("#homeExpM svg").getBoundingClientRect(), B = document.getElementById("homeExp").getBoundingClientRect(); return { mid: (a.left + a.right - b.left - b.right) / 2, u: c.left - a.left, inside: m.left > B.left + 4 && b.right < B.right - 4 && m.right < b.left }; }, label); ok(`${N}: «Экспедиция» по центру слова ${label || "на кнопке"}`, Math.abs(q.mid) < 1 && q.inside && (!strict || Math.abs(q.u) < 1), q); };
-  await al(); if (lang === "ru") { await al("▶ Играть", true); await shot("1play"); } await shot("1home");
+ 
+  // оформление: в уровне всегда «Земля», после выхода — купленная тема как была
+  { const th = () => T(() => [...document.body.classList].filter((c) => /^th-|^dep$/.test(c)).join() + "|" + document.getElementById("mine").firstChild.style.backgroundImage.length + "|" + document.getElementById("depth").hidden);
+    for (const t of ["neon", "matrix", "classic"]) { await T((t) => __T.setShop({ equip: { theme: t }, items: [], coins: 0 }), t); await wait(60); const a = await th(); await T(() => __T.lvStart(7)); await wait(60); const m = await th();
+      await T((t) => __T.setShop({ equip: { theme: t }, items: [], coins: 1 }), t); const m2 = await th(); if (t === "neon") await shot("4earth"); await T(() => __T.lvExit()); await wait(60); const z = await th();
+      ok(`${N}: в уровне «Земля», потом снова ${t}`, /^th-earth\|/.test(m) && m === m2 && a === z && a !== m, { a, m, m2, z }); }
+    await T(() => __T.setShop(null)); await T(() => { fitHome(); }); }
+ await al(); if (lang === "ru") { await al("▶ Играть", true); await shot("1play"); } await shot("1home");
   await p.click("#homeExp"); await wait(300);
   const X = await T(() => { const x = document.getElementById("xin"); const an = document.getAnimations().filter((a) => x.contains(a.effect.target)); const at = (t) => { an.forEach((a) => { a.pause(); a.currentTime = t; }); const c = x.querySelector(".xcg").getBoundingClientRect(), s = x.querySelector(".xwr svg").getBoundingClientRect(), d = x.querySelector(".xdk").getBoundingClientRect(); return c.left > 0 && c.right < innerWidth && c.top > 0 && c.bottom < innerHeight && s.left <= 0 && s.right >= innerWidth && s.top <= 0 && s.bottom >= innerHeight && d.left <= 0 && d.right >= innerWidth && d.bottom >= innerHeight; }; window.__at = at; const r = [0, 1000, 2000, 2880, 3999].map(at); return r; });
   ok(`${N}: спуск — лифт на экране, фон без дыр`, X.every(Boolean), X); if (SHOTS) for (const t of [100, 1200, 3400]) { await T((t) => __at(t), t); await shot("9lift" + t); }
@@ -45,7 +52,12 @@ async function run(b, [lang, w, h, phone]) {
   const tx = bd.x + (5 + mv[1] * st + (mv[3] * st - 3) / 2) * z, ty = bd.y + (5 + mv[0] * st + (mv[2] * st - 3) / 2) * z, sx = sl.x + sl.width / 2, sy = sl.y + sl.height / 2, l0 = await T(() => __T.get().LV.left);
   await p.mouse.move(sx, sy); await p.mouse.down(); for (let i = 1; i <= 5; i++) await p.mouse.move(sx + (tx - sx) * i / 5, sy + (ty - sy) * i / 5); await p.mouse.up(); await wait(300);
   ok(`${N}: ход перетаскиванием`, (await T(() => __T.get().LV.left)) === l0 - 1);
-  await p.click("#lvPauseB"); await wait(150); await lay("пауза", "#lvPause", true); await p.click("#lvRes");
+  await p.click("#lvPauseB"); await wait(150); await lay("пауза", "#lvPause", true); await shot("3pause"); await p.click("#lvRes");
+  // в главное меню: домик (после хода — двойное нажатие) и пункт в паузе
+  await p.click("#lvHomeB"); await wait(150); ok(`${N}: домик после хода сначала предупреждает`, (await T(() => !!__T.get().LV)) && await p.isVisible(".flash")); await lay("предупреждение", "body"); await shot("3home");
+  await p.click("#lvHomeB"); await wait(200); ok(`${N}: домик ведёт в главное меню`, (await T(() => !__T.get().LV)) && await p.isVisible("#homePlay") && !(await p.isVisible("#expMap")));
+  await p.click("#homeExp"); await p.click("#expGo"); await wait(200); await p.click("#lvPauseB"); await p.click("#lvMenu"); await wait(200); ok(`${N}: «В главное меню» в паузе`, (await T(() => !__T.get().LV)) && await p.isVisible("#homePlay"));
+  await p.click("#homeExp"); await p.click("#expGo"); await wait(200); await p.click("#lvHomeB"); await wait(200); ok(`${N}: без ходов домик выходит сразу`, await p.isVisible("#homePlay")); await p.click("#homeExp"); await p.click("#expGo"); await wait(200);
   // победа
   await T(() => { __T.lvStart(1); __T.near(); __T.place(0, 0, 7); }); await wait(1700); ok(`${N}: победа`, await p.isVisible("#lvEnd h2") && (await p.locator("#leS .st.on").count()) === 3); await lay("победа", "#lvEnd", true); await shot("4win");
   await p.click("#leGo"); await wait(300); const top2 = await T(() => document.getElementById("board").getBoundingClientRect().top); ok(`${N}: поле не прыгает от реплик`, Math.abs(top2 - G.y) < 1, [top2, G.y]); ok(`${N}: «Дальше» — уровень 2`, (await T(() => __T.get().LV.n)) === 2); await shot("5lines");
