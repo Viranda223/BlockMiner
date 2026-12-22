@@ -1,0 +1,35 @@
+// ПЛАВНОСТЬ (правило владельца 22.12.2026: всё новое — сразу без лагов). Телефон имитируется замедлением процессора ×4.
+// Сцены: главный экран и карта в покое, ход, сгорание 3 линий (бесконечная игра в двух темах и уровень экспедиции с рудой).
+// Считается: время хода, пересчёты раскладки за ход, самая долгая задача после хода, работа «в покое», анимации, которые
+// перерисовываются каждый кадр (разрешены только transform/opacity). Видеокарту телефона тест НЕ видит.
+// Запуск: NODE_PATH=<playwright> node tests/browser_perf.js   (гонять ОДИН, не вместе с другими тестами)
+const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
+const LIM = { move: 25, layouts: 6, longest: 80, idle: 60 }; // мс (ход), штук, мс (задача), мс работы за секунду покоя
+let html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', "").replace("\n/* при открытии — продолжаем", `
+window.__T={place,lvStart,lvExit,setExp,setShop,prep:(clear,k)=>{const lv=!!LV;grid=Array(64).fill(null);tray=[0,1,2].map(()=>({shape:[[1],[1],[1]],color:COLORS[k%COLORS.length]}));
+ if(clear)for(let r=0;r<3;r++)for(let c=0;c<7;c++)grid[r*8+c]=COLORS[(r+c+k)%COLORS.length];else grid[63]=COLORS[0];
+ if(lv){LV.over=false;LV.left=20;LV.goal={g:99,d:99,l:99};LV.got={g:0,d:0,l:0};LV.ore=Array(64).fill(0);if(clear)[1,4,10,13,17,22].forEach((i,j)=>LV.ore[i]=j%2?'d':'g')}
+ combo=clear?3:0;boardVer++;drawBoard();drawTray();if(lv)lvUi(true)}};
+/* при открытии — продолжаем`);
+let fails = 0; const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), U = "http://bm.test/"; let errs = 0; p.on("pageerror", (e) => { errs++; console.log("ОШИБКА", e.message); });
+  await p.route(/^https?:/, (r) => r.request().url() === U ? r.fulfill({ contentType: "text/html; charset=utf-8", body: html }) : r.abort());
+  await p.addInitScript(() => { Object.assign(localStorage, { bm_pmask: "skip", bm_lang: "ru", bm_exp_in: "1", bm_music: "0" }); window.__lt = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push([e.startTime, e.duration]))).observe({ entryTypes: ["longtask"] }); });
+  await p.goto(U); await p.waitForTimeout(1500); const c = await p.context().newCDPSession(p); await c.send("Performance.enable"); await c.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const M = async () => Object.fromEntries((await c.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
+  const say = (n, t, bad) => { if (bad) fails++; console.log((bad ? "FAIL " : "ок   ") + n + ": " + t); };
+  const idle = async (n) => { await p.waitForTimeout(3500); const a = await M(); await p.waitForTimeout(2000); const z = await M(), ms = (z.TaskDuration - a.TaskDuration) * 500;
+    const bad = await p.evaluate(() => { const r = new Set(); document.getAnimations().forEach((x) => { if (x.playState !== "running") return; const e = x.effect.target; if (!e || !e.getClientRects().length) return; x.effect.getKeyframes().forEach((k) => Object.keys(k).forEach((q) => { if (!/^(offset|computedOffset|easing|composite|transform|opacity|translate|scale|rotate|visibility)$/.test(q)) r.add((e.id || e.className.baseVal || e.className) + ":" + q); })); }); return [...r]; });
+    say(n + " (покой)", `работы ${ms.toFixed(0)} мс за секунду, раскладок ${z.LayoutCount - a.LayoutCount}` + (bad.length ? ", тяжёлые анимации: " + bad.join(", ") : ""), ms > LIM.idle || bad.length); };
+  const move = async (n, clear) => { const T = [], L = [], W = []; for (let k = 0; k < 9; k++) {
+      await p.evaluate(([cl, k]) => __T.prep(cl, k), [clear, k]); await p.waitForTimeout(clear ? 500 : 250); const a = await M(); const r = await p.evaluate((cl) => { const t = performance.now(); __T.place(0, 0, 7); return [t, performance.now() - t]; }, clear); const z = await M();
+      await p.waitForTimeout(clear ? 1300 : 400); const lt = await p.evaluate((t) => Math.max(0, ...window.__lt.filter((x) => x[0] >= t - 5).map((x) => x[1])), r[0]); if (k > 1) { T.push(r[1]); L.push(z.LayoutCount - a.LayoutCount); W.push(lt); } }
+    say(n, `ход ${med(T).toFixed(1)} мс, раскладок ${med(L)}, самая долгая задача ${med(W).toFixed(0)} мс`, med(T) > LIM.move || med(L) > LIM.layouts || med(W) > LIM.longest); };
+  await p.evaluate(() => { __T.setExp(true); fitHome(); }).catch(() => {}); await idle("Главный экран");
+  await p.click("#homeExp"); await idle("Карта экспедиции"); await p.click("#expX");
+  await p.evaluate(() => document.getElementById("home").classList.remove("show"));
+  for (const t of ["classic", "neon"]) { await p.evaluate((t) => __T.setShop({ equip: { theme: t }, items: [], coins: 0 }), t); await p.waitForTimeout(1500); await move(`Бесконечная, ${t}, обычный ход`, 0); await move(`Бесконечная, ${t}, 3 линии`, 1); await idle(`Бесконечная, ${t}`); }
+  await p.evaluate(() => __T.lvStart(7)); await p.waitForTimeout(1500); await move("Экспедиция, обычный ход", 0); await move("Экспедиция, 3 линии с рудой", 1); await idle("Экспедиция");
+  await b.close(); if (errs) fails++; console.log(fails ? "ЕСТЬ ТОРМОЗА: " + fails : "ПЛАВНОСТЬ В НОРМЕ"); process.exit(fails ? 1 : 0);
+})();

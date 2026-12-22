@@ -1988,7 +1988,7 @@ function lvExit(){if(!LV)return;LV=null;const h=HOLD;HOLD=null;({grid,tray,score
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
 /* после каждого хода: минус ход, собранная руда, победа или поражение */
-function lvMove(cnt,del){const L=LV;L.left--;L.got.l+=cnt;let ore=0;del.forEach(k=>{const o=L.ore[k];if(!o)return;L.got[o]++;L.ore[k]=0;ore++;lvFly(k)});
+function lvMove(cnt,del){const L=LV;L.left--;L.got.l+=cnt;let ore=0;const fly=[];del.forEach(k=>{const o=L.ore[k];if(!o)return;L.got[o]++;L.ore[k]=0;ore++;fly.push(k)});lvFly(fly);
  if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
   setTimeout(()=>{if(LV===L)lvEnd(true)},1000)}
  else if(L.left<=0){L.over=true;setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},900)}
@@ -2035,8 +2035,10 @@ function lvUi(first,cnt,ore){try{const L=LV;document.body.classList.add('lv');$(
   else if(L.left<=3)lvSay('Осталось ходов: {0}','idle',L.left);
   if(cnt){const m=$('lvMole');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}}}catch(e){}}
 /* собранная руда летит к счётчику цели */
-function lvFly(k){try{const e=lvOreEl.querySelector(`[data-k="${k}"]`),t=e&&$('lvG_'+(LV.got&&e.innerHTML.includes('#5fd3ff')?'d':'g'));if(!e)return;const a=e.getBoundingClientRect(),b=t.getBoundingClientRect();
- e.animate([{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:1,offset:.25},{transform:`translate(${(b.left+14*ZM-a.left-a.width/2)/ZM}px,${(b.top+b.height/2-a.top-a.height/2)/ZM}px) scale(.8)`,opacity:.9}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()}catch(e){}}
+/* вся руда сразу: сначала читаем все координаты, потом запускаем полёт — иначе раскладка пересчитывается на каждую штуку */
+function lvFly(ks){if(!ks.length)return;try{const to={};['g','d'].forEach(o=>{const t=$('lvG_'+o);if(t)to[o]=t.getBoundingClientRect()});
+ ks.map(k=>{const e=lvOreEl.querySelector(`[data-k="${k}"]`),b=e&&to[e.innerHTML.includes('#5fd3ff')?'d':'g'];return b&&[e,e.getBoundingClientRect(),b]}).forEach(q=>{if(!q)return;const[e,a,b]=q;
+ e.animate([{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:1,offset:.25},{transform:`translate(${(b.left+14*ZM-a.left-a.width/2)/ZM}px,${(b.top+b.height/2-a.top-a.height/2)/ZM}px) scale(.8)`,opacity:.9}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()})}catch(e){}}
 
 /* --- карта, пауза, итоги уровня (окна собираются один раз, когда режим включён) --- */
 function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;document.body.appendChild(e);return e};
