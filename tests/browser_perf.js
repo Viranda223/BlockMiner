@@ -6,7 +6,7 @@
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
 const LIM = { move: 25, layouts: 6, longest: 80, idle: 60 }; // мс (ход), штук, мс (задача), мс работы за секунду покоя
 let html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', "").replace("\n/* при открытии — продолжаем", `
-window.__T={place,mole:()=>$('lvMole').dataset.m,lvStart,lvExit,setExp,setShop,prep:(clear,k)=>{const lv=!!LV;grid=Array(64).fill(null);tray=[0,1,2].map(()=>({shape:[[1],[1],[1]],color:COLORS[k%COLORS.length]}));
+window.__T={place,mole:()=>$('lvMole').dataset.m,lvStart,lvExit,setExp,rich:()=>{window.Telegram={WebApp:{initData:'x=1'}};shopSt={items:[],equip:{}};setCoins({coins:5,coinPrices:{},daily:{},spin:{},ach:{done:[]}});okSave('3'.repeat(20));for(let i=1;i<=20;i++)expDone[i]=3;const t=performance.now();expOpen();return performance.now()-t},poor:()=>{window.Telegram=undefined;okSave('');expDone={};hide('expMap')},pz:()=>{pzShow('c20')},setShop,prep:(clear,k)=>{const lv=!!LV;grid=Array(64).fill(null);tray=[0,1,2].map(()=>({shape:[[1],[1],[1]],color:COLORS[k%COLORS.length]}));
  if(clear)for(let r=0;r<3;r++)for(let c=0;c<7;c++)grid[r*8+c]=COLORS[(r+c+k)%COLORS.length];else grid[63]=COLORS[0];
  if(lv){LV.over=false;LV.left=20;LV.goal={g:99,d:99,r:99,l:99};LV.got={g:0,d:0,r:0,l:0};LV.t='or';LV.ore=Array(64).fill(0);LV.ob=Array(64).fill(0);if(clear)[1,4,10,13,17,22].forEach((i,j)=>LV.ore[i]=j%2?'d':'g');if(clear===2){[2,5,11,18,21,26,28,34].forEach((i,j)=>{LV.ob[i]=j%2?2:1;LV.ore[i]=0;grid[i]=ROCK});[12,19].forEach(i=>{LV.ob[i]='b';LV.ore[i]=0;grid[i]=BARR});[24,25,27,29,33,35].forEach((i,j)=>{grid[i]=COLORS[j];if(j%2)LV.ore[i]='g'})}}
  combo=clear?3:0;boardVer++;drawBoard();drawTray();if(lv)lvUi(true)}};
@@ -28,6 +28,7 @@ let fails = 0; const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
     say(n, `ход ${med(T).toFixed(1)} мс, раскладок ${med(L)}, самая долгая задача ${med(W).toFixed(0)} мс`, med(T) > LIM.move || med(L) > LIM.layouts || med(W) > LIM.longest); };
   await p.evaluate(() => { __T.setExp(true); fitHome(); }).catch(() => {}); await idle("Главный экран");
   await p.click("#homeExp"); await idle("Карта экспедиции"); await p.click("#expX");
+  { const t = await p.evaluate(() => __T.rich()); say("Карта с сундуками, открытие", t.toFixed(0) + " мс", t > LIM.longest); await idle("Карта, все три приза ждут"); await p.evaluate(() => __T.pz()); await idle("Открытый сундук"); await p.evaluate(() => { document.getElementById("expPz").classList.remove("show"); __T.poor(); }); }
   await p.evaluate(() => document.getElementById("home").classList.remove("show"));
   for (const t of ["classic", "neon"]) { await p.evaluate((t) => __T.setShop({ equip: { theme: t }, items: [], coins: 0 }), t); await p.waitForTimeout(1500); await move(`Бесконечная, ${t}, обычный ход`, 0); await move(`Бесконечная, ${t}, 3 линии`, 1); await idle(`Бесконечная, ${t}`); }
   await p.evaluate(() => __T.lvStart(7)); await p.waitForTimeout(1500); await move("Экспедиция, обычный ход", 0); await move("Экспедиция, 3 линии с рудой", 1); await move("Экспедиция, 3 линии: камни, 2 бочки, руда", 2); await idle("Экспедиция, Пухляш гуляет"); await p.waitForTimeout(12000); await idle("Экспедиция, Пухляш спит");

@@ -1,4 +1,5 @@
 import { replay } from "./replay.js";
+import { levelStars } from "./levels.js";
 // Сервер бота Block Miner (Cloudflare Worker).
 // Telegram присылает сюда сообщения (webhook). На /start бот отвечает приветствием с кнопками.
 // BOT_TOKEN — секрет Cloudflare (кладётся автоматически из GitHub Secrets при деплое).
@@ -604,7 +605,7 @@ async function getMe(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
     const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked, pick: pickOn(env, user.uid) || undefined, exp: expOn(env, user.uid) || undefined };
-    if (out.exp) out.es = await expProg(env, user.uid);
+    if (out.exp) { const x = await expProg(env, user.uid); out.es = x.stars; out.eo = x.ok; }
     if (shopOpen(env, user.uid)) { const got = await achCheck(env, user.uid, now()); Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid), got.length ? { achGot: got } : {}); }
     return json(env, out);
   } catch (e) {
@@ -616,10 +617,12 @@ async function getMe(req, env) {
    Предметы живут в ПРОФИЛЕ (общем для Telegram и привязанного приложения). Пока магазин видит только владелец
    (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
 const SHOP = {
-  theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300 },
-  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60, cat: 60, panda: 40, owl: 60, pirate: 90, astro: 100, ninja: 100, frog: 90, dragon: 150 },
+  theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300, earth: null },
+  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60, cat: 60, panda: 40, owl: 60, pirate: 90, astro: 100, ninja: 100, frog: 90, dragon: 150, puh: null },
 };
 /* 18.12.2026 (решение владельца): эффект и фон — часть темы, отдельно эффекты не продаются; купленные вернули монетами (миграция 0016) */
+// null — не продаётся ни за звёзды, ни за монеты и не выпадает на колесе: только приз экспедиции (решение владельца 23.12)
+const isPrize = (kind, id) => SHOP[kind][id] === null;
 const SHOP_DEFAULT = { theme: "classic", avatar: "miner" };
 const SHOP_NAMES = {
   "theme:gold": ["Тема «Золото»", "Gold theme"], "theme:dia": ["Тема «Алмаз»", "Diamond theme"], "theme:neon": ["Тема «Неон»", "Neon theme"],
@@ -634,10 +637,53 @@ const pickOn = (env, uid) => env.PICK_OPEN === "1" || String(env.PICK_BETA || ""
 // Статистика прохождения (23.12.2026): {v, a:[[уровень, исход w|s|m|q, осталось ходов, звёзды, секунд], ...]} — до 30 попыток за раз.
 // Только для подбора сложности: ни монет, ни рейтинга от неё нет. Не чаще раза в 2 с и не больше 200 попыток в час с игрока.
 // Вместе с ними p — звёзды по уровням («3210…»): хранятся в профиле, при встрече двух прогрессов берётся лучшее по каждому уровню.
-// Звёзды присылает игра, наград за них нет; если появятся монеты за уровни — сначала проверка ходов на сервере.
+// p присылает сама игра, наград за него нет. НАГРАДЫ (23.12.2026) — только за звёзды, которые сервер проверил сам: к победе игра
+// прикладывает зерно и ходы ([…, зерно, ходы]), levelStars проходит уровень заново; проверенное хранится в exp_prog.ok, за каждую новую
+// звезду EXP_STAR монет (один раз, в дневной предел не входит). Призы — {prize:"c10"|"c20"|"s60"}, один раз (ach exp_*).
+const EXP_STAR = 5;
+const EXP_PRIZES = { c10: { lv: 10, coins: 100 }, c20: { lv: 20, item: "avatar:puh" }, s60: { stars: 60, item: "theme:earth" } };
+const expReady = (ok, z) => (z.lv ? /^[1-3]+$/.test(ok.slice(0, z.lv)) && ok.length >= z.lv : [...ok.slice(0, 20)].reduce((a, c) => a + +c, 0) >= z.stars);
+const ensurePlayer = (env, user, d, t) => env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
+  .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode));
+// записать проверенные звёзды и заплатить за новые: «сравни и замени» по прежнему ok — параллельные запросы не заплатят дважды
+async function expPay(env, user, d, won, t) {
+  const uid = user.uid; let got = 0;
+  await env.DB.batch([ensurePlayer(env, user, d, t), env.DB.prepare("INSERT INTO exp_prog(uid,stars,ts) VALUES(?,'',?) ON CONFLICT(uid) DO NOTHING").bind(uid, t)]);
+  for (let k = 0; k < 4; k++) {
+    const r = await env.DB.prepare("SELECT stars, ok FROM exp_prog WHERE uid=?").bind(uid).first(), was = (r && r.ok) || "", ok = expMerge(was, won);
+    const add = EXP_STAR * ([...ok].reduce((a, c) => a + +c, 0) - [...was].reduce((a, c) => a + +c, 0));
+    if (!add) return { eo: was, got: 0 };
+    const same = "EXISTS(SELECT 1 FROM exp_prog WHERE uid=? AND ok=?)";
+    const rs = await env.DB.batch([env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=? AND " + same).bind(add, uid, uid, was),
+      env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) SELECT ?,?,?,'exp:stars' WHERE " + same).bind(t, uid, add, uid, was),
+      env.DB.prepare("UPDATE exp_prog SET ok=?, stars=?, ts=? WHERE uid=? AND ok=?").bind(ok, expMerge(r.stars, ok), t, uid, was)]);
+    if (rs && rs[2] && rs[2].meta && rs[2].meta.changes) { got = add; return { eo: ok, got }; }
+  }
+  return { eo: undefined, got };
+}
+const recentPrize = new Map();
+async function expPrize(env, user, d) {
+  const z = typeof d.prize === "string" && Object.prototype.hasOwnProperty.call(EXP_PRIZES, d.prize) ? EXP_PRIZES[d.prize] : null, uid = user.uid, t = now();
+  if (!z) return json(env, { error: "bad" }, 400);
+  if (t - (recentPrize.get(uid) || 0) < 1) return json(env, { error: "too often" }, 429);
+  recentPrize.set(uid, t); if (recentPrize.size > 20000) recentPrize.clear();
+  const eo = (await expProg(env, uid)).ok, id = "exp_" + d.prize;
+  if (!expReady(eo, z)) return json(env, { error: "not yet", eo }, 409);
+  // всё одной пачкой: монеты и журнал — только пока отметки нет, отметка — последней
+  const no = "NOT EXISTS(SELECT 1 FROM ach WHERE uid=? AND id=?)";
+  const rs = await env.DB.batch([ensurePlayer(env, user, d, t),
+    env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=? AND " + no).bind(z.coins || 0, uid, uid, id),
+    env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) SELECT ?,?,?,? WHERE " + no).bind(t, uid, z.coins || 0, "exp:" + d.prize, uid, id),
+    ...(z.item ? [env.DB.prepare("INSERT INTO items(uid,item,ts) SELECT ?,?,? WHERE " + no + " ON CONFLICT DO NOTHING").bind(uid, z.item, t, uid, id)] : []),
+    env.DB.prepare("INSERT INTO ach(uid,id,ts) VALUES(?,?,?) ON CONFLICT(uid,id) DO NOTHING").bind(uid, id, t)]);
+  const last = rs && rs[rs.length - 1], row = await env.DB.prepare("SELECT theme, fx, avatar FROM players WHERE uid=?").bind(uid).first();
+  const out = Object.assign({ eo }, await shopState(env, uid, row), await coinState(env, uid));
+  if (!last || !last.meta || !last.meta.changes) return json(env, Object.assign({ error: "already" }, out), 409);
+  return json(env, Object.assign({ ok: true, prize: z.item ? { item: z.item } : { coins: z.coins } }, out));
+}
 const EXP_P = /^[0-3]{1,200}$/;
 const expMerge = (a, b) => { a = a || ""; b = b || ""; let o = ""; for (let i = 0; i < Math.max(a.length, b.length); i++) o += Math.max(+a[i] || 0, +b[i] || 0); return o; };
-const expProg = async (env, uid) => { const r = await env.DB.prepare("SELECT stars FROM exp_prog WHERE uid=?").bind(uid).first(); return (r && r.stars) || ""; };
+const expProg = async (env, uid) => { const r = await env.DB.prepare("SELECT stars, ok FROM exp_prog WHERE uid=?").bind(uid).first(); return { stars: (r && r.stars) || "", ok: (r && r.ok) || "" }; };
 const expPut = (env, uid, s, t) => env.DB.prepare("INSERT INTO exp_prog(uid,stars,ts) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET stars=excluded.stars, ts=excluded.ts").bind(uid, s, t);
 const recentExp = new Map(); let expDay = "", expDayN = 0;
 async function expApi(req, env) {
@@ -646,24 +692,31 @@ async function expApi(req, env) {
     const d = await readBody(req), user = await authUser(env, d, true);
     if (!user) return json(env, { error: "auth" }, 401);
     if (!expOn(env, user.uid)) return json(env, { error: "off" }, 403);
+    if (d.prize !== undefined) return await expPrize(env, user, d);
     const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
     const hasP = d.p !== undefined;
     if ((hasP && !(typeof d.p === "string" && EXP_P.test(d.p))) || !int(d.v, 1, 999) || !Array.isArray(d.a) || (!d.a.length && !hasP) || d.a.length > 30 ||
-      !d.a.every((r) => Array.isArray(r) && int(r[0], 1, 200) && ["w", "s", "m", "q"].includes(r[1]) && int(r[2], 0, 99) && int(r[3], 0, 3) && int(r[4], 0, 7200) && (r[1] === "w") === (r[3] > 0)))
+      !d.a.every((r) => Array.isArray(r) && int(r[0], 1, 200) && ["w", "s", "m", "q"].includes(r[1]) && int(r[2], 0, 99) && int(r[3], 0, 3) && int(r[4], 0, 7200) && (r[1] === "w") === (r[3] > 0) &&
+        (r.length <= 5 || (r.length === 7 && r[1] === "w" && int(r[5], 0, 4294967295) && typeof r[6] === "string" && r[6].length <= 200))))
       return json(env, { error: "bad" }, 400);
     const t = now(), day = new Date(t * 1000).toISOString().slice(0, 10), p = recentExp.get(user.uid) || { t: 0, h: 0, n: 0 }, hour = Math.floor(t / 3600);
     if (p.h !== hour) { p.h = hour; p.n = 0; }
     if (expDay !== day) { expDay = day; expDayN = 0; }
     if (t - p.t < 2 || p.n + d.a.length > 200 || expDayN + d.a.length > parseInt(env.EXP_DAILY_CAP || "15000", 10)) return json(env, { error: "too often" }, 429);
     p.t = t; p.n += d.a.length; expDayN += d.a.length; recentExp.set(user.uid, p); if (recentExp.size > 20000) recentExp.clear();
-    const was = hasP ? await expProg(env, user.uid) : "", es = hasP ? expMerge(was, d.p) : undefined, put = hasP && es !== was ? [expPut(env, user.uid, es, t)] : [];
+    const prog = await expProg(env, user.uid), was = prog.stars, es = hasP ? expMerge(was, d.p) : undefined, put = hasP && es !== was ? [expPut(env, user.uid, es, t)] : [];
     const list = put.concat(d.a.map(([n, k, left, stars, sec]) => { const w = k === "w" ? 1 : 0;
       return env.DB.prepare(`INSERT INTO exp_stats(uid,v,n,tries,wins,stuck,out,quits,first_win,stars,left_sum,sec_sum,first_ts,last_ts) VALUES(?,?,?,1,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(uid,v,n) DO UPDATE SET first_win=coalesce(first_win,CASE WHEN excluded.wins THEN tries+1 END), tries=tries+1, wins=wins+excluded.wins, stuck=stuck+excluded.stuck,
         out=out+excluded.out, quits=quits+excluded.quits, stars=max(stars,excluded.stars), left_sum=left_sum+excluded.left_sum, sec_sum=sec_sum+excluded.sec_sum, last_ts=excluded.last_ts`)
         .bind(user.uid, d.v, n, w, k === "s" ? 1 : 0, k === "m" ? 1 : 0, k === "q" ? 1 : 0, w ? 1 : null, stars, w ? left : 0, sec, t, t); }));
     if (list.length) await env.DB.batch(list);
-    return json(env, { ok: true, es });
+    // победы с доказательством: проверяем только то, за что ещё не заплачено
+    let won = "", pay = null;
+    for (const [n, k, , stars, , seed, mv] of d.a) if (k === "w" && mv && stars > (+prog.ok[n - 1] || 0) && stars > (+won[n - 1] || 0)) {
+      const s = levelStars(d.v, n, seed, mv); if (s) won = expMerge(won, "0".repeat(n - 1) + s); else console.log("exp proof", user.uid, d.v, n); }
+    if (won) pay = await expPay(env, user, d, won, t);
+    return json(env, Object.assign({ ok: true, es, eo: pay ? pay.eo : prog.ok }, pay && pay.got ? Object.assign({ got: pay.got }, await coinState(env, user.uid)) : {}));
   } catch (e) { console.log("exp", e && e.message); return json(env, { error: "bad" }, 400); }
 }
 const expOn = (env, uid) => env.EXP_OPEN === "1" || String(env.EXP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
@@ -691,6 +744,7 @@ async function shop(req, env) {
     if (recent.length >= 10) return json(env, { error: "too often" }, 429);
     recent.push(t); recentShop.set(k, recent); if (recentShop.size > 20000) recentShop.clear();
     const key = it.kind + ":" + it.id, free = SHOP_DEFAULT[it.kind] === it.id;
+    if (d.action !== "equip" && isPrize(it.kind, it.id)) return json(env, { error: "prize" }, 403);
     // строка игрока может ещё не существовать (не сыграл ни одной партии)
     const ensure = env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
       .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode));
@@ -774,7 +828,7 @@ function parsePayload(p) {
   const m = /^b:([0-9a-f]{16}):((theme|avatar):([a-z]{2,12}))$/.exec(String(p || ""));
   if (!m) return null;
   const it = parseItem(m[2]);
-  return it && SHOP_DEFAULT[it.kind] !== it.id ? { uid: m[1], key: m[2], price: SHOP[it.kind][it.id] } : null;
+  return it && SHOP_DEFAULT[it.kind] !== it.id && !isPrize(it.kind, it.id) ? { uid: m[1], key: m[2], price: SHOP[it.kind][it.id] } : null;
 }
 async function preCheckout(env, q) {
   const en = langOf(q.from && q.from.language_code) === "en";
@@ -949,7 +1003,7 @@ async function coinState(env, uid) {
   const streak = (p && p.streak) || 0, last = p && p.streak_day;
   const ready = last !== today, next = ready ? (last === yest ? (streak % 7) + 1 : 1) : streak;
   const prices = {};
-  for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id) prices[k + ":" + id] = coinPrice(k, id);
+  for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id && !isPrize(k, id)) prices[k + ":" + id] = coinPrice(k, id);
   return { coins: (p && p.coins) || 0, coinPrices: prices, daily: { ready, day: next, rewards: DAILY }, spin: { ready: !p || p.spin_day !== today },
     ach: { done, games: (p && p.games) || 0, best: (p && p.best) || 0, bestCombo: (p && p.best_combo) || 0, streak: ready && last !== yest ? 0 : streak } };
 }
@@ -996,7 +1050,7 @@ async function spinApi(env, uid, today, t) {
   if (v === "item") {
     const own = new Set(((await env.DB.prepare("SELECT item FROM items WHERE uid=?").bind(uid).all()).results || []).map((x) => x.item));
     const pool = [];
-    for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id && !own.has(k + ":" + id)) pool.push(k + ":" + id);
+    for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id && !isPrize(k, id) && !own.has(k + ":" + id)) pool.push(k + ":" + id);
     v = 100;
     if (pool.length) {
       const key = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
@@ -1070,7 +1124,7 @@ async function linkFromBot(env, msg, code) {
   // не больше LINK_MAX_DEVICES телефонов на профиль — иначе можно «наферить» монеты на куче аккаунтов приложения и слить в один
   const devs = await env.DB.prepare("SELECT count(*) n FROM aliases WHERE profile=?").bind(main).first();
   if (devs && devs.n >= parseInt(env.LINK_MAX_DEVICES || "3", 10)) return say(en ? "⚠️ This Telegram account already has the maximum number of linked phones." : "⚠️ К этому Telegram уже привязано максимальное число телефонов.");
-  const expOther = await expProg(env, other);
+  const expOther = await expProg(env, other), expMain = await expProg(env, main);
   const sub = (col) => `coalesce((SELECT ${col} FROM players o WHERE o.uid=?2),0)`;
   await env.DB.batch([
     // профиль Telegram (если игрок ещё не играл в Telegram); он сам запустил бота — писать ему можно
@@ -1092,7 +1146,7 @@ async function linkFromBot(env, msg, code) {
       first_win=coalesce(min(first_win,excluded.first_win),first_win,excluded.first_win), stars=max(stars,excluded.stars), left_sum=left_sum+excluded.left_sum,
       sec_sum=sec_sum+excluded.sec_sum, first_ts=min(first_ts,excluded.first_ts), last_ts=max(last_ts,excluded.last_ts)`).bind(main, other),
     env.DB.prepare("DELETE FROM exp_stats WHERE uid=?").bind(other),
-    ...(expOther ? [expPut(env, main, expMerge(await expProg(env, main), expOther), t), env.DB.prepare("DELETE FROM exp_prog WHERE uid=?").bind(other)] : []),
+    ...(expOther.stars || expOther.ok ? [expPut(env, main, expMerge(expMain.stars, expOther.stars), t), env.DB.prepare("UPDATE exp_prog SET ok=? WHERE uid=?").bind(expMerge(expMain.ok, expOther.ok), main), env.DB.prepare("DELETE FROM exp_prog WHERE uid=?").bind(other)] : []),
     env.DB.prepare(`UPDATE players SET theme=coalesce(theme,(SELECT theme FROM players o WHERE o.uid=?2)), fx=coalesce(fx,(SELECT fx FROM players o WHERE o.uid=?2)),
       avatar=coalesce(avatar,(SELECT avatar FROM players o WHERE o.uid=?2)) WHERE uid=?1`).bind(main, other),
     env.DB.prepare("DELETE FROM players WHERE uid=?").bind(other),

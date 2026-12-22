@@ -8,7 +8,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const worker = (await import(pathToFileURL(path.join(ROOT, "worker/index.js")).href)).default;
-const { newGame } = await import(pathToFileURL(path.join(ROOT, "worker/replay.js")).href);
+const { newGame, mkRng } = await import(pathToFileURL(path.join(ROOT, "worker/replay.js")).href);
 
 // ---------- D1 поверх SQLite ----------
 const jitter = () => new Promise((r) => (Math.random() < 0.5 ? setImmediate(r) : setTimeout(r, Math.random() * 2)));
@@ -94,11 +94,18 @@ const uidOf = (u) => q("SELECT uid FROM players WHERE name=?", u.first_name)[0]?
 // ---------- 1. случайная «жизнь» игроков: N действий за ~60 дней ----------
 const PL = 25, players = [];
 for (let i = 0; i < PL; i++) players.push({ id: 5000 + i, first_name: "Игрок" + i });
-fresh({ SHOP_OPEN: "1", MIN_GAME_GAP: "8" });
+fresh({ SHOP_OPEN: "1", MIN_GAME_GAP: "8", EXP_OPEN: "1" });
+// экспедиция: настоящие победы (tests/level_wins.json) вперемешку с подделками, гонками и сундуками
+const LW = JSON.parse(readFileSync(path.join(ROOT, "tests/level_wins.json"), "utf8")), PZ = { exp_c10: ["exp:c10", 100], exp_c20: ["exp:c20", 0, "avatar:puh"], exp_s60: ["exp:s60", 0, "theme:earth"] }, best = {}, fakeOk = [];
+const eR = mkRng(777); // свой генератор: у общего короткие повторы
+const expAct = async (u) => { const rnd = eR, pick = (a) => a[Math.floor(rnd() * a.length)]; const n = 1 + Math.floor(rnd() * 20), st = rnd() < 0.7 ? "3" : pick(Object.keys(LW.wins[n])), [sd, mv] = LW.wins[n][st], B = best[u.id] || (best[u.id] = Array(20).fill(0)), z = rnd(), send = (x) => call("/api/exp", { initData: initData(u), ...x });
+  if (z < 0.55) { const a = [[n, "w", 3, 3, 20, sd, mv]]; if (rnd() < 0.3) await Promise.all([1, 2, 3].map(() => send({ v: LW.v, a }))); else await send({ v: LW.v, a }); B[n - 1] = Math.max(B[n - 1], +st); }
+  else if (z < 0.7) await send({ v: LW.v, a: [[n, "w", 3, 3, 20, sd + 1, mv], [n % 20 + 1, "w", 3, 3, 20, sd, mv], [n, "w", 9, 3, 20]], p: "3".repeat(20) });
+  else { const pz = pick(["c10", "c20", "s60", "xx"]); if (rnd() < 0.4) await Promise.all([1, 2, 3].map(() => send({ prize: pz }))); else await send({ prize: pz }); } };
 const allItems = []; { const me = (await call("/api/me", { initData: initData(players[0]) })).j; for (const k of Object.keys(me.coinPrices || {})) allItems.push(k); }
 check("каталог: у всех предметов есть цена в монетах", allItems.length === 28 && allItems.includes("avatar:dragon") && !allItems.some((x) => x.startsWith("fx:")), allItems.length);
 const junk = ["avatar:constructor", "avatar:__proto__", "fx:tostring", "theme:valueof", "avatar:MINER", "avatar:", "skin:gold", "fx:bolt", "theme:classic", "fx:std", "avatar:miner", "avatar:dragon ", 123, null, { x: 1 }, "theme:gold;DROP TABLE players"];
-const stat = { games: 0, fake: 0, daily: 0, spin: 0, buy: 0, junk: 0, race: 0, equip: 0 };
+const stat = { games: 0, exp: 0, fake: 0, daily: 0, spin: 0, buy: 0, junk: 0, race: 0, equip: 0 };
 const mkFake = (b) => pick([
   () => ({ ...b, score: b.score + 100 + Math.floor(rnd() * 5000) }),
   () => ({ ...b, mv: b.mv.slice(0, -2) + (b.mv.slice(-2) === "00" ? "01" : "00") }),
@@ -107,13 +114,13 @@ const mkFake = (b) => pick([
   () => ({ ...b, maxCombo: b.maxCombo + 3 }),
   () => ({ ...b, lines: b.lines + 10, score: b.score + 500 }),
 ])();
-let viol = [];
+let viol = [], prizes = 0;
 for (let s = 0; s < N; s++) {
   clock += 9000 + Math.floor(rnd() * 120000);
   if (rnd() < 0.004) clock += 86400000 * (1 + Math.floor(rnd() * 2)); // иногда пропуск дня
   const u = pick(players), a = rnd();
   if (rnd() < 0.01) { const id = uidOf(u); if (id) { env.DB.db.prepare("UPDATE players SET coins=coins+2000 WHERE uid=?").run(id); env.DB.db.prepare("INSERT INTO coin_log VALUES(?,?,2000,'test')").run(nowS(), id); } } // подарок для теста покупок
-  if (a < 0.30) {
+  if (rnd() < 0.25) { await expAct(eR() < 0.7 ? players[Math.floor(eR() * 4)] : u); stat.exp++; } else if (a < 0.30) {
     const sd = (await call("/api/seed", { initData: initData(u) })).j?.seed; if (!sd) continue;
     const b = vplay(sd, Math.floor(rnd() * rnd() * 3500));
     await call("/api/game", { ...b, initData: initData(u) }); stat.games++;
@@ -153,7 +160,12 @@ for (let s = 0; s < N; s++) {
       if (p.coins_today > 150) viol.push("дневной предел превышен " + p.uid);
       const items = new Set(q("SELECT item FROM items WHERE uid=?", p.uid).map((x) => x.item));
       for (const k of ["theme", "fx", "avatar"]) if (p[k] && !items.has(k + ":" + p[k])) viol.push(`надет не купленный ${k}:${p[k]}`);
-      for (const it of items) { const n = log.filter((x) => x.reason === "buy:" + it || x.reason === "spin:" + it).length; if (n !== 1) viol.push(`предмет ${it} без оплаты/оплачен ${n} раз`); }
+      for (const it of items) { const n = log.filter((x) => x.reason === "buy:" + it || x.reason === "spin:" + it || Object.values(PZ).some((z) => z[2] === it && z[0] === x.reason)).length; if (n !== 1) viol.push(`предмет ${it} без оплаты/оплачен ${n} раз`); }
+      { const ok = q("SELECT ok FROM exp_prog WHERE uid=?", p.uid)[0]?.ok || "", stars = [...ok].reduce((x, y) => x + +y, 0), u0 = players.find((x) => uidOf(x) === p.uid), B = (u0 && best[u0.id]) || [];
+        if (log.filter((x) => x.reason === "exp:stars").reduce((x, y) => x + y.amount, 0) !== stars * 5) viol.push("монеты за звёзды не сходятся " + p.uid);
+        [...ok].forEach((c, i) => { if (+c > (B[i] || 0)) viol.push(`звёзды без честной победы: уровень ${i + 1}`); });
+        const done = q("SELECT id FROM ach WHERE uid=? AND id LIKE 'exp_%'", p.uid).map((x) => x.id); for (const id of Object.keys(PZ)) { const l = log.filter((x) => x.reason === PZ[id][0]); if (l.length !== (done.includes(id) ? 1 : 0) || l.some((x) => x.amount !== PZ[id][1])) viol.push("приз экспедиции выдан неверно " + id); }
+        if (done.includes("exp_c10") && !/^[1-3]{10}/.test(ok)) viol.push("сундук раньше времени"); if (done.includes("exp_s60") && stars < 60) viol.push("тема раньше времени"); prizes = Math.max(prizes, done.length); }
       const sp = {}; for (const x of log.filter((y) => y.reason === "spin" || y.reason.startsWith("spin:"))) { const d = new Date(x.ts * 1000).toISOString().slice(0, 10);
         if (sp[d]) viol.push("колесо дважды за день " + d); sp[d] = 1;
         if (x.reason === "spin" ? ![2, 5, 10, 25, 50, 100].includes(x.amount) : x.amount !== 0) viol.push("неверный приз колеса " + x.reason + " " + x.amount); }
@@ -171,6 +183,7 @@ for (let s = 0; s < N; s++) {
   }
 }
 check("случайная жизнь " + N + " действий: ни одного нарушения правил", viol.length === 0, viol.slice(0, 5));
+check("экспедиция: боты дошли до всех трёх призов", N < 5000 || prizes === 3, prizes);
 const tot = q("SELECT sum(coins) c, count(*) n FROM players")[0], ii = q("SELECT count(*) c FROM items")[0].c, gv = q("SELECT vr, flag, count(*) n FROM games GROUP BY vr, flag");
 console.log("действия:", JSON.stringify(stat), "| монет у всех:", tot.c, "| куплено предметов:", ii, "| партии (vr,flag,n):", JSON.stringify(gv));
 check("поддельные партии не дали ни одной монеты и не попали в рейтинг", q("SELECT count(*) c FROM games WHERE flag<>0 AND uid IN (SELECT uid FROM players)")[0].c > 0);
