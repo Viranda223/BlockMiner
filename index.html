@@ -395,7 +395,8 @@ body.th-retro .cell{border-radius:0}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
 .lvp{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
-.lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{color:#5fe39a}
+.lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{font-size:0}#lvGoals .ok b::after{content:'✓';font-size:21px;line-height:1;color:#5fe39a}#lvWhat{font-size:16px;font-weight:700;color:#ffd23f}
+.lgc>small{font-size:15px;color:#ffd9a0}.lgm{height:120px;line-height:0;margin:4px 0 2px}.lgm svg{height:100%;width:auto}.lgc h2{margin:6px 0 12px;font-size:26px;color:#ffd23f}#lgK{display:flex;justify-content:center;gap:10px}#lgK span{background:#0006;border:1.5px solid #ffb02e66;border-radius:16px;padding:9px 12px;display:grid;justify-items:center;gap:4px;min-width:78px}#lgK b{font-size:25px;line-height:1.1}.pzk.lgc p{color:#ffe2b8!important;font-size:14.5px;line-height:1.4;margin:12px 0 0}.lgh{margin:12px 0;font-size:16px;color:#e8c9a0}.lgh b{color:#fff;font-size:19px}
 .lvm{text-align:center;border-left:1px solid #fff3;padding-left:11px}.lvm b{font-size:25px;line-height:1}.lvm b.low{color:#ff6b7c}
 /* Пухляш живёт на верхней рамке поля; двигаются только transform и opacity */
 #lvRun{position:relative;height:66px;margin-top:4px;margin-bottom:-11px;--mw:66px}#lvMole{position:absolute;left:0;bottom:0;width:var(--mw);height:calc(var(--mw)*.94);will-change:transform;z-index:1}#lvMole .mw{position:absolute;inset:0;transform-origin:50% 100%}
@@ -407,9 +408,9 @@ body.th-retro .cell{border-radius:0}
 #lvSay{position:absolute;left:calc(100% + 4px);bottom:34%;width:max-content;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2;opacity:0;transition:opacity .15s;pointer-events:none}#lvSay.on{opacity:1}#lvSay.l{left:auto;right:calc(100% + 4px)}
 #lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none;z-index:2}
 #lvOre i{display:grid;place-items:center}#lvOre .ob svg{width:100%;height:100%;padding:0;background:none;border-radius:0}.ob .ck{visibility:hidden}.ob.cr .ck{visibility:visible}#lvOre i:not(.ob) svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
-@media (max-height:700px){.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{display:flex;align-items:center;gap:10px}#lvGoals{margin-top:0}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
+@media (max-height:700px){#lvWhat{font-size:14px;line-height:1.1}.lgm{height:92px}.lgc h2{font-size:23px;margin:4px 0 9px}.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{min-width:0}#lvGoals{margin-top:1px}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
 @media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}.lve #leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
-@media (max-width:340px){#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
+@media (max-width:340px){#lvWhat{font-size:12.5px;line-height:1.1}#lgK{gap:6px}#lgK span{min-width:62px;padding:7px 8px}#lgK svg{width:38px;height:38px}#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
 .modal.full{padding:0;flex-direction:column;backdrop-filter:none;background:linear-gradient(#5b3a20,#2f1d10)}
 .exh{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) 14px 10px}.exh b{font-size:21px}
 .exs{display:flex;align-items:center;gap:5px;background:#0004;border-radius:18px;padding:7px 11px;font-size:15px;font-weight:700}.exs i{font-style:normal}
@@ -768,7 +769,10 @@ Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone'
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
  'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
-Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Разбей камни':'Smash the rocks','Руда и камни':'Ore and rocks','Камень бьём двумя линиями':'A rock takes two lines','Сожги линию с бочкой — будет БУМ!':'Burn the barrel’s line — BOOM!','Треснул! Ещё разок!':'Cracked! Once more!','Вдребезги!':'Smashed it!','Ложись!':'Get down!','Вот это бабахнуло!':'What a blast!','БУМ!':'BOOM!','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
+Object.assign(EN,{'Сожги {0} линию':'Burn {0} line','Сожги {0} линии':'Burn {0} lines','Сожги {0} линий':'Burn {0} lines','Разбей {0} камень':'Smash {0} rock','Разбей {0} камня':'Smash {0} rocks','Разбей {0} камней':'Smash {0} rocks','Собери руду и разбей камни':'Collect ore, smash rocks','Собери и разбей':'Collect and smash',
+ 'Камни разбивать не обязательно — считаются только линии':'You don’t have to smash the rocks — only lines count','Заполняй строки и столбцы целиком':'Fill whole rows and columns','Сжигай линии, в которых она лежит':'Burn the lines it lies in','Сжигай линии, в которых они лежат. Камень бьём двумя линиями':'Burn the lines they lie in. A rock takes two lines','Нужны только линии!':'Only lines count!','Ходов:':'Moves:','Поехали!':'Let’s go!',
+ 'Ещё {0} линия — и готово!':'{0} more line to go!','Ещё {0} линии — и готово!':'{0} more lines to go!','Ещё {0} линий — и готово!':'{0} more lines to go!','Осталось разбить {0} камень!':'{0} rock left to smash!','Осталось разбить {0} камня!':'{0} rocks left to smash!','Осталось разбить {0} камней!':'{0} rocks left to smash!','Осталось собрать руды: {0}':'Ore left: {0}','Осталось совсем чуть-чуть!':'Almost there!',
+ 'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Разбей камни':'Smash the rocks','Руда и камни':'Ore and rocks','Камень бьём двумя линиями':'A rock takes two lines','Сожги линию с бочкой — будет БУМ!':'Burn the barrel’s line — BOOM!','Треснул! Ещё разок!':'Cracked! Once more!','Вдребезги!':'Smashed it!','Ложись!':'Get down!','Вот это бабахнуло!':'What a blast!','БУМ!':'BOOM!','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
@@ -1666,7 +1670,7 @@ $('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.blockminer.puzzle';
 function appBack(){if(introEnd)return introEnd();const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
  if(top){if(top.id==='exitAsk')return hide('exitAsk');if(top.id==='over')return $('ovHome').click();if(top.id==='pause')return $('resume').click();
-  if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
+  if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();if(top.id==='lvGoal')return $('lgGo').click();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
  if($('home').classList.contains('show'))return show('exitAsk');
  if(LV)return lvPause();
  toHome()}
@@ -2067,7 +2071,7 @@ function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q
  grid=[...b].map((c,i)=>{if(c==='.')return null;if(c==='r'){ob[i]=2;goal.r++;return ROCK}if(c==='b'){ob[i]='b';return BARR}if(c!=='#'){ore[i]=c;goal[c]++}
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
  LV={n,seed,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
- tray=helperTray(true);boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
+ tray=helperTray(true);boardVer++;document.body.classList.add('lv');/* до смены темы: одна раскладка вместо двух */if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
 function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
@@ -2113,7 +2117,7 @@ const rockIn='<path d="M5 12L13 3 29 4 37 14 35 32 24 38 9 35 3 24z" fill="#858b
  cartSvg='<svg viewBox="0 0 56 46" aria-hidden="true"><g fill="#ffd23f" stroke="#c98a10" stroke-width="1.4"><circle class="n" cx="16" cy="13" r="7"/><circle class="n" cx="28" cy="12" r="7"/><circle class="n" cx="40" cy="13" r="7"/><circle class="n" cx="22" cy="7" r="6.5"/><circle class="n" cx="34" cy="7" r="6.5"/></g><path d="M3 14h50l-8 22H11z" fill="#7d8799" stroke="#3b404c" stroke-width="2" stroke-linejoin="round"/><path d="M4 15h48l-2 6H6z" fill="#a9b1c2"/><g fill="#23262e" stroke="#8d96a6" stroke-width="2"><circle cx="17" cy="39" r="5"/><circle cx="39" cy="39" r="5"/></g></svg>';
 const oreSvg=(k,w)=>k==='r'?`<svg viewBox="0 0 40 40"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${rockIn}</svg>`:`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
   :k==='g'?'<path d="M4 16L3 10l5-6 8-1 5 6-1 8-6 4-7-1z" fill="#ffd23f" stroke="#fff3b0" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8l4-2M7 12l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
-  :'<rect x="1" y="8" width="22" height="8" rx="2" fill="#ff9a2e"/><path d="M6.5 8v8M12 8v8M17.5 8v8" stroke="#8a4a08" stroke-width="1.4"/><path d="M3 4.5h18M3 19.5h18" stroke="#ffd76a" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')+'</svg>',
+  :['#ff9f1c','#ffd23f','#2ee6a6','#5b8cff'].map((c,i)=>`<rect x="${.3+i*6}" y="9.2" width="5.4" height="5.6" rx="1.4" fill="${c}"/>`).join(''))+'</svg>',
  starSvg=(on,w)=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 /* --- экран уровня: шапка с целью, крот и его реплики, руда поверх блоков --- */
@@ -2148,7 +2152,19 @@ function moTick(){clearTimeout(mo.tick);mo.tick=setTimeout(()=>{if(!LV)return;tr
 function lvSay(t,mood,...a){try{if(mo.busy&&!LV.over)return;const s=$('lvSay'),x=moPos();if(mo.d&&performance.now()-mo.t0<mo.d)moPut(x);const R=mo.w-x-mo.m-6,L=x-6,l=L>R;
  s.textContent=LL(t,...a);s.style.maxWidth=Math.max(80,Math.min(210,l?L:R))+'px';s.classList.toggle('l',l);s.classList.add('on');moMood(mood);
  clearTimeout(lvSayT);if(!LV.over)lvSayT=setTimeout(()=>{s.classList.remove('on');if(LV&&!LV.over&&moEl().dataset.m!=='sleep')moMood('idle')},mood==='happy'?1700:3200)}catch(e){}}
-const lvHint=()=>LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
+/* ЦЕЛЬ УРОВНЯ (23.12, жалоба владельца: непонятно, что обязательно — линии, руда или камни). Она одна на уровень и пишется целиком:
+   окошко перед уровнем (lvGo; при «Ещё раз» его нет), крупная строка в шапке, ✓ у готового и «осталось…» от Пухляша */
+const pl3=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,
+ lvAim=L=>L.t==='l'?LL(pl3(L.goal.l,'Сожги {0} линию','Сожги {0} линии','Сожги {0} линий'),L.goal.l):L.t==='r'?LL(pl3(L.goal.r,'Разбей {0} камень','Разбей {0} камня','Разбей {0} камней'),L.goal.r):LL(L.t==='o'?'Собери руду':innerHeight<=700||innerWidth<=340?'Собери и разбей':'Собери руду и разбей камни'),
+ lvRule=L=>L.t==='l'?(L.goal.r?'Камни разбивать не обязательно — считаются только линии':'Заполняй строки и столбцы целиком'):L.t==='o'?'Сжигай линии, в которых она лежит':L.t==='r'?'Камень бьём двумя линиями':'Сжигай линии, в которых они лежат. Камень бьём двумя линиями',
+ lvRest=()=>lvKinds(LV).reduce((a,k)=>a+Math.max(0,LV.goal[k]-LV.got[k]),0);
+function lvLeftSay(){const L=LV,K=lvKinds(L).filter(k=>L.got[k]<L.goal[k]),n=lvRest();
+ if(K[0]==='l')lvSay(pl3(n,'Ещё {0} линия — и готово!','Ещё {0} линии — и готово!','Ещё {0} линий — и готово!'),'happy',n);
+ else if(K.length===1&&K[0]==='r')lvSay(pl3(n,'Осталось разбить {0} камень!','Осталось разбить {0} камня!','Осталось разбить {0} камней!'),'happy',n);
+ else if(!K.includes('r'))lvSay('Осталось собрать руды: {0}','happy',n);else lvSay('Осталось совсем чуть-чуть!','happy')}
+function lvGo(n){lvStart(n);const L=LV;if(!L)return;$('lgN').textContent=LL('Уровень {0}',n);$('lgT').textContent=L.t==='or'?LL('Собери и разбей'):lvAim(L);
+ $('lgK').innerHTML=lvKinds(L).map(k=>`<span>${oreSvg(k,50)}<b>${L.goal[k]}</b></span>`).join('');$('lgP').textContent=LL(lvRule(L));$('lgM').textContent=L.left;$('lvSay').classList.remove('on');show('lvGoal')}
+const lvHint=()=>LV.t==='l'&&LV.goal.r?'Нужны только линии!':LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
  lvOreI=k=>lvOreEl&&lvOreEl.querySelector(`[data-k="${k}"]`);
 /* счётчики: руда, которую крот ещё несёт (pend), пока не засчитана на экране */
 function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.max(0,Math.min(L.got[k]-(L.pend[k]||0),L.goal[k])),t=v+'/'+L.goal[k];if(e._t!==t){e._t=t;e.querySelector('b').textContent=t;e.classList.toggle('ok',v>=L.goal[k])}});
@@ -2156,14 +2172,14 @@ function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.
 function lvUi(first,cnt,o){try{const L=LV;document.body.classList.add('lv');$('lvLeft').textContent=L.left;$('lvLeft').classList.toggle('low',L.left<=3);
  if(first){moStop();$('lvN').textContent=LL('Уровень {0}',L.n);if(!lvOreEl){lvOreEl=document.createElement('div');lvOreEl.id='lvOre';boardEl.appendChild(lvOreEl)}
   lvOreEl.innerHTML=L.ore.map((v,i)=>{const b=L.ob[i];return v||b?`<i data-k="${i}"${b?` class="ob${b===1?' cr':''}"`:''} style="grid-area:${(i>>3)+1}/${i%8+1}">${b==='b'?barrSvg:b?rockSvg:oreSvg(v)}</i>`:''}).join('');
-  $('lvWhat').textContent=LL({l:'Сожги линии',o:'Собери руду',r:'Разбей камни',or:'Руда и камни'}[L.t]);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');
-  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();lvSay(lvHint(),'idle');
+  $('lvWhat').textContent=lvAim(L);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');
+  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();L.rest=lvRest();lvSay(lvHint(),'idle');
   try{if(!muted&&ac)nzPrep();cv.blWarm(LL('БУМ!'))}catch(e){}}
  lvCount();
  if(!first){if(L.over){if(!lvB&&!mo.busy)lvGoals()?lvSay('Уровень пройден!','happy'):lvSay('Ходы закончились','sad')}
-  else if(lvB);else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
+  else if(lvB);else if(lvRest()<L.rest&&lvRest()<=3)lvLeftSay();else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
   else if(L.left<=3)lvSay('Осталось ходов: {0}','idle',L.left);
-  if(cnt&&!mo.busy&&!lvB)moJump()}}catch(e){}}
+  L.rest=lvRest();if(cnt&&!mo.busy&&!lvB)moJump()}}catch(e){}}
 /* показать, что сделал ход; возвращает, сколько это займёт (мс) — столько ждёт окно победы */
 function lvShow(o){mo.last=performance.now();if(!o)return 0;const L=LV;
  if(o.barr.length||o.ore.length)moFlush();
@@ -2205,11 +2221,12 @@ function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.creat
  add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button><button class="secondary" id="lvMenu">${LL('В главное меню')}</button></div></div>`);
  add(`<div class="modal full" id="lvEnd" role="dialog" aria-modal="true"><div class="lvconf" id="lvConf"></div><div class="lve"><small id="leN"></small><h2 id="leT"></h2><div id="leS"></div><div id="leM"></div><div class="lep"><div id="leG"></div><p id="leH"></p></div><div id="leC" hidden></div><button class="primary" id="leGo"></button><div class="le2"><button class="secondary" id="leRe">${LL('Ещё раз')}</button><button class="secondary" id="leMap">${LL('Карта')}</button></div></div></div>`);
  add(`<div class="modal" id="expPz" role="dialog" aria-modal="true"><div class="card pzk"><h2 id="pzT"></h2><div class="pzs"><div id="pzP"></div><div id="pzB"></div></div><p id="pzH"></p><button class="primary" id="pzGo"></button><button class="secondary" id="pzNo">${LL('Потом')}</button></div></div>`);$('pzNo').onclick=()=>hide('expPz');
+ add(`<div class="modal" id="lvGoal" role="dialog" aria-modal="true"><div class="card pzk lgc"><small id="lgN"></small><div class="lgm">${moleSvg('idle',128)}</div><h2 id="lgT"></h2><div id="lgK"></div><p id="lgP"></p><div class="lgh">${LL('Ходов:')} <b id="lgM"></b></div><button class="primary" id="lgGo">${LL('Поехали!')}</button></div></div>`);$('lgGo').onclick=()=>{hide('lvGoal');if(LV){mo.last=performance.now();lvSay(lvHint(),'idle')}};
  $('expX').onclick=()=>hide('expMap');$('expGo').onclick=()=>expPlay(expNext());
  $('lvPauseB').onclick=lvPause;$('lvHomeB').onclick=()=>{if(!LV||anyModal())return;const b=$('lvHomeB');if(!LV.over&&st.moves&&!b.dataset.sure){b.dataset.sure='1';setTimeout(()=>{b.dataset.sure=''},3000);flash(LL('Нажми ещё раз — уровень придётся начать заново'));return}lvToHome()};$('lvMenu').onclick=lvToHome;$('lvRes').onclick=()=>hide('lvPause');$('lvRe').onclick=()=>{hide('lvPause');lvStart(LV.n)};$('lvMap').onclick=lvToMap;
  $('leRe').onclick=()=>{hide('lvEnd');lvStart(LV.n)};$('leMap').onclick=lvToMap;
- $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(LV.prize){const z=LV.prize;lvToMap();expSee(z)}else if(n<LEVELS.length){hide('lvEnd');lvStart(n+1)}else lvToMap()}}
-function expPlay(n){hide('expMap');hide('home');lvStart(n)}
+ $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(LV.prize){const z=LV.prize;lvToMap();expSee(z)}else if(n<LEVELS.length){hide('lvEnd');lvGo(n+1)}else lvToMap()}}
+function expPlay(n){hide('expMap');hide('home');lvGo(n)}
 function lvPause(){if(!LV||LV.over||anyModal())return;$('lvPs').textContent=LL('Уровень {0}',LV.n)+' · '+LL('Осталось ходов: {0}',LV.left);show('lvPause')}
 function lvToHome(){$('lvHomeB').dataset.sure='';hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);document.querySelectorAll('.flash').forEach(e=>e.remove())}
 function lvToMap(){hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);expOpen()}
