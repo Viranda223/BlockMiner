@@ -382,8 +382,13 @@ body.th-retro .cell{border-radius:0}
 .shard.star{border-radius:0;box-shadow:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 .zap{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible;animation:zap .45s ease-out forwards}
 @keyframes zap{0%{opacity:1}30%{opacity:.4}45%{opacity:1}100%{opacity:0}}
+/* спуск Пухляша в шахту */
+#xin{position:fixed;inset:0;z-index:40;overflow:hidden;background:#2f1d10;transition:opacity .3s}#xin.out{opacity:0}
+.xst{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}.xst>*,.xcg>*,.xwr>*{position:absolute}.xwr{left:0;top:0;will-change:transform}.xwh{left:157px;top:146px}
+.xdk{background:radial-gradient(circle at 50% 48%,transparent 110px,#0a0503e6 390px)}.xcg{left:107px;top:310px;width:176px;height:214px}.xcg>svg{left:0;top:0}.xrp{left:85px;width:6px;background:repeating-linear-gradient(#c9b08a 0 6px,#8f7650 6px 9px)}.xm{left:12px;top:57px}
+.xdu{top:506px;width:26px;height:26px;border-radius:50%;background:#b98d62}.xpl{left:50%;top:120px;background:#6b4423;border:3px solid #d99a55;border-radius:16px;padding:11px 22px;font-size:25px;font-weight:700;color:#ffe2b8;white-space:nowrap}#expPlq{cursor:pointer;z-index:1}
 /* ЭКСПЕДИЦИЯ (22.12.2026): кнопка на главном, карта, шапка уровня, итоги */
-.hexp{width:100%;max-width:300px;margin-top:10px;padding:5px 14px;min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(90deg,#4a2d18,#2f2430);border:1.5px solid #d99a55;color:#ffe2b8;line-height:1.15}
+.hexp{width:100%;max-width:300px;margin-top:10px;padding:5px 14px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;background:linear-gradient(90deg,#3a2822,#4a2d18 50%,#3a2822);border:1.5px solid #d99a55;color:#ffe2b8;line-height:1.15}
 .hexp[hidden]{display:none}.hexp small{display:block;font-size:12.5px;font-weight:600;color:#ffb84d;margin-top:2px}.hexp svg{display:block}.home.tight .hexp{margin-top:6px;min-height:46px;padding:2px 12px}
 .home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
@@ -751,7 +756,7 @@ Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN[
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
- 'Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!'});
+ 'Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!','Пухляш спускается в шахту':'The mole rides down into the mine'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -1604,7 +1609,7 @@ $('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
 /* ПРИЛОЖЕНИЕ (18.12.2026, по отчёту тестеров): кнопка «Назад» Android закрывает окна по очереди, из игры ведёт на главный,
    на главном спрашивает «Выйти из игры?». В Telegram этого нет — там «Назад» обрабатывает сам Telegram. */
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.blockminer.puzzle';
-function appBack(){const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
+function appBack(){if(introEnd)return introEnd();const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
  if(top){if(top.id==='exitAsk')return hide('exitAsk');if(top.id==='over')return $('ovHome').click();if(top.id==='pause')return $('resume').click();
   if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
  if($('home').classList.contains('show'))return show('exitAsk');
@@ -2048,10 +2053,11 @@ function expOpen(){expBuild();const cur=expNext(),all=expTotal(),H=56+LEVELS.len
  $('expGo').textContent=expStars(cur)?LL('Все уровни пройдены!'):LL('Уровень {0}',cur);$('expGo').disabled=!!expStars(cur);
  const seg=(a,b)=>{let d='';for(let n=a;n<=b;n++){const[x,y]=expXY(n);if(n===a)d+=`M${x} ${y}`;else{const[px,py]=expXY(n-1),m=(py+y)/2;d+=`C${px} ${m} ${x} ${m} ${x} ${y}`}}return d};
  let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let rocks='';for(let i=0;i<70;i++)rocks+=`<i class="rk" style="left:${(r()*100).toFixed(1)}%;top:${(r()*H).toFixed(0)}px;width:${(10+r()*22).toFixed(0)}px;opacity:${(.1+r()*.14).toFixed(2)}"></i>`;
- $('expW').innerHTML=`<div class="exi" style="height:${H}px">${rocks}<svg class="exl" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path class="a" d="${seg(1,LEVELS.length)}"/><path class="b" d="${seg(1,LEVELS.length)}"/><path class="c" d="${seg(1,cur)}"/></svg><span class="plq">${LL('Слой {0}',1)} · ${LL('Земля')}</span>`+
+ $('expW').innerHTML=`<div class="exi" style="height:${H}px">${rocks}<svg class="exl" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path class="a" d="${seg(1,LEVELS.length)}"/><path class="b" d="${seg(1,LEVELS.length)}"/><path class="c" d="${seg(1,cur)}"/></svg><span class="plq" id="expPlq" role="button">${LL('Слой {0}',1)} · ${LL('Земля')}</span>`+
   LEVELS.map((_,i)=>{const n=i+1,[x,y]=expXY(n),k=expStars(n),st=k?'done':n===cur?'cur':'lock';
    return `<button class="nd ${st}${n===LEVELS.length?' boss':''}" data-n="${n}" style="left:${x}%;top:${y}px"${st==='lock'?' disabled':''} aria-label="${LL('Уровень {0}',n)}">${st==='lock'?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffffff88"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffffff88" stroke-width="2.6" fill="none"/></svg>':n}${k?`<span class="ss">${[1,2,3].map(q=>starSvg(q<=k,17)).join('')}</span>`:''}</button>`}).join('')+
   (()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',2)} · ${LL('Камень')} — ${LL('скоро')}</span></div>`;
+ $('expPlq').onclick=()=>expIntro(()=>{});
  [...$('expW').querySelectorAll('.nd:not([disabled])')].forEach(b=>b.onclick=()=>expPlay(+b.dataset.n));
  show('expMap');$('expW').scrollTop=Math.max(0,expXY(cur)[1]-$('expW').clientHeight*.45);expHome()}
 const lvMoves=n=>LANG==='en'?n+(n===1?' move':' moves'):n+(n%10===1&&n%100!==11?' ход':n%10>1&&n%10<5&&(n%100<12||n%100>14)?' хода':' ходов');
@@ -2063,10 +2069,67 @@ function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.star
  $('leGo').textContent=!win?LL('Ещё раз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
  let c='';if(win&&!fxCalm())for(let i=0;i<26;i++)c+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;$('lvConf').innerHTML=c;
  if(win){sfx.pickGet();buzz('ok')}else{sfx.over();buzz('err')}show('lvEnd')}catch(e){}}
+/* --- спуск Пухляша в шахту на лифте (22.12.2026, понравилось владельцу): 4 с со звуком, перед картой.
+   Показывается один раз на слой (bm_exp_in — какой слой уже видели), потом — по нажатию на табличку слоя. Тап — пропустить.
+   Рисунок из кода, создаётся на время показа и удаляется. Сцена нарисована под 390×844 и растягивается на любой экран --- */
+let introEnd=null;
+function liftSound(){try{const a=audioCtx();if(!a||muted)return()=>{};const t0=a.currentTime+.05,bus=a.createGain();bus.gain.value=1.35;bus.connect(a.destination);
+ const osc=(type,f,t,d,v,to,at)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+t);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+t+d);
+   g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+(at||.012));g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);o.connect(g);g.connect(bus);o.start(t0+t);o.stop(t0+t+d+.03)},
+  buf=a.createBuffer(1,a.sampleRate*2.6|0,a.sampleRate),b=buf.getChannelData(0);let s=9;for(let i=0;i<b.length;i++){s=(s*16807)%2147483647;b[i]=s/1073741823-1}
+ const noise=(t,d,v,f,to,q,at)=>{const n=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain();n.buffer=buf;l.type='bandpass';l.Q.value=q||1;l.frequency.setValueAtTime(f,t0+t);l.frequency.exponentialRampToValueAtTime(to||f,t0+t+d);
+   g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+(at||.01));if(d>1)g.gain.setValueAtTime(v,t0+t+d*.72);g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);n.connect(l);l.connect(g);g.connect(bus);n.start(t0+t);n.stop(t0+t+d+.03)};
+ osc('triangle',660,.08,.1,.1,880);osc('triangle',880,.2,.12,.1,1175);              /* Пухляш: «поехали!» */
+ noise(.58,.09,.5,1400,500,1.5);osc('square',190,.58,.09,.07,90);                    /* щёлкнул рычаг */
+ {const o=a.createOscillator(),l=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t0+.66);o.frequency.linearRampToValueAtTime(150,t0+1.4);o.frequency.setValueAtTime(150,t0+2);o.frequency.linearRampToValueAtTime(62,t0+2.88);
+  l.type="lowpass";l.frequency.value=950;g.gain.setValueAtTime(.0001,t0+.66);g.gain.linearRampToValueAtTime(.11,t0+.95);g.gain.setValueAtTime(.11,t0+2.4);g.gain.linearRampToValueAtTime(.0001,t0+2.9);o.connect(l);l.connect(g);g.connect(bus);o.start(t0+.66);o.stop(t0+2.95)} /* лебёдка */
+ noise(.75,2.15,.16,900,260,.8,.6);                                                  /* ветер в стволе */
+ [.8,1.3,1.85,2.45].forEach((t,i)=>osc('sine',[1250,1420,1330,1120][i],t,.17,.028,[1560,1180,1600,860][i],.05)); /* скрип */
+ [.92,1.16,1.34,1.49,1.62,1.75,1.88,2.02,2.18,2.38,2.64].forEach(t=>{noise(t,.05,.17,700,420,2);osc('triangle',210,t,.05,.06,120)}); /* балки мимо */
+ osc('sine',125,2.87,.4,.55,36);noise(2.87,.26,.5,420,120,.7);osc('triangle',620,2.88,.35,.05,590);                  /* удар о дно */
+ [523,659,784,1047].forEach((f,i)=>osc('triangle',f,3.06+i*.085,.32,.12));             /* приехали! */
+ return()=>{try{bus.gain.setTargetAtTime(0,a.currentTime,.05);setTimeout(()=>bus.disconnect(),400)}catch(e){}}}catch(e){return()=>{}}}
+function expIntro(done){if(introEnd)return;let fin=false;const el=document.createElement('div');el.id='xin';el.setAttribute('role','img');el.setAttribute('aria-label',LL('Пухляш спускается в шахту'));
+ let stop=()=>{},tm=0;const end=fast=>{if(fin)return;fin=true;introEnd=null;clearTimeout(tm);if(fast)stop();try{done()}catch(e){}el.classList.add('out');setTimeout(()=>el.remove(),340)};
+ try{const W=innerWidth/ZM,H=innerHeight/ZM,k=Math.min(W/390,H/844),E=Math.ceil(Math.max(0,W/k-390)/2)+8,U=Math.ceil(Math.max(0,H/k-844)/2)+8,G=520,D=1760,F=G+D,B=F+340+U,X=-E,WW=390+2*E;
+ let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,sx=()=>(X+r()*WW).toFixed(0);let rocks='',beams='',stars='';
+ for(let i=0,n=Math.round(130*WW/390);i<n;i++){const x=+sx(),y=G+50+r()*(B-G-60),w=10+r()*30,q=r(),o=(.14+r()*.2).toFixed(2);if((Math.abs(x-195)<118&&y<F+20)||(y>F-250&&y<F+34))continue;rocks+=`<ellipse cx="${x}" cy="${y.toFixed(0)}" rx="${(w/2).toFixed(0)}" ry="${(w/4+2).toFixed(0)}" fill="${q<.5?'#c08a55':'#1d110a'}" opacity="${o}"/>`}
+ for(let i=0;i<34*WW/390;i++)stars+=`<circle cx="${sx()}" cy="${(-U+r()*(300+U)).toFixed(0)}" r="${(.8+r()*1.3).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.6).toFixed(2)}"/>`;
+ for(let y=G+110;y<F-190;y+=130)beams+=`<rect x="92" y="${y}" width="206" height="15" rx="4" fill="#7a4d28"/><rect x="92" y="${y}" width="206" height="5" rx="2" fill="#a36b3a"/>`;
+ const T=(x,y,z,h)=>`<g transform="translate(${x} ${y}) scale(${z})">${h}</g>`,nug=(x,y,z)=>T(x,y,z,'<path d="M4 16L3 10l5-6 8-1 5 6-1 8-6 4-7-1z" fill="#ffd23f" stroke="#fff3b0" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8l4-2M7 12l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
+  gem=(x,y,z)=>T(x,y,z,'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'),
+  bone=(x,y,q)=>`<g transform="translate(${x} ${y}) rotate(${q})" fill="#e9dcc3"><rect x="-20" y="-4" width="40" height="8" rx="4"/><circle cx="-21" cy="-5" r="6"/><circle cx="-21" cy="5" r="6"/><circle cx="21" cy="-5" r="6"/><circle cx="21" cy="5" r="6"/></g>`,
+  lamp=(x,y)=>`<circle cx="${x}" cy="${y+8}" r="46" fill="url(#xlg)"/><path d="M${x} ${y-14}v8" stroke="#5a4a3a" stroke-width="3"/><rect x="${x-8}" y="${y-6}" width="16" height="22" rx="5" fill="#ffd76a" stroke="#5a4a3a" stroke-width="3"/>`,
+  rep=(id,h)=>{let o=`<g id="${id}">${h}</g>`;for(let i=1;i*390-390<E;i++)o+=`<use href="#${id}" x="${i*390}"/><use href="#${id}" x="${-i*390}"/>`;return o};let ties='';for(let x=Math.floor(X/54)*54;x<390+E;x+=54)ties+=`<rect x="${x+6}" y="${F+16}" width="34" height="11" rx="3" fill="#8b6239"/>`;
+ el.innerHTML=`<div class="xst" style="transform:translate(${((W-390*k)/2).toFixed(1)}px,${((H-844*k)/2).toFixed(1)}px) scale(${k.toFixed(4)})"><div class="xwr"><svg style="left:${X}px;top:${-U}px" width="${WW}" height="${B+U}" viewBox="${X} ${-U} ${WW} ${B+U}"><defs><linearGradient id="xsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1c46"/><stop offset=".6" stop-color="#7a3f6e"/><stop offset="1" stop-color="#ff9d5c"/></linearGradient><linearGradient id="xgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4d2a"/><stop offset=".4" stop-color="#55351d"/><stop offset="1" stop-color="#2f1d10"/></linearGradient><radialGradient id="xlg"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>
+ <rect x="${X}" y="${-U}" width="${WW}" height="${G+U+4}" fill="url(#xsk)"/>${stars}<circle cx="316" cy="150" r="26" fill="#ffe9c2"/>${rep('xmt',`<path d="M0 ${G}V410L70 360L140 430L210 372L300 440L390 410V${G}Z" fill="#4a2c50"/>`)}${rep('xhl',`<path d="M0 ${G}V466Q90 440 180 475T390 466V${G}Z" fill="#33203c"/>`)}
+ <rect x="${X}" y="${G}" width="${WW}" height="${B-G}" fill="url(#xgr)"/><rect x="${X}" y="${G+8}" width="${WW}" height="10" fill="#3f7a35"/>${rep('xgs',`<path d="M0 ${G-6}${[1,2,3,4,5,6].map(i=>`Q${i*65-32} ${G+(i%2?-16:2)} ${i*65} ${G-6}`).join('')}V${G+14}H0Z" fill="#5fae4a"/>`)}${rocks}
+ <path d="M20 ${G+18}q14 40 -6 80q10 20 4 40M352 ${G+18}q-14 50 10 90M66 ${G+18}q6 30 -4 56" stroke="#3a2212" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><rect x="100" y="${G}" width="190" height="${D}" fill="#150c07"/>${beams}<rect x="94" y="${G}" width="13" height="${D}" fill="#8a5a30"/><rect x="283" y="${G}" width="13" height="${D}" fill="#8a5a30"/>
+ ${bone(42,G+330,-25)}${nug(326,G+250,1.5)}${nug(20,G+560,1.3)}${gem(330,G+700,1.4)}${bone(345,G+960,30)}${gem(26,G+900,1.5)}${nug(322,G+1230,1.7)}${nug(38,G+1200,1.2)}${lamp(76,G+440)}${lamp(314,G+830)}${lamp(76,G+1090)}
+ <path d="M${X} ${F}V${F-210}Q60 ${F-250} 195 ${F-246}T${390+E} ${F-210}V${F}Z" fill="#1d120a"/><rect x="${X}" y="${F}" width="${WW}" height="16" fill="#6b4423"/><rect x="${X}" y="${F}" width="${WW}" height="5" fill="#a36b3a"/>${ties}${lamp(40,F-180)}${lamp(350,F-180)}
+ <g transform="translate(50 ${F-62})"><path d="M-30 26h60l-8 26h-44z" fill="#7d8799" stroke="#454d5e" stroke-width="3" stroke-linejoin="round"/><circle cx="-14" cy="56" r="7" fill="#2c313d"/><circle cx="14" cy="56" r="7" fill="#2c313d"/></g>${nug(24,F-60,1.1)}${gem(42,F-64,1.1)}${nug(56,F-58,.9)}
+ <g stroke="#7a4d28" stroke-width="13" stroke-linecap="round"><path d="M104 ${G}L150 190M286 ${G}L240 190M140 196H250"/><path d="M118 430L262 300M272 430L128 300" stroke-width="7" stroke="#5f3b1e"/></g></svg>
+ <svg class="xwh" width="76" height="76" viewBox="-38 -38 76 76"><circle r="31" fill="none" stroke="#454d5e" stroke-width="8"/><path d="M-31 0H31M0 -31V31M-22 -22L22 22M22 -22L-22 22" stroke="#7d8799" stroke-width="5"/><circle r="7" fill="#c5cedd"/></svg></div>
+ <div class="xdk" style="left:${X}px;top:${-U}px;width:${WW}px;height:${844+2*U}px"></div><div class="xcg"><div class="xrp" style="top:${-310-U}px;height:${314+U}px"></div><svg width="176" height="214" viewBox="0 0 176 214"><path d="M88 0L20 34h136Z" fill="none" stroke="#454d5e" stroke-width="6" stroke-linejoin="round"/><rect x="12" y="32" width="152" height="168" rx="8" fill="#241710" opacity=".55"/></svg><div class="xm a">${moleSvg('idle',150)}</div><div class="xm b">${moleSvg('happy',150)}</div>
+ <svg width="176" height="214" viewBox="0 0 176 214"><rect x="8" y="30" width="160" height="14" rx="6" fill="#8d97a8"/><rect x="8" y="30" width="160" height="5" rx="3" fill="#c5cedd"/><rect x="10" y="40" width="9" height="160" fill="#7d8799"/><rect x="157" y="40" width="9" height="160" fill="#7d8799"/><rect x="4" y="196" width="168" height="16" rx="6" fill="#8d97a8"/><rect x="4" y="196" width="168" height="5" rx="3" fill="#c5cedd"/><path d="M19 168h138" stroke="#7d8799" stroke-width="7"/></svg></div>${[90,116,250,276].map(x=>`<i class="xdu" style="left:${x}px"></i>`).join('')}<div class="xpl">${LL('Слой {0}',1)} · ${LL('Земля')}</div></div>`;
+ document.body.appendChild(el);const q=c=>el.querySelector(c),A=(e,kf)=>e.animate(kf,{duration:4000,fill:'both'}),go='cubic-bezier(.5,0,.25,1)',ty=y=>({transform:`translateY(${y}px)`}),
+  ride=(e,f)=>A(e,[{...f(0),offset:0},{...f(0),offset:.17,easing:go},{...f(D+10),offset:.72,easing:'ease-out'},{...f(D),offset:.76},{...f(D),offset:1}]),hop=(e,l)=>A(e,l.map(([o,y])=>({...ty(y),offset:o})));
+ ride(q('.xwr'),y=>ty(-y));ride(q('.xrp'),y=>({clipPath:`inset(${184+U-y}px 0 0 0)`}));
+ A(q('.xwh'),[0,0,900,900].map((d,i)=>({transform:`rotate(${d}deg)`,offset:[0,.17,.7,1][i]})));A(q('.xdk'),[0,0,1,1,.35,.35].map((o,i)=>({opacity:o,offset:[0,.24,.42,.66,.8,1][i]})));
+ const sh=[];for(let i=0;i<=40;i++){const o=i/40;sh.push({offset:o,transform:o>.2&&o<.7?`translateX(${i%2?1.6:-1.6}px) rotate(${i%4<2?.5:-.5}deg)`:o>.7&&o<.76?'translateY(5px)':'none'})}A(q('.xcg'),sh);
+ [[q('.xm.a'),1,0],[q('.xm.b'),0,1]].forEach(([e,a,b])=>A(e,[{opacity:a,offset:0},{opacity:a,offset:.755},{opacity:b,offset:.756},{opacity:b,offset:1}]));
+ hop(q('.xm.a svg'),[[0,0],[.05,-9],[.1,0],[.2,0],[.3,-7],[.6,-5],[.72,0],[1,0]]);hop(q('.xm.b svg'),[[0,0],[.76,0],[.8,-10],[.84,0],[.88,-7],[.92,0],[1,0]]);
+ A(q('.xpl'),[[0,0,-30,.7],[.75,0,-30,.7],[.8,1,0,1.06],[.83,1,0,1],[1,1,0,1]].map(([o,p,y,z])=>({offset:o,opacity:p,transform:`translate(-50%,${y}px) scale(${z})`})));
+ el.querySelectorAll('.xdu').forEach((e,i)=>{const d=i<2?-1:1;A(e,[[0,0,0,0,.3],[.715,0,0,0,.3],[.75,.75,14,-4,1],[.86,0,46,-20,2],[1,0,46,-20,2]].map(([o,p,x,y,z])=>({offset:o,opacity:p,transform:`translate(${x*d}px,${y}px) scale(${z})`})))});
+ introEnd=()=>end(true);el.onclick=introEnd;stop=liftSound();buzzLift();tm=setTimeout(()=>end(false),4000)}catch(e){end(true)}}
+function buzzLift(){setTimeout(()=>{if(introEnd)buzz('heavy')},2920)}
+/* вход в экспедицию с главного: первый раз — спуск, потом сразу карта */
+function expEnter(){let seen=0;try{seen=+localStorage.getItem('bm_exp_in')||0}catch(e){}if(seen>=1||fxCalm()||!document.body.animate)return expOpen();expIntro(()=>{try{localStorage.setItem('bm_exp_in','1')}catch(e){}expOpen()})}
+
 /* кнопка на главном экране */
 function expHome(){const b=$('homeExp');if(!b)return;b.hidden=!EXP_ON;if(!EXP_ON)return;expBuild();const n=expNext();$('homeExpT').textContent=LL('Экспедиция');$('homeExpS').textContent=expStars(n)?LL('Все уровни пройдены!'):LL('Уровень {0}',n);if(!$('homeExpM').firstChild)$('homeExpM').innerHTML=moleSvg('idle',46)}
 function setExp(on){const v=!!on;if(v===EXP_ON&&!$('homeExp').hidden===v)return;EXP_ON=v;try{localStorage.setItem('bm_exp_on',v?'1':'0')}catch(e){}expHome();try{fitHome()}catch(e){}}
-$('homeExp').onclick=expOpen;try{expHome()}catch(e){}
+$('homeExp').onclick=expEnter;try{expHome()}catch(e){}
 
 /* при открытии — продолжаем сохранённую партию; людям из рекламы (startapp=ad_*) главный экран не показываем — сразу в игру */
 (()=>{let sp='';try{sp=String((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.start_param)||'')}catch(e){}
