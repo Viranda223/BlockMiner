@@ -795,12 +795,18 @@ fresh();
   r = await call("/api/exp", { v: 2, a: [[1, "s", 1, 0, 1]], initData: initData(u) }); check("экспедиция: слишком часто — 429", r.status === 429, r);
   let last; for (let i = 0; i < 8; i++) last = await S(Array(30).fill([9, "s", 1, 0, 1])); check("экспедиция: не больше 200 попыток в час", last.status === 429 && q("SELECT tries t FROM exp_stats WHERE n=9")[0].t <= 200, last);
   check("экспедиция: монет и рейтинга не даёт", q("SELECT count(*) c FROM players WHERE coins>0 OR best>0")[0].c === 0);
-  clock += 3600e3; const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.9.9" }); r = await call("/api/exp", { v: 2, a: [[3, "w", 9, 3, 10], [7, "s", 1, 0, 1]], app: A.j.token }); check("экспедиция: приложение тоже пишет", r.status === 200, r);
+  const P = (u2, p) => { clock += 3000; return call("/api/exp", { v: 2, a: [], p, initData: initData(u2) }); };
+  clock += 3600e3; for (const p of ["", "4", "12x", "1".repeat(201), 5, null, ["1"]]) { r = await P(u, p); check("прогресс: мусор отклонён " + JSON.stringify(p)?.slice(0, 12), r.status === 400, r); }
+  r = await P(u, "312"); r = await P(u, "1231"); check("прогресс: по каждому уровню лучшее", r.j.es === "3231", r);
+  r = await call("/api/me", { initData: initData(u) }); check("прогресс: отдаётся в профиле", r.j.exp && r.j.es === "3231", r.j);
+  r = await call("/api/me", { initData: initData({ id: 7101, first_name: "Другой" }) }); check("прогресс: у другого игрока свой", r.j.es === "", r.j);
+  clock += 3600e3; const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.9.9" }); r = await call("/api/exp", { v: 2, a: [[3, "w", 9, 3, 10], [7, "s", 1, 0, 1]], p: "10003", app: A.j.token }); check("экспедиция: приложение тоже пишет", r.status === 200, r);
   r = await call("/api/app/link", { app: A.j.token }); const sec = await (async () => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48))();
   await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: u.id }, from: u } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
   e = q("SELECT * FROM exp_stats WHERE n=3");
   check("экспедиция: после привязки статистика склеена", e.length === 1 && e[0].tries === 5 && e[0].wins === 3 && e[0].first_win === 1 && e[0].stars === 3 && q("SELECT count(DISTINCT uid) c FROM exp_stats")[0].c === 1, e);
-  await call("/api/app/delete", { app: A.j.token }); check("экспедиция: удаление аккаунта стирает статистику", q("SELECT count(*) c FROM exp_stats")[0].c === 0);
+  check("прогресс: после привязки склеен", q("SELECT stars s FROM exp_prog").map((x) => x.s).join() === "32313", q("SELECT * FROM exp_prog"));
+  await call("/api/app/delete", { app: A.j.token }); check("прогресс: удаление аккаунта стирает", q("SELECT count(*) c FROM exp_prog")[0].c === 0); check("экспедиция: удаление аккаунта стирает статистику", q("SELECT count(*) c FROM exp_stats")[0].c === 0);
 }
 
 // ---------- ночная очистка ----------

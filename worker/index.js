@@ -509,6 +509,7 @@ async function appDelete(req, env) {
       env.DB.prepare("DELETE FROM items WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM ach WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM exp_stats WHERE uid=?").bind(P),
+      env.DB.prepare("DELETE FROM exp_prog WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM coin_log WHERE uid=?").bind(P),
       env.DB.prepare("DELETE FROM link_tokens WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
       env.DB.prepare("DELETE FROM app_accounts WHERE uid=? OR uid IN (SELECT uid FROM aliases WHERE profile=?)").bind(user.login, P),
@@ -603,6 +604,7 @@ async function getMe(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     const r = await env.DB.prepare("SELECT name, custom_name, theme, fx, avatar FROM players WHERE uid=?").bind(user.uid).first();
     const out = { name: (r && r.name) || user.name, custom: !!(r && r.custom_name), tgName: user.src === "tg" ? user.name : undefined, linked: user.src === "tg" || !!user.linked, pick: pickOn(env, user.uid) || undefined, exp: expOn(env, user.uid) || undefined };
+    if (out.exp) out.es = await expProg(env, user.uid);
     if (shopOpen(env, user.uid)) { const got = await achCheck(env, user.uid, now()); Object.assign(out, { shop: true }, await shopState(env, user.uid, r), await coinState(env, user.uid), got.length ? { achGot: got } : {}); }
     return json(env, out);
   } catch (e) {
@@ -631,6 +633,12 @@ const pickOn = (env, uid) => env.PICK_OPEN === "1" || String(env.PICK_BETA || ""
 // Экспедиция (22.12.2026): уровни; пробная версия — только EXP_BETA, для всех — EXP_OPEN="1".
 // Статистика прохождения (23.12.2026): {v, a:[[уровень, исход w|s|m|q, осталось ходов, звёзды, секунд], ...]} — до 30 попыток за раз.
 // Только для подбора сложности: ни монет, ни рейтинга от неё нет. Не чаще раза в 2 с и не больше 200 попыток в час с игрока.
+// Вместе с ними p — звёзды по уровням («3210…»): хранятся в профиле, при встрече двух прогрессов берётся лучшее по каждому уровню.
+// Звёзды присылает игра, наград за них нет; если появятся монеты за уровни — сначала проверка ходов на сервере.
+const EXP_P = /^[0-3]{1,200}$/;
+const expMerge = (a, b) => { a = a || ""; b = b || ""; let o = ""; for (let i = 0; i < Math.max(a.length, b.length); i++) o += Math.max(+a[i] || 0, +b[i] || 0); return o; };
+const expProg = async (env, uid) => { const r = await env.DB.prepare("SELECT stars FROM exp_prog WHERE uid=?").bind(uid).first(); return (r && r.stars) || ""; };
+const expPut = (env, uid, s, t) => env.DB.prepare("INSERT INTO exp_prog(uid,stars,ts) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET stars=excluded.stars, ts=excluded.ts").bind(uid, s, t);
 const recentExp = new Map(); let expDay = "", expDayN = 0;
 async function expApi(req, env) {
   if (req.method !== "POST") return json(env, { error: "method" }, 405);
@@ -639,7 +647,8 @@ async function expApi(req, env) {
     if (!user) return json(env, { error: "auth" }, 401);
     if (!expOn(env, user.uid)) return json(env, { error: "off" }, 403);
     const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
-    if (!int(d.v, 1, 999) || !Array.isArray(d.a) || !d.a.length || d.a.length > 30 ||
+    const hasP = d.p !== undefined;
+    if ((hasP && !(typeof d.p === "string" && EXP_P.test(d.p))) || !int(d.v, 1, 999) || !Array.isArray(d.a) || (!d.a.length && !hasP) || d.a.length > 30 ||
       !d.a.every((r) => Array.isArray(r) && int(r[0], 1, 200) && ["w", "s", "m", "q"].includes(r[1]) && int(r[2], 0, 99) && int(r[3], 0, 3) && int(r[4], 0, 7200) && (r[1] === "w") === (r[3] > 0)))
       return json(env, { error: "bad" }, 400);
     const t = now(), day = new Date(t * 1000).toISOString().slice(0, 10), p = recentExp.get(user.uid) || { t: 0, h: 0, n: 0 }, hour = Math.floor(t / 3600);
@@ -647,12 +656,14 @@ async function expApi(req, env) {
     if (expDay !== day) { expDay = day; expDayN = 0; }
     if (t - p.t < 2 || p.n + d.a.length > 200 || expDayN + d.a.length > parseInt(env.EXP_DAILY_CAP || "15000", 10)) return json(env, { error: "too often" }, 429);
     p.t = t; p.n += d.a.length; expDayN += d.a.length; recentExp.set(user.uid, p); if (recentExp.size > 20000) recentExp.clear();
-    await env.DB.batch(d.a.map(([n, k, left, stars, sec]) => { const w = k === "w" ? 1 : 0;
+    const was = hasP ? await expProg(env, user.uid) : "", es = hasP ? expMerge(was, d.p) : undefined, put = hasP && es !== was ? [expPut(env, user.uid, es, t)] : [];
+    const list = put.concat(d.a.map(([n, k, left, stars, sec]) => { const w = k === "w" ? 1 : 0;
       return env.DB.prepare(`INSERT INTO exp_stats(uid,v,n,tries,wins,stuck,out,quits,first_win,stars,left_sum,sec_sum,first_ts,last_ts) VALUES(?,?,?,1,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(uid,v,n) DO UPDATE SET first_win=coalesce(first_win,CASE WHEN excluded.wins THEN tries+1 END), tries=tries+1, wins=wins+excluded.wins, stuck=stuck+excluded.stuck,
         out=out+excluded.out, quits=quits+excluded.quits, stars=max(stars,excluded.stars), left_sum=left_sum+excluded.left_sum, sec_sum=sec_sum+excluded.sec_sum, last_ts=excluded.last_ts`)
         .bind(user.uid, d.v, n, w, k === "s" ? 1 : 0, k === "m" ? 1 : 0, k === "q" ? 1 : 0, w ? 1 : null, stars, w ? left : 0, sec, t, t); }));
-    return json(env, { ok: true });
+    if (list.length) await env.DB.batch(list);
+    return json(env, { ok: true, es });
   } catch (e) { console.log("exp", e && e.message); return json(env, { error: "bad" }, 400); }
 }
 const expOn = (env, uid) => env.EXP_OPEN === "1" || String(env.EXP_BETA || "").split(",").map((x) => x.trim()).includes(uid);
@@ -1059,6 +1070,7 @@ async function linkFromBot(env, msg, code) {
   // не больше LINK_MAX_DEVICES телефонов на профиль — иначе можно «наферить» монеты на куче аккаунтов приложения и слить в один
   const devs = await env.DB.prepare("SELECT count(*) n FROM aliases WHERE profile=?").bind(main).first();
   if (devs && devs.n >= parseInt(env.LINK_MAX_DEVICES || "3", 10)) return say(en ? "⚠️ This Telegram account already has the maximum number of linked phones." : "⚠️ К этому Telegram уже привязано максимальное число телефонов.");
+  const expOther = await expProg(env, other);
   const sub = (col) => `coalesce((SELECT ${col} FROM players o WHERE o.uid=?2),0)`;
   await env.DB.batch([
     // профиль Telegram (если игрок ещё не играл в Telegram); он сам запустил бота — писать ему можно
@@ -1080,6 +1092,7 @@ async function linkFromBot(env, msg, code) {
       first_win=coalesce(min(first_win,excluded.first_win),first_win,excluded.first_win), stars=max(stars,excluded.stars), left_sum=left_sum+excluded.left_sum,
       sec_sum=sec_sum+excluded.sec_sum, first_ts=min(first_ts,excluded.first_ts), last_ts=max(last_ts,excluded.last_ts)`).bind(main, other),
     env.DB.prepare("DELETE FROM exp_stats WHERE uid=?").bind(other),
+    ...(expOther ? [expPut(env, main, expMerge(await expProg(env, main), expOther), t), env.DB.prepare("DELETE FROM exp_prog WHERE uid=?").bind(other)] : []),
     env.DB.prepare(`UPDATE players SET theme=coalesce(theme,(SELECT theme FROM players o WHERE o.uid=?2)), fx=coalesce(fx,(SELECT fx FROM players o WHERE o.uid=?2)),
       avatar=coalesce(avatar,(SELECT avatar FROM players o WHERE o.uid=?2)) WHERE uid=?1`).bind(main, other),
     env.DB.prepare("DELETE FROM players WHERE uid=?").bind(other),

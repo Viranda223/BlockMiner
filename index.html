@@ -391,7 +391,7 @@ body.th-retro .cell{border-radius:0}
 /* ЭКСПЕДИЦИЯ (22.12.2026): кнопка на главном, карта, шапка уровня, итоги */
 .hexp{width:100%;max-width:300px;margin-top:10px;padding:5px 14px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;background:linear-gradient(90deg,#3a2822,#4a2d18 50%,#3a2822);border:1.5px solid #d99a55;color:#ffe2b8;line-height:1.15}
 .hexp[hidden]{display:none}.hx{position:relative}#homeExpM{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px}.hexp small{display:block;font-size:12.5px;font-weight:600;color:#ffb84d;margin-top:2px}.hexp svg{display:block}.home.tight .hexp{margin-top:6px;min-height:46px;padding:2px 12px}
-.home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
+.home.tighter .htitle{margin-bottom:8px}.home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
 .lvp{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
@@ -567,6 +567,7 @@ body.th-retro .cell{border-radius:0}
     <div class="shead"><h2 id="shopt">🛒 Магазин</h2><button class="scoin" id="scoin" hidden>🪙 <b>0</b></button><button class="xbtn" id="shopClose" aria-label="Закрыть">✕</button></div>
     <div class="promo"><b id="promoT">⭐ Звёзды Telegram или 🪙 игровые монеты</b>Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.</div>
     <div class="tabs" id="shopTabs"><button class="tab on" data-t="theme">Темы</button><button class="tab" data-t="avatar">Аватары</button></div>
+    <div class="hint" id="shopLv" hidden>Темы работают в бесконечной игре. В экспедиции у каждого слоя своё оформление.</div>
     <div class="sgrid" id="shopGrid"></div>
     <div class="hint" id="shopHint"></div>
   </div>
@@ -680,7 +681,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'ХИТ':'HOT',
 'Магазин':'Shop',
 '🛒 Магазин':'🛒 Shop',
-'⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','🪙 Игровые монеты':'🪙 Game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
+'Темы работают в бесконечной игре. В экспедиции у каждого слоя своё оформление.':'Themes work in the endless game. In Expedition every layer has its own look.','⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','🪙 Игровые монеты':'🪙 Game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
 'Всё бесплатно, пока не подключили оплату. Забирай, что нравится!':'Everything is free until payments are switched on. Grab what you like!',
 'Темы':'Themes',
 'Эффекты':'Effects',
@@ -1854,7 +1855,7 @@ let sd={std:3,gold:11,dia:5,fire:9,bolt:13}[id]||3;const rn=()=>(sd=(sd*9301+492
   bolt:()=>`<circle cx="110" cy="88" r="60" fill="#5fd0ff" opacity=".12"/><path d="${zz}" stroke="#5fd0ff" stroke-width="8" fill="none" opacity=".35"/><path d="${zz}" stroke="#c9f3ff" stroke-width="3" fill="none"/>`+row(9,(x,y)=>bolt(x,y,.9+rn()*.8,rn()*60-30))};
  const w=el('div','pvfx fx-'+id);w.appendChild(svgEl(FXD+(art[id]||art.std)(),'0 0 220 170',112,87));return w}
 const RAR={c:['Обычный','common'],r:['Редкий','rare'],e:['Эпический','epic'],l:['Легендарный','leg']};
-function renderShop(){const g=$('shopGrid');g.textContent='';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
+function renderShop(){const g=$('shopGrid');g.textContent='';$('shopLv').hidden=!EXP_ON||shopTab==='avatar';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
  if(shopTab==='mine')shopTab='theme';const kinds=[shopTab];let n=0;
  kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag,rar])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
   const on=(eq[k]||SHOP_ITEMS[k][0][0])===id,c=el('div','shc'+(on?' on':''));
@@ -1910,7 +1911,7 @@ $('mShop').onclick=()=>{hide('sheet');openShop()};
 let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
-function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setExp(d.exp);PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!LV&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setExp(d.exp);if(d.exp)expSync(d.es);PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!LV&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
   try{if(d.achGot&&d.achGot.length)flash('🏅 '+LL('Достижения')+': +'+d.achGot.reduce((x,y)=>x+y.coins,0)+' 🪙')}catch(e){}
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
@@ -2011,20 +2012,24 @@ const LEVELS=[
 ['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',24,1,8]
 ];
 let LV=null,HOLD=null,EXP_ON=false,expDone={};
-try{EXP_ON=localStorage.getItem('bm_exp_on')==='1';expDone=JSON.parse(localStorage.getItem('bm_exp')||'{}')||{}}catch(e){expDone={}}
+try{EXP_ON=localStorage.getItem('bm_exp_on')!=='0';expDone=JSON.parse(localStorage.getItem('bm_exp')||'{}')||{}}catch(e){expDone={}}
 const expStars=n=>Math.max(0,Math.min(3,expDone[n]|0)),expNext=()=>{for(let n=1;n<=LEVELS.length;n++)if(!expStars(n))return n;return LEVELS.length},
  expTotal=()=>LEVELS.reduce((a,_,i)=>a+expStars(i+1),0);
 const lvKinds=L=>L.t==='l'?['l']:[...(L.t.includes('o')?['g','d']:[]),...(L.t.includes('r')?['r']:[])].filter(k=>L.goal[k]);
 function lvGoals(){return lvKinds(LV).every(k=>LV.got[k]>=LV.goal[k])}
 /* статистика прохождения (23.12): чем кончилась попытка — w победа, s некуда ставить, m ходы вышли, q бросил. Без имён, только для подбора сложности.
    Копится в bm_exp_q и уходит через 1,5 с, не в момент хода. LV_VER — версия набора уровней: поменял карты или ходы → +1 */
-const LV_VER=2;let lvSending=false;
+const LV_VER=2;let lvSending=false,expSrv='';/* expSrv — звёзды, которые точно есть на сервере */
+const expStr=()=>LEVELS.map((_,i)=>expStars(i+1)).join('').replace(/0+$/,''),expAhead=()=>[...expStr()].some((c,i)=>+c>(+expSrv[i]||0));
+/* прогресс с сервера (другой телефон, переустановка): по каждому уровню — лучшее; чего на сервере нет — досылаем */
+function expSync(s){if(typeof s!=='string'||!/^[0-3]{0,200}$/.test(s))return;expSrv=s;let ch=false;[...s].forEach((c,i)=>{if(+c>expStars(i+1)){expDone[i+1]=+c;ch=true}});
+ if(ch){try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}expHome();if($('expMap')&&$('expMap').classList.contains('show'))expOpen()}lvSend()}
 function lvRep(L,k){if(L.rep||!st.moves||!canAuth())return;L.rep=1;const r=[L.n,k,Math.max(0,L.left),k==='w'?L.stars:0,Math.min(7200,Math.round(st.active||0))];
  setTimeout(()=>{try{const q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');q.push([LV_VER,r]);localStorage.setItem('bm_exp_q',JSON.stringify(q.slice(-30)))}catch(e){}lvSend()},1500)}
-function lvSend(){if(lvSending||!canAuth())return;let q;try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(e){return}if(!Array.isArray(q)||!q.length)return;
- const v=q[0][0],a=[];while(a.length<q.length&&q[a.length][0]===v)a.push(q[a.length][1]);lvSending=true;
- fetch(API+'/api/exp',{method:'POST',body:JSON.stringify(Object.assign({v,a},auth())),headers:{'Content-Type':'text/plain'},signal:tmo(NET_TIMEOUT)})
-  .then(r=>{if(r.ok||r.status===400||r.status===403){const z=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');localStorage.setItem('bm_exp_q',JSON.stringify(z.slice(a.length)))}}).catch(()=>{}).finally(()=>{lvSending=false})}
+function lvSend(){if(lvSending||!canAuth())return;let q;try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(e){return}if(!Array.isArray(q))q=[];if(!q.length&&!expAhead())return;
+ const v=q.length?q[0][0]:LV_VER,a=[],p=expStr()||undefined;while(a.length<q.length&&q[a.length][0]===v)a.push(q[a.length][1]);lvSending=true;
+ fetch(API+'/api/exp',{method:'POST',body:JSON.stringify(Object.assign({v,a,p},auth())),headers:{'Content-Type':'text/plain'},signal:tmo(NET_TIMEOUT)})
+  .then(r=>{if(r.ok&&p)expSrv=p;if(r.ok||r.status===400||r.status===403){const z=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');localStorage.setItem('bm_exp_q',JSON.stringify(z.slice(a.length)))}}).catch(()=>{}).finally(()=>{lvSending=false})}
 function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q');
  if(!LV){saveGame();HOLD={grid,tray,score,combo,startBest,st,grng,revived}}
  LV=null;statsReset();st.po=0;pickSet(false);revived=false;combo=0;startBest=0;setScore(0);

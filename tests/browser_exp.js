@@ -12,7 +12,7 @@ let oks = 0, fails = 0; const ok = (n, c, x) => { if (c) oks++; else { fails++; 
 async function run(b, [lang, w, h, phone]) {
   const N = `${w}x${h} ${lang}`, ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1 }), p = await ctx.newPage(), errs = [];
   p.on("pageerror", (e) => errs.push(String(e))); await p.route(/^https?:/, (r) => r.request().url() === URL0 ? r.fulfill({ contentType: "text/html; charset=utf-8", body: html }) : r.abort());
-  await p.addInitScript(([l, ph]) => { if (!localStorage.bm_lang) { localStorage.bm_lang = l; localStorage.bm_pmask = "skip"; }
+  await p.addInitScript(([l, ph]) => { if (!localStorage.bm_lang) { localStorage.bm_lang = l; localStorage.bm_pmask = "skip"; localStorage.bm_exp_on = "0"; }
     if (ph) document.addEventListener("DOMContentLoaded", () => { const s = document.documentElement.style, old = innerHeight <= 700; s.setProperty("--tg-safe-area-inset-top", old ? "24px" : "47px"); s.setProperty("--tg-content-safe-area-inset-top", "46px"); s.setProperty("--tg-safe-area-inset-bottom", old ? "0px" : "34px"); }); }, [lang, phone]);
   const shot = async (n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${w}_${lang}_${n}.png`) }); };
   const T = (f, a) => p.evaluate(f, a), wait = (t) => p.waitForTimeout(t);
