@@ -4,7 +4,7 @@
    LEVELS — по версиям набора (LV_VER в index.html): поменял карты или ходы → добавь сюда новую версию, старую оставь.
    Совпадение с игрой проверяет tests/levels_replay.js. */
 import { SH, full, pop, rnd, FL, FH, mkRng } from "./replay.js";
-export const LEVELS = { 2: [
+export const LEVELS = { 3: [
 ['o',0,'........ ........ ........ ........ ........ ........ ..#g##.# #.##g#..',16,9,11],
 ['l',4,'........ ........ ........ ........ ........ ........ ........ ........',16,4,5],
 ['o',0,'........ ........ ........ ........ ........ #.g###.. ..###g## ##g#.##.',13,6,9],
@@ -13,10 +13,10 @@ export const LEVELS = { 2: [
 ['l',7,'........ ..#rr#.. ........ ........ ........ ........ ..#rr#.. ........',22,5,6],
 ['or',0,'........ ........ ........ ........ #......# ##g..r## ##r..g## ##d..###',17,3,7],
 ['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',28,2,9],
-['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',20,3,9],
+['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',22,5,11],
 ['o',0,'#g.##.g# ........ .#g..g#. ..#bb#.. .##..##. .#d..d#. ........ #d.##.d#',26,6,12],
 ['l',10,'##....## #br..rb# .r....r. ........ ........ .r....r. #br..rb# ##....##',25,2,4],
-['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',21,2,8],
+['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',22,3,9],
 ['r',0,'.rr..... #rb...r# ........ ...##... ...##... ........ #r...br# .....rr.',28,6,13],
 ['o',0,'........ .d#..#d. ##r..r## .#gbbg#. .#g..g#. ##r..r## .d#..#d. ........',28,5,13],
 ['l',12,'##....## #r....r# ........ ..rbbr.. ..rbbr.. ........ #r....r# ##....##',28,3,5],
@@ -53,14 +53,16 @@ function fairTray(b, R) {
   for (let k = 0; k < 3; k++) { let p, spot = null; for (let t = 0; t < 60 && !spot; t++) { p = rnd(R); spot = find(p); } if (!spot) { p = 0; spot = find(0); } if (spot) h = put(h, spot[0], spot[1]); out.push(p); }
   return out;
 }
-function helperTray(b, R) {
+// каждой фигуре должно быть место сразу (в первой раздаче — не меньше 5 мест), как в index.html (LV_ROOM)
+function helperTray(b, R, first) {
   const [lo, hi] = b, fill = (pop(lo) + pop(hi)) / 64;
   const w = SH.map((s) => { let any = false, line = false; const pl = s.pl;
     for (let j = 0; j < pl.length && !line; j += 2) if (!(lo & pl[j]) && !(hi & pl[j + 1])) { any = true; line = full((lo | pl[j]) >>> 0, (hi | pl[j + 1]) >>> 0) > 0; }
     let x = 1; if (line) x *= 2.5; if (fill > 0.5 && s.cells <= 3) x *= 2; if (!any) x *= 0.3; return x; });
   const tot = w.reduce((a, c) => a + c, 0), pick = () => { let u = R() * tot; for (let i = 0; i < w.length; i++) { u -= w[i]; if (u <= 0) { R(); return i; } } return rnd(R); };
-  for (let t = 0; t < 40; t++) { const set = [pick(), pick(), pick()]; if (solvable(b, set)) return set; }
-  return fairTray(b, R);
+  const need = first ? 5 : 1, room = SH.map((s) => { let k = 0; for (let j = 0; j < s.pl.length; j += 2) if (!(lo & s.pl[j]) && !(hi & s.pl[j + 1])) k++; return k; }); let spare = null, sr = -1;
+  for (let t = 0; t < 40; t++) { const set = [pick(), pick(), pick()], m = Math.min(...set.map((p) => room[p])), q = m >= need ? 2 : m ? 1 : 0; if (q <= sr || !solvable(b, set)) continue; if (q === 2) return set; spare = set; sr = q; }
+  return spare || fairTray(b, R);
 }
 /* пройти уровень n версии v по ходам mv (как в replay.js: слот·64 + строка·8 + столбец, 2 символа base36).
    Возвращает звёзды 1–3, если уровень честно пройден ровно последним ходом, иначе 0. */
@@ -73,7 +75,7 @@ export function levelStars(v, n, seed, mv) {
   // пройдено: собрана вся руда и/или разбиты все камни. Клетка цели освободилась — дальше её может занять обычный блок, поэтому помним остаток
   let ol = ore[0], oh = ore[1], rl = st[0], rh = st[1];
   const won = () => (type === "l" ? lines >= goalLines : !(type.includes("o") && (ol | oh)) && !(type.includes("r") && (rl | rh)));
-  tray = helperTray(b, R);
+  tray = helperTray(b, R, true);
   for (let i = 0; i < mv.length; i += 2) {
     if (won()) return 0;
     const x = parseInt(mv.slice(i, i + 2), 36), slot = x >> 6; if (slot > 2 || tray[slot] == null) return 0;

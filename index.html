@@ -1421,9 +1421,16 @@ function fairTray(){const g=simGrid();
    Зависит только от поля, не от игрока — правила одинаковые для всех. Набор по-прежнему всегда ставится целиком.
    Вернуть честный рандом: в after() заменить helperTray() на fairTray(). */
 function bestLinesOn(g,s){let b=-1;for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c)){const h=g.slice();s.forEach((row,y)=>row.forEach((v,x)=>{if(v)h[(r+y)*N+c+x]=1}));const L=lines(h);b=Math.max(b,L.rows.length+L.cols.length)}return b}
-function helperTray(){const g=simGrid(),fill=g.reduce((a,b)=>a+(b?1:0),0)/(N*N);
+/* В экспедиции (жалоба владельца 23.12: на 16-м сразу выпал квадрат 3×3, которому нет места): каждой из трёх фигур должно быть место
+   СРАЗУ, а не только после сгорания линии; в самой первой раздаче — не меньше 5 мест (LV_ROOM). Те же правила — в worker/levels.js */
+const LV_ROOM=5;
+function roomOn(g,s){let k=0;for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c))k++;return k}
+function helperTray(first){const g=simGrid(),fill=g.reduce((a,b)=>a+(b?1:0),0)/(N*N);
  const w=SHAPES.map(s=>{let x=1;const bl=bestLinesOn(g,s);if(bl>0)x*=2.5;if(fill>.5&&s.flat().filter(Boolean).length<=3)x*=2;if(bl<0)x*=.3;return x}),tot=w.reduce((a,b)=>a+b,0);
  const pick=()=>{let u=grng()*tot;for(let i=0;i<w.length;i++){u-=w[i];if(u<=0)return{shape:SHAPES[i],color:COLORS[Math.floor(grng()*COLORS.length)]}}return rnd()};
+ if(LV){const room=new Map(SHAPES.map(s=>[s,roomOn(g,s)])),need=first?LV_ROOM:1;let spare=null,sr=-1;
+  for(let t=0;t<40;t++){const set=[pick(),pick(),pick()],m=Math.min(...set.map(p=>room.get(p.shape))),q=m>=need?2:m?1:0;if(q<=sr||!solvable(g,set.map(p=>p.shape)))continue;if(q===2)return set;spare=set;sr=q}
+  return spare||fairTray()}
  for(let t=0;t<40;t++){const set=[pick(),pick(),pick()];if(solvable(g,set.map(p=>p.shape)))return set}
  return fairTray()}
 function after(){if(LV&&LV.over){drawTray();return}if(tray.every(p=>!p))tray=helperTray();drawTray();
@@ -2005,10 +2012,10 @@ const LEVELS=[
 ['l',7,'........ ..#rr#.. ........ ........ ........ ........ ..#rr#.. ........',22,5,6],
 ['or',0,'........ ........ ........ ........ #......# ##g..r## ##r..g## ##d..###',17,3,7],
 ['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',28,2,9],
-['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',20,3,9],
+['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',22,5,11],
 ['o',0,'#g.##.g# ........ .#g..g#. ..#bb#.. .##..##. .#d..d#. ........ #d.##.d#',26,6,12],
 ['l',10,'##....## #br..rb# .r....r. ........ ........ .r....r. #br..rb# ##....##',25,2,4],
-['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',21,2,8],
+['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',22,3,9],
 ['r',0,'.rr..... #rb...r# ........ ...##... ...##... ........ #r...br# .....rr.',28,6,13],
 ['o',0,'........ .d#..#d. ##r..r## .#gbbg#. .#g..g#. ##r..r## .d#..#d. ........',28,5,13],
 ['l',12,'##....## #r....r# ........ ..rbbr.. ..rbbr.. ........ #r....r# ##....##',28,3,5],
@@ -2042,7 +2049,7 @@ const pzReady=id=>{const[a,b,g]=pzSt(id);return!g&&a>=b},pzList=()=>expPay()?Obj
 function expPaid(d){if(typeof d.eo==='string'&&/^[0-3]{0,200}$/.test(d.eo)){let s=d.eo;try{JSON.parse(localStorage.getItem('bm_exp_q')||'[]').forEach(([v,r])=>{if(v===LV_VER&&r[1]==='w'&&r[6])s=okPut(s,r[0],r[3])})}catch(e){}
   const was=expOk;okSave(s);if(was!==s){expHome();if($('expMap')&&$('expMap').classList.contains('show'))expOpen(true)}}
  if(d.coins!=null)setCoins(d)}
-const LV_VER=2;let lvSending=false,expSrv='';/* expSrv — звёзды, которые точно есть на сервере */
+const LV_VER=3;let lvSending=false,expSrv='';/* expSrv — звёзды, которые точно есть на сервере */
 const expStr=()=>LEVELS.map((_,i)=>expStars(i+1)).join('').replace(/0+$/,''),expAhead=()=>[...expStr()].some((c,i)=>+c>(+expSrv[i]||0));
 /* прогресс с сервера (другой телефон, переустановка): по каждому уровню — лучшее; чего на сервере нет — досылаем */
 function expSync(s){if(typeof s!=='string'||!/^[0-3]{0,200}$/.test(s))return;expSrv=s;let ch=false;[...s].forEach((c,i)=>{if(+c>expStars(i+1)){expDone[i+1]=+c;ch=true}});
@@ -2060,7 +2067,7 @@ function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q
  grid=[...b].map((c,i)=>{if(c==='.')return null;if(c==='r'){ob[i]=2;goal.r++;return ROCK}if(c==='b'){ob[i]='b';return BARR}if(c!=='#'){ore[i]=c;goal[c]++}
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
  LV={n,seed,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
- tray=helperTray();boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
+ tray=helperTray(true);boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
 function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}

@@ -59,7 +59,7 @@ function model(G, ob, ore, sh, r, c) { G = G.map((v) => (v ? 1 : 0)); ob = ob.sl
   for (const k of hit) if (ob[k] === 2) ob[k] = 1; else kill(k);
   while (fire.length) { const k = fire.shift(); for (let j = 0; j < 64; j++) if (Math.abs((j >> 3) - (k >> 3)) < 2 && Math.abs(j % 8 - k % 8) < 2) kill(j); }
   return { G: G.join(""), ob: ob.join(), gr, go }; }
-let booms = 0, fast = 0, proofs = 0, forged = 0; const WINS = {}; const SRV = require("../worker/levels.js"), LV_VER = +html.match(/const LV_VER=(\d+)/)[1];
+let booms = 0, fast = 0, proofs = 0, forged = 0, deals = 0, tight = 0; const WINS = {}; const SRV = require("../worker/levels.js"), LV_VER = +html.match(/const LV_VER=(\d+)/)[1];
 if (JSON.stringify(SRV.LEVELS[LV_VER]) !== JSON.stringify(T.LEVELS)) { console.log("КАРТЫ УРОВНЕЙ НА СЕРВЕРЕ И В ИГРЕ РАЗНЫЕ (worker/levels.js)"); process.exit(1); }
 // «сильный игрок» (23.12): без случайных ошибок, продумывает все оставшиеся фигуры набора в любом порядке
 function sharp() {
@@ -92,6 +92,7 @@ for (let n = A; n <= B; n++) {
   const wins = [], stars = [0, 0, 0, 0]; let stuck = 0, out = 0;
   for (let g = 0; g < GAMES; g++) {
     T.lvStart(n); flush(); if (TUNE) T.unlimit();
+    { const o = options(), t = T.get().tray; deals++; if (t.some((q, i) => !o.some((m) => m[0] === i))) tight++; } // жалоба владельца 23.12: фигура без места в первой раздаче
     const L = T.get().LV, total = L.ore.filter(Boolean).length; let mv = 0;
     if (total !== L.goal.g + L.goal.d) fail(`${n}: руда на поле не равна цели`); if (L.ob.filter((x) => x === 2).length !== L.goal.r) fail(`${n}: камни не равны цели`);
     while (!T.get().LV.over && mv < 400) {
@@ -117,5 +118,6 @@ T.lvExit(); flush();
 if (snap() !== before) fail("бесконечная партия вернулась не такой, как была");
 if (sent.length !== sentBefore) fail("уровень отправил статистику на сервер");
 if (forged > proofs / 20) fail("подделок прошло слишком много"); if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify({ v: LV_VER, wins: WINS })); // образцы побед для worker_security и coins_fuzz: DUMP=tests/level_wins.json
+if (tight) fail(`первая раздача с фигурой, которой нет места: ${tight} из ${deals}`);
 console.log(`повтор на сервере: ${proofs} побед, случайно подошедших подделок ${forged}`);
 console.log(fails.length ? "ЕСТЬ ОШИБКИ:\n" + fails.join("\n") : "УРОВНИ ПРОВЕРЕНЫ"); process.exit(fails.length ? 1 : 0);
