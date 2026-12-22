@@ -22,10 +22,11 @@ global.getComputedStyle = () => ({ paddingLeft: "5px", paddingTop: "5px", paddin
 global.Blob = class {};
 let sent = [];
 global.fetch = (url, opt) => { sent.push(JSON.parse(opt.body)); return Promise.resolve({ json: () => Promise.resolve({}) }); };
-const timers = [];
-global.setTimeout = (f) => timers.push(f);
+let timers = [], tid = 0;
+global.setTimeout = (f, ms) => { timers.push([++tid, f, ms || 0]); return tid; }; global.clearTimeout = (id) => { timers = timers.filter((t) => t[0] !== id); };
 global.setInterval = () => 0;
-const flush = () => { while (timers.length) timers.shift()(); };
+// прошло ~2,5 с: таймеры по порядку времени (прогулки крота, которые заводят себя сами, — длиннее)
+const flush = () => { for (let k = 0; k < 40; k++) { const q = timers.filter((t) => t[2] < 2500).sort((a, b) => a[2] - b[2])[0]; if (!q) break; timers = timers.filter((t) => t !== q); q[1](); } };
 
 // ---------- код игры ----------
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -33,22 +34,32 @@ const src = html.match(/<script>\n\{([\s\S]*)\}\n<\/script>/)[1];
 const T = {};
 (() => { eval(src + `
 T.get = () => ({ grid, tray, score, combo, st, LV, best }); T.place = place; T.fits = fits; T.start = start; T.lines = lines; T.noMoves = noMoves;
-T.lvStart = lvStart; T.lvExit = lvExit; T.LEVELS = LEVELS; T.unlimit = () => { LV.left = 9999; };
+T.lvStart = lvStart; T.lvExit = lvExit; T.LEVELS = LEVELS; T.simGrid = simGrid; T.simClear = simClear; T.boom = lvBoom; T.unlimit = () => { LV.left = 9999; };
 `); })();
 function options() { const { tray } = T.get(); const o = []; tray.forEach((p, i) => { if (!p) return; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (T.fits(p.shape, r, c)) o.push([i, r, c]); }); return o; }
 // оценка хода человеком: собрать цель, приблизить линии с рудой, не наделать дырок
 function value([i, r, c]) {
-  const { grid, tray, LV } = T.get(), g = grid.map((v) => (v ? 1 : 0)); tray[i].shape.forEach((row, y) => row.forEach((v, x) => { if (v) g[(r + y) * 8 + c + x] = 1; }));
+  const { grid, tray, LV } = T.get(), g = T.simGrid(), was = g.slice(); tray[i].shape.forEach((row, y) => row.forEach((v, x) => { if (v) g[(r + y) * 8 + c + x] = 1; }));
   const L = T.lines(g), del = new Set(); L.rows.forEach((q) => { for (let x = 0; x < 8; x++) del.add(q * 8 + x); }); L.cols.forEach((q) => { for (let y = 0; y < 8; y++) del.add(y * 8 + q); });
-  let v = (L.rows.length + L.cols.length) * 25; del.forEach((k) => { if (LV.ore[k]) v += 35; g[k] = 0; });
-  if (LV.t === "o") for (let q = 0; q < 8; q++) { let a = 0, b = 0, oa = 0, ob = 0; for (let z = 0; z < 8; z++) { a += g[q * 8 + z]; b += g[z * 8 + q]; if (LV.ore[q * 8 + z] && !del.has(q * 8 + z)) oa++; if (LV.ore[z * 8 + q] && !del.has(z * 8 + q)) ob++; } v += oa * a * a * 0.12 + ob * b * b * 0.12; }
-  let rough = 0, holes = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const u = g[y * 8 + x]; if (x < 7 && u !== g[y * 8 + x + 1]) rough++; if (y < 7 && u !== g[(y + 1) * 8 + x]) rough++;
+  let v = (L.rows.length + L.cols.length) * 25; T.simClear(g, del); const rocks = LV.goal.r > 0;
+  was.forEach((a, k) => { if (!a) return; if (LV.ore[k] && !g[k]) v += 35; if (rocks && a !== g[k] && LV.ob[k] && LV.ob[k] !== "b") v += g[k] ? 30 : 40; }); // собрал руду, ударил или разбил камень
+  const w = (k) => (g[k] ? 1 : 0), aim = (k) => (g[k] && (LV.ore[k] || (rocks && LV.ob[k])) ? 1 : 0);
+  if (LV.t !== "l") for (let q = 0; q < 8; q++) { let a = 0, b = 0, oa = 0, ob = 0; for (let z = 0; z < 8; z++) { a += w(q * 8 + z); b += w(z * 8 + q); oa += aim(q * 8 + z); ob += aim(z * 8 + q); } v += oa * a * a * 0.12 + ob * b * b * 0.12; }
+  let rough = 0, holes = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const u = w(y * 8 + x); if (x < 7 && u !== w(y * 8 + x + 1)) rough++; if (y < 7 && u !== w((y + 1) * 8 + x)) rough++;
     if (!u && (x === 0 || g[y * 8 + x - 1]) && (x === 7 || g[y * 8 + x + 1]) && (y === 0 || g[(y - 1) * 8 + x]) && (y === 7 || g[(y + 1) * 8 + x])) holes++; }
   return v - rough - holes * 6 + Math.random() * 0.5;
 }
 // «игрок»: в основном думает, но каждый четвёртый ход — наугад среди неплохих (люди ошибаются)
 function player(o) { const s = o.map((m) => [value(m), m]).sort((a, b) => b[0] - a[0]); return Math.random() < 0.75 ? s[0][1] : s[Math.floor(Math.random() * Math.min(s.length, 12))][1]; }
 
+// вторая, независимая запись правил: линия, камень с двух ударов, бочка 3×3 с цепочкой — сверяется с игрой после каждого хода
+function model(G, ob, ore, sh, r, c) { G = G.map((v) => (v ? 1 : 0)); ob = ob.slice(); let gr = 0, go = 0; sh.forEach((row, y) => row.forEach((v, x) => { if (v) G[(r + y) * 8 + c + x] = 1; }));
+  const hit = new Set(); for (let q = 0; q < 8; q++) { const a = [], b = []; for (let z = 0; z < 8; z++) { a.push(q * 8 + z); b.push(z * 8 + q); } for (const l of [a, b]) if (l.every((k) => G[k])) l.forEach((k) => hit.add(k)); }
+  const kill = (k) => { if (!G[k]) return; G[k] = 0; if (ob[k] === 1 || ob[k] === 2) gr++; if (ore[k]) go++; const b = ob[k] === "b"; ob[k] = 0; if (b) fire.push(k); }, fire = [];
+  for (const k of hit) if (ob[k] === 2) ob[k] = 1; else kill(k);
+  while (fire.length) { const k = fire.shift(); for (let j = 0; j < 64; j++) if (Math.abs((j >> 3) - (k >> 3)) < 2 && Math.abs(j % 8 - k % 8) < 2) kill(j); }
+  return { G: G.join(""), ob: ob.join(), gr, go }; }
+let booms = 0, fast = 0;
 const fails = []; const fail = (m) => { if (fails.length < 10) fails.push(m); };
 // бесконечная партия до уровня: должна вернуться один в один
 T.start(); flush(); for (let k = 0; k < 9; k++) { const o = options(); if (!o.length) break; T.place(...o[Math.floor(Math.random() * o.length)]); flush(); }
@@ -60,15 +71,17 @@ for (let n = A; n <= B; n++) {
   for (let g = 0; g < GAMES; g++) {
     T.lvStart(n); flush(); if (TUNE) T.unlimit();
     const L = T.get().LV, total = L.ore.filter(Boolean).length; let mv = 0;
-    if (total !== L.goal.g + L.goal.d) fail(`${n}: руда на поле не равна цели`);
+    if (total !== L.goal.g + L.goal.d) fail(`${n}: руда на поле не равна цели`); if (L.ob.filter((x) => x === 2).length !== L.goal.r) fail(`${n}: камни не равны цели`);
     while (!T.get().LV.over && mv < 400) {
-      const o = options(); if (!o.length) { fail(`${n}: ходов нет, а уровень не закончился`); break; }
-      const l0 = L.left; T.place(...player(o)); flush(); mv++;
+      let o = options(); if (!o.length) { flush(); if (T.get().LV.over) break; o = options(); } if (!o.length) { fail(`${n}: ходов нет, а уровень не закончился`); break; }
+      const l0 = L.left, m = player(o), was = T.get(), g0 = L.got.g + L.got.d, r0 = L.got.r, M = model(was.grid, L.ob, L.ore, was.tray[m[0]].shape, m[1], m[2]);
+      T.place(...m); if (L.ob.includes("b") || M.go) booms++; if (Math.random() < 0.3) fast++; else flush(); mv++; // 30% ходов — сразу следующий, не дожидаясь взрыва
+      if (T.get().grid.map((v) => (v ? 1 : 0)).join("") !== M.G || L.ob.join() !== M.ob || L.got.r - r0 !== M.gr || L.got.g + L.got.d - g0 !== M.go) fail(`${n}: камни/бочки/руда посчитаны не так, как по правилам`);
       if (L.left !== l0 - 1) fail(`${n}: ход посчитан неверно`);
       if (L.ore.filter(Boolean).length + L.got.g + L.got.d !== total) fail(`${n}: руда потерялась`);
       const { grid } = T.get(); if (L.ore.some((x, k) => x && !grid[k])) fail(`${n}: руда без блока`);
     }
-    const won = L.t === "l" ? L.got.l >= L.goal.l : L.got.g >= L.goal.g && L.got.d >= L.goal.d;
+    flush(); const won = L.t === "l" ? L.got.l >= L.goal.l : (!L.t.includes("o") || (L.got.g >= L.goal.g && L.got.d >= L.goal.d)) && (!L.t.includes("r") || L.got.r >= L.goal.r);
     if (won) { wins.push(mv); stars[L.stars]++; if (!(L.stars >= 1 && L.stars <= 3)) fail(`${n}: звёзды`); } else if (L.left > 0) { stuck++; if (!T.noMoves()) fail(`${n}: ложный тупик`); } else out++;
   }
   wins.sort((a, b) => a - b); const q = (p) => wins[Math.min(wins.length - 1, Math.floor(p * GAMES))];

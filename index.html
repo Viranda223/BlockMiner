@@ -394,16 +394,22 @@ body.th-retro .cell{border-radius:0}
 .home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
-.lvr{display:flex;align-items:center;gap:10px;margin-top:6px;height:92px}#lvMole{flex:none;width:96px;height:90px}#lvMole.hop{animation:lvhop .45s ease-out}@keyframes lvhop{40%{transform:translateY(-12px) scale(1.05)}}
-.lvc{flex:1}.lvp{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
+.lvp{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
 .lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{color:#5fe39a}
 .lvm{text-align:center;border-left:1px solid #fff3;padding-left:11px}.lvm b{font-size:25px;line-height:1}.lvm b.low{color:#ff6b7c}
-#lvSay{display:inline-block;margin-top:6px;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2}
+/* Пухляш живёт на верхней рамке поля; двигаются только transform и opacity */
+#lvRun{position:relative;height:66px;margin-top:4px;margin-bottom:-11px;--mw:66px}#lvMole{position:absolute;left:0;bottom:0;width:var(--mw);height:calc(var(--mw)*.94);will-change:transform;z-index:1}#lvMole .mw{position:absolute;inset:0;transform-origin:50% 100%}
+#lvMole .mb>span{position:absolute;inset:0;visibility:hidden}#lvMole svg{display:block;width:100%;height:100%}#lvMole[data-m=idle] .m-idle,#lvMole[data-m=happy] .m-happy,#lvMole[data-m=sad] .m-sad,#lvMole[data-m=sleep] .m-sleep{visibility:visible}
+#lvMole.run .mb{animation:morun .22s ease-in-out infinite alternate}@keyframes morun{0%{transform:rotate(-6deg)}50%{transform:translateY(-6px)}100%{transform:rotate(6deg)}}
+#lvBag{position:absolute;left:30%;top:-26%;width:40%;height:40%;opacity:0}#lvMole.bag #lvBag{opacity:1}.soot{position:absolute;left:24%;top:42%;width:40%;height:34%;opacity:0;background:radial-gradient(circle at 20% 30%,#1a120c 0 13%,transparent 15%),radial-gradient(circle at 80% 22%,#1a120c 0 10%,transparent 12%),radial-gradient(circle at 62% 80%,#1a120c 0 14%,transparent 16%)}#lvMole.dirty .soot{opacity:.7}
+#lvMole u{position:absolute;left:78%;top:0;font:800 14px sans-serif;color:#fff;text-decoration:none;opacity:0}#lvMole[data-m=sleep] u{animation:mozz 2.7s linear infinite}#lvMole[data-m=sleep] u:nth-of-type(2){animation-delay:.9s}#lvMole[data-m=sleep] u:nth-of-type(3){animation-delay:1.8s}@keyframes mozz{0%{opacity:0;transform:none}40%{opacity:.9}100%{opacity:0;transform:translate(20px,-24px) scale(1.5)}}
+#lvCart{position:absolute;right:4px;bottom:0;width:calc(var(--mw)*.8);height:calc(var(--mw)*.66)}#lvCart svg{display:block;width:100%;height:100%}#lvCart .n{visibility:hidden}#lvCart .n.on{visibility:visible}
+#lvSay{position:absolute;left:calc(100% + 4px);bottom:34%;width:max-content;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2;opacity:0;transition:opacity .15s;pointer-events:none}#lvSay.on{opacity:1}#lvSay.l{left:auto;right:calc(100% + 4px)}
 #lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none;z-index:2}
-#lvOre i{display:grid;place-items:center}#lvOre svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
-@media (max-height:700px){.lve #leM svg{max-height:142px}.lvr{margin-top:2px;height:88px}#lvMole{width:78px;height:73px}#lvMole svg{width:78px;height:73px}#lvSay{margin-top:4px;padding:4px 9px;font-size:12px}}
+#lvOre i{display:grid;place-items:center}#lvOre .ob svg{width:100%;height:100%;padding:0;background:none;border-radius:0}.ob .ck{visibility:hidden}.ob.cr .ck{visibility:visible}#lvOre i:not(.ob) svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
+@media (max-height:700px){.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{display:flex;align-items:center;gap:10px}#lvGoals{margin-top:0}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
 @media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}.lve #leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
-@media (max-width:340px){.lvr{gap:6px}#lvMole{width:62px;height:58px}#lvMole svg{width:62px;height:58px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
+@media (max-width:340px){#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
 .modal.full{padding:0;flex-direction:column;backdrop-filter:none;background:linear-gradient(#5b3a20,#2f1d10)}
 .exh{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) 14px 10px}.exh b{font-size:21px}
 .exs{display:flex;align-items:center;gap:5px;background:#0004;border-radius:18px;padding:7px 11px;font-size:15px;font-weight:700}.exs i{font-style:normal}
@@ -420,7 +426,7 @@ body.th-retro .cell{border-radius:0}
 #leS{display:flex;justify-content:center;align-items:flex-end}#leS .st{animation:lvst .45s cubic-bezier(.3,1.6,.5,1) both}#leS .st:nth-child(1){transform:rotate(-12deg)}#leS .st:nth-child(2){margin-bottom:14px;animation-delay:.15s}#leS .st:nth-child(3){animation-delay:.3s}@keyframes lvst{0%{opacity:0;transform:scale(.2)}}
 #leM{margin:4px 0 6px}#leM svg{max-height:calc(var(--vh1,1vh)*27)}.lep{background:#0006;border:1.5px solid #ffb02e55;border-radius:16px;padding:11px 12px}#leG{display:flex;justify-content:center;gap:24px;font-size:19px}#leG span{display:flex;align-items:center;gap:6px}.mole{overflow:visible}.lep p{white-space:pre-line;margin:7px 0 0;font-size:13.5px;color:#e8c9a0}.le2{display:flex;gap:10px}
 .lvconf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.lvconf i{position:absolute;top:-14px;width:9px;height:6px;border-radius:2px;animation:lvcf 2.6s linear both}@keyframes lvcf{to{transform:translateY(calc(var(--vh1,1vh)*108)) rotate(600deg)}}
-@media (prefers-reduced-motion:reduce){#lvMole.hop,#leS .st{animation:none}}
+@media (prefers-reduced-motion:reduce){#lvMole.run .mb,#lvMole u,#leS .st{animation:none!important}}
 </style>
 </head>
 <body>
@@ -753,7 +759,7 @@ Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone'
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
  'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
-Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
+Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Разбей камни':'Smash the rocks','Руда и камни':'Ore and rocks','Камень бьём двумя линиями':'A rock takes two lines','Сожги линию с бочкой — будет БУМ!':'Burn the barrel’s line — BOOM!','Треснул! Ещё разок!':'Cracked! Once more!','Вдребезги!':'Smashed it!','Ложись!':'Get down!','Вот это бабахнуло!':'What a blast!','БУМ!':'BOOM!','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
@@ -804,6 +810,10 @@ function tone(f,t0,dur,type,vol,f2){if(dbgOff('snd'))return;const a=actx();if(!a
  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.02)}
+/* шум (треск камня, взрыв, шипение фитиля): буфер создаётся один раз, заранее — в начале уровня */
+let nzB=null;function nzPrep(){try{if(!nzB&&ac){nzB=ac.createBuffer(1,ac.sampleRate*.8|0,ac.sampleRate);const b=nzB.getChannelData(0);let q=9;for(let i=0;i<b.length;i++){q=(q*16807)%2147483647;b[i]=q/1073741823-1}}}catch(e){}}
+function nz(t0,d,v,f,to,hp){if(dbgOff('snd'))return;const a=actx();if(!a)return;nzPrep();if(!nzB)return;const t=a.currentTime+t0,n=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain();n.buffer=nzB;l.type=hp?'highpass':'lowpass';
+ l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(l).connect(g).connect(a.destination);n.start(t);n.stop(t+d+.02)}
 const NOTES=[523,587,659,784,880,1047,1175,1319,1568];
 const sfx={
  pick(){tone(660,0,.06,'triangle',.08)},
@@ -813,6 +823,13 @@ const sfx={
  over(){[392,330,262,196].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.12))},
  revive(){[262,392,523].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.12))},
  pickGet(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.2,'triangle',.12))},
+ crack(){nz(0,.1,.3,2200,500);tone(170,0,.1,'square',.07,70)},
+ smash(){nz(0,.3,.38,2600,260);tone(120,0,.18,'sine',.25,48);[1700,1250,1950].forEach((f,i)=>tone(f,.05+i*.05,.04,'square',.025,f*.6))},
+ fuse(){nz(0,.62,.09,7500,4200,1)},
+ boom(){nz(0,.75,.6,1100,55);tone(105,0,.6,'sine',.42,28);tone(60,.04,.4,'triangle',.25,30)},
+ steps(d){for(let t=0,i=0;t<d;t+=.11,i++)tone(i%2?250:300,t,.04,'triangle',.05,150)},
+ grab(t){tone(988,t,.09,'triangle',.1);tone(1319,t+.05,.12,'triangle',.09)},
+ cart(t,n){for(let i=0;i<Math.min(n,4);i++){tone(1760+i*180,t+i*.06,.13,'triangle',.08);tone(420,t+i*.06,.05,'square',.03,260)}},
  pickHit(){tone(220,0,.08,'square',.12,80);tone(1800,0,.05,'sawtooth',.05,600);tone(90,.02,.2,'sine',.25,40)}
 };
 let vib=true;try{vib=localStorage.getItem('bm_vib')!=='0'}catch(e){}
@@ -863,13 +880,15 @@ function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255
 function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function paint(el,c){c=tcol(c);el.classList.add('blk');el.style.setProperty('--c',c);el.style.setProperty('--hi',shade(c,.35));el.style.setProperty('--lo',shade(c,-.35));el.style.setProperty('--g',rgba(c,.35))}
 
+/* препятствия экспедиции (22.12): метки вместо цвета в grid; lvHold — блоки, которые уже снесены взрывом, но видны, пока горит фитиль */
+const ROCK='#9aa1ae',BARR='#c8452f';let lvHold=null;
 const cells=[];
 for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';boardEl.appendChild(d);cells.push(d)}
 boardEl.addEventListener('click',e=>{if(!pickMode)return;const c=e.target.closest&&e.target.closest('.cell');const i=cells.indexOf(c);if(i>=0)pickHit(i)});
 $('pickBtn').onclick=()=>{if(!st.pk){ptip(LL('КИРКА'),'⛏',LL('Кирку дают за {0}, {1} и {2} блоков',...PICK_AT.map(x=>x.toLocaleString(LOC))));return}pickSet(!pickMode);if(pickMode)ptip(LL('КИРКА'),'⛏',LL('Нажми на блок, который разбить'))};
 
 /* перерисовываем только клетки, которые поменялись (раньше все 64 каждый ход → лишняя перерисовка поля во время эффектов) */
-function drawBoard(){cells.forEach((d,i)=>{const g=grid[i],k=g?g+curTheme:'';if(d._k===k&&d.className===(g?'cell blk':'cell'))return;
+function drawBoard(){cells.forEach((d,i)=>{let g=grid[i]||(lvHold&&lvHold[i]);if(g===ROCK||g===BARR)g=null;const k=g?g+curTheme:'';if(d._k===k&&d.className===(g?'cell blk':'cell'))return;
  d.className='cell';d.removeAttribute('style');d._k=k;if(g)paint(d,g)})}
 
 /* Анти-чит (13.12.2026): фигуры выпадают из генератора по «зерну» партии, которое выдал сервер (/api/seed);
@@ -895,7 +914,8 @@ function pieceEl(p,size,gap){const el=document.createElement('div');el.className
  el.style.gridTemplateColumns=`repeat(${p.shape[0].length},${size}px)`;el.style.gridAutoRows=size+'px';el.style.gap=gap+'px';
  p.shape.forEach(row=>row.forEach(v=>{const b=document.createElement('div');if(v)paint(b,p.color);else b.style.visibility='hidden';el.appendChild(b)}));return el}
 
-function drawTray(){const s=Math.max(12,cellSize()*.5);
+/* размер клетки за ход читается один раз и ДО изменений страницы (place) — иначе лишний пересчёт раскладки */
+let mvCs=0;function drawTray(){const s=Math.max(12,(mvCs||cellSize())*.5);
  slots.forEach((sl,i)=>{const p=tray[i];if(sl._p===p&&sl._s===s&&sl._th===curTheme){if(p&&sl.firstChild)sl.firstChild.classList.toggle('dim',!fitsAny(p.shape));return}
   sl._p=p;sl._s=s;sl._th=curTheme;sl.innerHTML='';if(!p)return;const el=pieceEl(p,s,2);if(!fitsAny(p.shape))el.classList.add('dim');sl.appendChild(el)})}
 
@@ -996,13 +1016,14 @@ function target(e){const G=(drag&&drag.G)||geom(),cs=G.size,step=cs+GAP,b={top:G
 let prevOn=[];function clearPrev(){prevOn.forEach(i=>{const d=cells[i];d.classList.remove('prev','hit');if(!grid[i]){d.style.removeProperty('--p')}});prevOn=[]}
 function showPrev(){clearPrev();if(!drag.ok)return;const{shape,color}=tray[drag.i],{r,c}=drag.pos;const g=grid.slice();
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(!v)return;const k=(r+y)*N+c+x;g[k]=color;const d=cells[k];d.classList.add('prev');prevOn.push(k);d.style.setProperty('--p',rgba(tcol(color),.45))}));
- lineCells(lines(g)).forEach(k=>{cells[k].classList.add('hit');prevOn.push(k)})}
+ const del=lineCells(lines(g));if(LV)[...del].forEach(k=>{if(LV.ob[k]==='b')near9(k).forEach(j=>{if(g[j])del.add(j)})});
+ del.forEach(k=>{cells[k].classList.add('hit');prevOn.push(k)})}
 function move(e){if(!drag)return;if(!drag.G)drag.G=geom();const lift=e.pointerType==='mouse'?drag.h/2:drag.h+drag.G.size*1.1;
  drag.left=e.clientX/ZM-drag.w/2;drag.top=e.clientY/ZM-lift;floatEl.style.transform=`translate(${drag.left}px,${drag.top}px)`;
  drag.pos=target(e);drag.ok=fits(tray[drag.i].shape,drag.pos.r,drag.pos.c);
  /* подсветку меняем, только если место под пальцем сменилось (палец шлёт до 240 событий в секунду) */
  const key=drag.pos.r+','+drag.pos.c+','+drag.ok;if(key!==drag.pk){drag.pk=key;showPrev()}}
-slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||(LV&&LV.over)||$('over').classList.contains('show'))return;e.preventDefault();
+slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||(LV&&LV.over)||$('over').classList.contains('show'))return;e.preventDefault();if(LV){moWake();if(lvB)lvBoom()}
  const cs=cellSize(),el=pieceEl(tray[i],cs,GAP);floatEl.innerHTML='';floatEl.appendChild(el);floatEl.style.display='block';
  const sh=tray[i].shape;drag={i,w:sh[0].length*cs+(sh[0].length-1)*GAP,h:sh.length*cs+(sh.length-1)*GAP};sl.style.opacity='0';sfx.pick();buzz();move(e)}));
 window.addEventListener('pointermove',move);
@@ -1184,7 +1205,7 @@ const cv=(()=>{
  function szGen(){const nx=!!shopSt,fire=fxKind==='fire'||fxKind==='bubbles';return nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7}
  function pFill(list,delay){clearTimeout(pT);pT=setTimeout(function step(){try{pCheck();const t=performance.now();
    for(const it of list){const a=pool[it.kind+'|'+it.col]||(pool[it.kind+'|'+it.col]=[]);while(a.length<it.n){const sz=szGen();a.push({sz,sp:spr(it.kind,it.col,sz),coin:it.kind==='gold'?spr('coin',it.col,sz):null});if(performance.now()-t>4){pT=setTimeout(step,50);return}}}}catch(e){}},delay)}
- function pWarm(){try{pCheck();const nx=!!shopSt,P=fxPal||FXPAL[fxKind],cols=P?P:COLORS.map(c=>tcol(c)),L=[];
+ function pWarm(){try{pCheck();const nx=!!shopSt,P=fxPal||FXPAL[fxKind],cols=P?P:COLORS.map(c=>tcol(c)).concat(curTheme==='earth'?[ROCK]:[]),L=[];
    cols.forEach(col=>{L.push({kind:nx?fxKind:'plain',col,n:6});if(nx&&(fxKind==='gold'||fxKind==='dia'))L.push({kind:'star',col,n:3})});pFill(L,200)}catch(e){}}
  function shards(del,cols){ensure();need={};let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
   del.forEach((k,j)=>{const P=cellC[k];if(!P)return;const x=P[0],y=P[1];
@@ -1238,11 +1259,18 @@ const cv=(()=>{
    const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.ceil(T*S);c.height=Math.ceil(T*S);c.getContext('2d').drawImage(img,0,0);bC[key]=bm({c,w,T,R})}catch(e){bFail=true}delete bP[key]};
    img.onerror=()=>{bFail=true;delete bP[key]};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){bFail=true}}
  function warm(){if(!ok())return;clearTimeout(warmT);warmT=setTimeout(()=>{try{ensure();probe();COLORS.forEach(c=>{snap(c,0);if(curTheme==='matrix')snap(c,1)});pWarm();preBig()}catch(e){}},300)}
- function boom(del){if(!ok()||bFail)return false;try{ensure();const L=[...del].map(k=>({k,c:grid[k],b:grid[k]&&bC[bKey(grid[k],k)]}));if(L.some(o=>!o.b)){warm();return false}
+ function boom(del,cols){if(!ok()||bFail)return false;try{ensure();const L=[...del].map((k,i)=>{const c=cols?cols[i]:grid[k];return{k,c,b:c&&bC[bKey(c,k)]}});if(L.some(o=>!o.b)){warm();return false}
    const dur=320;L.forEach(o=>{cells[o.k].classList.add('cvh')});
    L.forEach(({k,b})=>{const P=cellC[k];add({L:0,dur,d:el=>{const e=EOUT(el/dur),s=1+(.15-1)*e,f=1-EOUT(Math.min(1,el/200));
     X.translate(P[0],P[1]);X.scale(s,s);X.rotate(25*e*Math.PI/180);X.globalAlpha=Math.max(0,1-e);X.drawImage(b.c,-b.T/2,-b.T/2,b.T,b.T);
     if(f>0){X.globalAlpha=Math.max(0,1-e)*.55*f;X.fillStyle='#fff';rr(X,-b.w/2,-b.w/2,b.w,b.w,b.R);X.fill()}}})});return true}catch(e){return false}}
+ /* бочка с порохом: искры фитиля, потом вспышка + «БУМ!»; картинки готовятся заранее (blWarm в начале уровня) */
+ function blSpr(){const k='blast|'+bw+'|'+S;if(txC[k])return txC[k];const r=cellC[0][2]*2.4,[c,x]=oc(2*r,2*r),g=x.createRadialGradient(r,r,0,r,r,r);[[0,'#fff'],[.22,'#fff3a0'],[.45,'#ffcf3d'],[.68,'#ff8a1f'],[.86,'rgba(255,70,10,.55)'],[1,'rgba(255,50,0,0)']].forEach(([o,q])=>g.addColorStop(o,q));x.fillStyle=g;x.fillRect(0,0,2*r,2*r);return txC[k]=bm({c,w:2*r,h:2*r,o:0,W:2*r,H:2*r})}
+ function blWarm(t){if(!ok())return;setTimeout(()=>{try{ensure();blSpr();bigSpr(t,'',false,'#ffe14d');gpuWarm()}catch(e){}},900)}
+ function fuse(ks,ms){if(!ok())return;ensure();ks.forEach(k=>{const P=cellC[k],w=P[2];add({L:2,dur:ms,d:el=>{X.fillStyle='#ffe14d';for(let i=0;i<7;i++){const q=(el/260+i/7)%1,a=i*2.4;X.globalAlpha=1-q;X.beginPath();X.arc(P[0]+w*.2+Math.cos(a)*q*w*.55,P[1]-w*.42-Math.abs(Math.sin(a))*q*w*.55,w*.05*(1.4-q),0,7);X.fill()}}})})}
+ function blast(ks,t){if(!ok())return false;ensure();const sp=blSpr(),tx=bigSpr(t,'',false,'#ffe14d'),dur=560;
+  ks.forEach((k,i)=>{const P=cellC[k];add({L:2.5,dur,d:el=>{const p=el/dur,s=.25+.85*EOUT(p);X.translate(P[0],P[1]);X.scale(s,s);X.globalAlpha=1-p*p;X.drawImage(sp.c,-sp.w/2,-sp.h/2,sp.w,sp.h)}});
+   if(!i){const ax=Math.max(tx.w/2+4,Math.min(bw-tx.w/2-4,P[0])),ay=Math.max(tx.h,Math.min(bh-tx.h,P[1]));items=items.filter(it=>!it.big);add({L:4,big:1,dur:950,d:el=>{const p=el/950,s=seg([[0,.4,EOUT],[.16,1.3,EOUT],[.28,1.12,EOUT],[1,1.12]],p);X.translate(ax,ay);X.scale(s,s);X.globalAlpha=Math.max(0,seg([[0,0,EOUT],[.1,1,EOUT],[.7,1,EOUT],[1,0]],p));X.drawImage(tx.c,-tx.w/2-tx.o,-tx.h/2-tx.o,tx.W,tx.H)}})}});return true}
  /* разминка (21.12): самые частые надписи КОМБО рисуются заранее, в свободное время; потом все готовые картинки один раз
     незаметно (1 пиксель, почти прозрачно) проходят через холст — видеокарта загружает их до первого сгорания */
  let bT=0,gT=0;
@@ -1254,7 +1282,7 @@ const cv=(()=>{
    requestAnimationFrame(()=>{if(!items.length){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}})}catch(e){}},1500)}
  function reset(){for(const q in bC)delete bC[q];for(const q in txC)delete txC[q];FB=0;bw=0;warm()}
  function soft(){bw=0}
- return{ok,shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,soft,stat,_h:{cssOf,esc,bm}}})();
+ return{ok,blWarm,fuse:tm(fuse),blast:tm(blast),shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,soft,stat,_h:{cssOf,esc,bm}}})();
 /* ===== ПОЛЕ НА ХОЛСТЕ (проба 21.12, вариант 3 владельца; галочка в диагностике) =====
    Клетки поля остаются в странице (касания, кирка, подсветка работают как раньше), но невидимы; вместо них холст рисует
    «фотографии» клеток — снятые с самих клеток в текущей теме для каждого состояния (пусто / блок / «встанет сюда» / «сгорит» / кирка).
@@ -1313,21 +1341,21 @@ let cvSz='';window.addEventListener('resize',()=>{try{const k=boardEl.clientWidt
  if(k!==cvSz&&cvSz){cvSz=k;cv.reset()}else{cvSz=k;cv.soft()}}catch(e){}});
 
 setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{bd.sync()}catch(e){}},300);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
-function place(i,r,c){const T0=performance.now();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
+function place(i,r,c){const T0=performance.now();if(lvB)lvBoom();mvCs=cellSize();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
- if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L);drawBoard();if(!(!dbgOff('boom')&&cv.boom(del)))del.forEach(k=>cells[k].classList.add('boom'));
+ if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L),ob=LV?lvHit(del):null,vis=ob?ob.line:del;drawBoard();if(!(!dbgOff('boom')&&cv.boom(vis)))vis.forEach(k=>cells[k].classList.add('boom'));
   /* линии убираются из поля СРАЗУ (анимация — только картинка), чтобы проверка конца игры
      не видела «ещё не сгоревшие» линии, если игрок быстро ставит следующую фигуру */
-  const fxDel=lvDel=[...del],fxCols=fxDel.map(k=>grid[k]);del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
+  const fxDel=ob?[...vis,...ob.smash]:[...del],fxCols=fxDel.map(k=>grid[k]);lvDel=ob;if(ob)lvTake(ob);else del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
   toast(cnt>1?LL('Мульти-блок ×{0}! +{1}',cnt,gain):LL('Блок добыт! +{0}',gain));sfx.drop();sfx.clear(cnt,combo);
   if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
- $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();if(LV)lvMove(cnt,cnt?lvDel:[]);
+ $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();if(LV)lvMove(cnt,cnt?lvDel:null);
  if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
  /* при сгорании сохранение — чуть позже, чтобы не мешать первому кадру эффекта (при сворачивании игра всё равно сохраняется) */
- after();if(cnt)setTimeout(saveGame,150);else saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
-let lvDel=[],boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
+ after();mvCs=0;if(cnt)setTimeout(saveGame,150);else saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
+let lvDel=null,boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
 function noMoves(){return !tray.some(p=>p&&fitsAny(p.shape))}
 /* ---------- КИРКА (20.12.2026, пробная версия — пока только у владельца: PICK_BETA на сервере) ----------
    Дают за 500, 5000 и 10 000 добытых блоков (PICK_AT). Нажал ⛏ → нажал на блок → блок разбит (ход в st.mv: 192+клетка).
@@ -1359,13 +1387,18 @@ function pickHit(i){if(!pickMode||!st.pk||!grid[i]||st.over)return;const col=gri
    Фигуры случайные (все 29 видов с равными шансами), но набор из трёх ВСЕГДА можно поставить целиком
    в каком-то порядке (с учётом сгорающих линий). Без подстройки под игрока — правила одинаковые для всех. */
 function simPlace(g,s,r,c){const h=g.slice();s.forEach((row,y)=>row.forEach((v,x)=>{if(v)h[(r+y)*N+c+x]=1}));
- lineCells(lines(h)).forEach(k=>h[k]=0);return h}
+ return simClear(h,lineCells(lines(h)))}
+/* поле для расчётов: 0 пусто, 1 блок или треснувший камень, 3 целый камень, 4 бочка (3 и 4 — только в экспедиции) */
+function simGrid(){return LV?grid.map((v,k)=>!v?0:LV.ob[k]===2?3:LV.ob[k]==='b'?4:1):grid.map(v=>v?1:0)}
+const near9=k=>{const o=[],r=k/N|0,c=k%N;for(let y=Math.max(0,r-1);y<=Math.min(N-1,r+1);y++)for(let x=Math.max(0,c-1);x<=Math.min(N-1,c+1);x++)o.push(y*N+x);return o};
+/* сгорание: блоки исчезают, целый камень трескается, бочка сносит всё в квадрате 3×3 (и поджигает соседние бочки) */
+function simClear(h,del){const q=[];del.forEach(k=>{if(h[k]===4)q.push(k);h[k]=h[k]===3?1:0});while(q.length)near9(q.pop()).forEach(j=>{if(h[j]===4)q.push(j);h[j]=0});return h}
 function fitsOn(g,s,r,c){for(let y=0;y<s.length;y++)for(let x=0;x<s[0].length;x++){if(!s[y][x])continue;const R=r+y,C=c+x;if(R>=N||C>=N||g[R*N+C])return false}return true}
 function solvable(g,shapes){if(!shapes.length)return true;
  for(let i=0;i<shapes.length;i++){const s=shapes[i],rest=shapes.filter((_,j)=>j!==i);
   for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c)&&solvable(simPlace(g,s,r,c),rest))return true}
  return false}
-function fairTray(){const g=grid.map(v=>v?1:0);
+function fairTray(){const g=simGrid();
  for(let t=0;t<40;t++){const set=[rnd(),rnd(),rnd()];if(solvable(g,set.map(p=>p.shape)))return set}
  /* запасной путь: собираем набор по одной фигуре, каждая влезает после предыдущих */
  let h=g;const out=[];for(let k=0;k<3;k++){let p,spot=null;
@@ -1379,7 +1412,7 @@ function fairTray(){const g=grid.map(v=>v?1:0);
    Зависит только от поля, не от игрока — правила одинаковые для всех. Набор по-прежнему всегда ставится целиком.
    Вернуть честный рандом: в after() заменить helperTray() на fairTray(). */
 function bestLinesOn(g,s){let b=-1;for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c)){const h=g.slice();s.forEach((row,y)=>row.forEach((v,x)=>{if(v)h[(r+y)*N+c+x]=1}));const L=lines(h);b=Math.max(b,L.rows.length+L.cols.length)}return b}
-function helperTray(){const g=grid.map(v=>v?1:0),fill=g.reduce((a,b)=>a+b,0)/(N*N);
+function helperTray(){const g=simGrid(),fill=g.reduce((a,b)=>a+(b?1:0),0)/(N*N);
  const w=SHAPES.map(s=>{let x=1;const bl=bestLinesOn(g,s);if(bl>0)x*=2.5;if(fill>.5&&s.flat().filter(Boolean).length<=3)x*=2;if(bl<0)x*=.3;return x}),tot=w.reduce((a,b)=>a+b,0);
  const pick=()=>{let u=grng()*tot;for(let i=0;i<w.length;i++){u-=w[i];if(u<=0)return{shape:SHAPES[i],color:COLORS[Math.floor(grng()*COLORS.length)]}}return rnd()};
  for(let t=0;t<40;t++){const set=[pick(),pick(),pick()];if(solvable(g,set.map(p=>p.shape)))return set}
@@ -1947,67 +1980,76 @@ if(homePrep){$('home').classList.add('prep');const done=()=>{if(!homePrep)return
    LV — текущий уровень (null = обычная бесконечная игра). Уровень идёт на том же поле; бесконечная партия на это время
    лежит в HOLD и возвращается как была. Уровни НЕ трогают рекорд, рейтинг, статистику, кирку и сохранение партии.
    Прогресс (звёзды) — пока только в телефоне: bm_exp. Монет за уровни пока нет.
-   Уровень: [тип, сколько линий, поле, ходы, осталось ходов для 2★, для 3★]; тип o — собрать руду, l — сжечь линии;
-   в поле # — блок, g — золото, d — алмаз. Числа ходов подобраны ботами: node tests/levels_bots.js */
+   Уровень: [тип, сколько линий, поле, ходы, осталось ходов для 2★, для 3★]; тип: o — собрать руду, l — сжечь линии, r — разбить камни, or — и то и другое;
+   в поле # — блок, g — золото, d — алмаз, r — камень (две линии или взрыв), b — бочка с порохом (сгорела в линии — сносит 3×3).
+   Новое появляется постепенно: 1–4 просто, с 5 камни, с 9 бочки (решение владельца 22.12). Числа ходов подобраны ботами: node tests/levels_bots.js */
 const LEVELS=[
 ['o',0,'........ ........ ........ ........ ........ ........ ##g###.. ###g##..',14,10,12],
 ['l',4,'........ ........ ........ ........ ........ ........ ........ ........',17,4,5],
 ['o',0,'........ ........ ........ ........ ........ #g####.. ####g#.. ##g###..',16,9,12],
 ['l',6,'##....## #......# ........ ........ ........ ........ #......# ##....##',19,3,5],
-['o',0,'........ ........ ........ ........ #......# ##g..### ###..g## ##d..###',11,6,7],
-['l',8,'........ ..####.. ........ ........ ........ ........ ..####.. ........',25,3,5],
-['o',0,'........ ..##.... ##.....# #g.##.g# ##..#d## ##.g#.## #g###.d# ##.##.##',25,12,15],
-['o',0,'........ g..##..g ........ ..#..#.. ..d##d.. ..#..#.. ........ g..##..g',41,20,28],
-['l',9,'##....## ........ ........ ........ ........ ........ ........ ##....##',25,2,3],
-['o',0,'........ .######. .#g##g#. .##..##. .##..##. .#d##d#. .######. ........',20,10,14],
-['o',0,'##.##.## #g.##.g# ........ ##.gg.## ##.dd.## ........ #g.##.g# ##.##.##',16,6,8],
-['l',12,'........ .##..##. .##..##. ........ ........ .##..##. .##..##. ........',31,3,5],
-['o',0,'........ .g....g. ..#..#.. ...dd... ...dd... ..#..#.. .g....g. ........',42,14,21],
-['o',0,'........ .d#..#d. ###..### .g#..#g. .g#..#g. ###..### .d#..#d. ........',35,13,20],
-['l',14,'##....## ##....## ........ ...##... ...##... ........ ##....## ##....##',32,2,3],
-['o',0,'.#.##.#. #g#..#g# .######. #..dd..# #..dd..# .######. #g#..#g# .#.##.#.',15,7,9],
-['o',0,'g.#..#.g ........ ##.gg.## #..dd..# #..dd..# ##.gg.## ........ g.#..#.g',52,24,33],
-['l',14,'#..##..# ........ ........ #......# #......# ........ ........ #..##..#',36,2,5],
-['o',0,'#d#..#d# #g#..#g# ##....## ..g##g.. ..g##g.. ##....## #g#..#g# #d#..#d#',15,4,7],
-['o',0,'g##..##g #d#..#d# ##g..g## ...dd... ...dd... ##g..g## #d#..#d# g##..##g',16,3,5]
+['r',0,'........ ........ ........ ........ ........ ##r..r## ........ ##r..r##',28,9,15],
+['l',7,'........ ..#rr#.. ........ ........ ........ ........ ..#rr#.. ........',23,3,5],
+['or',0,'........ ........ ........ ........ #......# ##g..r## ##r..g## ##d..###',23,8,12],
+['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',42,12,22],
+['r',0,'........ .r#..#r. ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',44,12,24],
+['o',0,'........ .######. .#g##g#. .##bb##. .##..##. .#d##d#. .######. ........',20,10,14],
+['l',10,'##....## #b....b# ........ ........ ........ ........ #b....b# ##....##',28,3,4],
+['or',0,'##.##.## #g.rr.g# ........ ##.bb.## ##.dd.## ........ #g.rr.g# ##.##.##',26,10,16],
+['r',0,'........ #r#..#r# ........ ...bb... ...bb... ........ #r#..#r# ........',41,14,22],
+['o',0,'........ .d#..#d. ##r..r## .g#bb#g. .g#..#g. ##r..r## .d#..#d. ........',43,18,28],
+['l',12,'##....## #r....r# ........ ...bb... ...bb... ........ #r....r# ##....##',29,2,3],
+['or',0,'........ #g#..#g# ##r..r## ...dd... ..dbbd.. ##r..r## #g#..#g# ........',24,6,10],
+['o',0,'g#r..r#g ........ ##.gg.## #..bb..# #..dd..# ##.gg.## ........ g#r..r#g',17,6,9],
+['r',0,'rr#..#rr #......# ........ ...##... ...bb... ........ #......# rr#..#rr',20,4,9],
+['or',0,'#d#..#d# #g#..#g# ##r..r## ..gbbg.. ..g##g.. ##r..r## #g#..#g# #d#..#d#',19,5,7],
+['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',23,3,7]
 ];
 let LV=null,HOLD=null,EXP_ON=false,expDone={};
 try{EXP_ON=localStorage.getItem('bm_exp_on')==='1';expDone=JSON.parse(localStorage.getItem('bm_exp')||'{}')||{}}catch(e){expDone={}}
 const expStars=n=>Math.max(0,Math.min(3,expDone[n]|0)),expNext=()=>{for(let n=1;n<=LEVELS.length;n++)if(!expStars(n))return n;return LEVELS.length},
  expTotal=()=>LEVELS.reduce((a,_,i)=>a+expStars(i+1),0);
-function lvGoals(){return LV.t==='l'?LV.got.l>=LV.goal.l:LV.got.g>=LV.goal.g&&LV.got.d>=LV.goal.d}
+const lvKinds=L=>L.t==='l'?['l']:[...(L.t.includes('o')?['g','d']:[]),...(L.t.includes('r')?['r']:[])].filter(k=>L.goal[k]);
+function lvGoals(){return lvKinds(LV).every(k=>LV.got[k]>=LV.goal[k])}
 function lvStart(n){const D=LEVELS[n-1];if(!D)return;
  if(!LV){saveGame();HOLD={grid,tray,score,combo,startBest,st,grng,revived}}
  LV=null;statsReset();st.po=0;pickSet(false);revived=false;combo=0;startBest=0;setScore(0);
- grng=mkRng((Math.random()*4294967296)>>>0);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),goal={g:0,d:0,l:D[1]};
- grid=[...b].map((c,i)=>{if(c==='.')return null;if(c!=='#'){ore[i]=c;goal[c]++}
+ grng=mkRng((Math.random()*4294967296)>>>0);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),ob=Array(N*N).fill(0),goal={g:0,d:0,r:0,l:D[1]};lvB=null;lvHold=null;clearTimeout(lvBT);
+ grid=[...b].map((c,i)=>{if(c==='.')return null;if(c==='r'){ob[i]=2;goal.r++;return ROCK}if(c==='b'){ob[i]='b';return BARR}if(c!=='#'){ore[i]=c;goal[c]++}
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
- LV={n,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,l:0},ore,over:false};
+ LV={n,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
  tray=helperTray();boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
-function lvExit(){if(!LV)return;LV=null;const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
+function lvExit(){if(!LV)return;LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
 /* после каждого хода: минус ход, собранная руда, победа или поражение */
-function lvMove(cnt,del){const L=LV;L.left--;L.got.l+=cnt;let ore=0;const fly=[];del.forEach(k=>{const o=L.ore[k];if(!o)return;L.got[o]++;L.ore[k]=0;ore++;fly.push(k)});lvFly(fly);
+function lvMove(cnt,o){const L=LV;L.left--;L.got.l+=cnt;let T=0;try{T=lvShow(o)}catch(e){}
  if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
-  setTimeout(()=>{if(LV===L)lvEnd(true)},1000)}
- else if(L.left<=0){L.over=true;setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},900)}
- lvUi(false,cnt,ore)}
+  setTimeout(()=>{if(LV===L)lvEnd(true)},Math.max(1000,T+450))}
+ else if(L.left<=0){L.over=true;setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},Math.max(900,T+250))}
+ lvUi(false,cnt,o)}
+/* что сделало сгорание: линия, треснувшие и разбитые камни, бочки и всё, что они снесли. Считает та же simClear, что и подбор фигур */
+function lvHit(del){const a=simGrid(),h=simClear(a.slice(),del),o={line:[],crack:[],smash:[],barr:[],blast:[],ore:[]};
+ for(let k=0;k<N*N;k++){if(!a[k])continue;if(h[k]){if(a[k]===3&&h[k]===1)o.crack.push(k);continue}
+  const b=LV.ob[k];if(b==='b')o.barr.push(k);else if(del.has(k)&&a[k]===1)(b?o.smash:o.line).push(k);else o.blast.push(k);if(LV.ore[k])o.ore.push(k)}return o}
+/* убрать из поля СРАЗУ (картинка догоняет): пока горит фитиль, снесённые блоки ещё видны (lvHold) */
+function lvTake(o){const L=LV;o.cols=o.blast.map(k=>grid[k]);if(o.barr.length){lvHold={};o.blast.forEach((k,i)=>{if(o.cols[i]!==ROCK)lvHold[k]=o.cols[i]})}
+ o.crack.forEach(k=>L.ob[k]=1);[...o.line,...o.smash,...o.barr,...o.blast].forEach(k=>{if(L.ob[k]===1||L.ob[k]===2)L.got.r++;L.ob[k]=0;if(L.ore[k]){L.got[L.ore[k]]++;L.ore[k]=0}grid[k]=null})}
 function lvStuck(){const L=LV;if(L.over)return;L.over=true;lvSay('Некуда поставить','sad');try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')})}catch(e){}
  setTimeout(()=>{if(LV===L)lvEnd(false,'stuck')},1500)}
 
 /* --- картинки: крот Пухляш (idle / happy / sad), руда, звезда --- */
 let moleN=0;
-function moleSvg(mood,w){const id='ml'+(++moleN), H=mood==='happy',S=mood==='sad',pk='#ff9db4',ink='#241a22',f2='#7a5139';
+function moleSvg(mood,w){const id='ml'+(++moleN), H=mood==='happy',S=mood==='sad',Z=mood==='sleep',pk='#ff9db4',ink='#241a22',f2='#7a5139';
  const claw=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s||1})"><path d="M-10 -11l-3 -13M-1 -14v-14M8 -11l5 -12" stroke="#fff4e6" stroke-width="6" stroke-linecap="round"/><ellipse rx="16" ry="15" fill="${pk}"/><path d="M-6 -3q6 5 12 0" stroke="#e87592" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`,
   arm=(x,y,a,b,c,d)=>`<path d="M${x} ${y}Q${a} ${b} ${c} ${d}" stroke="${f2}" stroke-width="21" stroke-linecap="round" fill="none"/>`,
   pick=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="-52" width="8" height="92" rx="4" fill="#a86d38"/><path d="M-40 -34Q0 -74 40 -34Q0 -53 -40 -34Z" fill="#dbe3f0" stroke="#7b88a6" stroke-width="2.5" stroke-linejoin="round"/></g>`,
   arms=H?arm(48,128,22,118,20,84)+claw(18,72,-14)+pick(186,78,16)+arm(152,128,178,118,180,88)+claw(182,78,14):S?arm(48,132,30,150,36,172)+claw(36,180,180,.9)+arm(152,132,170,150,164,172)+claw(164,180,180,.9)
    :arm(48,130,26,142,32,160)+claw(31,168,200,.95)+pick(178,140,12)+arm(152,130,176,132,175,146)+claw(176,142,20,.95),
-  eye=x=>H?`<path d="M${x-12} 94Q${x} 76 ${x+12} 94" stroke="${ink}" stroke-width="5.5" stroke-linecap="round" fill="none"/>`:`<ellipse cx="${x}" cy="${S?93:91}" rx="9.8" ry="12" fill="${ink}"/><circle cx="${x+3}" cy="86" r="4" fill="#fff"/><circle cx="${x-3}" cy="95" r="2" fill="#fff"/>`,
+  eye=x=>Z?`<path d="M${x-12} 90Q${x} 102 ${x+12} 90" stroke="${ink}" stroke-width="5.5" stroke-linecap="round" fill="none"/>`:H?`<path d="M${x-12} 94Q${x} 76 ${x+12} 94" stroke="${ink}" stroke-width="5.5" stroke-linecap="round" fill="none"/>`:`<ellipse cx="${x}" cy="${S?93:91}" rx="9.8" ry="12" fill="${ink}"/><circle cx="${x+3}" cy="86" r="4" fill="#fff"/><circle cx="${x-3}" cy="95" r="2" fill="#fff"/>`,
   brow=S?`<path d="M64 80L84 73M136 80L116 73" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/><path d="M138 100q9 14 0 18q-9 -4 0 -18Z" fill="#7fd3ff"/>`:'',
   mouth=H?`<path d="M84 123Q100 129 116 123Q114 142 100 142Q86 142 84 123Z" fill="#7a2338"/><path d="M92 138q8 -7 16 0q-8 6 -16 0Z" fill="#ff7d9b"/><rect x="93" y="125.4" width="14" height="6.5" rx="2" fill="#fff"/>`
-   :S?`<path d="M88 132Q100 123 112 132" stroke="#4a2a30" stroke-width="4" fill="none" stroke-linecap="round"/>`
+   :Z?`<ellipse cx="100" cy="130" rx="6" ry="7" fill="#7a2338"/>`:S?`<path d="M88 132Q100 123 112 132" stroke="#4a2a30" stroke-width="4" fill="none" stroke-linecap="round"/>`
    :`<path d="M86 123Q100 134 114 123" stroke="#4a2a30" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M93.5 127.5h13v6q0 3 -3 3h-7q-3 0 -3 -3Z" fill="#fff"/><path d="M100 128v8" stroke="#d9cfd4" stroke-width="1.4"/>`;
  return `<svg class="mole" viewBox="-8 4 238 224" width="${w}" height="${Math.round(w*224/238)}" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a97a5c"/><stop offset="1" stop-color="${f2}"/></linearGradient><linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
  <ellipse cx="100" cy="217" rx="66" ry="9" fill="#000" opacity=".35"/><ellipse cx="70" cy="209" rx="23" ry="12" fill="${pk}"/><ellipse cx="130" cy="209" rx="23" ry="12" fill="${pk}"/>
@@ -2016,34 +2058,99 @@ function moleSvg(mood,w){const id='ml'+(++moleN), H=mood==='happy',S=mood==='sad
  <ellipse cx="100" cy="118" rx="36" ry="24.5" fill="#f0d3b4"/><ellipse cx="58" cy="110" rx="9" ry="5.5" fill="#ff8f9f" opacity=".5"/><ellipse cx="142" cy="110" rx="9" ry="5.5" fill="#ff8f9f" opacity=".5"/>${eye(75)}${eye(125)}${brow}${mouth}
  <ellipse cx="100" cy="110" rx="14" ry="10.6" fill="#ff7d9b"/><ellipse cx="95" cy="106" rx="5" ry="3" fill="#ffd3de"/>
  <path d="M46 66Q46 16 100 14Q154 16 154 66Z" fill="url(#${id}h)"/><path d="M90 15h20v44h-20Z" fill="#fff" opacity=".28"/><rect x="36" y="58" width="128" height="13" rx="6.5" fill="#e08f12"/><circle cx="100" cy="42" r="15" fill="#5a4a3a"/><circle cx="100" cy="42" r="11" fill="#fffbd6"/><circle cx="100" cy="42" r="20" fill="#fff7b0" opacity=".28"/>${arms}</svg>`}
-const oreSvg=(k,w)=>`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
+const rockIn='<path d="M5 12L13 3 29 4 37 14 35 32 24 38 9 35 3 24z" fill="#858b98" stroke="#4a4f5b" stroke-width="2" stroke-linejoin="round"/><path d="M13 3l4 9 12-8zM5 12l12 0-5 12z" fill="#aab0bc"/><path d="M24 38l11-6 2-18-9 14z" fill="#6c7280"/>',
+ rockSvg=`<svg viewBox="0 0 40 40" aria-hidden="true">${rockIn}<path class="ck" d="M20 5l-4 11 8 5-6 9 3 8M24 21l11 4M16 16L6 18" stroke="#23262e" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
+ barrSvg='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9q11-5 22 0 4 12 0 24-11 5-22 0-4-12 0-24z" fill="#d8392b" stroke="#7d1710" stroke-width="2"/><path d="M12 11q-3 11 0 21" stroke="#ff8f7a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M8.2 15h23.6M8.2 28h23.6" stroke="#ffcf4d" stroke-width="3"/><path d="M20 7q0-5 6-5" stroke="#f3e6cf" stroke-width="2.2" fill="none"/><circle cx="28" cy="3" r="2.6" fill="#ffe14d"/><path d="M21 16l-5 7h4l-1 5 6-7h-4z" fill="#fff"/></svg>',
+ cartSvg='<svg viewBox="0 0 56 46" aria-hidden="true"><g fill="#ffd23f" stroke="#c98a10" stroke-width="1.4"><circle class="n" cx="16" cy="13" r="7"/><circle class="n" cx="28" cy="12" r="7"/><circle class="n" cx="40" cy="13" r="7"/><circle class="n" cx="22" cy="7" r="6.5"/><circle class="n" cx="34" cy="7" r="6.5"/></g><path d="M3 14h50l-8 22H11z" fill="#7d8799" stroke="#3b404c" stroke-width="2" stroke-linejoin="round"/><path d="M4 15h48l-2 6H6z" fill="#a9b1c2"/><g fill="#23262e" stroke="#8d96a6" stroke-width="2"><circle cx="17" cy="39" r="5"/><circle cx="39" cy="39" r="5"/></g></svg>';
+const oreSvg=(k,w)=>k==='r'?`<svg viewBox="0 0 40 40"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${rockIn}</svg>`:`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
   :k==='g'?'<path d="M4 16L3 10l5-6 8-1 5 6-1 8-6 4-7-1z" fill="#ffd23f" stroke="#fff3b0" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8l4-2M7 12l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
   :'<rect x="1" y="8" width="22" height="8" rx="2" fill="#ff9a2e"/><path d="M6.5 8v8M12 8v8M17.5 8v8" stroke="#8a4a08" stroke-width="1.4"/><path d="M3 4.5h18M3 19.5h18" stroke="#ffd76a" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')+'</svg>',
  starSvg=(on,w)=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 /* --- экран уровня: шапка с целью, крот и его реплики, руда поверх блоков --- */
-let lvOreEl=null,lvSayT=0;
-function lvSay(t,mood,...a){try{$('lvSay').textContent=LL(t,...a);if($('lvMole').dataset.m!==mood){$('lvMole').dataset.m=mood;$('lvMole').innerHTML=moleSvg(mood,96)}
- clearTimeout(lvSayT);if(mood==='happy')lvSayT=setTimeout(()=>{if(LV&&!LV.over)lvSay(lvHint(),'idle')},1800)}catch(e){}}
-const lvHint=()=>LV.t==='l'?'Заполняй строки и столбцы':LV.got.g+LV.got.d?'Осталось собрать всю руду!':'Сожги линию с рудой — и она твоя';
-function lvUi(first,cnt,ore){try{const L=LV;document.body.classList.add('lv');$('lvN').textContent=LL('Уровень {0}',L.n);$('lvLeft').textContent=L.left;$('lvLeft').classList.toggle('low',L.left<=3);
- const G=L.t==='l'?['l']:['g','d'].filter(k=>L.goal[k]);
- if(first){if(!lvOreEl){lvOreEl=document.createElement('div');lvOreEl.id='lvOre';boardEl.appendChild(lvOreEl)}lvOreEl.innerHTML=L.ore.map((o,i)=>o?`<i data-k="${i}" style="grid-area:${(i>>3)+1}/${i%8+1}">${oreSvg(o)}</i>`:'').join('');
-  $('lvWhat').textContent=LL(L.t==='l'?'Сожги линии':'Собери руду');$('lvGoals').innerHTML=G.map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');$('lvMole').dataset.m='';lvSay(lvHint(),'idle')}
- G.forEach(k=>{const e=$('lvG_'+k),v=Math.min(L.got[k],L.goal[k]);e.querySelector('b').textContent=v+'/'+L.goal[k];e.classList.toggle('ok',v>=L.goal[k])});
- if(!first){if(L.over&&lvGoals())lvSay('Уровень пройден!','happy');else if(L.over)lvSay('Ходы закончились','sad');else if(ore)lvSay('Есть! Руда наша!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
+/* ===== ЖИВОЙ ПУХЛЯШ, КАМНИ, БОЧКИ (22.12.2026, макет одобрен владельцем) =====
+   Всё это — картинка поверх уже посчитанного хода: ждать крота не нужно, на трудность он не влияет.
+   Места считаются из размеров, снятых один раз на уровень (moSize), поэтому за ход нет лишних пересчётов страницы. */
+let lvOreEl=null,lvSayT=0,lvB=null,lvBT=0;
+const FUSE=620,mo={w:0,m:0,c:0,b:0,x0:0,x1:0,t0:0,d:0,T:[],busy:false,tick:0,last:0,rt:0};
+const moEl=()=>$('lvMole'),moLater=(f,ms)=>mo.T.push(setTimeout(f,ms)),moMax=()=>Math.max(0,mo.w-mo.c-4-mo.m*.72),
+ moPos=()=>{const p=mo.d?Math.min(1,(performance.now()-mo.t0)/mo.d):1;return mo.x0+(mo.x1-mo.x0)*p},
+ moMood=m=>{const e=moEl();if(e.dataset.m!==m)e.dataset.m=m};
+function moSize(){const r=$('lvRun');mo.w=r.clientWidth;mo.m=moEl().offsetWidth;mo.c=$('lvCart').offsetWidth;mo.b=boardEl.clientWidth}
+window.addEventListener('resize',()=>{mo.w=0;if(LV)setTimeout(()=>{if(LV){moSize();moPut(Math.min(moPos(),moMax()))}},120)});
+function moPut(x){mo.x0=mo.x1=x;mo.d=0;clearTimeout(mo.rt);const s=moEl().style;s.transition='none';s.transform=`translateX(${x}px)`;moEl().classList.remove('run')}
+function moGo(x,ms){const a=moPos(),e=moEl();mo.x0=a;mo.x1=x;mo.t0=performance.now();mo.d=ms;$('lvSay').classList.remove('on');e.classList.add('run');e.style.transition=`transform ${ms|0}ms linear`;e.style.transform=`translateX(${x}px)`;
+ clearTimeout(mo.rt);mo.rt=setTimeout(()=>e.classList.remove('run'),ms)}
+/* прыжок, «Ложись!» и тряска поля — по одной анимации на СВОЁМ слое, создаются один раз и проигрываются заново:
+   если две анимации попадут на один элемент, браузер считает ходьбу процессором, а не видеокартой */
+const moAn={};function moPlay(id,el,k,d){if(fxCalm())return;try{let a=moAn[id];if(!a){a=moAn[id]=el().animate(k,{duration:d,easing:id==='j'?'ease-out':'linear'})}else{a.cancel();a.play()}}catch(e){}}
+const moJump=()=>moPlay('j',()=>$('lvMj'),[{transform:'none'},{transform:'translateY(-14px) scale(1.05)',offset:.45},{transform:'none'}],320),
+ moDuck=()=>moPlay('d',()=>$('lvMd'),[{transform:'none'},{transform:'scale(1.12,.55)',offset:.2},{transform:'scale(1.12,.55)',offset:.9},{transform:'none'}],FUSE+150),
+ moShake=()=>moPlay('r',()=>document.querySelector('.rig'),['none','translate(-5px,3px)','translate(5px,-2px)','translate(-4px,3px)','translate(3px,-2px)','translate(-2px,2px)','none'].map(transform=>({transform})),340),
+ moOff=id=>{try{if(moAn[id])moAn[id].cancel()}catch(e){}};
+function moWake(){mo.last=performance.now();if(moEl().dataset.m==='sleep')moMood('idle');moOff('r')}
+function moStop(){mo.T.forEach(clearTimeout);mo.T=[];clearTimeout(mo.tick);clearTimeout(mo.rt);clearTimeout(lvSayT);mo.busy=false;['r','d','j'].forEach(moOff)}
+/* пока игрок думает: гуляет, а через 14 секунд засыпает; под окнами и в свёрнутой игре стоит на месте */
+function moTick(){clearTimeout(mo.tick);mo.tick=setTimeout(()=>{if(!LV)return;try{const off=LV.over||mo.busy||anyModal()||document.hidden,e=moEl();
+  if(anyModal()){if(e.dataset.m==='sleep')moMood('idle')}
+  else if(!off&&!drag&&!$('lvSay').classList.contains('on')&&e.dataset.m!=='sleep'){if(performance.now()-mo.last>14000)moMood('sleep');
+   else if(!fxCalm()&&mo.w){const x=Math.random()*moMax(),d=Math.abs(x-moPos());if(d>mo.m*.4)moGo(x,d*14)}}}catch(e){}moTick()},2600+Math.random()*1800)}
+/* реплика рядом с кротом, с той стороны, где больше места */
+function lvSay(t,mood,...a){try{if(mo.busy&&!LV.over)return;const s=$('lvSay'),x=moPos();if(mo.d&&performance.now()-mo.t0<mo.d)moPut(x);const R=mo.w-x-mo.m-6,L=x-6,l=L>R;
+ s.textContent=LL(t,...a);s.style.maxWidth=Math.max(80,Math.min(210,l?L:R))+'px';s.classList.toggle('l',l);s.classList.add('on');moMood(mood);
+ clearTimeout(lvSayT);if(!LV.over)lvSayT=setTimeout(()=>{s.classList.remove('on');if(LV&&!LV.over&&moEl().dataset.m!=='sleep')moMood('idle')},mood==='happy'?1700:3200)}catch(e){}}
+const lvHint=()=>LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
+ lvOreI=k=>lvOreEl&&lvOreEl.querySelector(`[data-k="${k}"]`);
+/* счётчики: руда, которую крот ещё несёт (pend), пока не засчитана на экране */
+function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.max(0,Math.min(L.got[k]-(L.pend[k]||0),L.goal[k])),t=v+'/'+L.goal[k];if(e._t!==t){e._t=t;e.querySelector('b').textContent=t;e.classList.toggle('ok',v>=L.goal[k])}});
+ const all=L.goal.g+L.goal.d,n=all?Math.ceil(5*Math.max(0,L.got.g+L.got.d-L.pend.g-L.pend.d)/all):0;if(mo.n!==n){mo.n=n;document.querySelectorAll('#lvCart .n').forEach((c,i)=>c.classList.toggle('on',i<n))}}
+function lvUi(first,cnt,o){try{const L=LV;document.body.classList.add('lv');$('lvLeft').textContent=L.left;$('lvLeft').classList.toggle('low',L.left<=3);
+ if(first){moStop();$('lvN').textContent=LL('Уровень {0}',L.n);if(!lvOreEl){lvOreEl=document.createElement('div');lvOreEl.id='lvOre';boardEl.appendChild(lvOreEl)}
+  lvOreEl.innerHTML=L.ore.map((v,i)=>{const b=L.ob[i];return v||b?`<i data-k="${i}"${b?` class="ob${b===1?' cr':''}"`:''} style="grid-area:${(i>>3)+1}/${i%8+1}">${b==='b'?barrSvg:b?rockSvg:oreSvg(v)}</i>`:''}).join('');
+  $('lvWhat').textContent=LL({l:'Сожги линии',o:'Собери руду',r:'Разбей камни',or:'Руда и камни'}[L.t]);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');
+  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();lvSay(lvHint(),'idle');
+  try{if(!muted&&ac)nzPrep();cv.blWarm(LL('БУМ!'))}catch(e){}}
+ lvCount();
+ if(!first){if(L.over){if(!lvB&&!mo.busy)lvGoals()?lvSay('Уровень пройден!','happy'):lvSay('Ходы закончились','sad')}
+  else if(lvB);else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
   else if(L.left<=3)lvSay('Осталось ходов: {0}','idle',L.left);
-  if(cnt){const m=$('lvMole');m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')}}}catch(e){}}
-/* собранная руда летит к счётчику цели */
-/* вся руда сразу: сначала читаем все координаты, потом запускаем полёт — иначе раскладка пересчитывается на каждую штуку */
-function lvFly(ks){if(!ks.length)return;try{const to={};['g','d'].forEach(o=>{const t=$('lvG_'+o);if(t)to[o]=t.getBoundingClientRect()});
- ks.map(k=>{const e=lvOreEl.querySelector(`[data-k="${k}"]`),b=e&&to[e.innerHTML.includes('#5fd3ff')?'d':'g'];return b&&[e,e.getBoundingClientRect(),b]}).forEach(q=>{if(!q)return;const[e,a,b]=q;
- e.animate([{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:1,offset:.25},{transform:`translate(${(b.left+14*ZM-a.left-a.width/2)/ZM}px,${(b.top+b.height/2-a.top-a.height/2)/ZM}px) scale(.8)`,opacity:.9}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()})}catch(e){}}
+  if(cnt&&!mo.busy&&!lvB)moJump()}}catch(e){}}
+/* показать, что сделал ход; возвращает, сколько это займёт (мс) — столько ждёт окно победы */
+function lvShow(o){mo.last=performance.now();if(!o)return 0;const L=LV;
+ if(o.barr.length||o.ore.length)moFlush();
+ o.crack.forEach(k=>{const e=lvOreI(k);if(e)e.classList.add('cr')});o.smash.forEach(k=>{const e=lvOreI(k);if(e)e.remove()});
+ if(o.barr.length){lvB={o,L};L.pend.r+=o.blast.filter((k,i)=>o.cols[i]===ROCK).length;L.pend.g+=o.ore.filter(k=>lvIsG(k)).length;L.pend.d+=o.ore.filter(k=>!lvIsG(k)).length;
+  clearTimeout(lvBT);lvBT=setTimeout(lvBoom,FUSE);sfx.fuse();if(o.crack.length||o.smash.length)sfx.crack();cv.fuse(o.barr,FUSE);
+  lvSay('Ложись!','sad');moDuck();
+  return FUSE+(o.ore.length?1300:700)}
+ if(o.smash.length){sfx.smash();buzz('heavy')}else if(o.crack.length)sfx.crack();
+ if(o.ore.length){L.pend.g+=o.ore.filter(k=>lvIsG(k)).length;L.pend.d+=o.ore.filter(k=>!lvIsG(k)).length;return lvFetch(o.ore)}return 0}
+const lvIsG=k=>{const e=lvOreI(k);return !(e&&e.innerHTML.includes('#5fd3ff'))};
+/* взрыв: по таймеру фитиля или раньше, если игрок уже взял следующую фигуру */
+function lvBoom(){const b=lvB,h=lvHold;lvB=null;lvHold=null;clearTimeout(lvBT);if(!b||LV!==b.L)return;const o=b.o,B=[],C=[];
+ drawBoard();try{o.blast.forEach((k,i)=>{if(h&&h[k]){B.push(k);C.push(o.cols[i])}const e=!LV.ore[k]&&!o.ore.includes(k)&&lvOreI(k);if(e)e.remove()});o.barr.forEach(k=>{const e=lvOreI(k);if(e)e.remove()});
+  if(!dbgOff('boom')&&B.length&&cv.boom(B,C)){const v=boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},330)}
+  if(FX)fx.shards([...o.barr,...o.blast],[...o.barr.map(()=>BARR),...o.cols]);if(!cv.blast(o.barr,LL('БУМ!')))toast(LL('БУМ!'));
+  sfx.boom();buzz('heavy');if(!drag)moShake();
+  LV.pend.r=0;lvCount();const e=moEl();e.classList.add('dirty');setTimeout(()=>e.classList.remove('dirty'),3200);
+  if(o.ore.length)lvFetch(o.ore);else lvSay(LV.over?(lvGoals()?'Уровень пройден!':'Ходы закончились'):'Вот это бабахнуло!',LV.over&&!lvGoals()?'sad':'happy')}catch(e){}}
+/* следующая руда, а крот ещё занят — сразу засчитать прошлую */
+function moFlush(){if(lvB)lvBoom();mo.T.forEach(clearTimeout);mo.T=[];mo.busy=false;LV.pend={g:0,d:0,r:0};moEl().classList.remove('bag');lvCount()}
+/* крот бежит под руду, ловит её и везёт в тележку */
+function lvFetch(ks){const L=LV;clearTimeout(lvSayT);if(!mo.w)moSize();if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);
+ const P=ks.map(k=>cellC[k]),off=(mo.w-mo.b)/2,cx=P.reduce((a,p)=>a+p[0],0)/P.length+off,x=Math.max(0,Math.min(moMax(),cx-mo.m/2)),run=Math.min(380,Math.abs(x-moPos())*2.2),fly=Math.max(420,run+60),end=moMax(),back=Math.min(480,Math.max(120,(end-x)*2)),els=ks.map(lvOreI),g=els.some(e=>e&&!e.innerHTML.includes('#5fd3ff'));
+ mo.busy=true;moMood('happy');moGo(x,run);sfx.steps(run/1000);const tx=x+mo.m/2-off,ty=-8-mo.m*.55;
+ els.forEach((e,i)=>{if(!e)return;const dx=tx-P[i][0],dy=ty-P[i][1];try{e.animate([{transform:'none',easing:'ease-out'},{transform:`translate(${dx*.35}px,${dy*.6-16}px) scale(1.35)`,offset:.5,easing:'ease-in'},{transform:`translate(${dx}px,${dy}px) scale(.7)`,offset:.97,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:0}],{duration:fly,fill:'forwards'}).onfinish=()=>e.remove()}catch(q){e.remove()}});
+ sfx.grab(fly/1000-.08);moLater(()=>moJump(),Math.max(0,fly-190));
+ moLater(()=>{const e=moEl(),b=$('lvBag');if(b.dataset.g!==String(g)){b.dataset.g=String(g);b.innerHTML=oreSvg(g?'g':'d')}e.classList.add('bag');moGo(end,back);sfx.steps(back/1000)},fly+90);
+ moLater(()=>{moEl().classList.remove('bag');mo.busy=false;L.pend.g=L.pend.d=0;if(LV!==L)return;lvCount();sfx.cart(0,ks.length);L.over&&!lvGoals()?lvSay('Ходы закончились','sad'):lvSay(L.over?'Уровень пройден!':'Есть! Руда наша!','happy')},fly+90+back);
+ return fly+90+back}
 
 /* --- карта, пауза, итоги уровня (окна собираются один раз, когда режим включён) --- */
 function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;document.body.appendChild(e);return e};
  const top=document.createElement('div');top.id='lvTop';top.innerHTML=`<div class="lvh"><button class="snd" id="lvPauseB" aria-label="${LL('Пауза')}"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button><b id="lvN"></b><button class="snd" id="lvHomeB" aria-label="${LL('Главное меню')}">🏠</button></div>
-  <div class="lvr"><div id="lvMole"></div><div class="lvc"><div class="lvp"><div><small id="lvWhat"></small><div id="lvGoals"></div></div><div class="lvm"><b id="lvLeft"></b><small>${LL('ходов')}</small></div></div><div id="lvSay"></div></div></div>`;
+  <div class="lvp"><div class="lvg"><small id="lvWhat"></small><div id="lvGoals"></div></div><div class="lvm"><b id="lvLeft"></b><small>${LL('ходов')}</small></div></div>
+  <div id="lvRun"><div id="lvCart">${cartSvg}</div><div id="lvMole" data-m="idle"><div class="mw" id="lvMj"><div class="mw" id="lvMd"><div class="mb mw">${['idle','happy','sad','sleep'].map(m=>`<span class="m-${m}">${moleSvg(m,96)}</span>`).join('')}<i class="soot"></i><em id="lvBag">${oreSvg('g')}</em></div></div></div><u>z</u><u>z</u><u>z</u><div id="lvSay"></div></div></div>`;
  document.querySelector('.app').insertBefore(top,document.querySelector('.rig'));
  add(`<div class="modal full" id="expMap" role="dialog" aria-modal="true" aria-label="${LL('Экспедиция')}"><div class="exh"><button class="xbtn" id="expX" aria-label="${LL('Закрыть')}">✕</button><b>${LL('Экспедиция')}</b><span class="exs">${starSvg(1,20)}<i id="expSum"></i></span></div><div class="exw" id="expW"></div><div class="exb"><button class="primary" id="expGo"></button></div></div>`);
  add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button><button class="secondary" id="lvMenu">${LL('В главное меню')}</button></div></div>`);
@@ -2073,7 +2180,7 @@ const lvMoves=n=>LANG==='en'?n+(n===1?' move':' moves'):n+(n%10===1&&n%100!==11?
 function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.stars:0,lim=LEVELS[L.n-1][3],last=L.n===LEVELS.length;
  $('leN').textContent=LL('Уровень {0}',L.n);$('leT').textContent=win?LL('Пройден!'):why==='stuck'?LL('Некуда поставить'):LL('Ходы закончились');$('lvEnd').classList.toggle('lose',!win);
  $('leS').innerHTML=win?[1,2,3].map(q=>starSvg(q<=k,q===2?92:70)).join(''):'';$('leM').innerHTML=moleSvg(win?'happy':'sad',190);
- $('leG').innerHTML=(L.t==='l'?['l']:['g','d'].filter(x=>L.goal[x])).map(x=>`<span>${oreSvg(x,26)}<b>${Math.min(L.got[x],L.goal[x])}/${L.goal[x]}</b></span>`).join('');
+ $('leG').innerHTML=lvKinds(L).map(x=>`<span>${oreSvg(x,26)}<b>${Math.min(L.got[x],L.goal[x])}/${L.goal[x]}</b></span>`).join('');
  $('leH').textContent=!win?LL('Попробуй ещё раз — фигуры будут другие'):(k===3?LL('Лучший результат — три звезды!'):LL('Уровень пройден за {0}.',lvMoves(lim-L.left))+'\n'+LL('Для {0} звёзд нужно за {1}.',k+1,lim-(k===2?L.s3:L.s2)));
  $('leGo').textContent=!win?LL('Ещё раз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
  let c='';if(win&&!fxCalm())for(let i=0;i<26;i++)c+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;$('lvConf').innerHTML=c;
