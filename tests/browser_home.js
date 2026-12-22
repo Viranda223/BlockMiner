@@ -35,6 +35,15 @@ async function open(b, { version = '8.0', status = 'missed', api = true, init = 
   check('нажатие вызывает addToHomeScreen один раз', (await t.p.evaluate(() => window.__added)) === 1);
   await t.p.evaluate(() => window.__ev.homeScreenAdded && window.__ev.homeScreenAdded());
   check('после добавления кнопка прячется, появляется «уже на экране»', !(await t.vis('setHome')) && (await t.vis('homeNote')));
+  // «Главное меню» из бесконечной игры: из ☰ и из паузы; партия цела
+  { const p = t.p, tray = () => p.evaluate(() => document.getElementById('tray').innerHTML + [...document.querySelectorAll('#board>.cell')].map(c => c.classList.contains('blk') ? c.style.getPropertyValue('--c') : '.').join()), on = () => p.evaluate(() => [...document.querySelectorAll('.modal.show')].map(e => e.id).join());
+    await p.evaluate(() => document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show')));
+    await p.click('#menuBtn'); await p.click('#mHome'); check('☰ → Главное меню, ходов не было: «Играть»', (await on()) === 'home' && /Играть/.test(await p.innerText('#homePlay')), await on());
+    await p.click('#homePlay'); const s = await p.locator('#tray .slot').first().boundingBox(), b = await p.locator('#board').boundingBox();
+    await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.mouse.down(); for (let y = .3; y < 1.3; y += .05) { await p.mouse.move(b.x + b.width / 2, b.y + b.height * y); if (await p.evaluate(() => document.querySelectorAll('.cell.prev').length)) break; } await p.mouse.up(); await p.waitForTimeout(400); check('ход сделан', await p.evaluate(() => document.querySelectorAll('.cell.blk').length > 0));
+    const before = await tray(); await p.click('#menuBtn'); await p.click('#mHome'); check('☰ → Главное меню после хода: «Продолжить»', (await on()) === 'home' && /Продолжить/.test(await p.innerText('#homePlay')), await p.innerText('#homePlay'));
+    await p.click('#homePlay'); check('партия на месте', (await tray()) === before && (await on()) === '');
+    await p.click('#pauseBtn'); await p.click('#pHome'); check('пауза → Главное меню', (await on()) === 'home', await on()); await p.click('#homePlay'); check('снова партия на месте', (await tray()) === before && (await on()) === ''); }
   check('без ошибок JS', t.errs.length === 0, t.errs);
   await t.c.close();
 

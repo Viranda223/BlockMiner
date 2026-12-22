@@ -517,6 +517,7 @@ body.th-retro .cell{border-radius:0}
     <div class="big" id="pscore">0</div>
     <p id="pinfo">блоков · 0:00</p>
     <button class="primary" id="resume">▶ Продолжить</button>
+    <button class="secondary" id="pHome">🏠 Главное меню</button>
     <button class="secondary" id="newgame">Начать заново</button>
     <div class="hint" id="newhint"></div>
   </div>
@@ -552,6 +553,7 @@ body.th-retro .cell{border-radius:0}
     <div class="grip"></div>
     <div class="shd"><h2 id="sht">Меню</h2></div>
     <button class="primary" id="mContinue" style="margin:10px 0 6px;min-height:52px;font-size:18px">▶ Продолжить</button>
+    <button class="mrow" id="mHome"><span>🏠 Главное меню</span><span>›</span></button>
     <button class="mrow" id="mNew"><span>🔄 Новая игра</span><span>›</span></button>
     <div class="hint" id="mNewHint" style="margin:0 4px 6px"></div>
     <button class="mrow" id="mShop" hidden><span>🛒 Магазин</span><span>›</span></button>
@@ -718,7 +720,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'В Telegram нажми «Запустить» (Start) в боте, затем вернись в игру.':'In Telegram, tap “Start” in the bot, then come back to the game.',
 'Готово! В рейтинге снова имя из Telegram.':'Done! The ranking shows your Telegram name again.',
 'Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
-'Пауза':'Pause','Главное меню':'Main menu','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
+'Пауза':'Pause','Главное меню':'Main menu','🏠 Главное меню':'🏠 Main menu','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
 'Майни блоки, а не нервы':'Mine blocks, not your nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
 'лучшее комбо':'best combo','время':'time','Майнить заново':'Mine again','Пригласить друга':'Invite a friend',
@@ -1653,7 +1655,7 @@ function appBack(){if(introEnd)return introEnd();const top=[...document.querySel
   if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
  if($('home').classList.contains('show'))return show('exitAsk');
  if(LV)return lvPause();
- if(!$('endBlock').classList.contains('on')){try{saveGame()}catch(e){}showHome(st.moves>0&&!st.over)}}
+ toHome()}
 $('exitNo').onclick=()=>hide('exitAsk');
 $('exitYes').onclick=()=>{try{saveGame()}catch(e){}try{Capacitor.Plugins.App.exitApp()}catch(e){}hide('exitAsk')};
 $('setRate').onclick=()=>{if(window.__goExt)window.__goExt(PLAY_URL);else location.href=PLAY_URL};
@@ -1661,6 +1663,9 @@ if(IS_APP){$('setRate').hidden=false;try{const A=Capacitor.Plugins.App;if(A&&A.a
 $('menuBtn').onclick=()=>{if(anyModal())return;$('mNewHint').textContent='';$('mNew').dataset.sure='';show('sheet')};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))hide('sheet')};
 $('mContinue').onclick=()=>hide('sheet');
+/* из бесконечной игры в главное меню (просьба владельца 23.12): партия сохраняется, на главном — «▶ Продолжить» */
+function toHome(){if($('endBlock').classList.contains('on'))return;hide('sheet');hide('pause');try{saveGame()}catch(e){}showHome(st.moves>0&&!st.over)}
+$('mHome').onclick=$('pHome').onclick=toHome;
 $('mNew').onclick=()=>newGameFlow($('mNew'),$('mNewHint'),()=>hide('sheet'));
 $('mRate').onclick=()=>{hide('sheet');openStats()};
 $('mInvite').onclick=()=>{hide('sheet');invite(flash)};
@@ -1994,14 +1999,14 @@ const LEVELS=[
 ['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',42,12,22],
 ['r',0,'........ .r#..#r. ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',44,12,24],
 ['o',0,'........ .######. .#g##g#. .##bb##. .##..##. .#d##d#. .######. ........',20,10,14],
-['l',10,'##....## #b....b# ........ ........ ........ ........ #b....b# ##....##',28,3,4],
-['or',0,'##.##.## #g.rr.g# ........ ##.bb.## ##.dd.## ........ #g.rr.g# ##.##.##',26,10,16],
-['r',0,'........ #r#..#r# ........ ...bb... ...bb... ........ #r#..#r# ........',41,14,22],
-['o',0,'........ .d#..#d. ##r..r## .g#bb#g. .g#..#g. ##r..r## .d#..#d. ........',43,18,28],
-['l',12,'##....## #r....r# ........ ...bb... ...bb... ........ #r....r# ##....##',29,2,3],
+['l',10,'##....## #br..rb# .r....r. ........ ........ .r....r. #br..rb# ##....##',26,2,4],
+['or',0,'##.##.## #g....g# ...rr... ##.bb.## ##.dd.## ........ #g.rr.g# ##.##.##',26,10,15],
+['r',0,'.rr..... #rb...r# ........ ...##... ...##... ........ #r...br# .....rr.',29,7,11],
+['o',0,'........ .d#..#d. ##r..r## .#gbbg#. .#g..g#. ##r..r## .d#..#d. ........',40,15,23],
+['l',12,'##....## #r....r# ........ ..rbbr.. ..rbbr.. ........ #r....r# ##....##',29,2,3],
 ['or',0,'........ #g#..#g# ##r..r## ...dd... ..dbbd.. ##r..r## #g#..#g# ........',24,6,10],
 ['o',0,'g#r..r#g ........ ##.gg.## #..bb..# #..dd..# ##.gg.## ........ g#r..r#g',17,6,9],
-['r',0,'rr#..#rr #......# ........ ...##... ...bb... ........ #......# rr#..#rr',20,4,9],
+['r',0,'rr#..#r# #b....r# ........ ...##... ...##... ........ #r....b# #r#..#rr',25,6,10],
 ['or',0,'#d#..#d# #g#..#g# ##r..r## ..gbbg.. ..g##g.. ##r..r## #g#..#g# #d#..#d#',19,5,7],
 ['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',23,3,7]
 ];

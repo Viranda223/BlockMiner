@@ -67,6 +67,9 @@ const snap = () => { const g = T.get(); return JSON.stringify([g.grid, g.tray, g
 const before = snap(), sentBefore = sent.length;
 const target = (n) => n <= 3 ? 0.97 : n <= 6 ? 0.92 : n <= 10 ? 0.84 : n <= 14 ? 0.74 : n <= 19 ? 0.64 : 0.5; // доля побед «игрока»
 for (let n = A; n <= B; n++) {
+  { // бочка должна доставать до цели (замечание владельца 23.12): руда или камни уровня; где цель — линии, рядом камни-помехи
+    const [t, , map] = T.LEVELS[n - 1], b = map.replace(/\s/g, ""), want = t === "o" ? /[gd]/ : t === "or" ? /[gdr]/ : /r/;
+    [...b].forEach((c, k) => { if (c !== "b") return; let near = ""; for (let j = 0; j < 64; j++) if (Math.abs((j >> 3) - (k >> 3)) < 2 && Math.abs(j % 8 - k % 8) < 2) near += b[j]; if (!want.test(near)) fail(`${n}: бочка в клетке ${k} ни до чего не достаёт`); }); }
   const wins = [], stars = [0, 0, 0, 0]; let stuck = 0, out = 0;
   for (let g = 0; g < GAMES; g++) {
     T.lvStart(n); flush(); if (TUNE) T.unlimit();
