@@ -389,7 +389,7 @@ body.th-retro .cell{border-radius:0}
 .xdu{top:506px;width:26px;height:26px;border-radius:50%;background:#b98d62}.xpl{left:50%;top:120px;background:#6b4423;border:3px solid #d99a55;border-radius:16px;padding:11px 22px;font-size:25px;font-weight:700;color:#ffe2b8;white-space:nowrap}#expPlq{cursor:pointer;z-index:1}
 /* ЭКСПЕДИЦИЯ (22.12.2026): кнопка на главном, карта, шапка уровня, итоги */
 .hexp{width:100%;max-width:300px;margin-top:10px;padding:5px 14px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;background:linear-gradient(90deg,#3a2822,#4a2d18 50%,#3a2822);border:1.5px solid #d99a55;color:#ffe2b8;line-height:1.15}
-.hexp[hidden]{display:none}.hexp small{display:block;font-size:12.5px;font-weight:600;color:#ffb84d;margin-top:2px}.hexp svg{display:block}.home.tight .hexp{margin-top:6px;min-height:46px;padding:2px 12px}
+.hexp[hidden]{display:none}.hx{position:relative}#homeExpM{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px}.hexp small{display:block;font-size:12.5px;font-weight:600;color:#ffb84d;margin-top:2px}.hexp svg{display:block}.home.tight .hexp{margin-top:6px;min-height:46px;padding:2px 12px}
 .home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
@@ -471,7 +471,7 @@ body.th-retro .cell{border-radius:0}
   <div class="hsub" id="hsub">Майни блоки, а не нервы</div>
   <button class="pmbtn" id="homePlay">▶ Играть</button>
   <button class="hnew" id="homeNew" hidden>Новая игра</button>
-  <button class="hexp" id="homeExp" hidden><span id="homeExpM"></span><span><b id="homeExpT">Экспедиция</b><small id="homeExpS"></small></span></button>
+  <button class="hexp" id="homeExp" hidden><span class="hx"><span id="homeExpM"></span><b id="homeExpT">Экспедиция</b><small id="homeExpS"></small></span></button>
   <div class="hrow" id="homeRow">
     <button class="tile tk" id="homeTasks" hidden><em class="dot" id="htDot" hidden></em><i>🎯</i>Задания<span class="tsub" id="htSub"></span><s id="htBar" hidden></s></button>
     <button class="tile wt" id="homeWheel" hidden><em class="dot" id="hwDot" hidden></em><i class="wi" id="hwIco"></i>Колесо фортуны</button>
@@ -1591,7 +1591,8 @@ function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Майни блоки, а не нервы');
  $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}show('home');fitHome()}
 /* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
-function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter');
+function fitHome(){fitHome0();expAlign()}
+function fitHome0(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter');
  const items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0),cs=getComputedStyle(h);
  const over=()=>{const r=h.getBoundingClientRect(),f=items[0].getBoundingClientRect(),l=items[items.length-1].getBoundingClientRect();
   return f.top<r.top+parseFloat(cs.paddingTop)-1||l.bottom>r.bottom-parseFloat(cs.paddingBottom)+1};
@@ -2128,6 +2129,10 @@ function expEnter(){let seen=0;try{seen=+localStorage.getItem('bm_exp_in')||0}ca
 
 /* кнопка на главном экране */
 function expHome(){const b=$('homeExp');if(!b)return;b.hidden=!EXP_ON;if(!EXP_ON)return;expBuild();const n=expNext();$('homeExpT').textContent=LL('Экспедиция');$('homeExpS').textContent=expStars(n)?LL('Все уровни пройдены!'):LL('Уровень {0}',n);if(!$('homeExpM').firstChild)$('homeExpM').innerHTML=moleSvg('idle',46)}
+/* слова кнопки — ровно под словом «Играть» (без значка ▶): «Экспедиция» по его центру, «Уровень» начинается под буквой «И» (просьба владельца 22.12) */
+function expAlign(){try{const h=$('homeExp'),x=h.querySelector('.hx'),sm=$('homeExpS');if(h.hidden)return;x.style.transform=sm.style.transform='';const w=document.createTreeWalker($('homePlay'),NodeFilter.SHOW_TEXT);let n=null,t;while(t=w.nextNode())if(/\p{L}/u.test(t.nodeValue))n=t;if(!n)return;
+ const v=n.nodeValue,R=(nd,a,b)=>{const r=document.createRange();r.setStart(nd,a);r.setEnd(nd,b);return r.getBoundingClientRect()},p=R(n,v.search(/\p{L}/u),v.trimEnd().length);if(!p.width)return;const e=$('homeExpT').getBoundingClientRect(),dx=((p.left+p.right)-(e.left+e.right))/2/ZM;x.style.transform=`translateX(${dx.toFixed(2)}px)`;
+ const f=sm.firstChild;if(f){const d=(p.left-R(f,0,1).left)/ZM;if(Math.abs(d)<14)sm.style.transform=`translateX(${d.toFixed(2)}px)`}}catch(e){}}
 function setExp(on){const v=!!on;if(v===EXP_ON&&!$('homeExp').hidden===v)return;EXP_ON=v;try{localStorage.setItem('bm_exp_on',v?'1':'0')}catch(e){}expHome();try{fitHome()}catch(e){}}
 $('homeExp').onclick=expEnter;try{expHome()}catch(e){}
 
