@@ -395,8 +395,8 @@ body.th-retro .cell{border-radius:0}
 #lvSay{display:inline-block;margin-top:6px;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2}
 #lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none;z-index:2}
 #lvOre i{display:grid;place-items:center}#lvOre svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
-@media (max-height:700px){.lvr{margin-top:2px;height:88px}#lvMole{width:78px;height:73px}#lvMole svg{width:78px;height:73px}#lvSay{margin-top:4px;padding:4px 9px;font-size:12px}}
-@media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}#leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
+@media (max-height:700px){.lve #leM svg{max-height:142px}.lvr{margin-top:2px;height:88px}#lvMole{width:78px;height:73px}#lvMole svg{width:78px;height:73px}#lvSay{margin-top:4px;padding:4px 9px;font-size:12px}}
+@media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}.lve #leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
 @media (max-width:340px){.lvr{gap:6px}#lvMole{width:62px;height:58px}#lvMole svg{width:62px;height:58px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
 .modal.full{padding:0;flex-direction:column;backdrop-filter:none;background:linear-gradient(#5b3a20,#2f1d10)}
 .exh{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) 14px 10px}.exh b{font-size:21px}
@@ -412,7 +412,7 @@ body.th-retro .cell{border-radius:0}
 #lvEnd{background:radial-gradient(circle at 50% 38%,#9a5a1c,#3c2110 48%,#150c07);overflow:hidden}#lvEnd.lose{background:radial-gradient(circle at 50% 38%,#3d4a63,#1c2230 50%,#0b0d14)}
 .lve{position:relative;width:100%;max-width:380px;max-height:100%;overflow-y:auto;text-align:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 8px) 24px calc(var(--tg-safe-area-inset-bottom,0px) + 14px)}.lve>small{font-size:16px;color:#ffce8a}.lve h2{font-size:34px;line-height:1.1;color:#ffd23f;margin:2px 0 6px}.lose .lve h2{font-size:27px;color:#ffd0d6}
 #leS{display:flex;justify-content:center;align-items:flex-end}#leS .st{animation:lvst .45s cubic-bezier(.3,1.6,.5,1) both}#leS .st:nth-child(1){transform:rotate(-12deg)}#leS .st:nth-child(2){margin-bottom:14px;animation-delay:.15s}#leS .st:nth-child(3){animation-delay:.3s}@keyframes lvst{0%{opacity:0;transform:scale(.2)}}
-#leM{margin:4px 0 6px}#leM svg{max-height:calc(var(--vh1,1vh)*27)}.lep{background:#0006;border:1.5px solid #ffb02e55;border-radius:16px;padding:11px 12px}#leG{display:flex;justify-content:center;gap:24px;font-size:19px}#leG span{display:flex;align-items:center;gap:6px}.lep p{margin:7px 0 0;font-size:13.5px;color:#e8c9a0}.le2{display:flex;gap:10px}
+#leM{margin:4px 0 6px}#leM svg{max-height:calc(var(--vh1,1vh)*27)}.lep{background:#0006;border:1.5px solid #ffb02e55;border-radius:16px;padding:11px 12px}#leG{display:flex;justify-content:center;gap:24px;font-size:19px}#leG span{display:flex;align-items:center;gap:6px}.mole{overflow:visible}.lep p{white-space:pre-line;margin:7px 0 0;font-size:13.5px;color:#e8c9a0}.le2{display:flex;gap:10px}
 .lvconf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.lvconf i{position:absolute;top:-14px;width:9px;height:6px;border-radius:2px;animation:lvcf 2.6s linear both}@keyframes lvcf{to{transform:translateY(calc(var(--vh1,1vh)*108)) rotate(600deg)}}
 @media (prefers-reduced-motion:reduce){#lvMole.hop,#leS .st{animation:none}}
 </style>
@@ -751,7 +751,7 @@ Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN[
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
- 'Для следующей звезды нужно {0}':'The next star needs {0}','Все уровни пройдены!':'All levels complete!'});
+ 'Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -2054,11 +2054,12 @@ function expOpen(){expBuild();const cur=expNext(),all=expTotal(),H=56+LEVELS.len
   (()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',2)} · ${LL('Камень')} — ${LL('скоро')}</span></div>`;
  [...$('expW').querySelectorAll('.nd:not([disabled])')].forEach(b=>b.onclick=()=>expPlay(+b.dataset.n));
  show('expMap');$('expW').scrollTop=Math.max(0,expXY(cur)[1]-$('expW').clientHeight*.45);expHome()}
-function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.stars:0,last=L.n===LEVELS.length;
+const lvMoves=n=>LANG==='en'?n+(n===1?' move':' moves'):n+(n%10===1&&n%100!==11?' ход':n%10>1&&n%10<5&&(n%100<12||n%100>14)?' хода':' ходов');
+function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.stars:0,lim=LEVELS[L.n-1][3],last=L.n===LEVELS.length;
  $('leN').textContent=LL('Уровень {0}',L.n);$('leT').textContent=win?LL('Пройден!'):why==='stuck'?LL('Некуда поставить'):LL('Ходы закончились');$('lvEnd').classList.toggle('lose',!win);
  $('leS').innerHTML=win?[1,2,3].map(q=>starSvg(q<=k,q===2?92:70)).join(''):'';$('leM').innerHTML=moleSvg(win?'happy':'sad',190);
  $('leG').innerHTML=(L.t==='l'?['l']:['g','d'].filter(x=>L.goal[x])).map(x=>`<span>${oreSvg(x,26)}<b>${Math.min(L.got[x],L.goal[x])}/${L.goal[x]}</b></span>`).join('');
- $('leH').textContent=!win?LL('Попробуй ещё раз — фигуры будут другие'):(k===3?LL('Лучший результат — три звезды!'):LL('Осталось ходов: {0}',L.left)+'. '+LL('Для следующей звезды нужно {0}',k===2?L.s3:L.s2));
+ $('leH').textContent=!win?LL('Попробуй ещё раз — фигуры будут другие'):(k===3?LL('Лучший результат — три звезды!'):LL('Уровень пройден за {0}.',lvMoves(lim-L.left))+'\n'+LL('Для {0} звёзд нужно за {1}.',k+1,lim-(k===2?L.s3:L.s2)));
  $('leGo').textContent=!win?LL('Ещё раз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
  let c='';if(win&&!fxCalm())for(let i=0;i<26;i++)c+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;$('lvConf').innerHTML=c;
  if(win){sfx.pickGet();buzz('ok')}else{sfx.over();buzz('err')}show('lvEnd')}catch(e){}}

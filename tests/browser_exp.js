@@ -43,10 +43,14 @@ async function run(b, [lang, w, h, phone]) {
   // победа
   await T(() => { __T.lvStart(1); __T.near(); __T.place(0, 0, 7); }); await wait(1700); ok(`${N}: победа`, await p.isVisible("#lvEnd h2") && (await p.locator("#leS .st.on").count()) === 3); await lay("победа", "#lvEnd", true); await shot("4win");
   await p.click("#leGo"); await wait(300); const top2 = await T(() => document.getElementById("board").getBoundingClientRect().top); ok(`${N}: поле не прыгает от реплик`, Math.abs(top2 - G.y) < 1, [top2, G.y]); ok(`${N}: «Дальше» — уровень 2`, (await T(() => __T.get().LV.n)) === 2); await shot("5lines");
+  // 2 звезды: понятная подпись (уровень 4, 19 ходов, осталось 3 → пройден за 16, для трёх звёзд — за 14)
+  await T(() => { __T.lvStart(4); __T.near(); __T.left(4); __T.place(0, 0, 7); }); await wait(1700); const hint = await p.innerText("#leH");
+  ok(`${N}: подпись про звёзды`, hint === (lang === "en" ? "Completed in 16 moves.\nFor 3 stars, do it in 14." : "Уровень пройден за 16 ходов.\nДля 3 звёзд нужно за 14."), hint); await lay("победа на 2 звезды", "#lvEnd", true); await shot("8two");
+  await T(() => { document.getElementById("lvEnd").classList.remove("show"); __T.lvStart(2); });
   // поражение: последний ход
   await T(() => { __T.left(1); const { tray } = __T.get(); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (__T.fits(tray[0].shape, r, c)) return __T.place(0, r, c); }); await wait(1500);
   ok(`${N}: поражение`, await p.isVisible("#lvEnd.lose")); await lay("поражение", "#lvEnd", true); await shot("6lose");
-  await p.click("#leMap"); await wait(300); ok(`${N}: на карте 1 пройден, 2 открыт`, (await p.locator(".nd.done").count()) === 1 && (await p.locator(".nd.cur").getAttribute("data-n")) === "2"); await shot("7map2");
+  await p.click("#leMap"); await wait(300); ok(`${N}: на карте 1 и 4 пройдены, 2 открыт`, (await p.locator(".nd.done").count()) === 2 && (await p.locator(".nd.cur").getAttribute("data-n")) === "2"); await shot("7map2");
   await p.click("#expX"); await p.click("#homePlay"); await wait(200);
   const after = await T(() => { const g = __T.get(); const v = JSON.parse(g.save) || {}; if (v.st) delete v.st.active; delete v.t; delete v.ts; return JSON.stringify([g.grid, g.tray, g.score, g.moves, g.best, v]); }); ok(`${N}: бесконечная партия вернулась как была`, after === before, after === before ? 0 : [before.slice(-700), after.slice(-700)]); ok(`${N}: обычная шапка вернулась`, await p.isVisible("header"));
   await p.reload(); await wait(600); ok(`${N}: звёзды сохранились`, (await T(() => JSON.parse(localStorage.bm_exp)["1"])) === 3);
