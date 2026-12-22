@@ -79,6 +79,7 @@ function helperTray(lo, hi, R) {
   for (let t = 0; t < 40; t++) { const set = [pick(), pick(), pick()]; if (solvable(lo, hi, set)) return set; }
   return fairTray(lo, hi, R);
 }
+export { SH, full, pop, rnd, FL, FH }; // для проверки уровней экспедиции (levels.js)
 // Партия по шагам (для повтора и для тестов): play(слот, строка·8+столбец) → false, если такой ход невозможен
 /* Кирка (20.12.2026): даётся за 500, 5000 и 10 000 очков (PICK_AT — как в index.html), разбивает одну занятую клетку.
    opt.pick === 1 — партия старой версии игры (до 21.12.2026): в ней было только две кирки, 500 и 5000.

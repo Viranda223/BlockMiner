@@ -395,7 +395,8 @@ body.th-retro .cell{border-radius:0}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
 .lvp{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
-.lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{color:#5fe39a}
+.lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{font-size:0}#lvGoals .ok b::after{content:'✓';font-size:21px;line-height:1;color:#5fe39a}#lvWhat{font-size:16px;font-weight:700;color:#ffd23f}
+.lgc>small{font-size:15px;color:#ffd9a0}.lgm{height:120px;line-height:0;margin:4px 0 2px}.lgm svg{height:100%;width:auto}.lgc h2{margin:6px 0 12px;font-size:26px;color:#ffd23f}#lgK{display:flex;justify-content:center;gap:10px}#lgK span{background:#0006;border:1.5px solid #ffb02e66;border-radius:16px;padding:9px 12px;display:grid;justify-items:center;gap:4px;min-width:78px}#lgK b{font-size:25px;line-height:1.1}.pzk.lgc p{color:#ffe2b8!important;font-size:14.5px;line-height:1.4;margin:12px 0 0}.lgh{margin:12px 0;font-size:16px;color:#e8c9a0}.lgh b{color:#fff;font-size:19px}
 .lvm{text-align:center;border-left:1px solid #fff3;padding-left:11px}.lvm b{font-size:25px;line-height:1}.lvm b.low{color:#ff6b7c}
 /* Пухляш живёт на верхней рамке поля; двигаются только transform и opacity */
 #lvRun{position:relative;height:66px;margin-top:4px;margin-bottom:-11px;--mw:66px}#lvMole{position:absolute;left:0;bottom:0;width:var(--mw);height:calc(var(--mw)*.94);will-change:transform;z-index:1}#lvMole .mw{position:absolute;inset:0;transform-origin:50% 100%}
@@ -407,9 +408,9 @@ body.th-retro .cell{border-radius:0}
 #lvSay{position:absolute;left:calc(100% + 4px);bottom:34%;width:max-content;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2;opacity:0;transition:opacity .15s;pointer-events:none}#lvSay.on{opacity:1}#lvSay.l{left:auto;right:calc(100% + 4px)}
 #lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none;z-index:2}
 #lvOre i{display:grid;place-items:center}#lvOre .ob svg{width:100%;height:100%;padding:0;background:none;border-radius:0}.ob .ck{visibility:hidden}.ob.cr .ck{visibility:visible}#lvOre i:not(.ob) svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
-@media (max-height:700px){.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{display:flex;align-items:center;gap:10px}#lvGoals{margin-top:0}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
+@media (max-height:700px){#lvWhat{font-size:14px;line-height:1.1}.lgm{height:92px}.lgc h2{font-size:23px;margin:4px 0 9px}.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{min-width:0}#lvGoals{margin-top:1px}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
 @media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}.lve #leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
-@media (max-width:340px){#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
+@media (max-width:340px){#lvWhat{font-size:12.5px;line-height:1.1}#lgK{gap:6px}#lgK span{min-width:62px;padding:7px 8px}#lgK svg{width:38px;height:38px}#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
 .modal.full{padding:0;flex-direction:column;backdrop-filter:none;background:linear-gradient(#5b3a20,#2f1d10)}
 .exh{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px) 14px 10px}.exh b{font-size:21px}
 .exs{display:flex;align-items:center;gap:5px;background:#0004;border-radius:18px;padding:7px 11px;font-size:15px;font-weight:700}.exs i{font-style:normal}
@@ -421,7 +422,13 @@ body.th-retro .cell{border-radius:0}
 .ss{position:absolute;top:44px;left:50%;width:60px;margin-left:-30px;display:flex;justify-content:center}.nd.boss .ss{top:60px}.st path{fill:#0006;stroke:#ffffff55}.st.on path{fill:#ffd23f;stroke:#c98a12}
 .exm{position:absolute;width:84px;margin-left:-42px;pointer-events:none}.plq{position:absolute;left:12px;top:4px;background:#6b4423;border:2px solid #d99a55;border-radius:12px;padding:5px 11px;font-size:13.5px;font-weight:700;color:#ffe2b8}.plq.nxt{left:50%;transform:translateX(-50%);background:#2b3240;border-color:#8d97a8;color:#dfe6f2;white-space:nowrap}
 .exb{width:100%;max-width:400px;padding:10px 20px calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 14px)}.exb button{margin:0;min-height:54px;font-size:19px}
-#lvEnd{background:radial-gradient(circle at 50% 38%,#9a5a1c,#3c2110 48%,#150c07);overflow:hidden}#lvEnd.lose{background:radial-gradient(circle at 50% 38%,#3d4a63,#1c2230 50%,#0b0d14)}
+#lvEnd{background:radial-gradient(circle at 50% 38%,#9a5a1c,#3c2110 48%,#150c07);overflow:hidden}#leC{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:9px 0 0}#leC[hidden]{display:none}.cpl{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(#ffe27a,#f5b52e);color:#4a2c00;border-radius:999px;padding:6px 16px;font-size:20px;font-weight:700;animation:cpl .5s .55s cubic-bezier(.3,1.6,.5,1) both}.cpl i{font-style:normal}.cpl.pz{background:#6b3d16;border:2px solid #ffc53d;color:#ffe9b0;font-size:15.5px;padding:3px 14px 3px 8px;animation-delay:.8s}@keyframes cpl{0%{opacity:0;transform:scale(.3)}}
+.chs{position:absolute;width:84px;height:88px;margin:-40px 0 0 -42px;padding:0;min-height:0;background:none;border:0;box-shadow:none;display:grid;justify-items:center;align-content:center;gap:1px}.chs span{display:block;position:relative;line-height:0}.chs em,.p60 em{position:relative;font-style:normal;font-size:12.5px;font-weight:700;color:#ffe2b8;background:#2a1708;border:1.5px solid #b57a42;border-radius:999px;padding:1px 9px;white-space:nowrap}.chs.rdy em,.p60.rdy em{background:#2ee6a6;border-color:#c8ffe9;color:#06281b}.chs.got{opacity:.75}.chs.rdy span{animation:chs 1.5s ease-in-out infinite}.chs u{position:absolute;left:50%;top:38px;width:120px;height:120px;margin:-60px 0 0 -60px;background:radial-gradient(circle,#ffd23f99,#ffd23f00 65%);pointer-events:none}.wait{opacity:.5}@keyframes chs{0%,60%,100%{transform:none}70%{transform:rotate(-7deg) scale(1.05)}80%{transform:rotate(6deg) scale(1.05)}90%{transform:rotate(-3deg)}}#expMap:not(.show) .chs span{animation:none}
+.p60{position:absolute;left:50%;width:min(320px,90%);transform:translateX(-50%);min-height:0;padding:9px 12px;display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(#5b3719,#3a210e);border:2px solid #b57a42;border-radius:16px;box-shadow:none;color:#fff}.p60>span:nth-child(2){flex:1;min-width:0}.p60 b{display:block;font-size:15px}.p60 small{display:block;font-size:12px;color:#e8c9a0;font-weight:500}.e60{line-height:0}.b60{display:block;height:6px;border-radius:3px;background:#0007;margin-top:5px;overflow:hidden}.b60 s{display:block;height:100%;background:#ffd23f;transform-origin:0 0}.p60.rdy{border-color:#ffd23f}
+.unp{position:absolute;right:-9px;top:-8px;font-style:normal;font-size:16px;line-height:22px;width:22px;height:22px;border-radius:50%;background:#2a1708}
+.pzk{text-align:center;background:radial-gradient(circle at 50% 35%,#8a5520,#3c2110 60%,#22120a)!important;border-color:#ffc53d!important}.pzk p{color:#e8c9a0!important}.pzs{display:grid;justify-items:center;margin:6px 0 2px}#pzP{position:relative;z-index:1;animation:pzp .7s .15s cubic-bezier(.3,1.5,.5,1) both}#pzP .avb{width:122px;height:122px;overflow:hidden}#pzP .pv{width:170px}#pzB{line-height:0;margin-top:-6px}.pzc{display:block;font-size:42px;font-weight:700;color:#ffd23f}@keyframes pzp{0%{opacity:0;transform:translateY(70px) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.chs span,.cpl,#pzP{animation:none!important}}
+#lvEnd.lose{background:radial-gradient(circle at 50% 38%,#3d4a63,#1c2230 50%,#0b0d14)}
 .lve{position:relative;width:100%;max-width:380px;max-height:100%;overflow-y:auto;text-align:center;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 8px) 24px calc(var(--tg-safe-area-inset-bottom,0px) + 14px)}.lve>small{font-size:16px;color:#ffce8a}.lve h2{font-size:34px;line-height:1.1;color:#ffd23f;margin:2px 0 6px}.lose .lve h2{font-size:27px;color:#ffd0d6}
 #leS{display:flex;justify-content:center;align-items:flex-end}#leS .st{animation:lvst .45s cubic-bezier(.3,1.6,.5,1) both}#leS .st:nth-child(1){transform:rotate(-12deg)}#leS .st:nth-child(2){margin-bottom:14px;animation-delay:.15s}#leS .st:nth-child(3){animation-delay:.3s}@keyframes lvst{0%{opacity:0;transform:scale(.2)}}
 #leM{margin:4px 0 6px}#leM svg{max-height:calc(var(--vh1,1vh)*27)}.lep{background:#0006;border:1.5px solid #ffb02e55;border-radius:16px;padding:11px 12px}#leG{display:flex;justify-content:center;gap:24px;font-size:19px}#leG span{display:flex;align-items:center;gap:6px}.mole{overflow:visible}.lep p{white-space:pre-line;margin:7px 0 0;font-size:13.5px;color:#e8c9a0}.le2{display:flex;gap:10px}
@@ -762,11 +769,14 @@ Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone'
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
  'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
-Object.assign(EN,{'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Разбей камни':'Smash the rocks','Руда и камни':'Ore and rocks','Камень бьём двумя линиями':'A rock takes two lines','Сожги линию с бочкой — будет БУМ!':'Burn the barrel’s line — BOOM!','Треснул! Ещё разок!':'Cracked! Once more!','Вдребезги!':'Smashed it!','Ложись!':'Get down!','Вот это бабахнуло!':'What a blast!','БУМ!':'BOOM!','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
+Object.assign(EN,{'Сожги {0} линию':'Burn {0} line','Сожги {0} линии':'Burn {0} lines','Сожги {0} линий':'Burn {0} lines','Разбей {0} камень':'Smash {0} rock','Разбей {0} камня':'Smash {0} rocks','Разбей {0} камней':'Smash {0} rocks','Собери руду и разбей камни':'Collect ore, smash rocks','Собери и разбей':'Collect and smash',
+ 'Камни разбивать не обязательно — считаются только линии':'You don’t have to smash the rocks — only lines count','Заполняй строки и столбцы целиком':'Fill whole rows and columns','Сжигай линии, в которых она лежит':'Burn the lines it lies in','Сжигай линии, в которых они лежат. Камень бьём двумя линиями':'Burn the lines they lie in. A rock takes two lines','Нужны только линии!':'Only lines count!','Ходов:':'Moves:','Поехали!':'Let’s go!',
+ 'Ещё {0} линия — и готово!':'{0} more line to go!','Ещё {0} линии — и готово!':'{0} more lines to go!','Ещё {0} линий — и готово!':'{0} more lines to go!','Осталось разбить {0} камень!':'{0} rock left to smash!','Осталось разбить {0} камня!':'{0} rocks left to smash!','Осталось разбить {0} камней!':'{0} rocks left to smash!','Осталось собрать руды: {0}':'Ore left: {0}','Осталось совсем чуть-чуть!':'Almost there!',
+ 'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Разбей камни':'Smash the rocks','Руда и камни':'Ore and rocks','Камень бьём двумя линиями':'A rock takes two lines','Сожги линию с бочкой — будет БУМ!':'Burn the barrel’s line — BOOM!','Треснул! Ещё разок!':'Cracked! Once more!','Вдребезги!':'Smashed it!','Ложись!':'Get down!','Вот это бабахнуло!':'What a blast!','БУМ!':'BOOM!','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
- 'Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!','Пухляш спускается в шахту':'The mole rides down into the mine'});
+ 'Забрать приз':'Claim prize','Приз ждёт на карте!':'Prize waiting on the map!','Сундук':'Chest','Тема «Земля»':'Earth theme','Приз получен ✓':'Prize received ✓','Все 60 звёзд! Забирай':'All 60 stars! Claim it','Собери все 60 звёзд':'Collect all 60 stars','100 монет':'100 coins','аватар Пухляша':'Chubby avatar','тема «Земля»':'Earth theme','Пройди уровни 1–{0} — внутри {1}':'Complete levels 1–{0} — inside: {1}','Собери все 60 звёзд — приз: {0}':'Collect all 60 stars — prize: {0}','Ещё раз пройди: {0} (пройдено до появления наград)':'Replay: {0} (completed before rewards appeared)','Сервер засчитал не все уровни — пройди отмеченные монеткой ещё раз':'Some levels are not confirmed yet — replay the ones marked with a coin','Все 60 звёзд!':'All 60 stars!','Сундук открыт!':'Chest opened!','Первая половина слоя пройдена. Так держать!':'Half of the layer is done. Keep going!','Аватар Пухляша твой!':'The Chubby avatar is yours!','Тема «Земля» твоя!':'The Earth theme is yours!','Поставить сейчас':'Use it now','Отлично!':'Great!','Потом':'Later','Земля и корни':'Soil and roots','Собери 60 звёзд':'Collect 60 stars','Пройди 20 уровней':'Complete 20 levels','Пухляш':'Chubby','В экспедицию':'Go to Expedition','Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!','Пухляш спускается в шахту':'The mole rides down into the mine'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -941,7 +951,7 @@ function mineArt(l,k){let s=k*97+13;const r=()=>(s=(s*9301+49297)%233280)/233280
  return svgBg(o,'none')+`,linear-gradient(${l.b[0]},${l.b[1]})`}
 // ТЕМА = ГОТОВЫЙ КОМПЛЕКТ (18.12.2026, решение владельца): поле и блоки + свой фон + свой эффект.
 // fx — вид осколков, pal=1 — осколки в цветах темы; bg/fn — подписи в магазине.
-const TSET={classic:{fx:'std',bg:'Глубина шахты',fn:'Кубики'},gold:{fx:'gold',bg:'Золотая пещера',fn:'Золотые монеты'},dia:{fx:'dia',bg:'Кристальный грот',fn:'Кристаллы'},
+const TSET={earth:{fx:'std',bg:'Земля и корни',fn:'Кубики'},classic:{fx:'std',bg:'Глубина шахты',fn:'Кубики'},gold:{fx:'gold',bg:'Золотая пещера',fn:'Золотые монеты'},dia:{fx:'dia',bg:'Кристальный грот',fn:'Кристаллы'},
  neon:{fx:'bolt',bg:'Неоновое сияние',fn:'Молния'},ice:{fx:'snow',bg:'Снежные горы',fn:'Снежинки'},lava:{fx:'fire',bg:'Вулкан',fn:'Огонь'},
  space:{fx:'stars',bg:'Открытый космос',fn:'Звездопад'},jungle:{fx:'sakura',pal:1,bg:'Тропический лес',fn:'Листопад'},candy:{fx:'confetti',bg:'Карамельная страна',fn:'Конфетти'},
  retro:{fx:'pixel',pal:1,bg:'Пиксельные горы',fn:'Пиксели 8-бит'},matrix:{fx:'pixel',pal:1,bg:'Цифровой дождь',fn:'Цифровые пиксели'},ocean:{fx:'bubbles',bg:'Морское дно',fn:'Пузыри'},
@@ -1415,9 +1425,16 @@ function fairTray(){const g=simGrid();
    Зависит только от поля, не от игрока — правила одинаковые для всех. Набор по-прежнему всегда ставится целиком.
    Вернуть честный рандом: в after() заменить helperTray() на fairTray(). */
 function bestLinesOn(g,s){let b=-1;for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c)){const h=g.slice();s.forEach((row,y)=>row.forEach((v,x)=>{if(v)h[(r+y)*N+c+x]=1}));const L=lines(h);b=Math.max(b,L.rows.length+L.cols.length)}return b}
-function helperTray(){const g=simGrid(),fill=g.reduce((a,b)=>a+(b?1:0),0)/(N*N);
+/* В экспедиции (жалоба владельца 23.12: на 16-м сразу выпал квадрат 3×3, которому нет места): каждой из трёх фигур должно быть место
+   СРАЗУ, а не только после сгорания линии; в самой первой раздаче — не меньше 5 мест (LV_ROOM). Те же правила — в worker/levels.js */
+const LV_ROOM=5;
+function roomOn(g,s){let k=0;for(let r=0;r<=N-s.length;r++)for(let c=0;c<=N-s[0].length;c++)if(fitsOn(g,s,r,c))k++;return k}
+function helperTray(first){const g=simGrid(),fill=g.reduce((a,b)=>a+(b?1:0),0)/(N*N);
  const w=SHAPES.map(s=>{let x=1;const bl=bestLinesOn(g,s);if(bl>0)x*=2.5;if(fill>.5&&s.flat().filter(Boolean).length<=3)x*=2;if(bl<0)x*=.3;return x}),tot=w.reduce((a,b)=>a+b,0);
  const pick=()=>{let u=grng()*tot;for(let i=0;i<w.length;i++){u-=w[i];if(u<=0)return{shape:SHAPES[i],color:COLORS[Math.floor(grng()*COLORS.length)]}}return rnd()};
+ if(LV){const room=new Map(SHAPES.map(s=>[s,roomOn(g,s)])),need=first?LV_ROOM:1;let spare=null,sr=-1;
+  for(let t=0;t<40;t++){const set=[pick(),pick(),pick()],m=Math.min(...set.map(p=>room.get(p.shape))),q=m>=need?2:m?1:0;if(q<=sr||!solvable(g,set.map(p=>p.shape)))continue;if(q===2)return set;spare=set;sr=q}
+  return spare||fairTray()}
  for(let t=0;t<40;t++){const set=[pick(),pick(),pick()];if(solvable(g,set.map(p=>p.shape)))return set}
  return fairTray()}
 function after(){if(LV&&LV.over){drawTray();return}if(tray.every(p=>!p))tray=helperTray();drawTray();
@@ -1653,7 +1670,7 @@ $('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.blockminer.puzzle';
 function appBack(){if(introEnd)return introEnd();const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
  if(top){if(top.id==='exitAsk')return hide('exitAsk');if(top.id==='over')return $('ovHome').click();if(top.id==='pause')return $('resume').click();
-  if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
+  if(top.id==='sheet')return hide('sheet');if(top.id==='lvEnd')return lvToMap();if(top.id==='lvGoal')return $('lgGo').click();const x=top.querySelector('.xbtn,#howClose,#pmSkip');if(x){if(!x.disabled)x.click()}else hide(top.id);return}
  if($('home').classList.contains('show'))return show('exitAsk');
  if(LV)return lvPause();
  toHome()}
@@ -1686,8 +1703,8 @@ $('setClose').onclick=()=>hide('settings');
    цены в звёздах Telegram — только показ. Предметы — в профиле на сервере (общие для Telegram и привязанного приложения).
    Тема меняет поле и блоки (класс th-* на body, цвета через tcol), эффект — осколки при сгорании линии, аватар — в рейтинге. ===== */
 const SHOP_ITEMS={
- theme:[['classic','Шахта',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Штольня',220,'','e'],['ruby','Рубин',300,'','l']],
- avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l']]};
+ theme:[['classic','Шахта',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Штольня',220,'','e'],['ruby','Рубин',300,'','l'],['earth','Земля',0,'','l','Собери 60 звёзд']],
+ avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l'],['puh','Пухляш',0,'','l','Пройди 20 уровней']]};
 const TPAL={gold:['#f5c542','#e8a93a','#ffd76a','#d4a02c','#f0b84a','#ffcf4d'],dia:['#6fd3ff','#9ad8ff','#4aa8ff','#b9f0ff','#7fb8ff','#5fe0f0'],neon:['#ff3df2','#3dfff2','#fff23d','#7d5cff','#3dff7a','#ff7a3d'],ice:['#bfefff', '#8fd8ff', '#d9f6ff', '#9fd0ff', '#e6fbff', '#7fc8ff'],lava:['#ff6a00', '#ff3d00', '#ffb000', '#ff8a00', '#e8360f', '#ffcf3d'],space:['#7d5cff', '#3dc8ff', '#ff5ca8', '#ffb84d', '#5cffb0', '#c08cff'],jungle:['#2ee6a6', '#7be05a', '#16b37a', '#b6f27a', '#3ccf8e', '#a0e8c0'],candy:['#ff9ecf', '#9ee7ff', '#ffe29e', '#c9a7ff', '#a7ffcf', '#ffb89e'],retro:['#ff4040', '#40c0ff', '#ffd040', '#60e060', '#d060ff', '#ff9040'],matrix:['#3dff7a', '#2ee66a', '#6bff9a', '#22c95a', '#8dffb0', '#52f08a'],ocean:['#3db8ff', '#2ee6d6', '#5b8cff', '#7fd8ff', '#21a0c8', '#6ff0e0'],sakura:['#ffb3d1', '#ff8fbf', '#ffd6e6', '#f47aa8', '#ffc7dc', '#e86a9a'],wood:['#c98a4b', '#a86a32', '#e0a868', '#8a5428', '#d69a5a', '#b47a40'],mine:['#8a8178', '#a59a8e', '#6f665e', '#b8935a', '#7a8590', '#9c8a70'],ruby:['#ff2d55', '#e0103a', '#ff6a85', '#c0002a', '#ff4d6d', '#ff8098']};
 const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f'],bolt:['#c9f3ff','#5fd0ff','#ffffff'],confetti:['#ff5c6c','#ffcf4d','#2ee6a6','#5b8cff','#b86bff','#ff9f43'],stars:['#ffe066','#fff3b0','#ffb02e'],bubbles:['#bff0ff','#9fe8ff','#e6fbff'],sakura:['#ffc1d9','#ff9fc4','#ffe0ec'],pixel:['#2ee6a6','#5b8cff','#ff5c6c','#ffcf4d','#b86bff'],snow:['#ffffff','#e6f7ff','#cfeeff']};
 let shopSt=null,curTheme='classic',fxKind='std',fxPal=null,shopTab='theme';
@@ -1702,7 +1719,7 @@ fx1:'<linearGradient id="fx1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-
 ml:'<linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7464"/><stop offset="1" stop-color="#5a4638"/></linearGradient>',
 lamp:'<radialGradient id="lamp"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff7c0"/><stop offset="1" stop-color="#fff7c0" stop-opacity="0"/></radialGradient>'};
 const avEye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4.2" ry="5" fill="#22232e"/><circle cx="${x+1.4}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
-const AVS={
+const AVS={get puh(){return `<svg x="3" y="5" width="94" height="93" viewBox="35 8 130 130">${moleSvg('happy',100).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`},
 cat:"<defs><radialGradient id=\"ct\" cx=\"45%\" cy=\"38%\"><stop offset=\"0\" stop-color=\"#ffd9a8\"/><stop offset=\"1\" stop-color=\"#f29a4a\"/></radialGradient><linearGradient id=\"hy\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f5a623\"/></linearGradient></defs><path d=\"M16 52 L20 22 L40 38 Z\" fill=\"#f29a4a\"/><path d=\"M84 52 L80 22 L60 38 Z\" fill=\"#f29a4a\"/><path d=\"M21 44 L23 29 L34 39Z\" fill=\"#ffb8b0\"/><path d=\"M79 44 L77 29 L66 39Z\" fill=\"#ffb8b0\"/><ellipse cx=\"50\" cy=\"62\" rx=\"31\" ry=\"27\" fill=\"url(#ct)\"/><path d=\"M40 46 q5 5 0 10 M50 44 v11 M60 46 q-5 5 0 10\" stroke=\"#d9772f\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"39\" cy=\"62\" rx=\"4.2\" ry=\"5\" fill=\"#22232e\"/><circle cx=\"40.4\" cy=\"60.2\" r=\"1.5\" fill=\"#fff\"/><ellipse cx=\"61\" cy=\"62\" rx=\"4.2\" ry=\"5\" fill=\"#22232e\"/><circle cx=\"62.4\" cy=\"60.2\" r=\"1.5\" fill=\"#fff\"/><path d=\"M47 70 L53 70 L50 73.5Z\" fill=\"#ff6f8a\"/><path d=\"M50 73.5 q-4 5 -8 2 M50 73.5 q4 5 8 2\" stroke=\"#7a3d1c\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 70 H14 M30 74 L15 78 M70 70 H86 M70 74 L85 78\" stroke=\"#7a3d1c\" stroke-width=\"1.4\" opacity=\".6\"/><ellipse cx=\"31\" cy=\"70\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><ellipse cx=\"69\" cy=\"70\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><path d=\"M27 40 Q29 16 50 14 Q71 16 73 40 Z\" fill=\"url(#hy)\"/><rect x=\"23\" y=\"36\" width=\"54\" height=\"7\" rx=\"3.5\" fill=\"#e08f12\"/><circle cx=\"50\" cy=\"26\" r=\"7\" fill=\"#fff8d0\" stroke=\"#c98a12\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"26\" r=\"3\" fill=\"#fff\"/>",
 panda:"<defs><radialGradient id=\"pw\" cx=\"45%\" cy=\"38%\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#dfe4ee\"/></radialGradient></defs><circle cx=\"24\" cy=\"28\" r=\"12\" fill=\"#2b2d3a\"/><circle cx=\"76\" cy=\"28\" r=\"12\" fill=\"#2b2d3a\"/><circle cx=\"24\" cy=\"28\" r=\"5.5\" fill=\"#4a4d5e\"/><circle cx=\"76\" cy=\"28\" r=\"5.5\" fill=\"#4a4d5e\"/><ellipse cx=\"50\" cy=\"56\" rx=\"34\" ry=\"31\" fill=\"url(#pw)\"/><ellipse cx=\"37\" cy=\"54\" rx=\"9\" ry=\"11\" transform=\"rotate(-25 37 54)\" fill=\"#2b2d3a\"/><ellipse cx=\"63\" cy=\"54\" rx=\"9\" ry=\"11\" transform=\"rotate(25 63 54)\" fill=\"#2b2d3a\"/><circle cx=\"38\" cy=\"54\" r=\"3.6\" fill=\"#fff\"/><circle cx=\"62\" cy=\"54\" r=\"3.6\" fill=\"#fff\"/><circle cx=\"38.8\" cy=\"54.6\" r=\"2\" fill=\"#22232e\"/><circle cx=\"61.2\" cy=\"54.6\" r=\"2\" fill=\"#22232e\"/><ellipse cx=\"50\" cy=\"67\" rx=\"5.5\" ry=\"3.8\" fill=\"#2b2d3a\"/><path d=\"M44 73 q6 5 12 0\" stroke=\"#2b2d3a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"28\" cy=\"68\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><ellipse cx=\"72\" cy=\"68\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><path d=\"M62 88 q8 -14 20 -20 l4 5 q-12 6 -18 18z\" fill=\"#7ac74f\"/><path d=\"M80 66 q6 -4 10 0 q-4 5 -10 0z\" fill=\"#9be070\"/>",
 owl:"<defs><linearGradient id=\"ow\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#a88aff\"/><stop offset=\"1\" stop-color=\"#6a4bd6\"/></linearGradient><radialGradient id=\"ob\" cx=\"45%\" cy=\"38%\"><stop offset=\"0\" stop-color=\"#fff4dc\"/><stop offset=\"1\" stop-color=\"#f3d7a6\"/></radialGradient></defs><path d=\"M18 26 L32 34 L22 46Z M82 26 L68 34 L78 46Z\" fill=\"#5a3cc0\"/><ellipse cx=\"50\" cy=\"58\" rx=\"33\" ry=\"33\" fill=\"url(#ow)\"/><ellipse cx=\"50\" cy=\"72\" rx=\"20\" ry=\"17\" fill=\"url(#ob)\"/><path d=\"M40 70 q3 3 6 0 M54 70 q3 3 6 0 M47 78 q3 3 6 0\" stroke=\"#d9b37a\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"37\" cy=\"48\" r=\"13\" fill=\"#fff\"/><circle cx=\"63\" cy=\"48\" r=\"13\" fill=\"#fff\"/><circle cx=\"37\" cy=\"48\" r=\"13\" fill=\"none\" stroke=\"#3a3f55\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"48\" r=\"13\" fill=\"none\" stroke=\"#3a3f55\" stroke-width=\"3\"/><path d=\"M48 46 q2 -3 4 0\" stroke=\"#3a3f55\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"38\" cy=\"49\" r=\"6\" fill=\"#22232e\"/><circle cx=\"62\" cy=\"49\" r=\"6\" fill=\"#22232e\"/><circle cx=\"40\" cy=\"46.5\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"64\" cy=\"46.5\" r=\"2.2\" fill=\"#fff\"/><path d=\"M46 58 L54 58 L50 65Z\" fill=\"#ffb02e\"/><path d=\"M30 22 h40 l-4 -10 h-32z\" fill=\"#2b2d3a\"/><rect x=\"26\" y=\"20\" width=\"48\" height=\"5\" rx=\"2.5\" fill=\"#3a3f55\"/><path d=\"M66 22 q8 2 8 12\" stroke=\"#ffcf4d\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"74\" cy=\"35\" r=\"2.5\" fill=\"#ffcf4d\"/>",
@@ -1722,7 +1739,7 @@ function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div'
  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
 function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
-function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?'earth':TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
+function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV||e.theme==='earth'?'earth':TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
  try{drawBoard();drawTray()}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
@@ -1857,18 +1874,19 @@ let sd={std:3,gold:11,dia:5,fire:9,bolt:13}[id]||3;const rn=()=>(sd=(sd*9301+492
 const RAR={c:['Обычный','common'],r:['Редкий','rare'],e:['Эпический','epic'],l:['Легендарный','leg']};
 function renderShop(){const g=$('shopGrid');g.textContent='';$('shopLv').hidden=!EXP_ON||shopTab==='avatar';if(!shopSt)return;const own=new Set(shopSt.items),eq=shopSt.equip||{};
  if(shopTab==='mine')shopTab='theme';const kinds=[shopTab];let n=0;
- kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag,rar])=>{const key=k+':'+id,has=own.has(key);if(shopTab==='mine'&&!has)return;n++;
+ kinds.forEach(k=>SHOP_ITEMS[k].forEach(([id,nm,price,tag,rar,pz])=>{const key=k+':'+id,has=own.has(key);if(pz&&!has&&!EXP_ON)return;if(shopTab==='mine'&&!has)return;n++;
   const on=(eq[k]||SHOP_ITEMS[k][0][0])===id,c=el('div','shc'+(on?' on':''));
   if(tag&&!has)c.appendChild(el('span','tg',LL(tag)));
   const R_=RAR[rar]||RAR.c;
   c.appendChild(k==='theme'?pvTheme(id):(()=>{const a=avEl(id,72);a.classList.add('pva','rf-'+R_[1]);return a})());
   c.appendChild(el('div','nm',LL(nm)));c.appendChild(el('div','rar '+R_[1],LL(R_[0])));
   if(k==='theme'){const ts=TSET[id]||TSET.classic,inc=el('div','inc');inc.append(el('div','','🖼 '+LL(ts.bg)),el('div','','✨ '+LL(ts.fn)));c.appendChild(inc)}
+  if(pz&&!has){const pr=el('div','pr');pr.appendChild(el('b','','🏆 '+LL(pz)));c.appendChild(pr);const b=el('button','wear',LL('В экспедицию'));b.onclick=()=>{hide('shop');expEnter()};c.appendChild(b);g.appendChild(c);return}
   const canPay=!!(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice&&tgInit());
   /* цена — только на кнопке «Купить ⭐ N» (просьба владельца 13.12); отдельной строкой — лишь там, где купить нельзя (приложение) */
   /* В приложении Google Play нельзя продавать за звёзды и отсылать платить в Telegram (правила Play) — там только монеты */
   if(IS_APP&&!canPay&&!has){const cp0=coinSt&&coinSt.coinPrices[key],cb=el('button','cn','🪙 '+fmtN(cp0||0));cb.disabled=!cp0||cp0>coinSt.coins;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb);g.appendChild(c);return}
-  if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&price?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
+  if(has||!price||!canPay){const pr=el('div','pr');pr.appendChild(has||!price?el('b','',has&&(price||pz)?LL('Есть'):LL('Бесплатно')):el('span','star','⭐ '+price));c.appendChild(pr)}
   const b=el('button',on?'ok':has?'wear':'',on?LL('✓ Выбрано'):has?LL('Выбрать'):canPay?LL('Купить')+' ⭐ '+price:LL('Покупка — в Telegram'));b.disabled=on||(!has&&!canPay);
   b.onclick=()=>has?shopAct('equip',key,b):shopBuy(key,b);c.appendChild(b);
   const cp=coinSt&&coinSt.coinPrices[key];if(!has&&cp){const lack=cp-coinSt.coins,cb=el('button','cn','🪙 '+fmtN(cp));cb.disabled=lack>0;cb.onclick=()=>shopCoins(key,cb);c.appendChild(cb)}
@@ -1911,7 +1929,7 @@ $('mShop').onclick=()=>{hide('sheet');openShop()};
 let me={};
 const tgName=()=>{try{return[...(String(Telegram.WebApp.initDataUnsafe.user.first_name||'').trim().split(/\s+/)[0]||'')].slice(0,16).join('')}catch(e){return''}};
 function myName(){return IS_APP?(appAcc&&appAcc.name):(me.name||tgName())}
-function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setExp(d.exp);if(d.exp)expSync(d.es);PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!LV&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
+function loadMe(){return post('/api/me',auth()).then(d=>{if(!d||!d.name)return;me=d;setExp(d.exp);if(d.exp){expPaid({eo:d.eo});expSync(d.es)}PICK_ON=!!d.pick;try{localStorage.setItem('bm_pick',d.pick?'1':'0')}catch(e){}if(PICK_ON&&!LV&&!st.po&&!st.moves){st.po=1;pickUi()}setShop(d.shop?{items:d.items||[],equip:d.equip||{}}:null);setCoins(d.shop?d:null);
   try{if(d.achGot&&d.achGot.length)flash('🏅 '+LL('Достижения')+': +'+d.achGot.reduce((x,y)=>x+y.coins,0)+' 🪙')}catch(e){}
   if(IS_APP&&appAcc){appAcc.name=String(d.name);appAcc.linked=!!d.linked;saveAcc()}
   if($('settings').classList.contains('show')&&$('nickForm').hidden){$('nickName').textContent=myName()||'—';$('nickReset').hidden=IS_APP||!me.custom;updLink()}}).catch(()=>{})}
@@ -1985,7 +2003,7 @@ if(homePrep){$('home').classList.add('prep');const done=()=>{if(!homePrep)return
    Пробная версия: только у кого сервер разрешил (EXP_BETA / EXP_OPEN в wrangler.toml → /api/me: exp).
    LV — текущий уровень (null = обычная бесконечная игра). Уровень идёт на том же поле; бесконечная партия на это время
    лежит в HOLD и возвращается как была. Уровни НЕ трогают рекорд, рейтинг, статистику, кирку и сохранение партии.
-   Прогресс (звёзды) — пока только в телефоне: bm_exp. Монет за уровни пока нет.
+   Звёзды: bm_exp и профиль на сервере. Награды — блок «НАГРАДЫ ЭКСПЕДИЦИИ» ниже.
    Уровень: [тип, сколько линий, поле, ходы, осталось ходов для 2★, для 3★]; тип: o — собрать руду, l — сжечь линии, r — разбить камни, or — и то и другое;
    в поле # — блок, g — золото, d — алмаз, r — камень (две линии или взрыв), b — бочка с порохом (сгорела в линии — сносит 3×3).
    Новое появляется постепенно: 1–4 просто, с 5 камни, с 9 бочки (решение владельца 22.12). Числа ходов подобраны ботами: node tests/levels_bots.js */
@@ -1998,10 +2016,10 @@ const LEVELS=[
 ['l',7,'........ ..#rr#.. ........ ........ ........ ........ ..#rr#.. ........',22,5,6],
 ['or',0,'........ ........ ........ ........ #......# ##g..r## ##r..g## ##d..###',17,3,7],
 ['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',28,2,9],
-['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',20,3,9],
+['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',22,5,11],
 ['o',0,'#g.##.g# ........ .#g..g#. ..#bb#.. .##..##. .#d..d#. ........ #d.##.d#',26,6,12],
 ['l',10,'##....## #br..rb# .r....r. ........ ........ .r....r. #br..rb# ##....##',25,2,4],
-['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',21,2,8],
+['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',22,3,9],
 ['r',0,'.rr..... #rb...r# ........ ...##... ...##... ........ #r...br# .....rr.',28,6,13],
 ['o',0,'........ .d#..#d. ##r..r## .#gbbg#. .#g..g#. ##r..r## .d#..#d. ........',28,5,13],
 ['l',12,'##....## #r....r# ........ ..rbbr.. ..rbbr.. ........ #r....r# ##....##',28,3,5],
@@ -2019,31 +2037,47 @@ const lvKinds=L=>L.t==='l'?['l']:[...(L.t.includes('o')?['g','d']:[]),...(L.t.in
 function lvGoals(){return lvKinds(LV).every(k=>LV.got[k]>=LV.goal[k])}
 /* статистика прохождения (23.12): чем кончилась попытка — w победа, s некуда ставить, m ходы вышли, q бросил. Без имён, только для подбора сложности.
    Копится в bm_exp_q и уходит через 1,5 с, не в момент хода. LV_VER — версия набора уровней: поменял карты или ходы → +1 */
-const LV_VER=2;let lvSending=false,expSrv='';/* expSrv — звёзды, которые точно есть на сервере */
+/* ---------- НАГРАДЫ ЭКСПЕДИЦИИ (23.12.2026, решение владельца «делаем всё вместе») ----------
+   5 монет за каждую новую звезду, сундук после 10-го уровня (100 монет), сундук после 20-го (аватар «Пухляш»), 60 звёзд — тема «Земля».
+   Платит сервер: к победе прикладываются зерно и ходы, он проходит уровень сам (worker/levels.js). expOk — звёзды, которые он проверил
+   (победа засчитывается сразу, ответ сервера поправит). Пройденное до наград — без проверки, за него награда при новом прохождении. */
+const EXP_STAR=5,EXP_PZ={c10:{lv:10,coins:100},c20:{lv:20,item:'avatar:puh'},s60:{stars:60,item:'theme:earth'}};
+let expOk='';try{expOk=localStorage.getItem('bm_exp_ok')||'';if(!/^[0-3]{0,200}$/.test(expOk))expOk=''}catch(e){}
+const okS=n=>+expOk[n-1]||0,expPay=()=>canAuth()&&!!coinSt,okSum=()=>LEVELS.reduce((a,_,i)=>a+okS(i+1),0),
+ okPut=(s,n,k)=>{const a=[...s.padEnd(n,'0')];a[n-1]=String(Math.max(+a[n-1],k));return a.join('')},
+ okSave=s=>{expOk=s;try{localStorage.setItem('bm_exp_ok',s)}catch(e){}};
+/* приз: [сделано, нужно, уже забран]; готов, когда сделано = нужно */
+function pzSt(id){const z=EXP_PZ[id],got=((coinSt&&coinSt.ach&&coinSt.ach.done)||[]).includes('exp_'+id);let k=0;if(z.lv)for(let n=1;n<=z.lv;n++)k+=okS(n)?1:0;else k=okSum();return[Math.min(k,z.lv||z.stars),z.lv||z.stars,got]}
+const pzReady=id=>{const[a,b,g]=pzSt(id);return!g&&a>=b},pzList=()=>expPay()?Object.keys(EXP_PZ).filter(pzReady):[];
+/* ответ сервера: проверенные звёзды (плюс победы, которые ещё ждут отправки) и монеты */
+function expPaid(d){if(typeof d.eo==='string'&&/^[0-3]{0,200}$/.test(d.eo)){let s=d.eo;try{JSON.parse(localStorage.getItem('bm_exp_q')||'[]').forEach(([v,r])=>{if(v===LV_VER&&r[1]==='w'&&r[6])s=okPut(s,r[0],r[3])})}catch(e){}
+  const was=expOk;okSave(s);if(was!==s){expHome();if($('expMap')&&$('expMap').classList.contains('show'))expOpen(true)}}
+ if(d.coins!=null)setCoins(d)}
+const LV_VER=3;let lvSending=false,expSrv='';/* expSrv — звёзды, которые точно есть на сервере */
 const expStr=()=>LEVELS.map((_,i)=>expStars(i+1)).join('').replace(/0+$/,''),expAhead=()=>[...expStr()].some((c,i)=>+c>(+expSrv[i]||0));
 /* прогресс с сервера (другой телефон, переустановка): по каждому уровню — лучшее; чего на сервере нет — досылаем */
 function expSync(s){if(typeof s!=='string'||!/^[0-3]{0,200}$/.test(s))return;expSrv=s;let ch=false;[...s].forEach((c,i)=>{if(+c>expStars(i+1)){expDone[i+1]=+c;ch=true}});
  if(ch){try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}expHome();if($('expMap')&&$('expMap').classList.contains('show'))expOpen()}lvSend()}
-function lvRep(L,k){if(L.rep||!st.moves||!canAuth())return;L.rep=1;const r=[L.n,k,Math.max(0,L.left),k==='w'?L.stars:0,Math.min(7200,Math.round(st.active||0))];
+function lvRep(L,k){if(L.rep||!st.moves||!canAuth())return;L.rep=1;const r=[L.n,k,Math.max(0,L.left),k==='w'?L.stars:0,Math.min(7200,Math.round(st.active||0))];if(k==='w')r.push(L.seed,st.mv||'');
  setTimeout(()=>{try{const q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');q.push([LV_VER,r]);localStorage.setItem('bm_exp_q',JSON.stringify(q.slice(-30)))}catch(e){}lvSend()},1500)}
 function lvSend(){if(lvSending||!canAuth())return;let q;try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(e){return}if(!Array.isArray(q))q=[];if(!q.length&&!expAhead())return;
  const v=q.length?q[0][0]:LV_VER,a=[],p=expStr()||undefined;while(a.length<q.length&&q[a.length][0]===v)a.push(q[a.length][1]);lvSending=true;
  fetch(API+'/api/exp',{method:'POST',body:JSON.stringify(Object.assign({v,a,p},auth())),headers:{'Content-Type':'text/plain'},signal:tmo(NET_TIMEOUT)})
-  .then(r=>{if(r.ok&&p)expSrv=p;if(r.ok||r.status===400||r.status===403){const z=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');localStorage.setItem('bm_exp_q',JSON.stringify(z.slice(a.length)))}}).catch(()=>{}).finally(()=>{lvSending=false})}
+  .then(async r=>{const d=r.ok?await r.json().catch(()=>null):null;if(r.ok&&p)expSrv=p;if(r.ok||r.status===400||r.status===403){const z=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');localStorage.setItem('bm_exp_q',JSON.stringify(z.slice(a.length)));if(z.length>a.length)setTimeout(lvSend,2600)}if(d)expPaid(d)}).catch(()=>{}).finally(()=>{lvSending=false})}
 function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q');
  if(!LV){saveGame();HOLD={grid,tray,score,combo,startBest,st,grng,revived}}
  LV=null;statsReset();st.po=0;pickSet(false);revived=false;combo=0;startBest=0;setScore(0);
- grng=mkRng((Math.random()*4294967296)>>>0);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),ob=Array(N*N).fill(0),goal={g:0,d:0,r:0,l:D[1]};lvB=null;lvHold=null;clearTimeout(lvBT);
+ const seed=(Math.random()*4294967296)>>>0;grng=mkRng(seed);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),ob=Array(N*N).fill(0),goal={g:0,d:0,r:0,l:D[1]};lvB=null;lvHold=null;clearTimeout(lvBT);
  grid=[...b].map((c,i)=>{if(c==='.')return null;if(c==='r'){ob[i]=2;goal.r++;return ROCK}if(c==='b'){ob[i]='b';return BARR}if(c!=='#'){ore[i]=c;goal[c]++}
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
- LV={n,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
- tray=helperTray();boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
+ LV={n,seed,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
+ tray=helperTray(true);boardVer++;document.body.classList.add('lv');/* до смены темы: одна раскладка вместо двух */if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
 function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
 /* после каждого хода: минус ход, собранная руда, победа или поражение */
 function lvMove(cnt,o){const L=LV;L.left--;L.got.l+=cnt;let T=0;try{T=lvShow(o)}catch(e){}
- if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;lvRep(L,'w');if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
+ if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;lvRep(L,'w');if(expPay()&&st.mv){const p0=pzList();L.gain=EXP_STAR*Math.max(0,s-okS(L.n));if(L.gain)okSave(okPut(expOk,L.n,s));L.prize=pzList().find(x=>!p0.includes(x))}if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
   setTimeout(()=>{if(LV===L)lvEnd(true)},Math.max(1000,T+450))}
  else if(L.left<=0){L.over=true;lvRep(L,'m');setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},Math.max(900,T+250))}
  lvUi(false,cnt,o)}
@@ -2058,7 +2092,7 @@ function lvStuck(){const L=LV;if(L.over)return;L.over=true;lvRep(L,'s');lvSay('�
  setTimeout(()=>{if(LV===L)lvEnd(false,'stuck')},1500)}
 
 /* --- картинки: крот Пухляш (idle / happy / sad), руда, звезда --- */
-let moleN=0;
+var moleN=0;
 function moleSvg(mood,w){const id='ml'+(++moleN), H=mood==='happy',S=mood==='sad',Z=mood==='sleep',pk='#ff9db4',ink='#241a22',f2='#7a5139';
  const claw=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s||1})"><path d="M-10 -11l-3 -13M-1 -14v-14M8 -11l5 -12" stroke="#fff4e6" stroke-width="6" stroke-linecap="round"/><ellipse rx="16" ry="15" fill="${pk}"/><path d="M-6 -3q6 5 12 0" stroke="#e87592" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`,
   arm=(x,y,a,b,c,d)=>`<path d="M${x} ${y}Q${a} ${b} ${c} ${d}" stroke="${f2}" stroke-width="21" stroke-linecap="round" fill="none"/>`,
@@ -2083,7 +2117,7 @@ const rockIn='<path d="M5 12L13 3 29 4 37 14 35 32 24 38 9 35 3 24z" fill="#858b
  cartSvg='<svg viewBox="0 0 56 46" aria-hidden="true"><g fill="#ffd23f" stroke="#c98a10" stroke-width="1.4"><circle class="n" cx="16" cy="13" r="7"/><circle class="n" cx="28" cy="12" r="7"/><circle class="n" cx="40" cy="13" r="7"/><circle class="n" cx="22" cy="7" r="6.5"/><circle class="n" cx="34" cy="7" r="6.5"/></g><path d="M3 14h50l-8 22H11z" fill="#7d8799" stroke="#3b404c" stroke-width="2" stroke-linejoin="round"/><path d="M4 15h48l-2 6H6z" fill="#a9b1c2"/><g fill="#23262e" stroke="#8d96a6" stroke-width="2"><circle cx="17" cy="39" r="5"/><circle cx="39" cy="39" r="5"/></g></svg>';
 const oreSvg=(k,w)=>k==='r'?`<svg viewBox="0 0 40 40"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${rockIn}</svg>`:`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
   :k==='g'?'<path d="M4 16L3 10l5-6 8-1 5 6-1 8-6 4-7-1z" fill="#ffd23f" stroke="#fff3b0" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8l4-2M7 12l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
-  :'<rect x="1" y="8" width="22" height="8" rx="2" fill="#ff9a2e"/><path d="M6.5 8v8M12 8v8M17.5 8v8" stroke="#8a4a08" stroke-width="1.4"/><path d="M3 4.5h18M3 19.5h18" stroke="#ffd76a" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')+'</svg>',
+  :['#ff9f1c','#ffd23f','#2ee6a6','#5b8cff'].map((c,i)=>`<rect x="${.3+i*6}" y="9.2" width="5.4" height="5.6" rx="1.4" fill="${c}"/>`).join(''))+'</svg>',
  starSvg=(on,w)=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 /* --- экран уровня: шапка с целью, крот и его реплики, руда поверх блоков --- */
@@ -2118,7 +2152,19 @@ function moTick(){clearTimeout(mo.tick);mo.tick=setTimeout(()=>{if(!LV)return;tr
 function lvSay(t,mood,...a){try{if(mo.busy&&!LV.over)return;const s=$('lvSay'),x=moPos();if(mo.d&&performance.now()-mo.t0<mo.d)moPut(x);const R=mo.w-x-mo.m-6,L=x-6,l=L>R;
  s.textContent=LL(t,...a);s.style.maxWidth=Math.max(80,Math.min(210,l?L:R))+'px';s.classList.toggle('l',l);s.classList.add('on');moMood(mood);
  clearTimeout(lvSayT);if(!LV.over)lvSayT=setTimeout(()=>{s.classList.remove('on');if(LV&&!LV.over&&moEl().dataset.m!=='sleep')moMood('idle')},mood==='happy'?1700:3200)}catch(e){}}
-const lvHint=()=>LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
+/* ЦЕЛЬ УРОВНЯ (23.12, жалоба владельца: непонятно, что обязательно — линии, руда или камни). Она одна на уровень и пишется целиком:
+   окошко перед уровнем (lvGo; при «Ещё раз» его нет), крупная строка в шапке, ✓ у готового и «осталось…» от Пухляша */
+const pl3=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,
+ lvAim=L=>L.t==='l'?LL(pl3(L.goal.l,'Сожги {0} линию','Сожги {0} линии','Сожги {0} линий'),L.goal.l):L.t==='r'?LL(pl3(L.goal.r,'Разбей {0} камень','Разбей {0} камня','Разбей {0} камней'),L.goal.r):LL(L.t==='o'?'Собери руду':innerHeight<=700||innerWidth<=340?'Собери и разбей':'Собери руду и разбей камни'),
+ lvRule=L=>L.t==='l'?(L.goal.r?'Камни разбивать не обязательно — считаются только линии':'Заполняй строки и столбцы целиком'):L.t==='o'?'Сжигай линии, в которых она лежит':L.t==='r'?'Камень бьём двумя линиями':'Сжигай линии, в которых они лежат. Камень бьём двумя линиями',
+ lvRest=()=>lvKinds(LV).reduce((a,k)=>a+Math.max(0,LV.goal[k]-LV.got[k]),0);
+function lvLeftSay(){const L=LV,K=lvKinds(L).filter(k=>L.got[k]<L.goal[k]),n=lvRest();
+ if(K[0]==='l')lvSay(pl3(n,'Ещё {0} линия — и готово!','Ещё {0} линии — и готово!','Ещё {0} линий — и готово!'),'happy',n);
+ else if(K.length===1&&K[0]==='r')lvSay(pl3(n,'Осталось разбить {0} камень!','Осталось разбить {0} камня!','Осталось разбить {0} камней!'),'happy',n);
+ else if(!K.includes('r'))lvSay('Осталось собрать руды: {0}','happy',n);else lvSay('Осталось совсем чуть-чуть!','happy')}
+function lvGo(n){lvStart(n);const L=LV;if(!L)return;$('lgN').textContent=LL('Уровень {0}',n);$('lgT').textContent=L.t==='or'?LL('Собери и разбей'):lvAim(L);
+ $('lgK').innerHTML=lvKinds(L).map(k=>`<span>${oreSvg(k,50)}<b>${L.goal[k]}</b></span>`).join('');$('lgP').textContent=LL(lvRule(L));$('lgM').textContent=L.left;$('lvSay').classList.remove('on');show('lvGoal')}
+const lvHint=()=>LV.t==='l'&&LV.goal.r?'Нужны только линии!':LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
  lvOreI=k=>lvOreEl&&lvOreEl.querySelector(`[data-k="${k}"]`);
 /* счётчики: руда, которую крот ещё несёт (pend), пока не засчитана на экране */
 function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.max(0,Math.min(L.got[k]-(L.pend[k]||0),L.goal[k])),t=v+'/'+L.goal[k];if(e._t!==t){e._t=t;e.querySelector('b').textContent=t;e.classList.toggle('ok',v>=L.goal[k])}});
@@ -2126,14 +2172,14 @@ function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.
 function lvUi(first,cnt,o){try{const L=LV;document.body.classList.add('lv');$('lvLeft').textContent=L.left;$('lvLeft').classList.toggle('low',L.left<=3);
  if(first){moStop();$('lvN').textContent=LL('Уровень {0}',L.n);if(!lvOreEl){lvOreEl=document.createElement('div');lvOreEl.id='lvOre';boardEl.appendChild(lvOreEl)}
   lvOreEl.innerHTML=L.ore.map((v,i)=>{const b=L.ob[i];return v||b?`<i data-k="${i}"${b?` class="ob${b===1?' cr':''}"`:''} style="grid-area:${(i>>3)+1}/${i%8+1}">${b==='b'?barrSvg:b?rockSvg:oreSvg(v)}</i>`:''}).join('');
-  $('lvWhat').textContent=LL({l:'Сожги линии',o:'Собери руду',r:'Разбей камни',or:'Руда и камни'}[L.t]);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');
-  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();lvSay(lvHint(),'idle');
+  $('lvWhat').textContent=lvAim(L);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');
+  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();L.rest=lvRest();lvSay(lvHint(),'idle');
   try{if(!muted&&ac)nzPrep();cv.blWarm(LL('БУМ!'))}catch(e){}}
  lvCount();
  if(!first){if(L.over){if(!lvB&&!mo.busy)lvGoals()?lvSay('Уровень пройден!','happy'):lvSay('Ходы закончились','sad')}
-  else if(lvB);else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
+  else if(lvB);else if(lvRest()<L.rest&&lvRest()<=3)lvLeftSay();else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
   else if(L.left<=3)lvSay('Осталось ходов: {0}','idle',L.left);
-  if(cnt&&!mo.busy&&!lvB)moJump()}}catch(e){}}
+  L.rest=lvRest();if(cnt&&!mo.busy&&!lvB)moJump()}}catch(e){}}
 /* показать, что сделал ход; возвращает, сколько это займёт (мс) — столько ждёт окно победы */
 function lvShow(o){mo.last=performance.now();if(!o)return 0;const L=LV;
  if(o.barr.length||o.ore.length)moFlush();
@@ -2173,35 +2219,63 @@ function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.creat
  document.querySelector('.app').insertBefore(top,document.querySelector('.rig'));
  add(`<div class="modal full" id="expMap" role="dialog" aria-modal="true" aria-label="${LL('Экспедиция')}"><div class="exh"><button class="xbtn" id="expX" aria-label="${LL('Закрыть')}">✕</button><b>${LL('Экспедиция')}</b><span class="exs">${starSvg(1,20)}<i id="expSum"></i></span></div><div class="exw" id="expW"></div><div class="exb"><button class="primary" id="expGo"></button></div></div>`);
  add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button><button class="secondary" id="lvMenu">${LL('В главное меню')}</button></div></div>`);
- add(`<div class="modal full" id="lvEnd" role="dialog" aria-modal="true"><div class="lvconf" id="lvConf"></div><div class="lve"><small id="leN"></small><h2 id="leT"></h2><div id="leS"></div><div id="leM"></div><div class="lep"><div id="leG"></div><p id="leH"></p></div><button class="primary" id="leGo"></button><div class="le2"><button class="secondary" id="leRe">${LL('Ещё раз')}</button><button class="secondary" id="leMap">${LL('Карта')}</button></div></div></div>`);
+ add(`<div class="modal full" id="lvEnd" role="dialog" aria-modal="true"><div class="lvconf" id="lvConf"></div><div class="lve"><small id="leN"></small><h2 id="leT"></h2><div id="leS"></div><div id="leM"></div><div class="lep"><div id="leG"></div><p id="leH"></p></div><div id="leC" hidden></div><button class="primary" id="leGo"></button><div class="le2"><button class="secondary" id="leRe">${LL('Ещё раз')}</button><button class="secondary" id="leMap">${LL('Карта')}</button></div></div></div>`);
+ add(`<div class="modal" id="expPz" role="dialog" aria-modal="true"><div class="card pzk"><h2 id="pzT"></h2><div class="pzs"><div id="pzP"></div><div id="pzB"></div></div><p id="pzH"></p><button class="primary" id="pzGo"></button><button class="secondary" id="pzNo">${LL('Потом')}</button></div></div>`);$('pzNo').onclick=()=>hide('expPz');
+ add(`<div class="modal" id="lvGoal" role="dialog" aria-modal="true"><div class="card pzk lgc"><small id="lgN"></small><div class="lgm">${moleSvg('idle',128)}</div><h2 id="lgT"></h2><div id="lgK"></div><p id="lgP"></p><div class="lgh">${LL('Ходов:')} <b id="lgM"></b></div><button class="primary" id="lgGo">${LL('Поехали!')}</button></div></div>`);$('lgGo').onclick=()=>{hide('lvGoal');if(LV){mo.last=performance.now();lvSay(lvHint(),'idle')}};
  $('expX').onclick=()=>hide('expMap');$('expGo').onclick=()=>expPlay(expNext());
  $('lvPauseB').onclick=lvPause;$('lvHomeB').onclick=()=>{if(!LV||anyModal())return;const b=$('lvHomeB');if(!LV.over&&st.moves&&!b.dataset.sure){b.dataset.sure='1';setTimeout(()=>{b.dataset.sure=''},3000);flash(LL('Нажми ещё раз — уровень придётся начать заново'));return}lvToHome()};$('lvMenu').onclick=lvToHome;$('lvRes').onclick=()=>hide('lvPause');$('lvRe').onclick=()=>{hide('lvPause');lvStart(LV.n)};$('lvMap').onclick=lvToMap;
  $('leRe').onclick=()=>{hide('lvEnd');lvStart(LV.n)};$('leMap').onclick=lvToMap;
- $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(n<LEVELS.length){hide('lvEnd');lvStart(n+1)}else lvToMap()}}
-function expPlay(n){hide('expMap');hide('home');lvStart(n)}
+ $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(LV.prize){const z=LV.prize;lvToMap();expSee(z)}else if(n<LEVELS.length){hide('lvEnd');lvGo(n+1)}else lvToMap()}}
+function expPlay(n){hide('expMap');hide('home');lvGo(n)}
 function lvPause(){if(!LV||LV.over||anyModal())return;$('lvPs').textContent=LL('Уровень {0}',LV.n)+' · '+LL('Осталось ходов: {0}',LV.left);show('lvPause')}
 function lvToHome(){$('lvHomeB').dataset.sure='';hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);document.querySelectorAll('.flash').forEach(e=>e.remove())}
 function lvToMap(){hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);expOpen()}
 /* дорожка карты: змейка сверху вниз, координаты x — в процентах ширины */
 const expXY=n=>[50+34*Math.sin((n-1)*.95+.9),56+(n-1)*88];
-function expOpen(){expBuild();const cur=expNext(),all=expTotal(),H=56+LEVELS.length*88+110;$('expSum').textContent=all+'/'+LEVELS.length*3;
+const chestSvg=(open,w)=>`<svg viewBox="0 0 80 72" width="${w}" height="${Math.round(w*.9)}" aria-hidden="true"><ellipse cx="40" cy="67" rx="32" ry="4" fill="#000" opacity=".35"/>${open?'<path d="M10 30L15 8Q40 -3 65 8L70 30Z" fill="#7a4319" stroke="#4a260b" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 27l4-15q19-8 38 0l4 15z" fill="#3b1d08"/><g fill="#ffd23f" stroke="#c98a10" stroke-width="1.5"><circle cx="24" cy="30" r="7"/><circle cx="56" cy="30" r="7"/><circle cx="40" cy="27" r="8"/><circle cx="32" cy="33" r="7"/><circle cx="48" cy="33" r="7"/></g>':'<path d="M9 35V25Q9 9 25 9H55Q71 9 71 25V35Z" fill="#b5692c" stroke="#4a260b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 24q1-10 12-10h28" stroke="#e29a55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 10v25M60 10v25" stroke="#ffc53d" stroke-width="6"/>'}<path d="M9 34H71V60Q71 65 66 65H14Q9 65 9 60Z" fill="#9a5521" stroke="#4a260b" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 48h56" stroke="#7a4017" stroke-width="2"/><path d="M20 35v29M60 35v29" stroke="#ffc53d" stroke-width="6"/><path d="M9 35h62" stroke="#ffc53d" stroke-width="5"/><rect x="32" y="30" width="16" height="17" rx="4" fill="#ffe066" stroke="#a86f0c" stroke-width="2"/><circle cx="40" cy="37" r="2.6" fill="#5a3208"/><path d="M40 38v4.5" stroke="#5a3208" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+/* призы на карте: сундук между 10-м и 11-м, сундук у 20-го, внизу — карточка «60 звёзд» */
+function expPzHtml(){if(!expPay())return'';const c=(id,x,y)=>{const[a,b,g]=pzSt(id),r=!g&&a>=b;return `<button class="chs${r?' rdy':g?' got':''}" data-p="${id}" style="left:${x}%;top:${y}px" aria-label="${LL('Сундук')}">${r?'<u></u>':''}<span>${chestSvg(g,r?72:62)}</span><em>${g?'✓':r?LL('Забрать'):a+'/'+b}</em></button>`};
+ const y20=expXY(20)[1],[a,b,g]=pzSt('s60'),r=!g&&a>=b;
+ return c('c10',77,expXY(10)[1]+40)+c('c20',84,y20)+`<button class="p60${r?' rdy':g?' got':''}" data-p="s60" style="top:${y20+84}px"><span class="e60">${starSvg(1,30)}</span><span><b>${LL('Тема «Земля»')}</b><small>${g?LL('Приз получен ✓'):r?LL('Все 60 звёзд! Забирай'):LL('Собери все 60 звёзд')}</small><i class="b60"><s style="transform:scaleX(${(a/b).toFixed(3)})"></s></i></span><em>${g?'✓':r?LL('Забрать'):a+'/'+b}</em></button>`}
+function expSee(id){try{const e=$('expW').querySelector(`[data-p="${id}"]`),w=$('expW');if(e)w.scrollTop=Math.max(0,e.offsetTop-w.clientHeight*.45)}catch(e){}}
+/* нажали на приз: ещё рано — подсказка, что осталось; готов — сервер выдаёт, показываем открытый сундук */
+let pzBusy=false;
+async function pzTap(id){if(pzBusy)return;const z=EXP_PZ[id],[a,b,g]=pzSt(id),w=id==='c10'?LL('100 монет'):id==='c20'?LL('аватар Пухляша'):LL('тема «Земля»');if(g){if(z.item)pzShow(id);return}
+ if(a<b){const re=[];for(let n=1;n<=(z.lv||20);n++)if(expStars(n)>okS(n))re.push(n);
+  flash((z.lv?LL('Пройди уровни 1–{0} — внутри {1}',z.lv,w):LL('Собери все 60 звёзд — приз: {0}',w))+(re.length?'. '+LL('Ещё раз пройди: {0} (пройдено до появления наград)',re.length>6?re.slice(0,6).join(', ')+'…':re.join(', ')):''));return}
+ pzBusy=true;const e=$('expW').querySelector(`[data-p="${id}"]`);if(e)e.classList.add('wait');let r=null;
+ try{for(let i=0;i<5;i++){let q=[];try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(x){}if(i||q.length){lvSend();await new Promise(k=>setTimeout(k,i?2300:900));try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(x){}}if(!q.length&&!lvSending)break}
+  r=await post('/api/exp',Object.assign({prize:id},auth()))}catch(x){}
+ pzBusy=false;if(e)e.classList.remove('wait');
+ if(r&&(r.ok||r.error==='already')){if(r.items){shopSt={items:r.items,equip:r.equip||{}};setShop(shopSt)}expPaid(r);if($('expMap').classList.contains('show')){expOpen(true);if(r.ok)pzShow(id)}}
+ else if(r&&r.error==='not yet'){expPaid(r);flash(LL('Сервер засчитал не все уровни — пройди отмеченные монеткой ещё раз'))}
+ else flash(LL('Нет связи с сервером. Попробуй позже.'))}
+function pzShow(id){const z=EXP_PZ[id],key=z.item,k=key&&key.split(':'),on=key&&shopSt&&shopSt.equip&&shopSt.equip[k[0]]===k[1];
+ $('pzP').innerHTML='';$('pzP').appendChild(id==='c20'?avEl('puh',118):id==='s60'?pvTheme('earth'):el('span','pzc','🪙 +'+z.coins));
+ $('pzB').innerHTML=id==='s60'?'':chestSvg(1,150);$('pzT').textContent=id==='s60'?LL('Все 60 звёзд!'):LL('Сундук открыт!');
+ $('pzH').textContent=id==='c10'?LL('Первая половина слоя пройдена. Так держать!'):id==='c20'?LL('Аватар Пухляша твой!'):LL('Тема «Земля» твоя!');
+ const go=$('pzGo');go.textContent=!key||on?LL('Отлично!'):LL('Поставить сейчас');go.onclick=()=>{hide('expPz');if(key&&!on&&shopSt)shopEquip(key)};$('pzNo').hidden=!key||on;
+ try{sfx.pickGet();buzz('ok')}catch(e){}show('expPz')}
+function expOpen(keep){expBuild();const cur=expNext(),all=expTotal(),pay=expPay(),H=56+LEVELS.length*88+110+(pay?60:0),sc=keep===true?$('expW').scrollTop:-1;$('expSum').textContent=all+'/'+LEVELS.length*3;
  $('expGo').textContent=expStars(cur)?LL('Все уровни пройдены!'):LL('Уровень {0}',cur);$('expGo').disabled=!!expStars(cur);
  const seg=(a,b)=>{let d='';for(let n=a;n<=b;n++){const[x,y]=expXY(n);if(n===a)d+=`M${x} ${y}`;else{const[px,py]=expXY(n-1),m=(py+y)/2;d+=`C${px} ${m} ${x} ${m} ${x} ${y}`}}return d};
  let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let rocks='';for(let i=0;i<70;i++)rocks+=`<i class="rk" style="left:${(r()*100).toFixed(1)}%;top:${(r()*H).toFixed(0)}px;width:${(10+r()*22).toFixed(0)}px;opacity:${(.1+r()*.14).toFixed(2)}"></i>`;
  $('expW').innerHTML=`<div class="exi" style="height:${H}px">${rocks}<svg class="exl" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path class="a" d="${seg(1,LEVELS.length)}"/><path class="b" d="${seg(1,LEVELS.length)}"/><path class="c" d="${seg(1,cur)}"/></svg><span class="plq" id="expPlq" role="button">${LL('Слой {0}',1)} · ${LL('Земля')}</span>`+
   LEVELS.map((_,i)=>{const n=i+1,[x,y]=expXY(n),k=expStars(n),st=k?'done':n===cur?'cur':'lock';
-   return `<button class="nd ${st}${n===LEVELS.length?' boss':''}" data-n="${n}" style="left:${x}%;top:${y}px"${st==='lock'?' disabled':''} aria-label="${LL('Уровень {0}',n)}">${st==='lock'?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffffff88"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffffff88" stroke-width="2.6" fill="none"/></svg>':n}${k?`<span class="ss">${[1,2,3].map(q=>starSvg(q<=k,17)).join('')}</span>`:''}</button>`}).join('')+
-  (()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',2)} · ${LL('Камень')} — ${LL('скоро')}</span></div>`;
+   return `<button class="nd ${st}${n===LEVELS.length?' boss':''}" data-n="${n}" style="left:${x}%;top:${y}px"${st==='lock'?' disabled':''} aria-label="${LL('Уровень {0}',n)}">${st==='lock'?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffffff88"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffffff88" stroke-width="2.6" fill="none"/></svg>':n}${pay&&k>okS(n)?'<i class="unp">🪙</i>':''}${k?`<span class="ss">${[1,2,3].map(q=>starSvg(q<=k,17)).join('')}</span>`:''}</button>`}).join('')+
+  expPzHtml()+(()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50||cur===10?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',2)} · ${LL('Камень')} — ${LL('скоро')}</span></div>`;
  $('expPlq').onclick=()=>expIntro(()=>{});
  [...$('expW').querySelectorAll('.nd:not([disabled])')].forEach(b=>b.onclick=()=>expPlay(+b.dataset.n));
- show('expMap');$('expW').scrollTop=Math.max(0,expXY(cur)[1]-$('expW').clientHeight*.45);expHome()}
+ [...$('expW').querySelectorAll('[data-p]')].forEach(b=>b.onclick=()=>pzTap(b.dataset.p));
+ show('expMap');$('expW').scrollTop=sc>=0?sc:Math.max(0,expXY(cur)[1]-$('expW').clientHeight*.45);expHome()}
 const lvMoves=n=>LANG==='en'?n+(n===1?' move':' moves'):n+(n%10===1&&n%100!==11?' ход':n%10>1&&n%10<5&&(n%100<12||n%100>14)?' хода':' ходов');
 function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.stars:0,lim=LEVELS[L.n-1][3],last=L.n===LEVELS.length;
  $('leN').textContent=LL('Уровень {0}',L.n);$('leT').textContent=win?LL('Пройден!'):why==='stuck'?LL('Некуда поставить'):LL('Ходы закончились');$('lvEnd').classList.toggle('lose',!win);
  $('leS').innerHTML=win?[1,2,3].map(q=>starSvg(q<=k,q===2?92:70)).join(''):'';$('leM').innerHTML=moleSvg(win?'happy':'sad',190);
  $('leG').innerHTML=lvKinds(L).map(x=>`<span>${oreSvg(x,26)}<b>${Math.min(L.got[x],L.goal[x])}/${L.goal[x]}</b></span>`).join('');
  $('leH').textContent=!win?LL('Попробуй ещё раз — фигуры будут другие'):(k===3?LL('Лучший результат — три звезды!'):LL('Уровень пройден за {0}.',lvMoves(lim-L.left))+'\n'+LL('Для {0} звёзд нужно за {1}.',k+1,lim-(k===2?L.s3:L.s2)));
- $('leGo').textContent=!win?LL('Ещё раз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
+ {const c=$('leC'),g=win&&L.gain,pz=win&&L.prize;c.hidden=!g&&!pz;c.innerHTML=(g?`<span class="cpl"><i>🪙</i>+${g}</span>`:'')+(pz?`<span class="cpl pz">${pz==='s60'?'🏆':chestSvg(0,34)}${LL('Приз ждёт на карте!')}</span>`:'')}
+ $('leGo').textContent=!win?LL('Ещё раз'):L.prize?LL('Забрать приз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
  let c='';if(win&&!fxCalm())for(let i=0;i<26;i++)c+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;$('lvConf').innerHTML=c;
  if(win){sfx.pickGet();buzz('ok')}else{sfx.over();buzz('err')}show('lvEnd')}catch(e){}}
 /* --- спуск Пухляша в шахту на лифте (22.12.2026, понравилось владельцу): 4 с со звуком, перед картой.

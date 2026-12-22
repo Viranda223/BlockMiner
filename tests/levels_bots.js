@@ -59,7 +59,8 @@ function model(G, ob, ore, sh, r, c) { G = G.map((v) => (v ? 1 : 0)); ob = ob.sl
   for (const k of hit) if (ob[k] === 2) ob[k] = 1; else kill(k);
   while (fire.length) { const k = fire.shift(); for (let j = 0; j < 64; j++) if (Math.abs((j >> 3) - (k >> 3)) < 2 && Math.abs(j % 8 - k % 8) < 2) kill(j); }
   return { G: G.join(""), ob: ob.join(), gr, go }; }
-let booms = 0, fast = 0;
+let booms = 0, fast = 0, proofs = 0, forged = 0, deals = 0, tight = 0; const WINS = {}; const SRV = require("../worker/levels.js"), LV_VER = +html.match(/const LV_VER=(\d+)/)[1];
+if (JSON.stringify(SRV.LEVELS[LV_VER]) !== JSON.stringify(T.LEVELS)) { console.log("КАРТЫ УРОВНЕЙ НА СЕРВЕРЕ И В ИГРЕ РАЗНЫЕ (worker/levels.js)"); process.exit(1); }
 // «сильный игрок» (23.12): без случайных ошибок, продумывает все оставшиеся фигуры набора в любом порядке
 function sharp() {
   const { tray, LV } = T.get(), rocks = LV.goal.r > 0, need = LV.t !== "l", W = 7;
@@ -91,6 +92,7 @@ for (let n = A; n <= B; n++) {
   const wins = [], stars = [0, 0, 0, 0]; let stuck = 0, out = 0;
   for (let g = 0; g < GAMES; g++) {
     T.lvStart(n); flush(); if (TUNE) T.unlimit();
+    { const o = options(), t = T.get().tray; deals++; if (t.some((q, i) => !o.some((m) => m[0] === i))) tight++; } // жалоба владельца 23.12: фигура без места в первой раздаче
     const L = T.get().LV, total = L.ore.filter(Boolean).length; let mv = 0;
     if (total !== L.goal.g + L.goal.d) fail(`${n}: руда на поле не равна цели`); if (L.ob.filter((x) => x === 2).length !== L.goal.r) fail(`${n}: камни не равны цели`);
     while (!T.get().LV.over && mv < 400) {
@@ -103,7 +105,9 @@ for (let n = A; n <= B; n++) {
       const { grid } = T.get(); if (L.ore.some((x, k) => x && !grid[k])) fail(`${n}: руда без блока`);
     }
     flush(); const won = L.t === "l" ? L.got.l >= L.goal.l : (!L.t.includes("o") || (L.got.g >= L.goal.g && L.got.d >= L.goal.d)) && (!L.t.includes("r") || L.got.r >= L.goal.r);
-    if (won) { wins.push(mv); stars[L.stars]++; if (!(L.stars >= 1 && L.stars <= 3)) fail(`${n}: звёзды`); } else if (L.left > 0) { stuck++; if (!T.noMoves()) fail(`${n}: ложный тупик`); } else out++;
+    if (won) { wins.push(mv); stars[L.stars]++; if (!(L.stars >= 1 && L.stars <= 3)) fail(`${n}: звёзды`);
+      if (!TUNE) { const mvs = T.get().st.mv, sv = SRV.levelStars(LV_VER, n, L.seed, mvs); proofs++; const W = WINS[n] || (WINS[n] = {}); W[L.stars] = [L.seed, mvs]; if (sv !== L.stars) fail(`${n}: сервер насчитал ${sv} звёзд, игра — ${L.stars}`); // повтор на сервере (worker/levels.js)
+        const bad = [[LV_VER, n, L.seed ^ 5, mvs], [LV_VER, n, L.seed, mvs.slice(0, -2)], [LV_VER, n, L.seed, mvs + mvs.slice(0, 2)], [LV_VER, n % 20 + 1, L.seed, mvs], [LV_VER + 1, n, L.seed, mvs], [LV_VER, n, L.seed, mvs.slice(2)]]; for (const z of bad) if (SRV.levelStars(...z)) { forged++; } } } else if (L.left > 0) { stuck++; if (!T.noMoves()) fail(`${n}: ложный тупик`); } else out++;
   }
   wins.sort((a, b) => a - b); const q = (p) => wins[Math.min(wins.length - 1, Math.floor(p * GAMES))];
   if (process.env.TUNE === "raw") console.log(JSON.stringify({ n, bot: BOT || "player", games: GAMES, wins }));
@@ -113,4 +117,7 @@ for (let n = A; n <= B; n++) {
 T.lvExit(); flush();
 if (snap() !== before) fail("бесконечная партия вернулась не такой, как была");
 if (sent.length !== sentBefore) fail("уровень отправил статистику на сервер");
+if (forged > proofs / 20) fail("подделок прошло слишком много"); if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify({ v: LV_VER, wins: WINS })); // образцы побед для worker_security и coins_fuzz: DUMP=tests/level_wins.json
+if (tight) fail(`первая раздача с фигурой, которой нет места: ${tight} из ${deals}`);
+console.log(`повтор на сервере: ${proofs} побед, случайно подошедших подделок ${forged}`);
 console.log(fails.length ? "ЕСТЬ ОШИБКИ:\n" + fails.join("\n") : "УРОВНИ ПРОВЕРЕНЫ"); process.exit(fails.length ? 1 : 0);

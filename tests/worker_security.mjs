@@ -809,6 +809,35 @@ fresh();
   await call("/api/app/delete", { app: A.j.token }); check("прогресс: удаление аккаунта стирает", q("SELECT count(*) c FROM exp_prog")[0].c === 0); check("экспедиция: удаление аккаунта стирает статистику", q("SELECT count(*) c FROM exp_stats")[0].c === 0);
 }
 
+// ---------- награды экспедиции (23.12.2026): монеты только за победы, которые сервер повторил сам ----------
+{ const { v: LV, wins: W } = JSON.parse(readFileSync(path.join(ROOT, "tests/level_wins.json"), "utf8")); // образцы побед: DUMP=... node tests/levels_bots.js
+  const lv = (n) => W[n][3] || W[n][2] || W[n][1], left = 5, row = (n, s = 3, pr = W[n][s]) => [n, "w", left, s, 40, ...pr];
+  fresh({ EXP_OPEN: "1", SHOP_OPEN: "1", ADMIN_UID: "ffffffffffffffff" }); const u = { id: 7200, first_name: "Награда" }, ini = () => initData(u), S = (a, o = {}) => { clock += 3000; return call("/api/exp", { v: LV, a, initData: ini(), ...o }); }, Z = (prize, o = {}) => { clock += 2000; return call("/api/exp", { prize, initData: ini(), ...o }); };
+  const coins = () => q("SELECT coins c FROM players")[0]?.c || 0, okS = () => q("SELECT ok FROM exp_prog")[0]?.ok || "";
+  r = await S([[1, "w", 5, 3, 30]], { p: "333" }); check("награды: победа без доказательства — монет нет", r.status === 200 && r.j.eo === "" && coins() === 0, r);
+  const [sd, mv] = W[1][3];
+  for (const [nm, a] of [["чужое зерно", [(sd ^ 1) >>> 0, mv]], ["ходы обрезаны", [sd, mv.slice(0, -2)]], ["лишний ход", [sd, mv + "00"]], ["чужой уровень", lv(4)], ["мусор в ходах", [sd, "zzzz"]]]) { r = await S([[1, "w", 5, 3, 30, ...a]]); check("награды: подделка не платится — " + nm, r.status === 200 && coins() === 0 && okS() === "", r); }
+  for (const a of [[-1, mv], [1.5, mv], [2 ** 32, mv], [sd, 5], [sd, "a".repeat(202)], [sd], [sd, mv, 1]]) { r = await S([[1, "w", 5, 3, 30, ...a]]); check("награды: неверный вид доказательства — отказ", r.status === 400, r); }
+  r = await S([[1, "s", 5, 0, 30, sd, mv]]); check("награды: доказательство не у победы — отказ", r.status === 400, r);
+  r = await S([row(1)], { v: LV + 1 }); check("награды: неизвестная версия уровней — без монет", coins() === 0, r);
+  if (W[2][1]) { r = await S([[2, "w", 5, 3, 30, ...W[2][1]]]); check("награды: завышенные звёзды — платит за настоящие", r.j.got === 5 && okS() === "01" && coins() === 5, r); r = await S([row(2)]); check("награды: улучшил 1→3 — доплата за две звезды", r.j.got === 10 && coins() === 15, r); }
+  const c1 = coins(); clock += 3000; const twice = await Promise.all([1, 2, 3, 4].map(() => call("/api/exp", { v: LV, a: [row(1)], initData: ini() }))); await S([row(1)]); check("награды: повтор и гонка — платит один раз", coins() === c1 + 15 && okS() === "33", [coins(), twice.map((x) => x.status)]);
+  r = await Z("c10"); check("сундук: рано — отказ", r.status === 409 && r.j.error === "not yet" && coins() === c1 + 15, r);
+  for (const z of ["c11", "constructor", "__proto__", null, 5, ["c10"]]) { r = await Z(z); check("сундук: мусор — отказ", r.status === 400, r); }
+  await S([3, 4, 5, 6, 7, 8, 9, 10].map((n) => row(n))); const c2 = coins(); check("награды: пачка уровней", okS() === "3".repeat(10) && c2 === c1 + 15 + 120, [okS(), c2]);
+  clock += 2000; const race = await Promise.all([1, 2, 3].map(() => call("/api/exp", { prize: "c10", initData: ini() }))); clock += 2000; r = await Z("c10");
+  check("сундук: +100 один раз", coins() === c2 + 100 && race.filter((x) => x.j.ok).length === 1 && r.status === 409 && r.j.error === "already" && r.j.ach.done.includes("exp_c10"), [coins(), race.map((x) => x.status), r.status]);
+  check("приз: у обычного игрока темы нет", (await call("/api/shop", { action: "equip", item: "theme:earth", initData: ini() })).status === 403);
+  for (const it of ["theme:earth", "avatar:puh"]) for (const ac of ["buy", "coins", "claim"]) { clock += 11000; r = await call("/api/shop", { action: ac, item: it, initData: ini() }); check(`приз не продаётся: ${it} ${ac}`, r.status === 403 && r.j.error === "prize", r); }
+  check("приз: цены в монетах нет", !("theme:earth" in r.j) && !JSON.stringify((await call("/api/me", { initData: ini() })).j.coinPrices).includes("earth"));
+  await S([11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => row(n))); r = await Z("c20"); check("сундук 2: аватар Пухляша", r.j.ok && r.j.items.includes("avatar:puh"), r); r = await Z("s60"); check("60 звёзд: тема «Земля»", r.j.ok && r.j.items.includes("theme:earth"), r);
+  check("награды: всего ровно 400 монет, журнал сходится", coins() === 400 && q("SELECT sum(amount) s FROM coin_log")[0].s === 400, [coins(), q("SELECT * FROM coin_log")]);
+  clock += 11000; r = await call("/api/shop", { action: "equip", item: "avatar:puh", initData: ini() }); check("аватар-приз ставится", r.j.ok && r.j.equip.avatar === "puh", r);
+  const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.9.7" }); clock += 3000; r = await call("/api/exp", { v: LV, a: [row(1)], app: A.j.token }); check("награды: в приложении тоже", r.j.got === 15, r);
+  const sec = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+  clock += 3000; r = await call("/api/app/link", { app: A.j.token }); await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: u.id }, from: u } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
+  check("награды: после привязки проверенные звёзды склеены, повторно не платим", q("SELECT ok FROM exp_prog").map((x) => x.ok).join() === "3".repeat(20) && (await S([row(1)])).j.got === undefined && (await Z("c10")).status === 409, q("SELECT * FROM exp_prog")); }
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));
