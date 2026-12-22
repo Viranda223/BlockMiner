@@ -1989,26 +1989,26 @@ if(homePrep){$('home').classList.add('prep');const done=()=>{if(!homePrep)return
    в поле # — блок, g — золото, d — алмаз, r — камень (две линии или взрыв), b — бочка с порохом (сгорела в линии — сносит 3×3).
    Новое появляется постепенно: 1–4 просто, с 5 камни, с 9 бочки (решение владельца 22.12). Числа ходов подобраны ботами: node tests/levels_bots.js */
 const LEVELS=[
-['o',0,'........ ........ ........ ........ ........ ........ ##g###.. ###g##..',14,10,12],
-['l',4,'........ ........ ........ ........ ........ ........ ........ ........',17,4,5],
-['o',0,'........ ........ ........ ........ ........ #g####.. ####g#.. ##g###..',16,9,12],
-['l',6,'##....## #......# ........ ........ ........ ........ #......# ##....##',19,3,5],
-['r',0,'........ ........ ........ ........ ........ ##r..r## ........ ##r..r##',28,9,15],
-['l',7,'........ ..#rr#.. ........ ........ ........ ........ ..#rr#.. ........',23,3,5],
-['or',0,'........ ........ ........ ........ #......# ##g..r## ##r..g## ##d..###',23,8,12],
-['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',42,12,22],
-['r',0,'........ .r#..#r. ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',44,12,24],
-['o',0,'........ .######. .#g##g#. .##bb##. .##..##. .#d##d#. .######. ........',20,10,14],
-['l',10,'##....## #br..rb# .r....r. ........ ........ .r....r. #br..rb# ##....##',26,2,4],
-['or',0,'##.##.## #g....g# ...rr... ##.bb.## ##.dd.## ........ #g.rr.g# ##.##.##',26,10,15],
-['r',0,'.rr..... #rb...r# ........ ...##... ...##... ........ #r...br# .....rr.',29,7,11],
-['o',0,'........ .d#..#d. ##r..r## .#gbbg#. .#g..g#. ##r..r## .d#..#d. ........',40,15,23],
-['l',12,'##....## #r....r# ........ ..rbbr.. ..rbbr.. ........ #r....r# ##....##',29,2,3],
-['or',0,'........ #g#..#g# ##r..r## ...dd... ..dbbd.. ##r..r## #g#..#g# ........',24,6,10],
-['o',0,'g#r..r#g ........ ##.gg.## #..bb..# #..dd..# ##.gg.## ........ g#r..r#g',17,6,9],
-['r',0,'rr#..#r# #b....r# ........ ...##... ...##... ........ #r....b# #r#..#rr',25,6,10],
-['or',0,'#d#..#d# #g#..#g# ##r..r## ..gbbg.. ..g##g.. ##r..r## #g#..#g# #d#..#d#',19,5,7],
-['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',23,3,7]
+['o',0,'........ ........ ........ ........ ........ ........ ..#g##.# #.##g#..',16,9,11],
+['l',4,'........ ........ ........ ........ ........ ........ ........ ........',16,4,5],
+['o',0,'........ ........ ........ ........ ........ #.g###.. ..###g## ##g#.##.',13,6,9],
+['l',6,'##....## #......# ........ ........ ........ ........ #......# ##....##',17,3,4],
+['r',0,'........ ........ ........ ........ ........ ##r..r## ........ ##r..r##',20,4,9],
+['l',7,'........ ..#rr#.. ........ ........ ........ ........ ..#rr#.. ........',22,5,6],
+['or',0,'........ ........ ........ ........ #......# ##g..r## ##r..g## ##d..###',17,3,7],
+['r',0,'........ #r....r# ........ ...##... ...##... ........ #r....r# ........',28,2,9],
+['r',0,'........ #r#..#r# ........ ...rrr.. ...rbr.. ...rrr.. ........ ........',20,3,9],
+['o',0,'#g.##.g# ........ .#g..g#. ..#bb#.. .##..##. .#d..d#. ........ #d.##.d#',26,6,12],
+['l',10,'##....## #br..rb# .r....r. ........ ........ .r....r. #br..rb# ##....##',25,2,4],
+['or',0,'#..##..# #g....g# ...rr... ##.bb.## #..dd..# ...rr... #g....g# #..##..#',21,2,8],
+['r',0,'.rr..... #rb...r# ........ ...##... ...##... ........ #r...br# .....rr.',28,6,13],
+['o',0,'........ .d#..#d. ##r..r## .#gbbg#. .#g..g#. ##r..r## .d#..#d. ........',28,5,13],
+['l',12,'##....## #r....r# ........ ..rbbr.. ..rbbr.. ........ #r....r# ##....##',28,3,5],
+['or',0,'........ #g#..#g# ##r..r## ...dd... ..dbbd.. ##r..r## #g#..#g# ........',20,2,7],
+['o',0,'g#r..r#g ........ .#.gg.#. #..bb..# #..dd..# .#.gg.#. ........ g#r..r#g',26,6,12],
+['r',0,'rr#..#r# #b....r# ........ ...##... ...##... ........ #r....b# #r#..#rr',22,4,9],
+['or',0,'#d#..#d# #g....g# ##r..r## ..gbbg.. ..g##g.. ##r..r## #g....g# #d#..#d#',26,5,10],
+['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',24,1,8]
 ];
 let LV=null,HOLD=null,EXP_ON=false,expDone={};
 try{EXP_ON=localStorage.getItem('bm_exp_on')==='1';expDone=JSON.parse(localStorage.getItem('bm_exp')||'{}')||{}}catch(e){expDone={}}
@@ -2016,7 +2016,16 @@ const expStars=n=>Math.max(0,Math.min(3,expDone[n]|0)),expNext=()=>{for(let n=1;
  expTotal=()=>LEVELS.reduce((a,_,i)=>a+expStars(i+1),0);
 const lvKinds=L=>L.t==='l'?['l']:[...(L.t.includes('o')?['g','d']:[]),...(L.t.includes('r')?['r']:[])].filter(k=>L.goal[k]);
 function lvGoals(){return lvKinds(LV).every(k=>LV.got[k]>=LV.goal[k])}
-function lvStart(n){const D=LEVELS[n-1];if(!D)return;
+/* статистика прохождения (23.12): чем кончилась попытка — w победа, s некуда ставить, m ходы вышли, q бросил. Без имён, только для подбора сложности.
+   Копится в bm_exp_q и уходит через 1,5 с, не в момент хода. LV_VER — версия набора уровней: поменял карты или ходы → +1 */
+const LV_VER=2;let lvSending=false;
+function lvRep(L,k){if(L.rep||!st.moves||!canAuth())return;L.rep=1;const r=[L.n,k,Math.max(0,L.left),k==='w'?L.stars:0,Math.min(7200,Math.round(st.active||0))];
+ setTimeout(()=>{try{const q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');q.push([LV_VER,r]);localStorage.setItem('bm_exp_q',JSON.stringify(q.slice(-30)))}catch(e){}lvSend()},1500)}
+function lvSend(){if(lvSending||!canAuth())return;let q;try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(e){return}if(!Array.isArray(q)||!q.length)return;
+ const v=q[0][0],a=[];while(a.length<q.length&&q[a.length][0]===v)a.push(q[a.length][1]);lvSending=true;
+ fetch(API+'/api/exp',{method:'POST',body:JSON.stringify(Object.assign({v,a},auth())),headers:{'Content-Type':'text/plain'},signal:tmo(NET_TIMEOUT)})
+  .then(r=>{if(r.ok||r.status===400||r.status===403){const z=JSON.parse(localStorage.getItem('bm_exp_q')||'[]');localStorage.setItem('bm_exp_q',JSON.stringify(z.slice(a.length)))}}).catch(()=>{}).finally(()=>{lvSending=false})}
+function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q');
  if(!LV){saveGame();HOLD={grid,tray,score,combo,startBest,st,grng,revived}}
  LV=null;statsReset();st.po=0;pickSet(false);revived=false;combo=0;startBest=0;setScore(0);
  grng=mkRng((Math.random()*4294967296)>>>0);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),ob=Array(N*N).fill(0),goal={g:0,d:0,r:0,l:D[1]};lvB=null;lvHold=null;clearTimeout(lvBT);
@@ -2024,14 +2033,14 @@ function lvStart(n){const D=LEVELS[n-1];if(!D)return;
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
  LV={n,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
  tray=helperTray();boardVer++;if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
-function lvExit(){if(!LV)return;LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
+function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
 /* после каждого хода: минус ход, собранная руда, победа или поражение */
 function lvMove(cnt,o){const L=LV;L.left--;L.got.l+=cnt;let T=0;try{T=lvShow(o)}catch(e){}
- if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
+ if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;lvRep(L,'w');if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
   setTimeout(()=>{if(LV===L)lvEnd(true)},Math.max(1000,T+450))}
- else if(L.left<=0){L.over=true;setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},Math.max(900,T+250))}
+ else if(L.left<=0){L.over=true;lvRep(L,'m');setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},Math.max(900,T+250))}
  lvUi(false,cnt,o)}
 /* что сделало сгорание: линия, треснувшие и разбитые камни, бочки и всё, что они снесли. Считает та же simClear, что и подбор фигур */
 function lvHit(del){const a=simGrid(),h=simClear(a.slice(),del),o={line:[],crack:[],smash:[],barr:[],blast:[],ore:[]};
@@ -2040,7 +2049,7 @@ function lvHit(del){const a=simGrid(),h=simClear(a.slice(),del),o={line:[],crack
 /* убрать из поля СРАЗУ (картинка догоняет): пока горит фитиль, снесённые блоки ещё видны (lvHold) */
 function lvTake(o){const L=LV;o.cols=o.blast.map(k=>grid[k]);if(o.barr.length){lvHold={};o.blast.forEach((k,i)=>{if(o.cols[i]!==ROCK)lvHold[k]=o.cols[i]})}
  o.crack.forEach(k=>L.ob[k]=1);[...o.line,...o.smash,...o.barr,...o.blast].forEach(k=>{if(L.ob[k]===1||L.ob[k]===2)L.got.r++;L.ob[k]=0;if(L.ore[k]){L.got[L.ore[k]]++;L.ore[k]=0}grid[k]=null})}
-function lvStuck(){const L=LV;if(L.over)return;L.over=true;lvSay('Некуда поставить','sad');try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')})}catch(e){}
+function lvStuck(){const L=LV;if(L.over)return;L.over=true;lvRep(L,'s');lvSay('Некуда поставить','sad');try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')})}catch(e){}
  setTimeout(()=>{if(LV===L)lvEnd(false,'stuck')},1500)}
 
 /* --- картинки: крот Пухляш (idle / happy / sad), руда, звезда --- */

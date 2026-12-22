@@ -77,7 +77,7 @@ async function run(b, [lang, w, h, phone]) {
   await p.click("#leGo"); await wait(300); const top2 = await T(() => document.getElementById("board").getBoundingClientRect().top); ok(`${N}: поле не прыгает от реплик`, Math.abs(top2 - G.y) < 1, [top2, G.y]); ok(`${N}: «Дальше» — уровень 2`, (await T(() => __T.get().LV.n)) === 2); await shot("5lines");
   // 2 звезды: понятная подпись (уровень 4, 19 ходов, осталось 3 → пройден за 16, для трёх звёзд — за 14)
   await T(() => { __T.lvStart(4); __T.near(); __T.left(4); __T.place(0, 0, 7); }); await wait(1700); const hint = await p.innerText("#leH");
-  ok(`${N}: подпись про звёзды`, hint === (lang === "en" ? "Completed in 16 moves.\nFor 3 stars, do it in 14." : "Уровень пройден за 16 ходов.\nДля 3 звёзд нужно за 14."), hint); await lay("победа на 2 звезды", "#lvEnd", true); await shot("8two");
+  ok(`${N}: подпись про звёзды`, hint === (lang === "en" ? "Completed in 14 moves.\nFor 3 stars, do it in 13." : "Уровень пройден за 14 ходов.\nДля 3 звёзд нужно за 13."), hint); await lay("победа на 2 звезды", "#lvEnd", true); await shot("8two");
   await T(() => { document.getElementById("lvEnd").classList.remove("show"); __T.lvStart(2); });
   // поражение: последний ход
   await T(() => { __T.left(1); const { tray } = __T.get(); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (__T.fits(tray[0].shape, r, c)) return __T.place(0, r, c); }); await wait(1500);

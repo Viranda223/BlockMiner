@@ -2,7 +2,7 @@
 // Проверка: node tests/levels_bots.js [партий] [уровни, напр. 1-20]  — проходимость каждого уровня, счёт руды, возврат бесконечной партии.
 // Подбор ходов: TUNE=1 node tests/levels_bots.js 400 1-5 — печатает [ходы, 2★, 3★] под нужную долю побед.
 const fs = require("fs"), path = require("path");
-const GAMES = parseInt(process.argv[2] || "100", 10), [A, B] = (process.argv[3] || "1-20").split("-").map(Number), TUNE = !!process.env.TUNE;
+const GAMES = parseInt(process.argv[2] || "100", 10), [A, B] = (process.argv[3] || "1-20").split("-").map(Number), TUNE = !!process.env.TUNE, BOT = process.env.BOT || "";
 // ---------- заглушки браузера ----------
 const mk = () => ({
   classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
@@ -60,6 +60,24 @@ function model(G, ob, ore, sh, r, c) { G = G.map((v) => (v ? 1 : 0)); ob = ob.sl
   while (fire.length) { const k = fire.shift(); for (let j = 0; j < 64; j++) if (Math.abs((j >> 3) - (k >> 3)) < 2 && Math.abs(j % 8 - k % 8) < 2) kill(j); }
   return { G: G.join(""), ob: ob.join(), gr, go }; }
 let booms = 0, fast = 0;
+// «сильный игрок» (23.12): без случайных ошибок, продумывает все оставшиеся фигуры набора в любом порядке
+function sharp() {
+  const { tray, LV } = T.get(), rocks = LV.goal.r > 0, need = LV.t !== "l", W = 7;
+  const pot = (h) => { const g = (k) => (h[k] ? 1 : 0), aim = (k) => (h[k] && (LV.ore[k] || (rocks && LV.ob[k] && LV.ob[k] !== "b")) ? 1 : 0); let v = 0, e = 0;
+    for (let q = 0; q < 8; q++) { let a = 0, b = 0, oa = 0, ob = 0; for (let z = 0; z < 8; z++) { a += g(q * 8 + z); b += g(z * 8 + q); oa += aim(q * 8 + z); ob += aim(z * 8 + q); } if (need) v += (oa * a * a + ob * b * b) * 0.12; }
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const u = g(y * 8 + x); e += u; if (x < 7 && u !== g(y * 8 + x + 1)) v--; if (y < 7 && u !== g((y + 1) * 8 + x)) v--; if (!u && (x === 0 || g(y * 8 + x - 1)) && (x === 7 || g(y * 8 + x + 1)) && (y === 0 || g((y - 1) * 8 + x)) && (y === 7 || g((y + 1) * 8 + x))) v -= 6; }
+    return v - Math.max(0, e - 30) * 1.5; };
+  let beam = [{ h: T.simGrid(), left: [0, 1, 2].filter((i) => tray[i]), gain: 0, m: null, v: 0 }], best = null;
+  for (let d = 0; d < 3 && beam.length; d++) { const next = [];
+    for (const b of beam) for (const i of b.left) { const s = tray[i].shape; for (let r = 0; r + s.length <= 8; r++) for (let c = 0; c + s[0].length <= 8; c++) {
+      let ok = true; for (let y = 0; ok && y < s.length; y++) for (let x = 0; x < s[0].length; x++) if (s[y][x] && b.h[(r + y) * 8 + c + x]) { ok = false; break; } if (!ok) continue;
+      const h = b.h.slice(); s.forEach((row, y) => row.forEach((v, x) => { if (v) h[(r + y) * 8 + c + x] = 1; })); const L = T.lines(h), n = L.rows.length + L.cols.length; let gain = b.gain - 2;
+      if (n) { const del = new Set(); L.rows.forEach((q) => { for (let x = 0; x < 8; x++) del.add(q * 8 + x); }); L.cols.forEach((q) => { for (let y = 0; y < 8; y++) del.add(y * 8 + q); }); const was = h.slice(); T.simClear(h, del); gain += need ? n * 8 : n * 45;
+        was.forEach((a, k) => { if (a && a !== h[k]) { if (LV.ore[k] && !h[k]) gain += 45; else if (rocks && LV.ob[k] && LV.ob[k] !== "b") gain += h[k] ? 35 : 45; } }); }
+      next.push({ h, left: b.left.filter((j) => j !== i), gain, m: b.m || [i, r, c], v: gain + pot(h) }); } }
+    next.sort((a, b) => b.v - a.v); if (next.length) { best = next[0]; } beam = next.slice(0, W).filter((b) => b.left.length); }
+  return best && best.m; }
+
 const fails = []; const fail = (m) => { if (fails.length < 10) fails.push(m); };
 // бесконечная партия до уровня: должна вернуться один в один
 T.start(); flush(); for (let k = 0; k < 9; k++) { const o = options(); if (!o.length) break; T.place(...o[Math.floor(Math.random() * o.length)]); flush(); }
@@ -77,7 +95,7 @@ for (let n = A; n <= B; n++) {
     if (total !== L.goal.g + L.goal.d) fail(`${n}: руда на поле не равна цели`); if (L.ob.filter((x) => x === 2).length !== L.goal.r) fail(`${n}: камни не равны цели`);
     while (!T.get().LV.over && mv < 400) {
       let o = options(); if (!o.length) { flush(); if (T.get().LV.over) break; o = options(); } if (!o.length) { fail(`${n}: ходов нет, а уровень не закончился`); break; }
-      const l0 = L.left, m = player(o), was = T.get(), g0 = L.got.g + L.got.d, r0 = L.got.r, M = model(was.grid, L.ob, L.ore, was.tray[m[0]].shape, m[1], m[2]);
+      const l0 = L.left, m = BOT === "sharp" ? sharp() : player(o), was = T.get(), g0 = L.got.g + L.got.d, r0 = L.got.r, M = model(was.grid, L.ob, L.ore, was.tray[m[0]].shape, m[1], m[2]);
       T.place(...m); if (L.ob.includes("b") || M.go) booms++; if (Math.random() < 0.3) fast++; else flush(); mv++; // 30% ходов — сразу следующий, не дожидаясь взрыва
       if (T.get().grid.map((v) => (v ? 1 : 0)).join("") !== M.G || L.ob.join() !== M.ob || L.got.r - r0 !== M.gr || L.got.g + L.got.d - g0 !== M.go) fail(`${n}: камни/бочки/руда посчитаны не так, как по правилам`);
       if (L.left !== l0 - 1) fail(`${n}: ход посчитан неверно`);
@@ -88,7 +106,8 @@ for (let n = A; n <= B; n++) {
     if (won) { wins.push(mv); stars[L.stars]++; if (!(L.stars >= 1 && L.stars <= 3)) fail(`${n}: звёзды`); } else if (L.left > 0) { stuck++; if (!T.noMoves()) fail(`${n}: ложный тупик`); } else out++;
   }
   wins.sort((a, b) => a - b); const q = (p) => wins[Math.min(wins.length - 1, Math.floor(p * GAMES))];
-  if (TUNE) { const lim = q(Math.min(target(n), wins.length / GAMES - 0.02)); console.log(JSON.stringify({ n, moves: lim, s2: Math.max(2, lim - q(target(n) * 0.68)), s3: Math.max(3, lim - q(target(n) * 0.33)), застрял: +(stuck / GAMES).toFixed(2), быстрее_всех: wins[0], медиана: q(0.5) })); }
+  if (process.env.TUNE === "raw") console.log(JSON.stringify({ n, bot: BOT || "player", games: GAMES, wins }));
+  else if (TUNE) { const lim = q(Math.min(target(n), wins.length / GAMES - 0.02)); console.log(JSON.stringify({ n, moves: lim, s2: Math.max(2, lim - q(target(n) * 0.68)), s3: Math.max(3, lim - q(target(n) * 0.33)), застрял: +(stuck / GAMES).toFixed(2), быстрее_всех: wins[0], медиана: q(0.5), "10%": q(0.1), лимит: T.LEVELS[n - 1][3] })); }
   else { console.log(`уровень ${n}: пройден ${Math.round(100 * wins.length / GAMES)}% | ★ ${stars[1]} ★★ ${stars[2]} ★★★ ${stars[3]} | тупик ${stuck}, ходы вышли ${out}`); if (!wins.length) fail(`${n}: ни разу не пройден`); if (!stars[3]) fail(`${n}: три звезды недостижимы`); }
 }
 T.lvExit(); flush();

@@ -779,6 +779,30 @@ fresh();
   check("магазин: удаление аккаунта стирает предметы", q("SELECT count(*) c FROM items")[0].c === 0);
 }
 
+// ---------- статистика экспедиции ----------
+{
+  fresh({ EXP_OPEN: "0" }); const u = { id: 7100, first_name: "Уровень" }, S = (a, o = {}) => { clock += 3000; return call("/api/exp", { v: 2, a, initData: initData(u), ...o }); };
+  r = await S([[1, "w", 5, 2, 30]]); check("экспедиция закрыта — статистика не пишется", r.status === 403 && q("SELECT count(*) c FROM exp_stats")[0].c === 0, r);
+  env.EXP_OPEN = "1";
+  r = await S([[1, "w", 5, 2, 30]], { initData: "x" }); check("экспедиция: без подписи 401", r.status === 401, r);
+  for (const a of [[], "x", null, [[0, "w", 1, 1, 1]], [[1, "z", 1, 1, 1]], [[1, "w", 1, 0, 1]], [[1, "s", 1, 2, 1]], [[1, "w", -1, 1, 1]], [[1.5, "s", 1, 0, 1]], [["1' OR 1", "s", 1, 0, 1]], [[1, "s", 1, 0, 1e9]], Array(31).fill([1, "s", 1, 0, 1])])
+    { r = await S(a); check("экспедиция: мусор отклонён " + JSON.stringify(a)?.slice(0, 40), r.status === 400, r); }
+  check("экспедиция: мусор не записан", q("SELECT count(*) c FROM exp_stats")[0].c === 0);
+  await S([[3, "s", 4, 0, 40], [3, "m", 0, 0, 50], [3, "w", 6, 2, 60]]); await S([[3, "w", 2, 1, 20], [4, "q", 9, 0, 5]]);
+  let e = q("SELECT * FROM exp_stats WHERE n=3")[0];
+  check("экспедиция: попытки сложены верно", e.tries === 4 && e.wins === 2 && e.stuck === 1 && e.out === 1 && e.first_win === 3 && e.stars === 2 && e.left_sum === 8 && e.sec_sum === 170, e);
+  await S([[1, "w", 5, 3, 9]]); check("экспедиция: победа с первой попытки", q("SELECT first_win f FROM exp_stats WHERE n=1")[0].f === 1);
+  r = await call("/api/exp", { v: 2, a: [[1, "s", 1, 0, 1]], initData: initData(u) }); check("экспедиция: слишком часто — 429", r.status === 429, r);
+  let last; for (let i = 0; i < 8; i++) last = await S(Array(30).fill([9, "s", 1, 0, 1])); check("экспедиция: не больше 200 попыток в час", last.status === 429 && q("SELECT tries t FROM exp_stats WHERE n=9")[0].t <= 200, last);
+  check("экспедиция: монет и рейтинга не даёт", q("SELECT count(*) c FROM players WHERE coins>0 OR best>0")[0].c === 0);
+  clock += 3600e3; const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.9.9" }); r = await call("/api/exp", { v: 2, a: [[3, "w", 9, 3, 10], [7, "s", 1, 0, 1]], app: A.j.token }); check("экспедиция: приложение тоже пишет", r.status === 200, r);
+  r = await call("/api/app/link", { app: A.j.token }); const sec = await (async () => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48))();
+  await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: u.id }, from: u } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
+  e = q("SELECT * FROM exp_stats WHERE n=3");
+  check("экспедиция: после привязки статистика склеена", e.length === 1 && e[0].tries === 5 && e[0].wins === 3 && e[0].first_win === 1 && e[0].stars === 3 && q("SELECT count(DISTINCT uid) c FROM exp_stats")[0].c === 1, e);
+  await call("/api/app/delete", { app: A.j.token }); check("экспедиция: удаление аккаунта стирает статистику", q("SELECT count(*) c FROM exp_stats")[0].c === 0);
+}
+
 // ---------- ночная очистка ----------
 fresh();
 await call("/api/game", game({ initData: initData(alice) }));
