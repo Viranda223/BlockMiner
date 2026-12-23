@@ -20,7 +20,9 @@ jobs:
         run: |
           sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json
           ./prepare-android.sh 1.0.99
-          cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+          cd android && chmod +x gradlew
+          # сервер библиотек иногда отвечает «слишком много запросов» — пробуем ещё
+          for i in 1 2 3 4; do ./gradlew --no-daemon -q assembleDebug && exit 0; sleep $((i*45)); done; exit 1
       - name: Playwright
         run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core
       - name: Доступ к KVM

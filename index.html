@@ -1470,13 +1470,13 @@ function gameOver(){if(LV){lvStuck();return}clearSave();try{$('cgain').hidden=tr
  pb.lines=Math.max(pb.lines,st.lines);pb.combo=Math.max(pb.combo,st.maxCombo);
  try{localStorage.setItem('bm_pb_lines',pb.lines);localStorage.setItem('bm_pb_combo',pb.combo)}catch(e){}
  try{localStorage.setItem('bm_games',(+localStorage.getItem('bm_games')||0)+1);localStorage.setItem('bm_total',(+localStorage.getItem('bm_total')||0)+score)}catch(e){}
- lastResult={score,lines:st.lines,combo:st.maxCombo};$('sharehint').textContent='';
+ lastResult={score,lines:st.lines,combo:st.maxCombo,rec:isRec};$('sharehint').textContent='';
  const b=$('revive'),showRev=SECOND_CHANCE&&!revived;b.hidden=!showRev;$('revhint').hidden=!showRev;
  if(showRev){b.disabled=false;b.textContent=ADS_ENABLED?LL('▶ Второй шанс за рекламу'):LL('▶ Второй шанс');$('revhint').textContent=LL('1 раз за игру')}
  showNoMove()}
 /* пауза перед итогами: «Некуда поставить» + трясём фигуры, которые не влезли; тап по экрану — сразу итоги */
 let endT=0;
-function showNoMove(){const blk=$('endBlock');let m=null;const done=()=>{clearTimeout(endT);blk.classList.remove('on');try{if(m)m.remove()}catch(e){}m=null;if(st.over)$('over').classList.add('show')};
+function showNoMove(){const blk=$('endBlock');let m=null;const done=()=>{clearTimeout(endT);blk.classList.remove('on');try{if(m)m.remove()}catch(e){}m=null;if(st.over){$('over').classList.add('show');if(lastResult&&lastResult.rec)rateAsk('over')}};
  try{slots.forEach(sl=>{const e=sl.firstElementChild;if(e)e.classList.add('nofit')});m=document.createElement('div');m.className='nomove';m.textContent=LL('Некуда поставить');if(st.po&&st.pk>0){const sm=document.createElement('small');sm.textContent=LL('Даже кирка тут не поможет');m.appendChild(sm)}boardEl.appendChild(m)}catch(e){}
  blk.classList.add('on');blk.onclick=done;endT=setTimeout(done,3500)}
 /* «Пригласить друга» (итоги партии): в Telegram — окно выбора чата, иначе системное «Поделиться» или копирование */
@@ -1675,6 +1675,14 @@ $('homeSet').onclick=()=>openSettings();
 $('homeExit').onclick=()=>{try{Telegram.WebApp.close()}catch(e){}};
 /* ПРИЛОЖЕНИЕ (18.12.2026, по отчёту тестеров): кнопка «Назад» Android закрывает окна по очереди, из игры ведёт на главный,
    на главном спрашивает «Выйти из игры?». В Telegram этого нет — там «Назад» обрабатывает сам Telegram. */
+/* Просьба оценить игру (23.12.2026, просьба владельца) — только приложение: штатная карточка Google Play со звёздами поверх игры.
+   Момент удачный: новый рекорд или уровень на 3 звезды; не раньше 2-го дня и 5 партий/уровней, не чаще раза в 60 дней, всего до 3 раз.
+   Своё окно «5 звёзд / 1–4 звезды» перед карточкой НЕЛЬЗЯ — прямо запрещено правилами Google. Показывать ли карточку, решает сам Google Play (у него свой предел). */
+function rateAsk(win){try{if(!IS_APP)return;const P=Capacitor.Plugins&&Capacitor.Plugins.InAppReview;if(!P||!P.requestReview)return;
+ const D=864e5,now=Date.now(),r=JSON.parse(localStorage.getItem('bm_rate')||'{}'),n=(+localStorage.getItem('bm_games')||0)+Object.keys(JSON.parse(localStorage.getItem('bm_exp')||'{}')).length;
+ if(!r.f||now-r.f<D||n<5||(r.n||0)>=3||(r.t&&now-r.t<60*D))return;
+ setTimeout(()=>{try{if(!$(win).classList.contains('show')||document.hidden)return;r.t=now;r.n=(r.n||0)+1;localStorage.setItem('bm_rate',JSON.stringify(r));Promise.resolve(P.requestReview()).catch(()=>{})}catch(e){}},1600)}catch(e){}}
+if(IS_APP)try{if(!localStorage.getItem('bm_rate'))localStorage.setItem('bm_rate',JSON.stringify({f:Date.now()}))}catch(e){}
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.blockminer.puzzle';
 function appBack(){if(introEnd)return introEnd();const top=[...document.querySelectorAll('.modal.show')].filter(m=>m.id!=='home').pop();
  if(top){if(top.id==='exitAsk')return hide('exitAsk');if(top.id==='over')return $('ovHome').click();if(top.id==='pause')return $('resume').click();
@@ -2297,7 +2305,7 @@ function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.star
  {const c=$('leC'),g=win&&L.gain,pz=win&&L.prize;c.hidden=!g&&!pz;c.innerHTML=(g?`<span class="cpl"><i>🪙</i>+${g}</span>`:'')+(pz?`<span class="cpl pz">${pz==='s60'?'🏆':chestSvg(0,34)}${LL('Приз ждёт на карте!')}</span>`:'')}
  $('leGo').textContent=!win?LL('Ещё раз'):L.prize?LL('Забрать приз'):last?LL('На карту'):LL('Дальше');$('leRe').hidden=!win;
  let c='';if(win&&!fxCalm())for(let i=0;i<26;i++)c+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;$('lvConf').innerHTML=c;
- if(win){sfx.pickGet();buzz('ok')}else{sfx.over();buzz('err')}show('lvEnd')}catch(e){}}
+ if(win){sfx.pickGet();buzz('ok')}else{sfx.over();buzz('err')}show('lvEnd');if(win&&k===3)rateAsk('lvEnd')}catch(e){}}
 /* --- спуск Пухляша в шахту на лифте (22.12.2026, понравилось владельцу): 4 с со звуком, перед картой.
    Показывается один раз на слой (bm_exp_in — какой слой уже видели), потом — по нажатию на табличку слоя. Тап — пропустить.
    Рисунок из кода, создаётся на время показа и удаляется. Сцена нарисована под 390×844 и растягивается на любой экран --- */

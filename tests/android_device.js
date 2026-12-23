@@ -13,7 +13,7 @@ let bad = 0; const ok = (n, v, x) => { if (!v) bad++; console.log((v ? "ok   " :
   let a = await run(); console.log(JSON.stringify(a.r)); shot("s1");
   ok("с интернетом: игра с сайта", (a.r.src === "net" || a.r.src === "stored") && a.r.home > 0 && a.r.ok === 1, a.r.src);
   ok("в версии видна дата игры", a.r.src !== "net" || /^1\.0\.99 · \d\d\.\d\d$/.test(a.r.ver), a.r.ver);
-  ok("связь с Android жива, плагины на месте", a.r.native && a.r.plugins.includes("App") && a.r.plugins.includes("Share"), a.r.plugins);
+  ok("связь с Android жива, плагины на месте", a.r.native && a.r.plugins.includes("App") && a.r.plugins.includes("Share") && a.r.plugins.includes("InAppReview"), a.r.plugins);
   ok("отступы экрана переданы игре", /--tg-safe-area-inset-top:\s*\d+px/.test(a.r.css), a.r.css);
   await a.p.evaluate(() => { localStorage.proba = "777"; document.querySelector("#homePlay").click(); }); await zz(1500); shot("s2");
   sh("adb shell input keyevent 4"); await zz(1500);

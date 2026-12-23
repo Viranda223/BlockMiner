@@ -113,7 +113,8 @@ jobs:
           BM_VNAME: ${{ steps.ver.outputs.name }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleRelease
+          # сервер библиотек иногда отвечает «слишком много запросов» — пробуем ещё
+          for i in 1 2 3 4; do ./gradlew --no-daemon bundleRelease assembleRelease && break; [ $i = 4 ] && exit 1; sleep $((i*45)); done
           mkdir -p "$RUNNER_TEMP/out"
           cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/BlockMiner-${BM_VNAME}.aab"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/BlockMiner-${BM_VNAME}.apk"
