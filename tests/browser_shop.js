@@ -22,7 +22,7 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
     await p.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
     const srv = { items: ["theme:classic", "fx:std", "avatar:miner"], equip: { theme: "classic", fx: "std", avatar: "miner" }, acts: [], coins: 120, day: 2, ready: true };
     const prices = { "theme:gold": 900, "theme:dia": 1500, "fx:gold": 500, "fx:fire": 600, "avatar:gnome": 250, "avatar:mole": 250, "avatar:robot": 400, "avatar:golem": 500, "avatar:fox": 300 };
-    const cs = () => ({ coins: srv.coins, coinPrices: prices, daily: { ready: srv.ready, day: srv.day, rewards: [5, 10, 15, 20, 25, 30, 60] }, spin: { ready: !srv.spun }, ach: { done: ["games10"], games: 12, best: 700, bestCombo: 3, streak: 1 } });
+    const cs = () => ({ coins: srv.coins, coinPrices: prices, daily: { ready: srv.ready, day: srv.day, rewards: [5, 10, 15, 20, 25, 30, 60] }, spin: { ready: !srv.spun }, tasks: { d: new Date().toISOString().slice(0, 10), list: [{ k: "games", n: 3, c: 10, v: 1, done: false }, { k: "lines", n: 40, c: 10, v: 40, done: true }, { k: "best", n: 500, c: 15, v: 120, done: srv.all }].map((x) => srv.all ? { ...x, done: true } : x) }, ach: { done: ["games10", "score1000", "score3000"], games: 12, best: 4000, vBest: 3500, bestCombo: 3, vLines: 20, streak: 1 } });
     await p.route("**/api/**", async (r) => {
       const u = r.request().url(), body = JSON.parse(r.request().postData() || "{}");
       const j = (o, s = 200) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
@@ -117,7 +117,10 @@ const ok = (n, v, x) => out.push((v ? "ok   " : "FAIL ") + n + (v ? "" : " " + J
   ok("цена в монетах не подписана отдельной строкой", !(await p.textContent("#shop")).includes("Цены в монетах"));
   await p.click("#scoin"); await p.waitForTimeout(300);
   ok("задания: окно открылось, 7 дней, кнопка «Забрать +10 🪙»", (await p.isVisible("#tasks")) && (await p.$$eval("#tdays div", (x) => x.length)) === 7 && (await p.textContent("#tdaily")) === "Забрать +10 🪙");
-  ok("задания: 4 достижения — после «10 партий» видна следующая ступень «100 партий», «7 дней» нет", (await p.$$eval("#tach .ach", (x) => x.length)) === 4 && /Сыграй 100 партий/.test(await p.textContent("#tach")) && !/10 партий|7 дней/.test((await p.textContent("#tach")).replace("100 партий", "")), await p.textContent("#tach"));
+  const tt = (await p.textContent("#tach")).replace(/\s/g, " "), td = (await p.textContent("#tday")).replace(/\s/g, " ");
+  ok("достижения: 4 строки, выполненных нет — сразу следующая ступень", (await p.$$eval("#tach .ach", (x) => x.length)) === 4 && /Набери 5 000 за партию/.test(tt) && /Сыграй 100 партий/.test(tt) && !/1 000 за|3 000 за|Сыграй 10 партий/.test(tt), tt);
+  ok("достижения: прогресс цифрами", /12 \/ 100/.test(tt) && /3 500 \/ 5 000/.test(tt) && /3 \/ 5/.test(tt), tt);
+  ok("задания дня: выполненное исчезло, у остальных прогресс", (await p.$$eval("#tday .ach", (x) => x.length)) === 2 && /1 \/ 3/.test(td) && /120 \/ 500/.test(td) && !/линий/.test(td), td);
   await p.screenshot({ path: path.join(TMP, "tasks.png") });
   await p.click("#taskClose"); await p.waitForTimeout(150); await p.click("#shopClose"); await p.waitForTimeout(150);
   await p.click("#homeTasks"); await p.waitForTimeout(250);

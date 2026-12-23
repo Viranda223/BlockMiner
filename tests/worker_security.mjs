@@ -520,9 +520,13 @@ fresh();
   await call("/", { message: { text: "/start link_" + "0".repeat(32), chat: { id: carl.id }, from: carl } }, H);
   check("привязка: неизвестный код — «ссылка устарела», ничего не склеено", /устарела/.test(tgCalls[0]?.body.text || "") && q("SELECT count(*) c FROM aliases")[0].c === 0, tgCalls);
   tgCalls = [];
+  { const td = new Date(clock).toISOString().slice(0, 10); // задания дня и проверенные рекорды переживают привязку (у приложения день свежее)
+    env.DB.db.prepare("UPDATE players SET v_best=100, v_combo=4, v_lines=9, d_day='2020-01-01', d_games=4, d_done=7 WHERE uid IN (SELECT uid FROM players WHERE src='tg')").run();
+    env.DB.db.prepare("UPDATE players SET v_best=900, v_combo=2, v_lines=30, d_day=?, d_games=2, d_done=2 WHERE src='app'").run(td); }
   await call("/", { message: { text: "/start link_" + m[1], chat: { id: carl.id }, from: carl } }, H);
   const carlRow = q("SELECT * FROM players WHERE name='Карл'")[0];
   check("привязка: бот подтвердил и не прислал обычное приветствие", tgCalls.length === 1 && /привязано/.test(tgCalls[0].body.text) && !tgCalls.some((c) => c.url.includes("sendPhoto")), tgCalls);
+  { const c = env.DB.db.prepare("SELECT * FROM players WHERE uid=?").get(carlRow.uid || carlUid); check("привязка: проверенные рекорды — лучшее, задания дня — от свежего дня", c && c.v_best === 900 && c.v_combo === 4 && c.v_lines === 30 && c.d_games === 2 && c.d_done === 2, c); }
   check("привязка: рекорд = лучший из двух, партии сложены", carlRow && carlRow.best === 900 && carlRow.games === 4 && carlRow.best_combo === 4, carlRow);
   check("привязка: партии приложения перенесены в профиль Telegram, старый профиль удалён", q("SELECT count(*) c FROM games WHERE uid=?", bu)[0].c === 0 && q("SELECT count(*) c FROM games WHERE uid=?", carlRow.uid)[0].c === 4 && q("SELECT count(*) c FROM players WHERE uid=?", bu)[0].c === 0);
   check("привязка: прозвище приложения освобождено", q("SELECT count(*) c FROM nicks WHERE uid=?", bu)[0].c === 0);

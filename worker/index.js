@@ -188,7 +188,7 @@ async function saveGame(req, env) {
     // монеты за партию и достижения — только честная партия и пока только тем, кому открыт магазин
     let coins = null;
     // монеты — только за партию, которую сервер сам переиграл и счёт сошёлся (vr=1)
-    if (!flag && chk.vr === 1 && shopOpen(env, user.uid)) coins = await awardGame(env, user.uid, { score, combo }).catch((e) => { console.log("awardGame", e && e.message); return null; });
+    if (!flag && chk.vr === 1 && shopOpen(env, user.uid)) coins = await awardGame(env, user.uid, { score, combo, lines, moves }).catch((e) => { console.log("awardGame", e && e.message); return null; });
     return json(env, coins ? { ok: true, coins } : { ok: true });
   } catch (e) {
     console.log("saveGame", e && e.message);
@@ -942,7 +942,38 @@ const ACH = [
 // «Сыграй N партий» — ступенями, награда растёт (решение владельца 18.12). «7 дней подряд» убрано: дублировало награду 7-го дня.
 // Те же ступени — GAME_TIERS в index.html.
 const GAME_TIERS = [[10, 25], [100, 100], [250, 150], [500, 250], [1000, 400], [2000, 600], [5000, 1000], [10000, 2000]];
+// Ступени по очкам, комбо и линиям за одну партию (решение владельца 23.12) — только по партиям, которые сервер переиграл (v_*), иначе их можно подделать.
+// Выше 20 000 очков / 800 линий ступеней нет: партии длиннее REPLAY_MAX_MOVES ходов сервер не переигрывает. Те же ступени — в index.html.
+const SCORE_TIERS = [[5000, 100], [10000, 200], [15000, 300], [20000, 500]], COMBO_TIERS = [[6, 75], [8, 150], [10, 250], [12, 400]],
+  LINE_TIERS = [[50, 25], [100, 50], [200, 100], [400, 200], [600, 300], [800, 600]];
+for (const [n, c] of SCORE_TIERS) ACH.push(["score" + n, c, (s) => s.vBest >= n]);
+for (const [n, c] of COMBO_TIERS) ACH.push(["combo" + n, c, (s) => s.vCombo >= n]);
+for (const [n, c] of LINE_TIERS) ACH.push(["lines" + n, c, (s) => s.vLines >= n]);
 for (const [n, c] of GAME_TIERS) ACH.push(["games" + n, c, (s) => s.games >= n]);
+/* Задания на день (решение владельца 23.12): три лёгких, у всех одинаковые, меняются в полночь UTC; вместе 35 монет, в дневной предел за партии не входят.
+   k — что считаем (колонка players.d_*): games партии (от DAY_MIN_MOVES ходов), lines линии за день, sum блоки за день, best/combo/ln — лучшее за одну партию. */
+const DAY_MIN_MOVES = 10, DAY_POOL = [
+  [["games", 3], ["games", 2], ["games", 4]],
+  [["lines", 40], ["sum", 1000], ["lines", 30], ["sum", 1500]],
+  [["best", 500], ["combo", 3], ["ln", 20], ["best", 700], ["combo", 4]]], DAY_PAY = [10, 10, 15];
+const dayTasks = (day) => { const i = Math.floor(Date.parse(day + "T00:00:00Z") / 86400000); return DAY_POOL.map((l, j) => ({ k: l[i % l.length][0], n: l[i % l.length][1], c: DAY_PAY[j] })); };
+function dayState(p, today) {
+  const live = p && p.d_day === today;
+  return { d: today, list: dayTasks(today).map((x, i) => ({ ...x, v: Math.min(x.n, (live && p["d_" + x.k]) || 0), done: !!(live && p.d_done >> i & 1) })) };
+}
+// выдать выполненные задания дня: бит ставится условным запросом — параллельные партии не заплатят дважды
+async function grantDay(env, uid, today, t) {
+  const p = await env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(uid).first(), got = [];
+  for (const [i, x] of dayState(p, today).list.entries()) {
+    if (x.done || x.v < x.n) continue;
+    const r = await env.DB.prepare("UPDATE players SET d_done=d_done|? WHERE uid=? AND d_day=? AND (d_done&?)=0").bind(1 << i, uid, today, 1 << i).run();
+    if (!r || !r.meta || !r.meta.changes) continue;
+    await env.DB.batch([env.DB.prepare("UPDATE players SET coins=coins+? WHERE uid=?").bind(x.c, uid),
+      env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, x.c, "task" + i)]);
+    got.push({ k: x.k, n: x.n, coins: x.c });
+  }
+  return got;
+}
 /* Колесо фортуны: шансы из 1000 (игроку не показываются — решение владельца 13.12; если сделаем платные вращения — показывать ОБЯЗАТЕЛЬНО).
    "item" — случайный предмет магазина, которого у игрока ещё нет (если всё есть — 100 монет). */
 const SPIN = [[2, 350], [5, 300], [10, 200], [25, 100], [50, 40], [100, 9], ["item", 1]];
@@ -954,6 +985,7 @@ function spinRoll() {
 const round50 = (v) => Math.max(50, Math.round(v / 50) * 50);
 const coinPrice = (kind, id) => round50(SHOP[kind][id] * (kind === "theme" ? 6 : 5));
 const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
+const achStat = (p) => ({ best: p.best || 0, bestCombo: p.best_combo || 0, games: p.games || 0, vBest: p.v_best || 0, vCombo: p.v_combo || 0, vLines: p.v_lines || 0 });
 async function awardAch(env, uid, st, t) {
   const done = new Set(((await env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()).results || []).map((x) => x.id));
   return ACH.filter(([id, , ok]) => !done.has(id) && ok(st)).map(([id, c]) => ({ id, coins: c }));
@@ -971,13 +1003,19 @@ async function grantAch(env, uid, list, t) {
 }
 // проверить ВСЕ достижения по текущей статистике игрока и выдать выполненные (раньше — только в конце новой партии)
 async function achCheck(env, uid, t) {
-  const p = await env.DB.prepare("SELECT games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
+  const p = await env.DB.prepare("SELECT games, best, best_combo, v_best, v_combo, v_lines FROM players WHERE uid=?").bind(uid).first();
   if (!p) return [];
-  return grantAch(env, uid, await awardAch(env, uid, { best: p.best || 0, bestCombo: p.best_combo || 0, games: p.games || 0, streak: p.streak || 0 }, t), t);
+  return grantAch(env, uid, await awardAch(env, uid, achStat(p), t), t);
 }
 async function awardGame(env, uid, g) {
   const t = now(), today = dayStr(Date.now()), cap = parseInt(env.COINS_DAY_CAP || "150", 10);
-  const p = await env.DB.prepare("SELECT coins, coins_day, coins_today, games, best, best_combo, streak FROM players WHERE uid=?").bind(uid).first();
+  // проверенные рекорды и счётчики дня — одним запросом (новый день начинает счёт заново)
+  const D = "d_day IS ?1", gm = g.moves >= DAY_MIN_MOVES ? 1 : 0;
+  await env.DB.prepare(`UPDATE players SET v_best=max(v_best,?2), v_combo=max(v_combo,?3), v_lines=max(v_lines,?4),
+    d_games=CASE WHEN ${D} THEN d_games ELSE 0 END+?5, d_lines=CASE WHEN ${D} THEN d_lines ELSE 0 END+?4, d_sum=CASE WHEN ${D} THEN d_sum ELSE 0 END+?2,
+    d_best=max(CASE WHEN ${D} THEN d_best ELSE 0 END,?2), d_combo=max(CASE WHEN ${D} THEN d_combo ELSE 0 END,?3), d_ln=max(CASE WHEN ${D} THEN d_ln ELSE 0 END,?4),
+    d_done=CASE WHEN ${D} THEN d_done ELSE 0 END, d_day=?1 WHERE uid=?6`).bind(today, g.score, g.combo, g.lines, gm, uid).run();
+  const p = await env.DB.prepare("SELECT coins, coins_day, coins_today, games, best, best_combo, v_best, v_combo, v_lines FROM players WHERE uid=?").bind(uid).first();
   if (!p) return null;
   const want = Math.max(0, Math.floor(g.score / 100));
   // дневной предел: запись «сравни и замени» (coins_today не изменился с момента чтения) — параллельные партии не превысят предел
@@ -990,13 +1028,14 @@ async function awardGame(env, uid, g) {
     cur = await env.DB.prepare("SELECT coins_day, coins_today FROM players WHERE uid=?").bind(uid).first();
   }
   if (earned) await env.DB.prepare("INSERT INTO coin_log(ts,uid,amount,reason) VALUES(?,?,?,?)").bind(t, uid, earned, "game").run();
-  const ach = await grantAch(env, uid, await awardAch(env, uid, { best: p.best, bestCombo: p.best_combo, games: p.games, streak: p.streak }, t), t);
-  const now_ = await env.DB.prepare("SELECT coins, coins_today FROM players WHERE uid=?").bind(uid).first();
-  return { earned, ach, total: now_ ? now_.coins : p.coins, capped: !!(now_ && now_.coins_today >= cap) };
+  const ach = await grantAch(env, uid, await awardAch(env, uid, achStat(p), t), t);
+  const day = await grantDay(env, uid, today, t);
+  const st = await coinState(env, uid), now_ = await env.DB.prepare("SELECT coins_today FROM players WHERE uid=?").bind(uid).first();
+  return { earned, ach, day, total: st.coins, capped: !!(now_ && now_.coins_today >= cap), st };
 }
 async function coinState(env, uid) {
   // два запроса параллельно — ответ быстрее (жалоба владельца 17.12: «Забрать» думало ~2 с)
-  const [p, a] = await Promise.all([env.DB.prepare("SELECT coins, streak, streak_day, games, best, best_combo, spin_day FROM players WHERE uid=?").bind(uid).first(),
+  const [p, a] = await Promise.all([env.DB.prepare("SELECT * FROM players WHERE uid=?").bind(uid).first(),
     env.DB.prepare("SELECT id FROM ach WHERE uid=?").bind(uid).all()]);
   const done = ((a && a.results) || []).map((x) => x.id);
   const today = dayStr(Date.now()), yest = dayStr(Date.now() - 86400000);
@@ -1004,8 +1043,8 @@ async function coinState(env, uid) {
   const ready = last !== today, next = ready ? (last === yest ? (streak % 7) + 1 : 1) : streak;
   const prices = {};
   for (const k of Object.keys(SHOP)) for (const id of Object.keys(SHOP[k])) if (SHOP_DEFAULT[k] !== id && !isPrize(k, id)) prices[k + ":" + id] = coinPrice(k, id);
-  return { coins: (p && p.coins) || 0, coinPrices: prices, daily: { ready, day: next, rewards: DAILY }, spin: { ready: !p || p.spin_day !== today },
-    ach: { done, games: (p && p.games) || 0, best: (p && p.best) || 0, bestCombo: (p && p.best_combo) || 0, streak: ready && last !== yest ? 0 : streak } };
+  return { coins: (p && p.coins) || 0, coinPrices: prices, daily: { ready, day: next, rewards: DAILY }, spin: { ready: !p || p.spin_day !== today }, tasks: dayState(p, today),
+    ach: { done, games: (p && p.games) || 0, best: (p && p.best) || 0, bestCombo: (p && p.best_combo) || 0, vBest: (p && p.v_best) || 0, vCombo: (p && p.v_combo) || 0, vLines: (p && p.v_lines) || 0, streak: ready && last !== yest ? 0 : streak } };
 }
 const recentCoins = new Map();
 async function coinsApi(req, env) {
@@ -1126,12 +1165,16 @@ async function linkFromBot(env, msg, code) {
   if (devs && devs.n >= parseInt(env.LINK_MAX_DEVICES || "3", 10)) return say(en ? "⚠️ This Telegram account already has the maximum number of linked phones." : "⚠️ К этому Telegram уже привязано максимальное число телефонов.");
   const expOther = await expProg(env, other), expMain = await expProg(env, main);
   const sub = (col) => `coalesce((SELECT ${col} FROM players o WHERE o.uid=?2),0)`;
+  const dayNew = "coalesce((SELECT d_day FROM players o WHERE o.uid=?2),'')>coalesce(d_day,'')"; // задания дня берём у того, кто играл позже
   await env.DB.batch([
     // профиль Telegram (если игрок ещё не играл в Telegram); он сам запустил бота — писать ему можно
     env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,pm,tg_id,src,lang) VALUES(?,?,?,?,1,?,'tg',?) ON CONFLICT(uid) DO UPDATE SET pm=1, tg_id=excluded.tg_id")
       .bind(main, cleanName(msg.from.first_name), t, t, msg.from.id, en ? "en" : "ru"),
     env.DB.prepare(`UPDATE players SET best=max(best,${sub("best")}), games=games+${sub("games")}, total_score=total_score+${sub("total_score")},
       best_combo=max(best_combo,${sub("best_combo")}), best_lines=max(best_lines,${sub("best_lines")}), coins=coins+${sub("coins")},
+      ${["v_best", "v_combo", "v_lines"].map((c) => `${c}=max(${c},${sub(c)})`).join(", ")},
+      ${["d_games", "d_lines", "d_sum", "d_best", "d_combo", "d_ln", "d_done"].map((c) => `${c}=CASE WHEN ${dayNew} THEN ${sub(c)} ELSE ${c} END`).join(", ")},
+      d_day=CASE WHEN ${dayNew} THEN (SELECT d_day FROM players o WHERE o.uid=?2) ELSE d_day END,
       first_ts=min(coalesce(first_ts,?3),coalesce((SELECT first_ts FROM players o WHERE o.uid=?2),?3)),
       last_ts=max(coalesce(last_ts,0),${sub("last_ts")}) WHERE uid=?1`).bind(main, other, t),
     env.DB.prepare("UPDATE games SET uid=? WHERE uid=?").bind(main, other),

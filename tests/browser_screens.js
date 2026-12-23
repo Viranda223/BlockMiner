@@ -65,7 +65,7 @@ const LAYOUT = `(root)=>{const W=innerWidth,H=innerHeight,bad=[];const R=documen
     await p.waitForTimeout(700);
     await p.evaluate(() => {
       setShop({ equip: { theme: "classic", avatar: "miner" }, items: [], coins: 1424 });
-      setCoins({ coins: 1424, daily: { day: 3, ready: true, rewards: [5, 10, 15, 20, 25, 30, 60] }, spin: { ready: true }, ach: { done: [], games: 12, best: 900 } });
+      setCoins({ coins: 1424, daily: { day: 3, ready: true, rewards: [5, 10, 15, 20, 25, 30, 60] }, spin: { ready: true }, tasks: { d: new Date().toISOString().slice(0, 10), list: [{ k: "sum", n: 1500, c: 10, v: 1450 }, { k: "ln", n: 20, c: 15, v: 3 }, { k: "games", n: 4, c: 10, v: 2 }] }, ach: { done: ["score1000", "score3000", "score5000", "score10000", "lines50", "lines100", "lines200"], games: 12, best: 10019, vBest: 10019, vLines: 379 } });
       if (typeof fitHome === "function") fitHome();
     });
     await p.waitForTimeout(400);

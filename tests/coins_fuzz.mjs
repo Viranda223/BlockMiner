@@ -84,7 +84,12 @@ const check = (name, cond, info = "") => { if (cond) pass++; else failed.push(na
 const N = parseInt(process.argv[2] || "20000", 10);
 let seedR = 12345; const rnd = () => (seedR = (seedR * 1103515245 + 12345) % 2147483648) / 2147483648;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
-const DAILY = [5, 10, 15, 20, 25, 30, 60], ACHC = { score1000: 25, score3000: 75, combo5: 50, games10: 25, games100: 100, games250: 150, games500: 250, games1000: 400, games2000: 600, games5000: 1000, games10000: 2000 };
+const DAILY = [5, 10, 15, 20, 25, 30, 60], ACHC = { score1000: 25, score3000: 75, combo5: 50, games10: 25, games100: 100, games250: 150, games500: 250, games1000: 400, games2000: 600, games5000: 1000, games10000: 2000, score5000: 100, score10000: 200, score15000: 300, score20000: 500, combo6: 75, combo8: 150, combo10: 250, combo12: 400, lines50: 25, lines100: 50, lines200: 100, lines400: 200, lines600: 300, lines800: 600 }, DPOOL = [[["games", 3], ["games", 2], ["games", 4]], [["lines", 40], ["sum", 1000], ["lines", 30], ["sum", 1500]], [["best", 500], ["combo", 3], ["ln", 20], ["best", 700], ["combo", 4]]];
+// задания дня считаем заново по таблице партий: только проверенные (vr=1, flag=0)
+const dayFact = (uid, d) => { const a = Date.parse(d) / 1000, g = q("SELECT * FROM games WHERE uid=? AND vr=1 AND flag=0 AND ts>=? AND ts<?", uid, a, a + 86400), mx = (f) => Math.max(0, ...g.map((x) => x[f])), sm = (f) => g.reduce((x, y) => x + y[f], 0);
+  return { games: g.filter((x) => x.moves >= 10).length, lines: sm("lines"), sum: sm("score"), best: mx("score"), combo: mx("max_combo"), ln: mx("lines") }; };
+const dayNeed = (d, i) => DPOOL[i][Math.floor(Date.parse(d) / 86400000) % DPOOL[i].length];
+let taskPaid = 0;
 const day = () => new Date(clock).toISOString().slice(0, 10);
 const sh = (u, action, item) => call("/api/shop", { initData: initData(u), action, item });
 const daily = (u) => call("/api/coins", { initData: initData(u), action: "daily" });
@@ -172,6 +177,11 @@ for (let s = 0; s < N; s++) {
       const buys = log.filter((x) => x.reason.startsWith("buy:")); for (const b of buys) if (!items.has(b.reason.slice(4))) viol.push("списано, а предмета нет " + b.reason);
       const achs = log.filter((x) => x.reason.startsWith("ach:")); if (new Set(achs.map((x) => x.reason)).size !== achs.length) viol.push("достижение дважды " + p.uid);
       for (const x of achs) if (ACHC[x.reason.slice(4)] !== x.amount) viol.push("неверная награда достижения " + x.reason);
+      const td = {}; for (const x of log.filter((y) => y.reason.startsWith("task"))) { const d = new Date(x.ts * 1000).toISOString().slice(0, 10), i = +x.reason.slice(4), [k, n] = dayNeed(d, i); taskPaid++;
+        if (td[d + i]) viol.push("задание дня дважды " + d + " " + i); td[d + i] = 1; if (x.amount !== [10, 10, 15][i]) viol.push("неверная награда задания " + x.reason);
+        if (dayFact(p.uid, d)[k] < n) viol.push(`задание дня без выполнения ${d} ${k} ${n}`); }
+      { const d = day(), f = dayFact(p.uid, d); if (Object.values(f).some(Boolean)) for (const i of [0, 1, 2]) { const [k, n] = dayNeed(d, i); if (f[k] >= n && !td[d + i]) viol.push(`задание выполнено, а монет нет ${d} ${k}`); }
+        const V = q("SELECT v_best b, v_combo c, v_lines l FROM players WHERE uid=?", p.uid)[0], G = q("SELECT coalesce(max(score),0) b, coalesce(max(max_combo),0) c, coalesce(max(lines),0) l FROM games WHERE uid=? AND vr=1 AND flag=0", p.uid)[0]; if (V.b !== G.b || V.c !== G.c || V.l !== G.l) viol.push("проверенный рекорд не сходится " + JSON.stringify([V, G])); }
       const per = {}; for (const x of log.filter((y) => y.reason === "game")) { if (x.amount < 1) viol.push("за партию " + x.amount); const d = new Date(x.ts * 1000).toISOString().slice(0, 10); per[d] = (per[d] || 0) + x.amount; }
       for (const [d, v] of Object.entries(per)) if (v > 150) viol.push(`за ${d} за партии ${v} > 150`);
       const dl = {}; for (const x of log.filter((y) => y.reason.startsWith("daily"))) { const n = +x.reason.slice(5), d = new Date(x.ts * 1000).toISOString().slice(0, 10);
@@ -183,6 +193,7 @@ for (let s = 0; s < N; s++) {
   }
 }
 check("случайная жизнь " + N + " действий: ни одного нарушения правил", viol.length === 0, viol.slice(0, 5));
+check("задания дня: боты их выполняли", N < 5000 || taskPaid > 0, taskPaid);
 check("экспедиция: боты дошли до всех трёх призов", N < 5000 || prizes === 3, prizes);
 const tot = q("SELECT sum(coins) c, count(*) n FROM players")[0], ii = q("SELECT count(*) c FROM items")[0].c, gv = q("SELECT vr, flag, count(*) n FROM games GROUP BY vr, flag");
 console.log("действия:", JSON.stringify(stat), "| монет у всех:", tot.c, "| куплено предметов:", ii, "| партии (vr,flag,n):", JSON.stringify(gv));
@@ -224,6 +235,15 @@ env.DB.db.prepare("UPDATE players SET coins_day=?, coins_today=145 WHERE uid=?")
 const bodies = []; for (let i = 0; i < 6; i++) { const sd = (await call("/api/seed", { initData: initData(X) })).j.seed; bodies.push(vplay(sd, 1100)); }
 clock += 9000; rs = await Promise.all(bodies.map((b) => call("/api/game", { ...b, initData: initData(X) })));
 check("6 одновременных партий у предела 150 — больше 150 за день не дали", q("SELECT coins_today FROM players WHERE uid=?", U)[0].coins_today === 150 && rs.reduce((x, r) => x + ((r.j && r.j.coins && r.j.coins.earned) || 0), 0) === 5, rs.map((r) => r.j && r.j.coins));
+// задания дня: 6 партий одновременно — каждое задание оплачено один раз, сумма 35
+{ const T = { id: 7010, first_name: "Дневной" }; clock += 86400000; await daily(T); const tu = uidOf(T), bs = []; for (let i = 0; i < 6; i++) { let b; do b = vplay((await call("/api/seed", { initData: initData(T) })).j.seed, 1600); while (b.score < 700); bs.push(b); }
+  clock += 9000; const r = await Promise.all(bs.map((b) => call("/api/game", { ...b, initData: initData(T) }))), l = q("SELECT amount, reason FROM coin_log WHERE uid=? AND reason LIKE 'task%'", tu), f = dayFact(tu, day());
+  const want = [0, 1, 2].filter((i) => { const [k, n] = dayNeed(day(), i); return f[k] >= n; });
+  check("задания дня: 6 партий одновременно — каждое оплачено ровно один раз", want.length >= 2 && l.length === want.length && new Set(l.map((x) => x.reason)).size === l.length, [l, f]);
+  const st = (await call("/api/me", { initData: initData(T) })).j; check("задания дня: сервер отдаёт прогресс и отметки", st.tasks.d === day() && st.tasks.list.length === 3 && st.tasks.list.filter((x) => x.done).length === want.length && st.tasks.list.every((x) => x.v <= x.n), st.tasks);
+  clock += 86400000; const s2 = (await call("/api/me", { initData: initData(T) })).j; check("задания дня: на следующий день счёт с нуля", s2.tasks.d === day() && s2.tasks.list.every((x) => x.v === 0 && !x.done), s2.tasks);
+  clock += 9000; await call("/api/game", { ...game({ score: 9000, moves: 1100, lines: 400, maxCombo: 6, dur: 3000 }), initData: initData(T) }); const s3 = (await call("/api/me", { initData: initData(T) })).j;
+  check("партия без проверки не даёт ни заданий дня, ни дорогих ступеней", s3.tasks.list.every((x) => x.v === 0) && !s3.ach.done.some((x) => /^(score[5-9]\d{3}|score\d{5}|combo6|lines400)$/.test(x)), [s3.tasks, s3.ach]); }
 // одно и то же зерно 5 раз одновременно
 const sd1 = (await call("/api/seed", { initData: initData(X) })).j.seed, b1 = vplay(sd1, 900);
 clock += 86400000; rs = await Promise.all(Array.from({ length: 5 }, (_, i) => call("/api/game", { ...b1, gid: "same" + i, initData: initData(X) })));
