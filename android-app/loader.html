@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Block Miner</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden}
+#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;animation:s .25s .4s forwards}
+#l i{width:18px;height:18px;border-radius:5px;background:#f7931a;animation:p .9s infinite alternate}
+#l i:nth-child(2){animation-delay:.2s;background:#5b8cff}#l i:nth-child(3){animation-delay:.4s;background:#2ee6a6}
+@keyframes s{to{opacity:1}}@keyframes p{from{opacity:.25}to{opacity:1}}
+</style>
+</head>
+<body><div id="l"><i></i><i></i><i></i></div>
+<script>
+/* ЗАПУСКАТЕЛЬ приложения (23.12.2026, решение владельца): игра обновляется сама, без новой версии в Google Play.
+   При запуске спрашиваем свежую игру. Пришла за WAIT мс — сразу играем в неё; не успела — открываем прошлую,
+   а новая докачивается во время игры и откроется при следующем запуске. Нет сети — последняя скачанная или встроенная.
+   Новая версия не запустилась — стираем её, помечаем плохой и возвращаемся к встроенной.
+   SHELL — номер «оболочки»: если игре нужны новые возможности приложения (плагины), в index.html ставится
+   <!--bm-shell:N--> больше, и старые приложения такую игру не берут. */
+(async()=>{
+ const SHELL=1,BUILD='0',SRC='https://viranda223.github.io/BlockMiner/index.html',WAIT=1800,KEY='/bm-game';
+ let S={};try{S=JSON.parse(localStorage.getItem('bm_up')||'{}')||{}}catch(e){}
+ const save=()=>{try{localStorage.setItem('bm_up',JSON.stringify(S))}catch(e){}};
+ const box=()=>caches.open('bm-game');
+ const drop=async()=>{delete S.h;delete S.d;S.t=0;save();try{await(await box()).delete(KEY)}catch(e){}};
+ const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const good=t=>{const m=/<!--bm-shell:(\d+)-->/.exec(t);return !!m&&+m[1]<=SHELL&&t.length>1e5&&t.length<4e6&&t.trimEnd().endsWith('</html>')&&t.includes("const APP_VER='")&&t.includes('__bmOk')};
+ const bundled=async()=>({h:'',t:await(await fetch('/game.html')).text()});
+ /* поставили новую сборку приложения — скачанное раньше может быть старее встроенного */
+ if(S.b!==BUILD){await drop();S={b:BUILD};save()}
+ /* прошлый запуск этой версии не дошёл до конца дважды — она плохая */
+ if(S.h&&S.t>=2){S.bad=S.h;await drop()}
+ const stored=async()=>{if(!S.h)return null;try{const r=await(await box()).match(KEY),t=r&&await r.text();if(t&&good(t)&&await hash(t)===S.h)return{h:S.h,t,d:S.d}}catch(e){}await drop();return null};
+ /* no-cache: если файл на сайте не менялся, сервер отвечает «без изменений» — трафик почти нулевой */
+ const net=(async()=>{const r=await fetch(SRC,{cache:'no-cache',credentials:'omit'});if(!r.ok)return null;const t=await r.text();if(!good(t))return null;const h=await hash(t);if(h===S.bad)return null;
+  const m=new Date(r.headers.get('last-modified')||Date.now()),d=isNaN(m)?'':String(m.getDate()).padStart(2,'0')+'.'+String(m.getMonth()+1).padStart(2,'0');
+  if(h!==S.h){await(await box()).put(KEY,new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));S.h=h;S.d=d;S.t=0;save()}
+  return{h,t,d}})().catch(()=>null);
+ const old=stored().catch(()=>null);
+ let g=await Promise.race([net,new Promise(r=>setTimeout(r,WAIT,null))]),src=g?'net':'';
+ if(!g){g=await old;src='stored'}
+ if(!g){g=await bundled();src='bundle'}
+ const run=(g,src)=>{
+  if(g.h&&g.h===S.h){S.t=(S.t||0)+1;save()}
+  const t=g.t.replace(/<script src="https:\/\/telegram\.org\/[^>]*><\/script>/,'').replace(/const APP_VER='[^']*';/,()=>"const APP_VER='"+BUILD+(g.d?' · '+g.d:'')+"';");
+  const css=document.documentElement.style.cssText; /* отступы экрана, которые передал MainActivity */
+  window.__bmOk=0;window.__bmSrc=src;
+  document.open();document.write(t);document.close();
+  document.documentElement.style.cssText+=';'+css;
+  const fin=()=>{if(window.__bmOk){if(S.t){S.t=0;save()}return true}return false};
+  if(!fin())setTimeout(async()=>{if(fin()||!g.h)return;S.bad=g.h;await drop();location.reload()},2500)};
+ run(g,src)
+})().catch(()=>{fetch('/game.html').then(r=>r.text()).then(t=>{document.open();document.write(t.replace(/<script src="https:\/\/telegram\.org\/[^>]*><\/script>/,''));document.close()})});
+</script>
+</body>
+</html>

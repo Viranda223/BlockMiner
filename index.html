@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Block Miner</title>
+<!--bm-shell:1-->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2395,6 +2396,7 @@ function appFunNick(){if(!appAcc||!/^user\d+$/i.test(appAcc.name))return Promise
 try{const c=JSON.parse(localStorage.getItem('bm_shop')||'null');if(c&&c.equip&&canAuth()){setShop(c);const k=JSON.parse(localStorage.getItem('bm_coins')||'null');if(k&&k.coins!=null)setCoins(k)}}catch(e){}
 if(IS_APP)appRegister().then(appFunNick).then(()=>{flushPending();prefetchStats();fetchSeed();if(canAuth())loadMe()});else{prefetchStats();fetchSeed();if(canAuth())loadMe()}
 setTimeout(flushPending,3000);
+window.__bmOk=1;/* для запускателя Android (android-app/loader.html): игра дошла до конца запуска */
 }
 </script>
 </body>
