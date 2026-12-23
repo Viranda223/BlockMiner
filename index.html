@@ -360,6 +360,7 @@ body.th-wood .cell,.pv.wood .bd>i{background:rgba(36,24,16,.9)}
 .pv.wood .bd{background:#1a1008;background-size:60px 60px,auto;border-color:#5a3a1a}
 body.th-wood .blk,.pv.wood .bd>i.b{border-radius:4px;background:repeating-linear-gradient(100deg,rgba(0,0,0,0) 0 5px,rgba(60,30,10,.18) 5px 7px),linear-gradient(160deg,var(--hi),var(--c) 55%,var(--lo));box-shadow:inset 0 2px 0 rgba(255,240,200,.35),inset 0 -2px 0 rgba(40,20,0,.45)}
 body.th-earth .rig{background:linear-gradient(#8a5a30,#5a3819);border-color:#b57a42!important}body.th-earth #board{background:#1b100a}body.th-earth .cell:not(.blk):not(.prev){background:#2c1b10}
+body.th-stone .rig{background:linear-gradient(#7f8ba3,#444d60);border-color:#a9b3c6!important}body.th-stone #board{background:#11151e}body.th-stone .cell:not(.blk):not(.prev){background:#232936}body.th-stone .lvp{border-color:#a9b3c677}body.th-stone .lvp small{color:#c9d3e6}
 body.th-mine #board{background:url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"%3E%3Ccircle cx="12" cy="30" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="80" cy="14" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="104" cy="70" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="40" cy="90" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="66" cy="60" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="20" cy="112" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3C/svg%3E"),#100e0c;background-size:120px 120px,auto;box-shadow:0 0 0 2px #4a4036}
 body.th-mine .cell,.pv.mine .bd>i{background:rgba(26,23,20,.9)}
 .pv.mine .bd{background:url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"%3E%3Ccircle cx="12" cy="30" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="80" cy="14" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="104" cy="70" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="40" cy="90" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="66" cy="60" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3Ccircle cx="20" cy="112" r="1.6" fill="%23ffcf4d" opacity=".5"/%3E%3C/svg%3E"),#100e0c;background-size:60px 60px,auto;border-color:#4a4036}
@@ -409,17 +410,26 @@ body.th-retro .cell{border-radius:0}
 .lvp small{display:block;font-size:12px;color:#ffce8a}#lvGoals{display:flex;gap:12px;margin-top:3px}#lvGoals span{display:flex;align-items:center;gap:5px;font-size:17px;font-variant-numeric:tabular-nums}#lvGoals .ok b{font-size:0}#lvGoals .ok b::after{content:'✓';font-size:21px;line-height:1;color:#5fe39a}#lvWhat{font-size:16px;font-weight:700;color:#ffd23f}
 .lgc>small{font-size:15px;color:#ffd9a0}.lgm{height:120px;line-height:0;margin:4px 0 2px}.lgm svg{height:100%;width:auto}.lgc h2{margin:6px 0 12px;font-size:26px;color:#ffd23f}#lgK{display:flex;justify-content:center;gap:10px}#lgK span{background:#0006;border:1.5px solid #ffb02e66;border-radius:16px;padding:9px 12px;display:grid;justify-items:center;gap:4px;min-width:78px}#lgK b{font-size:25px;line-height:1.1}.pzk.lgc p{color:#ffe2b8!important;font-size:14.5px;line-height:1.4;margin:12px 0 0}.lgh{margin:12px 0;font-size:16px;color:#e8c9a0}.lgh b{color:#fff;font-size:19px}
 .lvm{text-align:center;border-left:1px solid #fff3;padding-left:11px}.lvm b{font-size:25px;line-height:1}.lvm b.low{color:#ff6b7c}
+/* слой «Камень»: метки обвала, темнота, фонари, Голем — двигаются только transform и opacity */
+#lvOre i.lamp{z-index:4;opacity:.45}#lvOre .l1{visibility:hidden}#lvOre .lit .l1{visibility:visible}body:not(.lvdk) #lvOre i.lamp{opacity:1}#lvOre i.mk{z-index:4}#lvOre i.mk::before{content:'';position:absolute;inset:3%;border:2.5px dashed #ff5a3c;border-radius:16%;background:#0006;animation:mkp .8s ease-in-out infinite alternate}#lvOre i.mk b{position:relative;display:grid;place-items:center;width:62%;height:62%;border-radius:50%;background:#ff5a3c;color:#fff;font-size:calc(var(--bw)*.047);font-weight:800;line-height:1;font-style:normal}#lvOre i.mk.cov::before{border-color:#5fe39a;background:none}#lvOre i.mk.cov b{background:#1fa35c}@keyframes mkp{from{opacity:.45}to{opacity:1}}
+#lvDark{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;pointer-events:none;z-index:3;display:none}body.lvdk #lvDark{display:block}.ley{position:absolute;z-index:3;width:9%;height:4.4%;pointer-events:none;display:none}body.lvdk .ley{display:block}.ley.off{visibility:hidden}.ley s{position:absolute;inset:0;animation:ley 5.2s linear infinite}.ley s::before,.ley s::after{content:'';position:absolute;top:0;width:38%;height:100%;border-radius:50%;background:radial-gradient(circle,#111 0 32%,#ffe14d 38%)}.ley s::after{right:0}@keyframes ley{0%,8%{opacity:0}12%,52%{opacity:.85}54%{opacity:0}57%,84%{opacity:.85}90%,100%{opacity:0}}
+.lvcv{text-align:center;margin-left:auto;padding-right:4px;color:#ff9d7a}.lvcv[hidden]{display:none}.lvcv b{display:block;font-size:21px;line-height:1.15}.lvcv.on b{color:#ff5a3c}.lvp .lvcv small{color:#ff9d7a;white-space:nowrap}
+#lvGol{display:none;position:absolute;left:50%;bottom:7px;width:calc(var(--gh)*1.547);height:var(--gh);margin-left:calc(var(--gh)*-.773)}#lvRun{--gh:132px}body.lvboss #lvGol{display:block}body.lvboss #lvRun{height:var(--gh)}body.lvboss #lvSay,body.lvboss #lvSay.l{left:0;right:auto;bottom:calc(var(--mw)*1);padding:4px 8px;font-size:12px}body.lvboss #lvWhat,body.lvboss #lvCart{display:none}body.lvboss .lvg{flex:1;min-width:0}body.lvboss #lvGoals{margin:0}body.lvboss #lvGoals span{flex:1}body.lvboss .lvp{position:relative;z-index:1}
+#lvGol div,#lvGol svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#lvGol .ga,#lvGol .gf,#lvGol .gc,#lvGol .gp{opacity:0}#lvGol .ga,#lvGol .ge{transition:opacity .3s}#lvGol.ang .ga{opacity:1}#lvGol.ang .ge{opacity:0}#lvGol .gc.on{opacity:1}#lvGol.dead .gh{opacity:0}#lvGol .gp:nth-of-type(1){clip-path:polygon(0 0,38% 0,45% 40%,34% 100%,0 100%)}#lvGol .gp.p2{clip-path:polygon(38% 0,68% 0,64% 45%,72% 100%,34% 100%,45% 40%)}#lvGol .gp.p3{clip-path:polygon(68% 0,100% 0,100% 100%,72% 100%,64% 45%)}#lvGol em{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:34px;font-weight:800;line-height:1;font-style:normal;color:#ffd23f;-webkit-text-stroke:5px #140800;paint-order:stroke fill;opacity:0;pointer-events:none}
+#lvFist{display:none;position:absolute;right:2px;bottom:4px;width:calc(var(--mw)*.86);height:calc(var(--mw)*.72)}body.lvboss #lvFist{display:block}#lvFist svg{width:100%;height:100%;overflow:visible}
+.hpb{display:block;position:relative;flex:1;height:18px;border-radius:9px;background:#0b0d14;border:2px solid #a9b3c6;overflow:hidden}.hpb s{position:absolute;inset:0;background:linear-gradient(#ff7a5c,#e23c22);transform-origin:0 0;transition:transform .35s}
+.ex2{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#454f63,#262c3a 30%,#171b25);box-shadow:0 0 0 100vmax #262c3a;clip-path:inset(0 -100vmax)}.ex2 svg{position:absolute;left:0;top:-1px;width:100%;height:30px}.plq.p2{background:#3d4556;border-color:#a9b3c6;color:#eef3ff}.p60.s2{background:linear-gradient(#4a5366,#2a303d);border-color:#a9b3c6}.p60.s2 small{color:#c9d3e6}.p60.s2.rdy{border-color:#ffd23f}
 /* Пухляш живёт на верхней рамке поля; двигаются только transform и opacity */
 #lvRun{position:relative;height:66px;margin-top:4px;margin-bottom:-11px;--mw:66px}#lvMole{position:absolute;left:0;bottom:0;width:var(--mw);height:calc(var(--mw)*.94);will-change:transform;z-index:1}#lvMole .mw{position:absolute;inset:0;transform-origin:50% 100%}
-#lvMole .mb>span{position:absolute;inset:0;visibility:hidden}#lvMole svg{display:block;width:100%;height:100%}#lvMole[data-m=idle] .m-idle,#lvMole[data-m=happy] .m-happy,#lvMole[data-m=sad] .m-sad,#lvMole[data-m=sleep] .m-sleep{visibility:visible}
+#lvMole .mb>span{position:absolute;inset:0;visibility:hidden}#lvMole svg{display:block;width:100%;height:100%}#lvMole[data-m=idle] .m-idle,#lvMole[data-m=happy] .m-happy,#lvMole[data-m=sad] .m-sad,#lvMole[data-m=oops] .m-oops,#lvMole[data-m=sleep] .m-sleep{visibility:visible}
 #lvMole.run .mb{animation:morun .22s ease-in-out infinite alternate}@keyframes morun{0%{transform:rotate(-6deg)}50%{transform:translateY(-6px)}100%{transform:rotate(6deg)}}
 #lvBag{position:absolute;left:30%;top:-26%;width:40%;height:40%;opacity:0}#lvMole.bag #lvBag{opacity:1}.soot{position:absolute;left:24%;top:42%;width:40%;height:34%;opacity:0;background:radial-gradient(circle at 20% 30%,#1a120c 0 13%,transparent 15%),radial-gradient(circle at 80% 22%,#1a120c 0 10%,transparent 12%),radial-gradient(circle at 62% 80%,#1a120c 0 14%,transparent 16%)}#lvMole.dirty .soot{opacity:.7}
 #lvMole u{position:absolute;left:78%;top:0;font:800 14px sans-serif;color:#fff;text-decoration:none;opacity:0}#lvMole[data-m=sleep] u{animation:mozz 2.7s linear infinite}#lvMole[data-m=sleep] u:nth-of-type(2){animation-delay:.9s}#lvMole[data-m=sleep] u:nth-of-type(3){animation-delay:1.8s}@keyframes mozz{0%{opacity:0;transform:none}40%{opacity:.9}100%{opacity:0;transform:translate(20px,-24px) scale(1.5)}}
 #lvCart{position:absolute;right:4px;bottom:0;width:calc(var(--mw)*.8);height:calc(var(--mw)*.66)}#lvCart svg{display:block;width:100%;height:100%}#lvCart .n{visibility:hidden}#lvCart .n.on{visibility:visible}
 #lvSay{position:absolute;left:calc(100% + 4px);bottom:34%;width:max-content;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2;opacity:0;transition:opacity .15s;pointer-events:none}#lvSay.on{opacity:1}#lvSay.l{left:auto;right:calc(100% + 4px)}
-#lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none;z-index:2}
-#lvOre i{display:grid;place-items:center}#lvOre .ob svg{width:100%;height:100%;padding:0;background:none;border-radius:0}.ob .ck{visibility:hidden}.ob.cr .ck{visibility:visible}#lvOre i:not(.ob) svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
-@media (max-height:700px){#lvWhat{font-size:14px;line-height:1.1}.lgm{height:92px}.lgc h2{font-size:23px;margin:4px 0 9px}.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{min-width:0}#lvGoals{margin-top:1px}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
+#lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none}
+#lvOre i{display:grid;place-items:center;position:relative;z-index:2}#lvOre i.fly{z-index:5}#lvOre .ob svg{width:100%;height:100%;padding:0;background:none;border-radius:0}.ob .ck{visibility:hidden}.ob.cr .ck{visibility:visible}#lvOre i:not(.ob) svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
+@media (max-height:760px){#lvRun{--gh:100px}}@media (max-height:600px){body #lvRun{--gh:52px}}@media (max-height:700px){#lvRun{--gh:78px}#lvWhat{font-size:14px;line-height:1.1}.lgm{height:92px}.lgc h2{font-size:23px;margin:4px 0 9px}.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{min-width:0}#lvGoals{margin-top:1px}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
 @media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}.lve #leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
 @media (max-width:340px){#lvWhat{font-size:12.5px;line-height:1.1}#lgK{gap:6px}#lgK span{min-width:62px;padding:7px 8px}#lgK svg{width:38px;height:38px}#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
 .modal.full{padding:0;flex-direction:column;backdrop-filter:none;background:linear-gradient(#5b3a20,#2f1d10)}
@@ -444,7 +454,7 @@ body.th-retro .cell{border-radius:0}
 #leS{display:flex;justify-content:center;align-items:flex-end}#leS .st{animation:lvst .45s cubic-bezier(.3,1.6,.5,1) both}#leS .st:nth-child(1){transform:rotate(-12deg)}#leS .st:nth-child(2){margin-bottom:14px;animation-delay:.15s}#leS .st:nth-child(3){animation-delay:.3s}@keyframes lvst{0%{opacity:0;transform:scale(.2)}}
 #leM{margin:4px 0 6px}#leM svg{max-height:calc(var(--vh1,1vh)*27)}.lep{background:#0006;border:1.5px solid #ffb02e55;border-radius:16px;padding:11px 12px}#leG{display:flex;justify-content:center;gap:24px;font-size:19px}#leG span{display:flex;align-items:center;gap:6px}.mole{overflow:visible}.lep p{white-space:pre-line;margin:7px 0 0;font-size:13.5px;color:#e8c9a0}.le2{display:flex;gap:10px}
 .lvconf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.lvconf i{position:absolute;top:-14px;width:9px;height:6px;border-radius:2px;animation:lvcf 2.6s linear both}@keyframes lvcf{to{transform:translateY(calc(var(--vh1,1vh)*108)) rotate(600deg)}}
-@media (prefers-reduced-motion:reduce){#lvMole.run .mb,#lvMole u,#leS .st{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#lvOre i.mk::before,.ley s,#lvMole.run .mb,#lvMole u,#leS .st{animation:none!important}}
 </style>
 </head>
 <body>
@@ -783,14 +793,19 @@ Object.assign(EN,{'{0} м':'{0} m','Земля':'Topsoil','Камень':'Stone'
  'Цифровые пиксели':'Digital pixels','Морское дно':'Seabed','Цветущий сад':'Blossom garden','Мастерская':'Workshop','Щепки':'Wood chips','Старая штольня':'Old tunnel','Самородки':'Nuggets',
  'Рубиновая пещера':'Ruby cave','Рубины':'Rubies','Кубики':'Cubes','Золотые монеты':'Gold coins','Кристаллы':'Crystals','Молния':'Lightning','Снежинки':'Snowflakes','Огонь':'Fire',
  'Звездопад':'Starfall','Конфетти':'Confetti','Пиксели 8-бит':'8-bit pixels','Пузыри':'Bubbles','Лепестки сакуры':'Sakura petals'});
-Object.assign(EN,{'Сожги {0} линию':'Burn {0} line','Сожги {0} линии':'Burn {0} lines','Сожги {0} линий':'Burn {0} lines','Разбей {0} камень':'Smash {0} rock','Разбей {0} камня':'Smash {0} rocks','Разбей {0} камней':'Smash {0} rocks','Собери руду и разбей камни':'Collect ore, smash rocks','Собери и разбей':'Collect and smash',
+Object.assign(EN,{'до обвала':'to cave-in','Победи Голема':'Beat the Golem','Зажги {0} фонарь':'Light {0} lantern','Зажги {0} фонаря':'Light {0} lanterns','Зажги {0} фонарей':'Light {0} lanterns','Руда и фонари':'Ore and lanterns','Найди руду в темноте':'Find ore in the dark',
+ 'Линия — удар, бочка — сразу три!':'A line is one hit, a barrel is three!','Каска светит туда, куда несёшь фигуру. Там прячется руда!':'The helmet lights up wherever you drag a piece. The ore hides there!','Сожги линию с фонарём — он осветит всё вокруг':'Burn a lantern’s line and it lights up the area','Накрывай красные метки: отбитый камень тоже считается':'Cover the red marks: a blocked rock counts too','Красные метки — сюда упадут камни. Накрой их блоками!':'Red marks show where rocks will fall. Cover them with blocks!',
+ 'Голем еле стоит! Бей ещё!':'The Golem can barely stand! Hit again!','Осталось зажечь фонарей: {0}':'Lanterns left: {0}','Ой, какой большой!':'Whoa, he’s huge!','Темно, и свод трещит…':'It’s dark, and the roof is cracking…','Ой, как темно… Посвечу каской!':'So dark… I’ll use my helmet light!','Свод трещит! Следи за метками':'The roof is cracking! Watch the marks','Голем злится! Берегись меток':'The Golem is angry! Mind the marks','Свод трещит! Накрой метки':'Cave-in! Cover the marks',
+ 'Отбили {0} камень!':'Blocked {0} rock!','Отбили {0} камня!':'Blocked {0} rocks!','Отбили {0} камней!':'Blocked {0} rocks!','Бах! Камни остались на поле':'Bam! The rocks stay on the board','Да будет свет!':'Let there be light!','ГОЛЕМ ПОВЕРЖЕН!':'GOLEM DEFEATED!','Голем повержен!':'Golem defeated!','Собери 60 звёзд этого слоя':'Collect this layer’s 60 stars','Собери 60 звёзд этого слоя — приз: {0}':'Collect this layer’s 60 stars — prize: {0}','Собери 60 звёзд слоя 2':'Collect 60 stars in layer 2',
+ 'Тема «Камень»':'Stone theme','тема «Камень»':'Stone theme','Тема «Камень» твоя!':'The Stone theme is yours!','аватар Каменного Голема':'Stone Golem avatar','Голем повержен! Его аватар твой!':'Golem defeated! His avatar is yours!','Каменный Голем':'Stone Golem','Каменный зал':'Stone hall',
+ 'Сожги {0} линию':'Burn {0} line','Сожги {0} линии':'Burn {0} lines','Сожги {0} линий':'Burn {0} lines','Разбей {0} камень':'Smash {0} rock','Разбей {0} камня':'Smash {0} rocks','Разбей {0} камней':'Smash {0} rocks','Собери руду и разбей камни':'Collect ore, smash rocks','Собери и разбей':'Collect and smash',
  'Камни разбивать не обязательно — считаются только линии':'You don’t have to smash the rocks — only lines count','Заполняй строки и столбцы целиком':'Fill whole rows and columns','Сжигай линии, в которых она лежит':'Burn the lines it lies in','Сжигай линии, в которых они лежат. Камень бьём двумя линиями':'Burn the lines they lie in. A rock takes two lines','Нужны только линии!':'Only lines count!','Ходов:':'Moves:','Поехали!':'Let’s go!',
  'Ещё {0} линия — и готово!':'{0} more line to go!','Ещё {0} линии — и готово!':'{0} more lines to go!','Ещё {0} линий — и готово!':'{0} more lines to go!','Осталось разбить {0} камень!':'{0} rock left to smash!','Осталось разбить {0} камня!':'{0} rocks left to smash!','Осталось разбить {0} камней!':'{0} rocks left to smash!','Осталось собрать руды: {0}':'Ore left: {0}','Осталось совсем чуть-чуть!':'Almost there!',
  'Экспедиция':'Expedition','Продолжить':EN['Продолжить']||'Continue','Уровень {0}':'Level {0}','Слой {0}':'Layer {0}','скоро':'coming soon','Собери руду':'Collect the ore','Разбей камни':'Smash the rocks','Руда и камни':'Ore and rocks','Камень бьём двумя линиями':'A rock takes two lines','Сожги линию с бочкой — будет БУМ!':'Burn the barrel’s line — BOOM!','Треснул! Ещё разок!':'Cracked! Once more!','Вдребезги!':'Smashed it!','Ложись!':'Get down!','Вот это бабахнуло!':'What a blast!','БУМ!':'BOOM!','Сожги линии':'Burn lines','ходов':'moves','В главное меню':'Main menu','Нажми ещё раз — уровень придётся начать заново':'Tap again — you’ll have to restart the level',
  'Заполняй строки и столбцы':'Fill rows and columns','Осталось собрать всю руду!':'Collect the rest of the ore!','Сожги линию с рудой — и она твоя':'Burn a line with ore to get it',
  'Уровень пройден!':'Level complete!','Ходы закончились':'Out of moves','Есть! Руда наша!':'Yes! The ore is ours!','Отлично копаем!':'Great digging!','Осталось ходов: {0}':'Moves left: {0}','Начать уровень заново':'Restart level',
  'На карту':'Back to map','Ещё раз':'Try again','Карта':'Map','Дальше':'Next','Пройден!':'Complete!','Попробуй ещё раз — фигуры будут другие':'Try again — the pieces will be different','Лучший результат — три звезды!':'Best result: three stars!',
- 'Забрать приз':'Claim prize','Приз ждёт на карте!':'Prize waiting on the map!','Сундук':'Chest','Тема «Земля»':'Earth theme','Приз получен ✓':'Prize received ✓','Все 60 звёзд! Забирай':'All 60 stars! Claim it','Собери все 60 звёзд':'Collect all 60 stars','100 монет':'100 coins','аватар Пухляша':'Chubby avatar','тема «Земля»':'Earth theme','Пройди уровни 1–{0} — внутри {1}':'Complete levels 1–{0} — inside: {1}','Собери все 60 звёзд — приз: {0}':'Collect all 60 stars — prize: {0}','Уровни с монеткой 🪙 пройди ещё раз':'Replay the levels marked with 🪙','Сервер засчитал не все уровни — пройди отмеченные монеткой ещё раз':'Some levels are not confirmed yet — replay the ones marked with a coin','Все 60 звёзд!':'All 60 stars!','Сундук открыт!':'Chest opened!','Первая половина слоя пройдена. Так держать!':'Half of the layer is done. Keep going!','Аватар Пухляша твой!':'The Chubby avatar is yours!','Тема «Земля» твоя!':'The Earth theme is yours!','Поставить сейчас':'Use it now','Отлично!':'Great!','Потом':'Later','Земля и корни':'Soil and roots','Собери 60 звёзд':'Collect 60 stars','Пройди 20 уровней':'Complete 20 levels','Пухляш':'Chubby','В экспедицию':'Go to Expedition','Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!','Пухляш докопался до камня':'Chubby digs down to the stone','Пухляш спускается в шахту':'The mole rides down into the mine'});
+ 'Забрать приз':'Claim prize','Приз ждёт на карте!':'Prize waiting on the map!','Сундук':'Chest','Тема «Земля»':'Earth theme','Приз получен ✓':'Prize received ✓','Все 60 звёзд! Забирай':'All 60 stars! Claim it','Собери все 60 звёзд':'Collect all 60 stars','100 монет':'100 coins','аватар Пухляша':'Chubby avatar','тема «Земля»':'Earth theme','Пройди уровни {0}–{1} — внутри {2}':'Complete levels {0}–{1} — inside: {2}','Собери все 60 звёзд — приз: {0}':'Collect all 60 stars — prize: {0}','Уровни с монеткой 🪙 пройди ещё раз':'Replay the levels marked with 🪙','Сервер засчитал не все уровни — пройди отмеченные монеткой ещё раз':'Some levels are not confirmed yet — replay the ones marked with a coin','Все 60 звёзд!':'All 60 stars!','Сундук открыт!':'Chest opened!','Первая половина слоя пройдена. Так держать!':'Half of the layer is done. Keep going!','Аватар Пухляша твой!':'The Chubby avatar is yours!','Тема «Земля» твоя!':'The Earth theme is yours!','Поставить сейчас':'Use it now','Отлично!':'Great!','Потом':'Later','Земля и корни':'Soil and roots','Собери 60 звёзд':'Collect 60 stars','Пройди 20 уровней':'Complete 20 levels','Пухляш':'Chubby','В экспедицию':'Go to Expedition','Уровень пройден за {0}.':'Completed in {0}.','Для {0} звёзд нужно за {1}.':'For {0} stars, do it in {1}.','Все уровни пройдены!':'All levels complete!','Пухляш докопался до камня':'Chubby digs down to the stone','Пухляш спускается в шахту':'The mole rides down into the mine'});
 function LL(s,...a){const t=LANG==='en'&&EN[s]||s;return a.length?t.replace(/\{(\d)\}/g,(m,i)=>a[i]):t}
 (function trDom(){if(LANG!=='en')return;try{document.documentElement.lang='en';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -857,6 +872,13 @@ const sfx={
  steps(d){for(let t=0,i=0;t<d;t+=.11,i++)tone(i%2?250:300,t,.04,'triangle',.05,150)},
  grab(t){tone(988,t,.09,'triangle',.1);tone(1319,t+.05,.12,'triangle',.09)},
  cart(t,n){for(let i=0;i<Math.min(n,4);i++){tone(1760+i*180,t+i*.06,.13,'triangle',.08);tone(420,t+i*.06,.05,'square',.03,260)}},
+ rumble(){nz(0,.7,.4,190,60);[0,.12,.26,.42].forEach((d,i)=>nz(d,.06,.22,1700-i*220,420))},
+ tick(){tone(880,0,.08,'square',.05);tone(880,.15,.08,'square',.05)},
+ slam(n){nz(0,.45,.6,520,60);tone(115,0,.45,'sine',.42,30);for(let i=1;i<n;i++){nz(i*.07,.12,.3,800,200);tone(155,i*.07,.15,'sine',.2,55)}},
+ lamp(){nz(0,.06,.25,2600,1200);[784,988,1175,1568].forEach((f,i)=>tone(f,.08+i*.07,.45,'sine',.1))},
+ roar(){nz(0,.8,.5,140,55);tone(62,0,.9,'sawtooth',.16,34);tone(65,0,.9,'sawtooth',.12,37)},
+ ghit(){nz(0,.18,.5,1300,250);tone(150,0,.25,'sine',.38,45);tone(90,.07,.3,'sawtooth',.09,50)},
+ crumble(){[0,.1,.18,.3,.38,.5,.62,.75].forEach((d,i)=>{nz(d,.1,.42-.03*i,1300-i*110,250);tone(150-i*9,d,.12,'sine',.18,50)})},
  pickHit(){tone(220,0,.08,'square',.12,80);tone(1800,0,.05,'sawtooth',.05,600);tone(90,.02,.2,'sine',.25,40)}
 };
 let vib=true;try{vib=localStorage.getItem('bm_vib')!=='0'}catch(e){}
@@ -965,7 +987,7 @@ function mineArt(l,k){let s=k*97+13;const r=()=>(s=(s*9301+49297)%233280)/233280
  return svgBg(o,'none')+`,linear-gradient(${l.b[0]},${l.b[1]})`}
 // ТЕМА = ГОТОВЫЙ КОМПЛЕКТ (18.12.2026, решение владельца): поле и блоки + свой фон + свой эффект.
 // fx — вид осколков, pal=1 — осколки в цветах темы; bg/fn — подписи в магазине.
-const TSET={earth:{fx:'std',bg:'Земля и корни',fn:'Кубики'},classic:{fx:'std',bg:'Глубина шахты',fn:'Кубики'},gold:{fx:'gold',bg:'Золотая пещера',fn:'Золотые монеты'},dia:{fx:'dia',bg:'Кристальный грот',fn:'Кристаллы'},
+const TSET={earth:{fx:'std',bg:'Земля и корни',fn:'Кубики'},stone:{fx:'std',bg:'Каменный зал',fn:'Кубики'},classic:{fx:'std',bg:'Глубина шахты',fn:'Кубики'},gold:{fx:'gold',bg:'Золотая пещера',fn:'Золотые монеты'},dia:{fx:'dia',bg:'Кристальный грот',fn:'Кристаллы'},
  neon:{fx:'bolt',bg:'Неоновое сияние',fn:'Молния'},ice:{fx:'snow',bg:'Снежные горы',fn:'Снежинки'},lava:{fx:'fire',bg:'Вулкан',fn:'Огонь'},
  space:{fx:'stars',bg:'Открытый космос',fn:'Звездопад'},jungle:{fx:'sakura',pal:1,bg:'Тропический лес',fn:'Листопад'},candy:{fx:'confetti',bg:'Карамельная страна',fn:'Конфетти'},
  retro:{fx:'pixel',pal:1,bg:'Пиксельные горы',fn:'Пиксели 8-бит'},matrix:{fx:'pixel',pal:1,bg:'Цифровой дождь',fn:'Цифровые пиксели'},ocean:{fx:'bubbles',bg:'Морское дно',fn:'Пузыри'},
@@ -1017,7 +1039,12 @@ const svgBg=(inner,par)=>`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/
 function earthArt(){let q=11,o='';const r=()=>(q=(q*16807)%2147483647)/2147483647;
  for(let i=0;i<46;i++){const x=r()*400,y=r()*800,w=6+r()*13,h=4+r()*5,c=r()<.5?'%23c08a55':'%231d110a',low=y>230;if(low&&x>24&&x<376&&y<630)continue;o+=`<ellipse cx='${x|0}' cy='${y|0}' rx='${w|0}' ry='${h|0}' fill='${c}' opacity='${low?.1:.24}'/>`}
  return svgBg(`<path d='M52 0q8 34 -8 62q-10 22 4 40M352 0q-12 40 6 70M318 0q6 22 -4 44M96 0q-6 20 3 38' stroke='%233a2212' stroke-width='5' fill='none' stroke-linecap='round' opacity='.7'/>${o}`)+',linear-gradient(#6b4526,#472c18 45%,#26170d)'}
-function themeArt(id){if(id==='earth')return earthArt();const t=TBG[id];return t?svgBg(bgDeco(t[1],t[2]))+','+t[0]:mineArt(LAYERS[0],0)}
+/* «Камень» — оформление слоя 2 (макет одобрен владельцем 23.12): каменный зал, сосульки камня сверху, светящиеся грибы; под полем камни еле видны */
+function stoneArt(){let q=5,o='';const r=()=>(q=(q*16807)%2147483647)/2147483647;
+ for(let i=0;i<58;i++){const x=r()*400,y=r()*800,w=14+r()*40,low=y>190;if(low&&x>20&&x<370&&y<700)continue;o+=`<path d='M${x|0} ${y|0}l${w*.25|0} ${-w*.4|0}l${w*.5|0} ${w*.06|0}l${w*.2|0} ${w*.4|0}l${-w*.45|0} ${w*.25|0}z' fill='${r()<.5?'%238a95ab':'%230e1119'}' opacity='${low?.1:.22}'/>`}
+ const m=(x,y,z)=>`<g transform='translate(${x} ${y}) scale(${z})'><circle cy='-12' r='34' fill='url(%23m)'/><path d='M-3 0q2 -10 0 -16h7q-2 8 0 16z' fill='%23c9fff0'/><path d='M-14 -14q14 -20 30 0q-15 6 -30 0z' fill='%233fe0c0'/></g>`;
+ return svgBg(`<defs><radialGradient id='m'><stop offset='0' stop-color='%233fe0c0' stop-opacity='.5'/><stop offset='1' stop-color='%233fe0c0' stop-opacity='0'/></radialGradient></defs>${o}<path d='M0 0h400v10l-22 26l-14 -22l-20 8l-16 34l-14 -40H92l-12 30l-16 -28l-18 6l-14 30l-16 -32L0 34z' fill='%23232936'/>${m(378,150,.9)}${m(20,176,.7)}`)+',linear-gradient(#4d576b,#2f3645 45%,#171b25)'}
+function themeArt(id){if(id==='earth')return earthArt();if(id==='stone')return stoneArt();const t=TBG[id];return t?svgBg(bgDeco(t[1],t[2]))+','+t[0]:mineArt(LAYERS[0],0)}
 
 /* ставим фон текущей темы (один раз на смену темы) */
 function bgSet(){try{const m=$('mine');if(!m||bgFor===curTheme)return;bgFor=curTheme;m.textContent='';layerNow=-1;
@@ -1047,10 +1074,11 @@ function showPrev(){clearPrev();if(!drag.ok)return;const{shape,color}=tray[drag.
  del.forEach(k=>{cells[k].classList.add('hit');prevOn.push(k)})}
 function move(e){if(!drag)return;if(!drag.G)drag.G=geom();const lift=e.pointerType==='mouse'?drag.h/2:drag.h+drag.G.size*1.1;
  drag.left=e.clientX/ZM-drag.w/2;drag.top=e.clientY/ZM-lift;floatEl.style.transform=`translate(${drag.left}px,${drag.top}px)`;
+ if(LV&&LV.k)dkAim(drag.left+drag.w/2,drag.top+drag.h/2);
  drag.pos=target(e);drag.ok=fits(tray[drag.i].shape,drag.pos.r,drag.pos.c);
  /* подсветку меняем, только если место под пальцем сменилось (палец шлёт до 240 событий в секунду) */
  const key=drag.pos.r+','+drag.pos.c+','+drag.ok;if(key!==drag.pk){drag.pk=key;showPrev()}}
-slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||(LV&&LV.over)||$('over').classList.contains('show'))return;e.preventDefault();if(LV){moWake();if(lvB)lvBoom()}
+slots.forEach((sl,i)=>sl.addEventListener('pointerdown',e=>{if(!tray[i]||(LV&&LV.over)||$('over').classList.contains('show'))return;e.preventDefault();if(LV){moWake();if(lvB)lvBoom();if(lvFP)lvLand()}
  const cs=cellSize(),el=pieceEl(tray[i],cs,GAP);floatEl.innerHTML='';floatEl.appendChild(el);floatEl.style.display='block';
  const sh=tray[i].shape;drag={i,w:sh[0].length*cs+(sh[0].length-1)*GAP,h:sh.length*cs+(sh.length-1)*GAP};sl.style.opacity='0';sfx.pick();buzz();move(e)}));
 window.addEventListener('pointermove',move);
@@ -1232,7 +1260,7 @@ const cv=(()=>{
  function szGen(){const nx=!!shopSt,fire=fxKind==='fire'||fxKind==='bubbles';return nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7}
  function pFill(list,delay){clearTimeout(pT);pT=setTimeout(function step(){try{pCheck();const t=performance.now();
    for(const it of list){const a=pool[it.kind+'|'+it.col]||(pool[it.kind+'|'+it.col]=[]);while(a.length<it.n){const sz=szGen();a.push({sz,sp:spr(it.kind,it.col,sz),coin:it.kind==='gold'?spr('coin',it.col,sz):null});if(performance.now()-t>4){pT=setTimeout(step,50);return}}}}catch(e){}},delay)}
- function pWarm(){try{pCheck();const nx=!!shopSt,P=fxPal||FXPAL[fxKind],cols=P?P:COLORS.map(c=>tcol(c)).concat(curTheme==='earth'?[ROCK]:[]),L=[];
+ function pWarm(){try{pCheck();const nx=!!shopSt,P=fxPal||FXPAL[fxKind],cols=P?P:COLORS.map(c=>tcol(c)).concat(curTheme==='earth'||curTheme==='stone'?[ROCK]:[]),L=[];
    cols.forEach(col=>{L.push({kind:nx?fxKind:'plain',col,n:6});if(nx&&(fxKind==='gold'||fxKind==='dia'))L.push({kind:'star',col,n:3})});pFill(L,200)}catch(e){}}
  function shards(del,cols){ensure();need={};let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
   del.forEach((k,j)=>{const P=cellC[k];if(!P)return;const x=P[0],y=P[1];
@@ -1298,6 +1326,8 @@ const cv=(()=>{
  function blast(ks,t){if(!ok())return false;ensure();const sp=blSpr(),tx=bigSpr(t,'',false,'#ffe14d'),dur=560;
   ks.forEach((k,i)=>{const P=cellC[k];add({L:2.5,dur,d:el=>{const p=el/dur,s=.25+.85*EOUT(p);X.translate(P[0],P[1]);X.scale(s,s);X.globalAlpha=1-p*p;X.drawImage(sp.c,-sp.w/2,-sp.h/2,sp.w,sp.h)}});
    if(!i){const ax=Math.max(tx.w/2+4,Math.min(bw-tx.w/2-4,P[0])),ay=Math.max(tx.h,Math.min(bh-tx.h,P[1]));items=items.filter(it=>!it.big);add({L:4,big:1,dur:950,d:el=>{const p=el/950,s=seg([[0,.4,EOUT],[.16,1.3,EOUT],[.28,1.12,EOUT],[1,1.12]],p);X.translate(ax,ay);X.scale(s,s);X.globalAlpha=Math.max(0,seg([[0,0,EOUT],[.1,1,EOUT],[.7,1,EOUT],[1,0]],p));X.drawImage(tx.c,-tx.w/2-tx.o,-tx.h/2-tx.o,tx.W,tx.H)}})}});return true}
+ /* удар по Голему: искры летят от сгоревшей линии к (x,y) в координатах поля */
+ function bolts(ks,x,y,ms){if(!ok())return;ensure();const Q=ks.slice(0,16).map(k=>cellC[k]),w=cellC[0][2];add({L:2.6,dur:ms,d:el=>{const p=el/ms;Q.forEach((P,i)=>{const u=Math.max(0,Math.min(1,p*1.45-i*.028)),e=u*u;if(u<=0||u>=1)return;X.globalAlpha=.95;X.fillStyle=i%2?'#ffd23f':'#fff3b0';X.beginPath();X.arc(P[0]+(x-P[0])*e,P[1]+(y-P[1])*e-Math.sin(u*3.14)*w*.5,w*(.2-.09*u),0,7);X.fill()})}})}
  /* разминка (21.12): самые частые надписи КОМБО рисуются заранее, в свободное время; потом все готовые картинки один раз
     незаметно (1 пиксель, почти прозрачно) проходят через холст — видеокарта загружает их до первого сгорания */
  let bT=0,gT=0;
@@ -1309,7 +1339,7 @@ const cv=(()=>{
    requestAnimationFrame(()=>{if(!items.length){X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height)}})}catch(e){}},1500)}
  function reset(){for(const q in bC)delete bC[q];for(const q in txC)delete txC[q];FB=0;bw=0;warm()}
  function soft(){bw=0}
- return{ok,blWarm,fuse:tm(fuse),blast:tm(blast),shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,soft,stat,_h:{cssOf,esc,bm}}})();
+ return{ok,blWarm,bolts:tm(bolts),fuse:tm(fuse),blast:tm(blast),shards:tm(shards),big:tm(big),toast:tm(toast),boom:tm(boom),warm,reset,soft,stat,_h:{cssOf,esc,bm}}})();
 /* ===== ПОЛЕ НА ХОЛСТЕ (проба 21.12, вариант 3 владельца; галочка в диагностике) =====
    Клетки поля остаются в странице (касания, кирка, подсветка работают как раньше), но невидимы; вместо них холст рисует
    «фотографии» клеток — снятые с самих клеток в текущей теме для каждого состояния (пусто / блок / «встанет сюда» / «сгорит» / кирка).
@@ -1368,7 +1398,7 @@ let cvSz='';window.addEventListener('resize',()=>{try{const k=boardEl.clientWidt
  if(k!==cvSz&&cvSz){cvSz=k;cv.reset()}else{cvSz=k;cv.soft()}}catch(e){}});
 
 setTimeout(dbgApply,0);setTimeout(()=>{try{cv.warm()}catch(e){}},1500);setTimeout(()=>{try{bd.sync()}catch(e){}},300);setTimeout(()=>{try{fxPreWarm()}catch(e){}},1500);
-function place(i,r,c){const T0=performance.now();if(lvB)lvBoom();mvCs=cellSize();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
+function place(i,r,c){const T0=performance.now();if(lvB)lvBoom();if(lvFP)lvLand();mvCs=cellSize();const{shape,color}=tray[i];let n=0;st.moves++;st.mv=(st.mv||'')+(i*64+r*8+c).toString(36).padStart(2,'0');
  shape.forEach((row,y)=>row.forEach((v,x)=>{if(v){grid[(r+y)*N+c+x]=color;n++}}));tray[i]=null;
  const L=lines(grid),cnt=L.rows.length+L.cols.length;let gain=n;
  if(cnt){combo++;st.lines+=cnt;st.maxCombo=Math.max(st.maxCombo,combo);gain+=cnt*cnt*10*combo;const del=lineCells(L),ob=LV?lvHit(del):null,vis=ob?ob.line:del;drawBoard();if(!(!dbgOff('boom')&&cv.boom(vis)))vis.forEach(k=>cells[k].classList.add('boom'));
@@ -1726,8 +1756,8 @@ $('setClose').onclick=()=>hide('settings');
    цены в звёздах Telegram — только показ. Предметы — в профиле на сервере (общие для Telegram и привязанного приложения).
    Тема меняет поле и блоки (класс th-* на body, цвета через tcol), эффект — осколки при сгорании линии, аватар — в рейтинге. ===== */
 const SHOP_ITEMS={
- theme:[['classic','Шахта',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Штольня',220,'','e'],['ruby','Рубин',300,'','l'],['earth','Земля',0,'','l','Собери 60 звёзд']],
- avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l'],['puh','Пухляш',0,'','l','Пройди 20 уровней']]};
+ theme:[['classic','Шахта',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Штольня',220,'','e'],['ruby','Рубин',300,'','l'],['earth','Земля',0,'','l','Собери 60 звёзд'],['stone','Камень',0,'','l','Собери 60 звёзд слоя 2']],
+ avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l'],['puh','Пухляш',0,'','l','Пройди 20 уровней'],['stone','Каменный Голем',0,'','l','Победи Голема']]};
 const TPAL={gold:['#f5c542','#e8a93a','#ffd76a','#d4a02c','#f0b84a','#ffcf4d'],dia:['#6fd3ff','#9ad8ff','#4aa8ff','#b9f0ff','#7fb8ff','#5fe0f0'],neon:['#ff3df2','#3dfff2','#fff23d','#7d5cff','#3dff7a','#ff7a3d'],ice:['#bfefff', '#8fd8ff', '#d9f6ff', '#9fd0ff', '#e6fbff', '#7fc8ff'],lava:['#ff6a00', '#ff3d00', '#ffb000', '#ff8a00', '#e8360f', '#ffcf3d'],space:['#7d5cff', '#3dc8ff', '#ff5ca8', '#ffb84d', '#5cffb0', '#c08cff'],jungle:['#2ee6a6', '#7be05a', '#16b37a', '#b6f27a', '#3ccf8e', '#a0e8c0'],candy:['#ff9ecf', '#9ee7ff', '#ffe29e', '#c9a7ff', '#a7ffcf', '#ffb89e'],retro:['#ff4040', '#40c0ff', '#ffd040', '#60e060', '#d060ff', '#ff9040'],matrix:['#3dff7a', '#2ee66a', '#6bff9a', '#22c95a', '#8dffb0', '#52f08a'],ocean:['#3db8ff', '#2ee6d6', '#5b8cff', '#7fd8ff', '#21a0c8', '#6ff0e0'],sakura:['#ffb3d1', '#ff8fbf', '#ffd6e6', '#f47aa8', '#ffc7dc', '#e86a9a'],wood:['#c98a4b', '#a86a32', '#e0a868', '#8a5428', '#d69a5a', '#b47a40'],mine:['#8a8178', '#a59a8e', '#6f665e', '#b8935a', '#7a8590', '#9c8a70'],ruby:['#ff2d55', '#e0103a', '#ff6a85', '#c0002a', '#ff4d6d', '#ff8098']};
 const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f'],bolt:['#c9f3ff','#5fd0ff','#ffffff'],confetti:['#ff5c6c','#ffcf4d','#2ee6a6','#5b8cff','#b86bff','#ff9f43'],stars:['#ffe066','#fff3b0','#ffb02e'],bubbles:['#bff0ff','#9fe8ff','#e6fbff'],sakura:['#ffc1d9','#ff9fc4','#ffe0ec'],pixel:['#2ee6a6','#5b8cff','#ff5c6c','#ffcf4d','#b86bff'],snow:['#ffffff','#e6f7ff','#cfeeff']};
 let shopSt=null,curTheme='classic',fxKind='std',fxPal=null,shopTab='theme';
@@ -1742,7 +1772,7 @@ fx1:'<linearGradient id="fx1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-
 ml:'<linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7464"/><stop offset="1" stop-color="#5a4638"/></linearGradient>',
 lamp:'<radialGradient id="lamp"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff7c0"/><stop offset="1" stop-color="#fff7c0" stop-opacity="0"/></radialGradient>'};
 const avEye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4.2" ry="5" fill="#22232e"/><circle cx="${x+1.4}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
-const AVS={get puh(){return `<svg x="10" y="9" width="80" height="82" viewBox="28 8 144 153">${moleSvg('ava',100).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`},
+const AVS={get stone(){return `<svg x="9" y="12" width="82" height="76" viewBox="54 -6 282 252">${golHead(1)}</svg>`},get puh(){return `<svg x="10" y="9" width="80" height="82" viewBox="28 8 144 153">${moleSvg('ava',100).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`},
 cat:"<defs><radialGradient id=\"ct\" cx=\"45%\" cy=\"38%\"><stop offset=\"0\" stop-color=\"#ffd9a8\"/><stop offset=\"1\" stop-color=\"#f29a4a\"/></radialGradient><linearGradient id=\"hy\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe066\"/><stop offset=\"1\" stop-color=\"#f5a623\"/></linearGradient></defs><path d=\"M16 52 L20 22 L40 38 Z\" fill=\"#f29a4a\"/><path d=\"M84 52 L80 22 L60 38 Z\" fill=\"#f29a4a\"/><path d=\"M21 44 L23 29 L34 39Z\" fill=\"#ffb8b0\"/><path d=\"M79 44 L77 29 L66 39Z\" fill=\"#ffb8b0\"/><ellipse cx=\"50\" cy=\"62\" rx=\"31\" ry=\"27\" fill=\"url(#ct)\"/><path d=\"M40 46 q5 5 0 10 M50 44 v11 M60 46 q-5 5 0 10\" stroke=\"#d9772f\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"39\" cy=\"62\" rx=\"4.2\" ry=\"5\" fill=\"#22232e\"/><circle cx=\"40.4\" cy=\"60.2\" r=\"1.5\" fill=\"#fff\"/><ellipse cx=\"61\" cy=\"62\" rx=\"4.2\" ry=\"5\" fill=\"#22232e\"/><circle cx=\"62.4\" cy=\"60.2\" r=\"1.5\" fill=\"#fff\"/><path d=\"M47 70 L53 70 L50 73.5Z\" fill=\"#ff6f8a\"/><path d=\"M50 73.5 q-4 5 -8 2 M50 73.5 q4 5 8 2\" stroke=\"#7a3d1c\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M30 70 H14 M30 74 L15 78 M70 70 H86 M70 74 L85 78\" stroke=\"#7a3d1c\" stroke-width=\"1.4\" opacity=\".6\"/><ellipse cx=\"31\" cy=\"70\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><ellipse cx=\"69\" cy=\"70\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><path d=\"M27 40 Q29 16 50 14 Q71 16 73 40 Z\" fill=\"url(#hy)\"/><rect x=\"23\" y=\"36\" width=\"54\" height=\"7\" rx=\"3.5\" fill=\"#e08f12\"/><circle cx=\"50\" cy=\"26\" r=\"7\" fill=\"#fff8d0\" stroke=\"#c98a12\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"26\" r=\"3\" fill=\"#fff\"/>",
 panda:"<defs><radialGradient id=\"pw\" cx=\"45%\" cy=\"38%\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#dfe4ee\"/></radialGradient></defs><circle cx=\"24\" cy=\"28\" r=\"12\" fill=\"#2b2d3a\"/><circle cx=\"76\" cy=\"28\" r=\"12\" fill=\"#2b2d3a\"/><circle cx=\"24\" cy=\"28\" r=\"5.5\" fill=\"#4a4d5e\"/><circle cx=\"76\" cy=\"28\" r=\"5.5\" fill=\"#4a4d5e\"/><ellipse cx=\"50\" cy=\"56\" rx=\"34\" ry=\"31\" fill=\"url(#pw)\"/><ellipse cx=\"37\" cy=\"54\" rx=\"9\" ry=\"11\" transform=\"rotate(-25 37 54)\" fill=\"#2b2d3a\"/><ellipse cx=\"63\" cy=\"54\" rx=\"9\" ry=\"11\" transform=\"rotate(25 63 54)\" fill=\"#2b2d3a\"/><circle cx=\"38\" cy=\"54\" r=\"3.6\" fill=\"#fff\"/><circle cx=\"62\" cy=\"54\" r=\"3.6\" fill=\"#fff\"/><circle cx=\"38.8\" cy=\"54.6\" r=\"2\" fill=\"#22232e\"/><circle cx=\"61.2\" cy=\"54.6\" r=\"2\" fill=\"#22232e\"/><ellipse cx=\"50\" cy=\"67\" rx=\"5.5\" ry=\"3.8\" fill=\"#2b2d3a\"/><path d=\"M44 73 q6 5 12 0\" stroke=\"#2b2d3a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"28\" cy=\"68\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><ellipse cx=\"72\" cy=\"68\" rx=\"4.5\" ry=\"2.6\" fill=\"#ff8f8f\" opacity=\".55\"/><path d=\"M62 88 q8 -14 20 -20 l4 5 q-12 6 -18 18z\" fill=\"#7ac74f\"/><path d=\"M80 66 q6 -4 10 0 q-4 5 -10 0z\" fill=\"#9be070\"/>",
 owl:"<defs><linearGradient id=\"ow\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#a88aff\"/><stop offset=\"1\" stop-color=\"#6a4bd6\"/></linearGradient><radialGradient id=\"ob\" cx=\"45%\" cy=\"38%\"><stop offset=\"0\" stop-color=\"#fff4dc\"/><stop offset=\"1\" stop-color=\"#f3d7a6\"/></radialGradient></defs><path d=\"M18 26 L32 34 L22 46Z M82 26 L68 34 L78 46Z\" fill=\"#5a3cc0\"/><ellipse cx=\"50\" cy=\"58\" rx=\"33\" ry=\"33\" fill=\"url(#ow)\"/><ellipse cx=\"50\" cy=\"72\" rx=\"20\" ry=\"17\" fill=\"url(#ob)\"/><path d=\"M40 70 q3 3 6 0 M54 70 q3 3 6 0 M47 78 q3 3 6 0\" stroke=\"#d9b37a\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"37\" cy=\"48\" r=\"13\" fill=\"#fff\"/><circle cx=\"63\" cy=\"48\" r=\"13\" fill=\"#fff\"/><circle cx=\"37\" cy=\"48\" r=\"13\" fill=\"none\" stroke=\"#3a3f55\" stroke-width=\"3\"/><circle cx=\"63\" cy=\"48\" r=\"13\" fill=\"none\" stroke=\"#3a3f55\" stroke-width=\"3\"/><path d=\"M48 46 q2 -3 4 0\" stroke=\"#3a3f55\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"38\" cy=\"49\" r=\"6\" fill=\"#22232e\"/><circle cx=\"62\" cy=\"49\" r=\"6\" fill=\"#22232e\"/><circle cx=\"40\" cy=\"46.5\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"64\" cy=\"46.5\" r=\"2.2\" fill=\"#fff\"/><path d=\"M46 58 L54 58 L50 65Z\" fill=\"#ffb02e\"/><path d=\"M30 22 h40 l-4 -10 h-32z\" fill=\"#2b2d3a\"/><rect x=\"26\" y=\"20\" width=\"48\" height=\"5\" rx=\"2.5\" fill=\"#3a3f55\"/><path d=\"M66 22 q8 2 8 12\" stroke=\"#ffcf4d\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"74\" cy=\"35\" r=\"2.5\" fill=\"#ffcf4d\"/>",
@@ -1762,7 +1792,7 @@ function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div'
  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
 function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
-function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV||e.theme==='earth'?'earth':TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
+function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?lvTheme(LV.n):e.theme==='earth'||e.theme==='stone'?e.theme:TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
  try{drawBoard();drawTray()}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
@@ -2041,7 +2071,11 @@ if(homePrep){$('home').classList.add('prep');const done=()=>{if(!homePrep)return
    Звёзды: bm_exp и профиль на сервере. Награды — блок «НАГРАДЫ ЭКСПЕДИЦИИ» ниже.
    Уровень: [тип, сколько линий, поле, ходы, осталось ходов для 2★, для 3★]; тип: o — собрать руду, l — сжечь линии, r — разбить камни, or — и то и другое;
    в поле # — блок, g — золото, d — алмаз, r — камень (две линии или взрыв), b — бочка с порохом (сгорела в линии — сносит 3×3).
-   Новое появляется постепенно: 1–4 просто, с 5 камни, с 9 бочки (решение владельца 22.12). Числа ходов подобраны ботами: node tests/levels_bots.js */
+   Новое появляется постепенно: 1–4 просто, с 5 камни, с 9 бочки (решение владельца 22.12).
+   СЛОЙ 2 «КАМЕНЬ», 21–40 (макет одобрен владельцем 23.12): f — фонарь (на поле), типы f — зажечь фонари, h — побить Голема (линия — 1 удар, бочка — 3).
+   Последнее — особенности: f:[первый обвал, через сколько ходов следующий, сколько камней] — за 2 хода видны метки (lvMarks), накрыл блоком — камень
+   и блок разбиваются, пусто — камень остаётся (lvFall); k — темнота (только картинка, на правила не влияет). Место меток — от зерна уровня.
+   Те же правила — в worker/levels.js. Числа ходов подобраны ботами: node tests/levels_bots.js */
 const LEVELS=[
 ['o',0,'........ ........ ........ ........ ........ ........ ..#g##.# #.##g#..',16,9,11],
 ['l',4,'........ ........ ........ ........ ........ ........ ........ ........',16,4,5],
@@ -2062,13 +2096,42 @@ const LEVELS=[
 ['o',0,'g#r..r#g ........ .#.gg.#. #..bb..# #..dd..# .#.gg.#. ........ g#r..r#g',26,6,12],
 ['r',0,'rr#..#r# #b....r# ........ ...##... ...##... ........ #r....b# #r#..#rr',22,4,9],
 ['or',0,'#d#..#d# #g....g# ##r..r## ..gbbg.. ..g##g.. ##r..r## #g....g# #d#..#d#',26,5,10],
-['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',24,1,8]
+['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',24,1,8],
+['l',6,'........ ........ ........ ........ ........ #......# ##....## ##....##',19,4,5,{f:[4,6,2]}],
+['o',0,'##.d.#.. ........ .....#d# ........ ...d#... #d#..... ........ ..#.d.##',26,4,12,{f:[4,6,3]}],
+['r',8,'........ ........ ........ ........ r......r #......# ##r..r## ##....##',23,4,7,{f:[3,5,3]}],
+['or',0,'#d....## ........ ..rb.d.. ......#. .#...... ..d.br.. ........ ##....d#',31,5,14,{f:[4,6,3]}],
+['l',9,'##....## #b....b# r......r ........ ........ r......r #b....b# ##....##',25,2,5,{f:[3,5,2]}],
+['or',0,'#d#..#d# #r....r# ........ ..dbbd.. ..rbbr.. ........ #r....r# #d#..#d#',17,2,7,{f:[3,4,4]}],
+['o',0,'........ .#d..#f. ........ ........ ........ #f....#d ##....## #d#..###',17,5,7,{k:.8}],
+['f',0,'##f..... ......#f ........ f##..... .....##f ........ f#...... .....f##',28,7,12,{k:.84}],
+['o',0,'##d..#.. ........ .d##.... ...f..#. .#..f... ....##d. ........ ..#..d##',28,6,11,{k:.88}],
+['or',0,'........ #d....d# ##f..### ..rbbr.. ..rbbr.. ###..f## #d....d# ........',13,1,4,{k:.9}],
+['of',0,'f##....d ........ ...##.d. #....f.. ..f....# .d.##... ........ d....##f',32,7,12,{k:.92}],
+['l',12,'##....## #f....r# ........ ..rbbr.. ..rbbr.. ........ #r....f# ##....##',31,2,5,{k:.92}],
+['or',0,'##d...#. ......df ###..r.. d.....## ##.....d ..r..### fd...... .#...d##',38,5,10,{k:.93}],
+['f',0,'##...f.. ........ f#.....# ........ ........ #.....#f ........ ..f...##',25,5,10,{k:.88,f:[4,6,2]}],
+['o',0,'##.d..#. ........ .....f## d##..... .....##d ##f..... ........ .#..d.##',37,6,16,{k:.9,f:[4,6,3]}],
+['r',12,'rr....rr r#f..#br ........ ........ ........ ........ rb#..f#r rr....rr',18,2,3,{k:.9,f:[3,5,3]}],
+['of',0,'##d..#f. ........ ..r.bd.. ......## ##...... ..db.r.. ........ .f#..d##',34,5,15,{k:.92,f:[3,5,3]}],
+['l',11,'##f..### #br..rb# ........ #......# #......# ........ #br..rb# ###..f##',30,2,5,{k:.92,f:[3,5,3]}],
+['or',0,'##.d..#f ........ ...br... d#....## ##....#d ...rb... ........ f#..d.##',33,6,17,{k:.93,f:[3,5,3]}],
+['h',16,'##....## #b....#r ........ ........ ........ ........ r#....b# ##....##',26,1,4,{f:[3,4,3]}]
 ];
+/* слои по 20 уровней: оформление, табличка, вход */
+const lvTheme=n=>n>20?'stone':'earth';
 let LV=null,HOLD=null,EXP_ON=false,expDone={};
 try{EXP_ON=localStorage.getItem('bm_exp_on')!=='0';expDone=JSON.parse(localStorage.getItem('bm_exp')||'{}')||{}}catch(e){expDone={}}
 const expStars=n=>Math.max(0,Math.min(3,expDone[n]|0)),expNext=()=>{for(let n=1;n<=LEVELS.length;n++)if(!expStars(n))return n;return LEVELS.length},
  expTotal=()=>LEVELS.reduce((a,_,i)=>a+expStars(i+1),0);
-const lvKinds=L=>L.t==='l'?['l']:[...(L.t.includes('o')?['g','d']:[]),...(L.t.includes('r')?['r']:[])].filter(k=>L.goal[k]);
+const lvKinds=L=>L.t==='l'||L.t==='h'?[L.t]:[...(L.t.includes('o')?['g','d']:[]),...(L.t.includes('f')?['f']:[]),...(L.t.includes('r')?['r']:[])].filter(k=>L.goal[k]);
+/* обвал: через сколько ходов упадут камни (считая от сделанных ходов m); за 2 хода появляются метки на случайных пустых клетках */
+const lvFallIn=(L,m)=>{const[a,b]=L.f;return m<a?a-m:b-(m-a)%b};
+function lvMarks(){const L=LV;if(!L.f||L.mk.length||lvFallIn(L,L.m)!==2)return false;const e=[];grid.forEach((v,k)=>{if(!v)e.push(k)});for(let i=0;i<L.f[2]&&e.length;i++)L.mk.push(e.splice(Math.floor(L.fr()*e.length),1)[0]);return true}
+/* камни упали: на метке блок — разбились оба (отбитый камень засчитывается), пусто — камень остался; если он закрыл бы линию, рассыпается сам */
+function lvFall(){const L=LV,o={hit:[],cols:[],rock:[],dust:[]};L.mk.forEach(k=>{if(grid[k]){o.hit.push(k);o.cols.push(grid[k]);grid[k]=null;L.ob[k]=0;L.ore[k]=0;L.got.r++;return}
+  const r=k>>3,c=k%8;let a=1,b=1;for(let z=0;z<N;z++){if(z!==c&&!grid[r*N+z])a=0;if(z!==r&&!grid[z*N+c])b=0}
+  if(a||b)o.dust.push(k);else{grid[k]=ROCK;L.ob[k]=2;o.rock.push(k)}});L.mk=[];return o}
 function lvGoals(){return lvKinds(LV).every(k=>LV.got[k]>=LV.goal[k])}
 /* статистика прохождения (23.12): чем кончилась попытка — w победа, s некуда ставить, m ходы вышли, q бросил. Без имён, только для подбора сложности.
    Копится в bm_exp_q и уходит через 1,5 с, не в момент хода. LV_VER — версия набора уровней: поменял карты или ходы → +1 */
@@ -2076,13 +2139,14 @@ function lvGoals(){return lvKinds(LV).every(k=>LV.got[k]>=LV.goal[k])}
    5 монет за каждую новую звезду, сундук после 10-го уровня (100 монет), сундук после 20-го (аватар «Пухляш»), 60 звёзд — тема «Земля».
    Платит сервер: к победе прикладываются зерно и ходы, он проходит уровень сам (worker/levels.js). expOk — звёзды, которые он проверил
    (победа засчитывается сразу, ответ сервера поправит). Пройденное до наград — без проверки, за него награда при новом прохождении. */
-const EXP_STAR=5,EXP_PZ={c10:{lv:10,coins:100},c20:{lv:20,item:'avatar:puh'},s60:{stars:60,item:'theme:earth'}};
+/* слой 2 (23.12): то же самое — сундук за 21–30 (100 монет), за Голема (аватар «Каменный Голем»), 60 звёзд слоя — тема «Камень»; from — с какого уровня */
+const EXP_STAR=5,EXP_PZ={c10:{lv:10,coins:100},c20:{lv:20,item:'avatar:puh'},s60:{stars:60,item:'theme:earth'},c30:{from:21,lv:30,coins:100},c40:{from:21,lv:40,item:'avatar:stone'},t60:{from:21,stars:60,item:'theme:stone'}};
 let expOk='';try{expOk=localStorage.getItem('bm_exp_ok')||'';if(!/^[0-3]{0,200}$/.test(expOk))expOk=''}catch(e){}
-const okS=n=>+expOk[n-1]||0,expPay=()=>canAuth()&&!!coinSt,okSum=()=>LEVELS.reduce((a,_,i)=>a+okS(i+1),0),
+const okS=n=>+expOk[n-1]||0,expPay=()=>canAuth()&&!!coinSt,
  okPut=(s,n,k)=>{const a=[...s.padEnd(n,'0')];a[n-1]=String(Math.max(+a[n-1],k));return a.join('')},
  okSave=s=>{expOk=s;try{localStorage.setItem('bm_exp_ok',s)}catch(e){}};
 /* приз: [сделано, нужно, уже забран]; готов, когда сделано = нужно */
-function pzSt(id){const z=EXP_PZ[id],got=((coinSt&&coinSt.ach&&coinSt.ach.done)||[]).includes('exp_'+id);let k=0;if(z.lv)for(let n=1;n<=z.lv;n++)k+=okS(n)?1:0;else k=okSum();return[Math.min(k,z.lv||z.stars),z.lv||z.stars,got]}
+function pzSt(id){const z=EXP_PZ[id],got=((coinSt&&coinSt.ach&&coinSt.ach.done)||[]).includes('exp_'+id);const a=z.from||1,q=z.lv?z.lv-a+1:z.stars;let k=0;for(let n=a;n<=(z.lv||a+19);n++)k+=z.lv?okS(n)?1:0:okS(n);return[Math.min(k,q),q,got]}
 const pzReady=id=>{const[a,b,g]=pzSt(id);return!g&&a>=b},pzList=()=>expPay()?Object.keys(EXP_PZ).filter(pzReady):[];
 /* ответ сервера: проверенные звёзды (плюс победы, которые ещё ждут отправки) и монеты */
 function expPaid(d){if(typeof d.eo==='string'&&/^[0-3]{0,200}$/.test(d.eo)){let s=d.eo;try{JSON.parse(localStorage.getItem('bm_exp_q')||'[]').forEach(([v,r])=>{if(v===LV_VER&&r[1]==='w'&&r[6])s=okPut(s,r[0],r[3])})}catch(e){}
@@ -2102,24 +2166,26 @@ function lvSend(){if(lvSending||!canAuth())return;let q;try{q=JSON.parse(localSt
 function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q');
  if(!LV){saveGame();HOLD={grid,tray,score,combo,startBest,st,grng,revived}}
  LV=null;statsReset();st.po=0;pickSet(false);revived=false;combo=0;startBest=0;setScore(0);
- const seed=(Math.random()*4294967296)>>>0;grng=mkRng(seed);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),ob=Array(N*N).fill(0),goal={g:0,d:0,r:0,l:D[1]};lvB=null;lvHold=null;clearTimeout(lvBT);
+ const seed=(Math.random()*4294967296)>>>0;grng=mkRng(seed);const b=D[2].replace(/\s/g,''),ore=Array(N*N).fill(0),ob=Array(N*N).fill(0),E=D[6]||{},goal={g:0,d:0,f:0,r:0,h:0,l:0};lvB=null;lvHold=null;clearTimeout(lvBT);lvFOff();
  grid=[...b].map((c,i)=>{if(c==='.')return null;if(c==='r'){ob[i]=2;goal.r++;return ROCK}if(c==='b'){ob[i]='b';return BARR}if(c!=='#'){ore[i]=c;goal[c]++}
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
- LV={n,seed,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,r:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false};
- tray=helperTray(true);boardVer++;document.body.classList.add('lv');/* до смены темы: одна раскладка вместо двух */if(curTheme!=='earth')applyEquip();drawBoard();drawTray();lvUi(true)}
-function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
+ if(D[1])goal[D[0].slice(-1)]=D[1];
+ LV={n,seed,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,f:0,r:0,h:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false,m:0,f:E.f||null,k:E.k||0,mk:[],fr:mkRng((seed^0x5bd1e995)>>>0)};
+ lvMarks();tray=helperTray(true);boardVer++;document.body.classList.add('lv');/* до смены темы: одна раскладка вместо двух */if(curTheme!==lvTheme(n))applyEquip();drawBoard();drawTray();lvUi(true)}
+function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);lvFOff();moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
- try{lvOreEl.textContent='';document.body.classList.remove('lv');fx.glow(combo)}catch(e){}pickUi()}
+ try{lvOreEl.textContent='';document.body.classList.remove('lv','lvdk','lvboss');fx.glow(combo)}catch(e){}pickUi()}
 /* после каждого хода: минус ход, собранная руда, победа или поражение */
-function lvMove(cnt,o){const L=LV;L.left--;L.got.l+=cnt;let T=0;try{T=lvShow(o)}catch(e){}
+function lvMove(cnt,o){const L=LV;L.left--;L.m++;L.got.l+=cnt;L.hit=cnt+(o?o.barr.length*3:0);L.got.h+=L.hit;let T=0,fl=null;if(L.f&&!lvGoals()&&L.left>0){if(L.mk.length&&lvFallIn(L,L.m-1)===1)fl=lvFall();lvMarks()}
+ try{T=lvShow(o)}catch(e){}try{T=Math.max(T,lvStone(fl,o))}catch(e){}
  if(lvGoals()){L.over=true;const s=L.left>=L.s3?3:L.left>=L.s2?2:1;L.stars=s;lvRep(L,'w');if(expPay()&&st.mv){const p0=pzList();L.gain=EXP_STAR*Math.max(0,s-okS(L.n));if(L.gain)okSave(okPut(expOk,L.n,s));L.prize=pzList().find(x=>!p0.includes(x))}if(s>expStars(L.n)){expDone[L.n]=s;try{localStorage.setItem('bm_exp',JSON.stringify(expDone))}catch(e){}}
   setTimeout(()=>{if(LV===L)lvEnd(true)},Math.max(1000,T+450))}
  else if(L.left<=0){L.over=true;lvRep(L,'m');setTimeout(()=>{if(LV===L)lvEnd(false,'moves')},Math.max(900,T+250))}
  lvUi(false,cnt,o)}
 /* что сделало сгорание: линия, треснувшие и разбитые камни, бочки и всё, что они снесли. Считает та же simClear, что и подбор фигур */
-function lvHit(del){const a=simGrid(),h=simClear(a.slice(),del),o={line:[],crack:[],smash:[],barr:[],blast:[],ore:[]};
+function lvHit(del){const a=simGrid(),h=simClear(a.slice(),del),o={line:[],crack:[],smash:[],barr:[],blast:[],ore:[],lamp:[]};
  for(let k=0;k<N*N;k++){if(!a[k])continue;if(h[k]){if(a[k]===3&&h[k]===1)o.crack.push(k);continue}
-  const b=LV.ob[k];if(b==='b')o.barr.push(k);else if(del.has(k)&&a[k]===1)(b?o.smash:o.line).push(k);else o.blast.push(k);if(LV.ore[k])o.ore.push(k)}return o}
+  const b=LV.ob[k];if(b==='b')o.barr.push(k);else if(del.has(k)&&a[k]===1)(b?o.smash:o.line).push(k);else o.blast.push(k);if(LV.ore[k])(LV.ore[k]==='f'?o.lamp:o.ore).push(k)}return o}
 /* убрать из поля СРАЗУ (картинка догоняет): пока горит фитиль, снесённые блоки ещё видны (lvHold) */
 function lvTake(o){const L=LV;o.cols=o.blast.map(k=>grid[k]);if(o.barr.length){lvHold={};o.blast.forEach((k,i)=>{if(o.cols[i]!==ROCK)lvHold[k]=o.cols[i]})}
  o.crack.forEach(k=>L.ob[k]=1);[...o.line,...o.smash,...o.barr,...o.blast].forEach(k=>{if(L.ob[k]===1||L.ob[k]===2)L.got.r++;L.ob[k]=0;if(L.ore[k]){L.got[L.ore[k]]++;L.ore[k]=0}grid[k]=null})}
@@ -2152,7 +2218,14 @@ const rockIn='<path d="M5 12L13 3 29 4 37 14 35 32 24 38 9 35 3 24z" fill="#858b
  rockSvg=`<svg viewBox="0 0 40 40" aria-hidden="true">${rockIn}<path class="ck" d="M20 5l-4 11 8 5-6 9 3 8M24 21l11 4M16 16L6 18" stroke="#23262e" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
  barrSvg='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9q11-5 22 0 4 12 0 24-11 5-22 0-4-12 0-24z" fill="#d8392b" stroke="#7d1710" stroke-width="2"/><path d="M12 11q-3 11 0 21" stroke="#ff8f7a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M8.2 15h23.6M8.2 28h23.6" stroke="#ffcf4d" stroke-width="3"/><path d="M20 7q0-5 6-5" stroke="#f3e6cf" stroke-width="2.2" fill="none"/><circle cx="28" cy="3" r="2.6" fill="#ffe14d"/><path d="M21 16l-5 7h4l-1 5 6-7h-4z" fill="#fff"/></svg>',
  cartSvg='<svg viewBox="0 0 56 46" aria-hidden="true"><g fill="#ffd23f" stroke="#c98a10" stroke-width="1.4"><circle class="n" cx="16" cy="13" r="7"/><circle class="n" cx="28" cy="12" r="7"/><circle class="n" cx="40" cy="13" r="7"/><circle class="n" cx="22" cy="7" r="6.5"/><circle class="n" cx="34" cy="7" r="6.5"/></g><path d="M3 14h50l-8 22H11z" fill="#7d8799" stroke="#3b404c" stroke-width="2" stroke-linejoin="round"/><path d="M4 15h48l-2 6H6z" fill="#a9b1c2"/><g fill="#23262e" stroke="#8d96a6" stroke-width="2"><circle cx="17" cy="39" r="5"/><circle cx="39" cy="39" r="5"/></g></svg>';
-const oreSvg=(k,w)=>k==='r'?`<svg viewBox="0 0 40 40"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${rockIn}</svg>`:`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
+/* слой «Камень»: фонарь, голова Голема (a — глаза открыты), кулак */
+const lampIn=on=>`${on?'<circle cx="20" cy="22" r="19" fill="#ffcf6a" opacity=".35"/>':''}<circle cx="20" cy="6" r="3.5" fill="none" stroke="#c3cbdb" stroke-width="2.2"/><path d="M12 15L20 9L28 15Z" fill="#c3cbdb"/><path d="M12 16h16l2 15H10z" fill="${on?'#ffe27a':'#20242e'}" stroke="#c3cbdb" stroke-width="2"/><path d="M20 17v14M11 24h18" stroke="#c3cbdb" stroke-width="1.2" opacity=".6"/><path d="M20 30q-6-5 0-12q6 7 0 12z" fill="${on?'#ff8a1e':'#59627a'}"/><rect x="9" y="31" width="22" height="4.5" rx="2" fill="#c3cbdb"/>`,
+ lampSvg=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="5" fill="#39404f"/><g class="l0">${lampIn(0)}</g><g class="l1">${lampIn(1)}</g></svg>`,
+ golEye=(c,g)=>[122,268].map((x,j)=>`<circle cx="${x}" cy="132" r="${g}" fill="${c}" opacity=".22"/><path d="M${x-38} ${j?122:116}L${x+38} ${j?116:122}L${x+32} 146Q${x} 154 ${x-32} 146Z" fill="${c}"/><circle cx="${x}" cy="133" r="9" fill="#fff3b0"/>`).join(''),
+ golHead=a=>{const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;return P('M70 236L62 48L112 4L276 0L328 48L320 236Z','#5b667c')+P('M112 4L276 0L300 24L90 28Z','#7d89a1')+P('M66 84L182 104L180 120L64 102ZM324 84L208 104L210 120L326 102Z','#94a0b8')+P('M78 112L176 120L170 148L86 146ZM312 112L214 120L220 148L304 146Z','#12151d')+P('M182 118h26l14 52h-54z','#7d89a1')+P('M104 194L286 192L276 220L112 222Z','#12151d')+P('M124 193h22l-4 12h-14zM176 193h26l-5 14h-16zM234 192h22l-4 12h-14z','#94a0b8')+P('M118 2q20 -16 40 -1q22 -15 44 0q20 -12 42 -1l-6 10H124z','#4f8a55')+'<path d="M96 36l16 18l-8 16M292 32l-12 20l10 14" stroke="#1d222d" stroke-width="4" fill="none"/>'+(a?golEye('#ff9d2e',46):'')},
+ golSvg=h=>`<svg viewBox="0 -6 390 252" aria-hidden="true">${h}</svg>`,
+ fistSvg='<svg viewBox="-38 -42 76 68" aria-hidden="true"><path d="M-34 8L-30 -26L-6 -38L24 -32L36 -8L30 18L-24 22Z" fill="#6b768d"/><path d="M-30 -26L-6 -38L24 -32L10 -20Z" fill="#94a0b8"/><path d="M-14 -14v32M4 -14v32M20 -12v28" stroke="#3a4252" stroke-width="4"/></svg>';
+const oreSvg=(k,w)=>k==='f'?`<svg viewBox="4 0 32 40"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${lampIn(1)}</svg>`:k==='h'?`<svg viewBox="54 -10 282 252"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${golHead(1)}</svg>`:k==='r'?`<svg viewBox="0 0 40 40"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">${rockIn}</svg>`:`<svg viewBox="0 0 24 24"${w?` width="${w}" height="${w}"`:''} aria-hidden="true">`+(k==='d'?'<path d="M6 3h12l5 6-11 13L1 9z" fill="#5fd3ff" stroke="#eafaff" stroke-width="1.2"/><path d="M6 3l6 6 6-6M1 9h22M12 9v13" stroke="#eafaff" fill="none"/>'
   :k==='g'?'<path d="M4 16L3 10l5-6 8-1 5 6-1 8-6 4-7-1z" fill="#ffd23f" stroke="#fff3b0" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8l4-2M7 12l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
   :['#ff9f1c','#ffd23f','#2ee6a6','#5b8cff'].map((c,i)=>`<rect x="${.3+i*6}" y="9.2" width="5.4" height="5.6" rx="1.4" fill="${c}"/>`).join(''))+'</svg>',
  starSvg=(on,w)=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
@@ -2163,10 +2236,10 @@ const oreSvg=(k,w)=>k==='r'?`<svg viewBox="0 0 40 40"${w?` width="${w}" height="
    Места считаются из размеров, снятых один раз на уровень (moSize), поэтому за ход нет лишних пересчётов страницы. */
 let lvOreEl=null,lvSayT=0,lvB=null,lvBT=0;
 const FUSE=620,mo={w:0,m:0,c:0,b:0,x0:0,x1:0,t0:0,d:0,T:[],busy:false,tick:0,last:0,rt:0};
-const moEl=()=>$('lvMole'),moLater=(f,ms)=>mo.T.push(setTimeout(f,ms)),moMax=()=>Math.max(0,mo.w-mo.c-4-mo.m*.72),
+const moEl=()=>$('lvMole'),moLater=(f,ms)=>mo.T.push(setTimeout(f,ms)),moMax=()=>Math.max(0,LV&&LV.t==='h'?mo.w/2-mo.g*.62-mo.m:mo.w-mo.c-4-mo.m*.72),
  moPos=()=>{const p=mo.d?Math.min(1,(performance.now()-mo.t0)/mo.d):1;return mo.x0+(mo.x1-mo.x0)*p},
  moMood=m=>{const e=moEl();if(e.dataset.m!==m)e.dataset.m=m};
-function moSize(){const r=$('lvRun');mo.w=r.clientWidth;mo.m=moEl().offsetWidth;mo.c=$('lvCart').offsetWidth;mo.b=boardEl.clientWidth}
+function moSize(){const r=$('lvRun');mo.w=r.clientWidth;mo.m=moEl().offsetWidth;mo.c=$('lvCart').offsetWidth;mo.b=boardEl.clientWidth;mo.g=LV&&LV.t==='h'?$('lvGol').offsetHeight:0}
 window.addEventListener('resize',()=>{mo.w=0;if(LV)setTimeout(()=>{if(LV){moSize();moPut(Math.min(moPos(),moMax()))}},120)});
 function moPut(x){mo.x0=mo.x1=x;mo.d=0;clearTimeout(mo.rt);const s=moEl().style;s.transition='none';s.transform=`translateX(${x}px)`;moEl().classList.remove('run')}
 function moGo(x,ms){const a=moPos(),e=moEl();mo.x0=a;mo.x1=x;mo.t0=performance.now();mo.d=ms;$('lvSay').classList.remove('on');e.classList.add('run');e.style.transition=`transform ${ms|0}ms linear`;e.style.transform=`translateX(${x}px)`;
@@ -2187,38 +2260,40 @@ function moTick(){clearTimeout(mo.tick);mo.tick=setTimeout(()=>{if(!LV)return;tr
    else if(!fxCalm()&&mo.w){const x=Math.random()*moMax(),d=Math.abs(x-moPos());if(d>mo.m*.4)moGo(x,d*14)}}}catch(e){}moTick()},2600+Math.random()*1800)}
 /* реплика рядом с кротом, с той стороны, где больше места */
 function lvSay(t,mood,...a){try{if(mo.busy&&!LV.over)return;const s=$('lvSay'),x=moPos();if(mo.d&&performance.now()-mo.t0<mo.d)moPut(x);const R=mo.w-x-mo.m-6,L=x-6,l=L>R;
- s.textContent=LL(t,...a);s.style.maxWidth=Math.max(80,Math.min(210,l?L:R))+'px';s.classList.toggle('l',l);s.classList.add('on');moMood(mood);
+ s.textContent=LL(t,...a);s.style.maxWidth=LV.t==='h'?Math.max(74,mo.w/2-mo.g*.5)+'px':Math.max(80,Math.min(210,l?L:R))+'px';s.classList.toggle('l',l);s.classList.add('on');moMood(mood);
  clearTimeout(lvSayT);if(!LV.over)lvSayT=setTimeout(()=>{s.classList.remove('on');if(LV&&!LV.over&&moEl().dataset.m!=='sleep')moMood('idle')},mood==='happy'?1700:3200)}catch(e){}}
 /* ЦЕЛЬ УРОВНЯ (23.12, жалоба владельца: непонятно, что обязательно — линии, руда или камни). Она одна на уровень и пишется целиком:
    окошко перед уровнем (lvGo; при «Ещё раз» его нет), крупная строка в шапке, ✓ у готового и «осталось…» от Пухляша */
 const pl3=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,
- lvAim=L=>L.t==='l'?LL(pl3(L.goal.l,'Сожги {0} линию','Сожги {0} линии','Сожги {0} линий'),L.goal.l):L.t==='r'?LL(pl3(L.goal.r,'Разбей {0} камень','Разбей {0} камня','Разбей {0} камней'),L.goal.r):LL(L.t==='o'?'Собери руду':innerHeight<=700||innerWidth<=340?'Собери и разбей':'Собери руду и разбей камни'),
- lvRule=L=>L.t==='l'?(L.goal.r?'Камни разбивать не обязательно — считаются только линии':'Заполняй строки и столбцы целиком'):L.t==='o'?'Сжигай линии, в которых она лежит':L.t==='r'?'Камень бьём двумя линиями':'Сжигай линии, в которых они лежат. Камень бьём двумя линиями',
+ lvAim=L=>L.t==='h'?LL('Победи Голема'):L.t==='f'?LL(pl3(L.goal.f,'Зажги {0} фонарь','Зажги {0} фонаря','Зажги {0} фонарей'),L.goal.f):L.t==='of'?LL('Руда и фонари'):L.t==='o'&&L.k?LL('Найди руду в темноте'):L.t==='l'?LL(pl3(L.goal.l,'Сожги {0} линию','Сожги {0} линии','Сожги {0} линий'),L.goal.l):L.t==='r'?LL(pl3(L.goal.r,'Разбей {0} камень','Разбей {0} камня','Разбей {0} камней'),L.goal.r):LL(L.t==='o'?'Собери руду':innerHeight<=700||innerWidth<=340?'Собери и разбей':'Собери руду и разбей камни'),
+ lvRule=L=>L.n>20?lvRule2(L):[L.t==='l'?(L.goal.r?'Камни разбивать не обязательно — считаются только линии':'Заполняй строки и столбцы целиком'):L.t==='o'?'Сжигай линии, в которых она лежит':L.t==='r'?'Камень бьём двумя линиями':'Сжигай линии, в которых они лежат. Камень бьём двумя линиями'],
+ lvRule2=L=>[L.t==='h'?'Линия — удар, бочка — сразу три!':L.k?L.n===27?'Каска светит туда, куда несёшь фигуру. Там прячется руда!':'Сожги линию с фонарём — он осветит всё вокруг':L.t==='l'&&L.goal.r?'Камни разбивать не обязательно — считаются только линии':'',
+  L.f?L.t==='r'?'Накрывай красные метки: отбитый камень тоже считается':'Красные метки — сюда упадут камни. Накрой их блоками!':''].filter(Boolean),
  lvRest=()=>lvKinds(LV).reduce((a,k)=>a+Math.max(0,LV.goal[k]-LV.got[k]),0);
 function lvLeftSay(){const L=LV,K=lvKinds(L).filter(k=>L.got[k]<L.goal[k]),n=lvRest();
- if(K[0]==='l')lvSay(pl3(n,'Ещё {0} линия — и готово!','Ещё {0} линии — и готово!','Ещё {0} линий — и готово!'),'happy',n);
+ if(K[0]==='h')lvSay('Голем еле стоит! Бей ещё!','happy');else if(K.length===1&&K[0]==='f')lvSay('Осталось зажечь фонарей: {0}','happy',n);else if(K[0]==='l')lvSay(pl3(n,'Ещё {0} линия — и готово!','Ещё {0} линии — и готово!','Ещё {0} линий — и готово!'),'happy',n);
  else if(K.length===1&&K[0]==='r')lvSay(pl3(n,'Осталось разбить {0} камень!','Осталось разбить {0} камня!','Осталось разбить {0} камней!'),'happy',n);
- else if(!K.includes('r'))lvSay('Осталось собрать руды: {0}','happy',n);else lvSay('Осталось совсем чуть-чуть!','happy')}
+ else if(!K.includes('r')&&!K.includes('f'))lvSay('Осталось собрать руды: {0}','happy',n);else lvSay('Осталось совсем чуть-чуть!','happy')}
 function lvGo(n){lvStart(n);const L=LV;if(!L)return;$('lgN').textContent=LL('Уровень {0}',n);$('lgT').textContent=L.t==='or'?LL('Собери и разбей'):lvAim(L);
- $('lgK').innerHTML=lvKinds(L).map(k=>`<span>${oreSvg(k,50)}<b>${L.goal[k]}</b></span>`).join('');$('lgP').textContent=LL(lvRule(L));$('lgM').textContent=L.left;$('lvSay').classList.remove('on');show('lvGoal')}
-const lvHint=()=>LV.t==='l'&&LV.goal.r?'Нужны только линии!':LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
+ $('lgK').innerHTML=lvKinds(L).map(k=>`<span>${oreSvg(k,50)}<b>${L.goal[k]}</b></span>`).join('');$('lgP').textContent=lvRule(L).map(x=>LL(x)).join('. ').replace(/([!?])\. /g,'$1 ');$('lgM').textContent=L.left;$('lvSay').classList.remove('on');show('lvGoal')}
+const lvHint=()=>LV.t==='h'?'Ой, какой большой!':LV.k&&LV.f?'Темно, и свод трещит…':LV.k?'Ой, как темно… Посвечу каской!':LV.f?'Свод трещит! Следи за метками':LV.t==='l'&&LV.goal.r?'Нужны только линии!':LV.ob.includes('b')?'Сожги линию с бочкой — будет БУМ!':LV.goal.r?'Камень бьём двумя линиями':LV.t==='l'?'Заполняй строки и столбцы':'Сожги линию с рудой — и она твоя',
  lvOreI=k=>lvOreEl&&lvOreEl.querySelector(`[data-k="${k}"]`);
 /* счётчики: руда, которую крот ещё несёт (pend), пока не засчитана на экране */
-function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.max(0,Math.min(L.got[k]-(L.pend[k]||0),L.goal[k])),t=v+'/'+L.goal[k];if(e._t!==t){e._t=t;e.querySelector('b').textContent=t;e.classList.toggle('ok',v>=L.goal[k])}});
+function lvCount(){const L=LV;lvKinds(L).forEach(k=>{const e=$('lvG_'+k),v=Math.max(0,Math.min(L.got[k]-(L.pend[k]||0),L.goal[k])),t=k==='h'?String(L.goal.h-v):v+'/'+L.goal[k];if(k==='h'&&e._t!==t)e.querySelector('.hpb s').style.transform=`scaleX(${1-v/L.goal.h})`;if(e._t!==t){e._t=t;e.querySelector('b').textContent=t;e.classList.toggle('ok',v>=L.goal[k])}});
  const all=L.goal.g+L.goal.d,n=all?Math.ceil(5*Math.max(0,L.got.g+L.got.d-L.pend.g-L.pend.d)/all):0;if(mo.n!==n){mo.n=n;document.querySelectorAll('#lvCart .n').forEach((c,i)=>c.classList.toggle('on',i<n))}}
 function lvUi(first,cnt,o){try{const L=LV;document.body.classList.add('lv');$('lvLeft').textContent=L.left;$('lvLeft').classList.toggle('low',L.left<=3);
  if(first){moStop();$('lvN').textContent=LL('Уровень {0}',L.n);if(!lvOreEl){lvOreEl=document.createElement('div');lvOreEl.id='lvOre';boardEl.appendChild(lvOreEl)}
-  lvOreEl.innerHTML=L.ore.map((v,i)=>{const b=L.ob[i];return v||b?`<i data-k="${i}"${b?` class="ob${b===1?' cr':''}"`:''} style="grid-area:${(i>>3)+1}/${i%8+1}">${b==='b'?barrSvg:b?rockSvg:oreSvg(v)}</i>`:''}).join('');
-  $('lvWhat').textContent=lvAim(L);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}<b></b></span>`).join('');
-  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();L.rest=lvRest();lvSay(lvHint(),'idle');
+  lvOreEl.innerHTML=L.ore.map((v,i)=>{const b=L.ob[i];return v||b?`<i data-k="${i}"${b?` class="ob${b===1?' cr':''}"`:v==='f'?' class="ob lamp"':''} style="grid-area:${(i>>3)+1}/${i%8+1}">${b==='b'?barrSvg:b?rockSvg:v==='f'?lampSvg:oreSvg(v)}</i>`:''}).join('');
+  $('lvWhat').textContent=lvAim(L);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}${k==='h'?'<i class="hpb"><s></s></i>':''}<b></b></span>`).join('');
+  $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;lvSt2();moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();L.rest=lvRest();lvSay(lvHint(),'idle');
   try{if(!muted&&ac)nzPrep();cv.blWarm(LL('БУМ!'))}catch(e){}}
  lvCount();
- if(!first){if(L.over){if(!lvB&&!mo.busy)lvGoals()?lvSay('Уровень пройден!','happy'):lvSay('Ходы закончились','sad')}
+ if(!first){if(L.over){if(!lvB&&!mo.busy&&!(L.t==='h'&&lvGoals()))lvGoals()?lvSay('Уровень пройден!','happy'):lvSay('Ходы закончились','sad')}
   else if(lvB);else if(lvRest()<L.rest&&lvRest()<=3)lvLeftSay();else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
   else if(L.left<=3)lvSay('Осталось ходов: {0}','idle',L.left);
   L.rest=lvRest();if(cnt&&!mo.busy&&!lvB)moJump()}}catch(e){}}
 /* показать, что сделал ход; возвращает, сколько это займёт (мс) — столько ждёт окно победы */
-function lvShow(o){mo.last=performance.now();if(!o)return 0;const L=LV;
+function lvShow(o){mo.last=performance.now();if(!o)return 0;const L=LV;if(o.lamp.length)setTimeout(()=>{if(LV===L)lvLit(o.lamp)},o.barr.length?FUSE:90);
  if(o.barr.length||o.ore.length)moFlush();
  o.crack.forEach(k=>{const e=lvOreI(k);if(e)e.classList.add('cr')});o.smash.forEach(k=>{const e=lvOreI(k);if(e)e.remove()});
  if(o.barr.length){lvB={o,L};L.pend.r+=o.blast.filter((k,i)=>o.cols[i]===ROCK).length;L.pend.g+=o.ore.filter(k=>lvIsG(k)).length;L.pend.d+=o.ore.filter(k=>!lvIsG(k)).length;
@@ -2229,20 +2304,74 @@ function lvShow(o){mo.last=performance.now();if(!o)return 0;const L=LV;
  if(o.ore.length){L.pend.g+=o.ore.filter(k=>lvIsG(k)).length;L.pend.d+=o.ore.filter(k=>!lvIsG(k)).length;return lvFetch(o.ore)}return 0}
 const lvIsG=k=>{const e=lvOreI(k);return !(e&&e.innerHTML.includes('#5fd3ff'))};
 /* взрыв: по таймеру фитиля или раньше, если игрок уже взял следующую фигуру */
-function lvBoom(){const b=lvB,h=lvHold;lvB=null;lvHold=null;clearTimeout(lvBT);if(!b||LV!==b.L)return;const o=b.o,B=[],C=[];
- drawBoard();try{o.blast.forEach((k,i)=>{if(h&&h[k]){B.push(k);C.push(o.cols[i])}const e=!LV.ore[k]&&!o.ore.includes(k)&&lvOreI(k);if(e)e.remove()});o.barr.forEach(k=>{const e=lvOreI(k);if(e)e.remove()});
+function lvBoom(){const b=lvB,h=lvHold;lvB=null;lvHold=lvFP?lvFP.hold:null;clearTimeout(lvBT);if(!b||LV!==b.L)return;const o=b.o,B=[],C=[];
+ drawBoard();try{o.blast.forEach((k,i)=>{if(h&&h[k]){B.push(k);C.push(o.cols[i])}const e=!LV.ore[k]&&!o.ore.includes(k)&&!o.lamp.includes(k)&&lvOreI(k);if(e)e.remove()});o.barr.forEach(k=>{const e=lvOreI(k);if(e)e.remove()});
   if(!dbgOff('boom')&&B.length&&cv.boom(B,C)){const v=boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},330)}
   if(FX)fx.shards([...o.barr,...o.blast],[...o.barr.map(()=>BARR),...o.cols]);if(!cv.blast(o.barr,LL('БУМ!')))toast(LL('БУМ!'));
   sfx.boom();buzz('heavy');if(!drag)moShake();
-  LV.pend.r=0;lvCount();const e=moEl();e.classList.add('dirty');setTimeout(()=>e.classList.remove('dirty'),3200);
+  LV.pend.r=lvFP&&LV.goal.r?lvFP.f.hit.length:0;lvCount();const e=moEl();e.classList.add('dirty');setTimeout(()=>e.classList.remove('dirty'),3200);
   if(o.ore.length)lvFetch(o.ore);else lvSay(LV.over?(lvGoals()?'Уровень пройден!':'Ходы закончились'):'Вот это бабахнуло!',LV.over&&!lvGoals()?'sad':'happy')}catch(e){}}
+/* ===== СЛОЙ «КАМЕНЬ»: КАРТИНКА (23.12.2026) =====
+   Обвал, темнота, фонари и Голем поверх уже посчитанного хода: поле меняется СРАЗУ (lvFall), картинка догоняет, ждать не нужно. */
+let lvFP=null,lvFT=0,lvMT=0,golEl=null;
+function lvFOff(){lvFP=null;clearTimeout(lvFT);clearTimeout(lvMT);cancelAnimationFrame(dk.raf);dk.raf=0}
+/* начало уровня: темнота, метки первого обвала, Голем */
+function lvSt2(){const L=LV,B=document.body.classList;B.toggle('lvdk',!!L.k);B.toggle('lvboss',L.t==='h');$('lvCv').hidden=!L.f;if(L.k)dkStart();if(L.t==='h')golStart();lvMk(true);lvCave()}
+/* метки: число — через сколько ходов упадёт камень; накрытая — зелёная */
+function lvMk(fresh){const L=LV;if(!L.f)return;const n=lvFallIn(L,L.m);if(fresh){L.mk.forEach(k=>{const e=document.createElement('i');e.className='mk';e.dataset.m=k;e.style.gridArea=(k>>3)+1+'/'+(k%8+1);e.appendChild(document.createElement('b'));lvOreEl.appendChild(e)})}
+ lvOreEl.querySelectorAll('.mk').forEach(e=>{const k=+e.dataset.m;if(!L.mk.includes(k))return;const t=String(n),c=!!grid[k];if(e._t!==t){e._t=t;e.firstChild.textContent=t}if(e._c!==c){e._c=c;e.classList.toggle('cov',c)}})}
+function lvCave(){const L=LV;if(!L.f)return;const e=$('lvCv'),t=String(lvFallIn(L,L.m));if(e._t!==t){e._t=t;e.firstChild.textContent=t}e.classList.toggle('on',!!L.mk.length);if(L.t==='h'&&golEl)golEl.classList.toggle('ang',!!L.mk.length||!!lvFP)}
+/* после хода: f — что сделал обвал (lvFall), o — что сделало сгорание. Возвращает, сколько ждать окну победы */
+function lvStone(f,o){const L=LV;let T=0;if(L.t==='h'&&L.hit)T=golHit(o);if(!L.f)return T;const fresh=L.mk.length&&lvFallIn(L,L.m)===2;
+ if(f){const d=o&&o.barr.length?FUSE+520:430,hold={},ks=[...f.hit,...f.rock,...f.dust],w=(mvCs||cellSize())+GAP;f.hit.forEach((k,i)=>{hold[k]=f.cols[i]});
+  if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);
+  const els=ks.map((k,i)=>{const e=document.createElement('i');e.className='ob fly';e.dataset.k=k;e.style.gridArea=(k>>3)+1+'/'+(k%8+1);e.innerHTML=rockSvg;lvOreEl.appendChild(e);
+   try{e.animate([{transform:`translateY(${-((k>>3)+1.6)*w}px) rotate(${i%2?120:-120}deg)`,opacity:1},{transform:'none',opacity:1}],{duration:300,delay:d-300+i*45,easing:'cubic-bezier(.5,0,.9,.6)',fill:'backwards'});e.style.opacity='1'}catch(q){}return e});
+  const mks=[...lvOreEl.querySelectorAll('.mk')];lvFP={f,L,hold,els,mks};lvHold=Object.assign(lvHold||{},hold);if(L.goal.r&&L.t.includes('r'))L.pend.r+=f.hit.length;
+  if(L.t==='h')golSlam(d);clearTimeout(lvFT);lvFT=setTimeout(lvLand,d+(ks.length-1)*45);T=Math.max(T,d+800)}
+ else lvMk(false);
+ if(fresh&&!L.over){clearTimeout(lvMT);lvMT=setTimeout(()=>{if(LV!==L||L.over)return;lvMk(true);lvCave();sfx.rumble();if(L.t==='h'){sfx.roar();golRoar()}if(!mo.busy)lvSay(L.t==='h'?'Голем злится! Берегись меток':'Свод трещит! Накрой метки','oops')},f?1100:o?520:260)}
+ else if(L.mk.length)sfx.tick();lvCave();return T}
+/* удар о поле: по таймеру или раньше, если игрок уже взял следующую фигуру */
+function lvLand(){const p=lvFP;lvFP=null;clearTimeout(lvFT);if(!p||LV!==p.L)return;const L=LV,f=p.f;lvHold=null;drawBoard();
+ try{p.mks.forEach(e=>e.remove());const n=f.hit.length;p.els.forEach((e,i)=>{e.getAnimations().forEach(a=>a.cancel());if(i>=n&&i<n+f.rock.length)e.classList.remove('fly');else e.remove()});
+  if(n){if(!dbgOff('boom')&&cv.boom(f.hit,f.cols)){const v=boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},330)}}
+  const s=[...f.hit,...f.dust];if(FX&&s.length)fx.shards(s,s.map((k,i)=>i<n&&i%2?f.cols[i]:ROCK));
+  L.pend.r=0;lvCount();lvCave();sfx.slam(p.els.length);buzz('heavy');if(!drag)moShake();if(!mo.busy&&!L.over)n?lvSay(pl3(n,'Отбили {0} камень!','Отбили {0} камня!','Отбили {0} камней!'),'happy',n):f.rock.length&&lvSay('Бах! Камни остались на поле','oops')}catch(e){}}
+/* --- темнота: один маленький холст (128×128, растянут на поле), перерисовка — только когда свет сдвинулся --- */
+const dk={c:null,x:null,s:null,w:null,h:[.12,.06],L:[],E:[],raf:0};
+function dkStart(){if(!dk.c){const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c},sp=(st)=>{const c=mk(128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);st.forEach(([o,q])=>g.addColorStop(o,q));x.fillStyle=g;x.fillRect(0,0,128,128);return c};
+  dk.c=mk(128);dk.c.id='lvDark';dk.x=dk.c.getContext('2d');dk.s=sp([[0,'#000'],[.6,'#000'],[1,'rgba(0,0,0,0)']]);dk.w=sp([[0,'rgba(255,200,100,.2)'],[1,'rgba(255,190,90,0)']]);boardEl.appendChild(dk.c);
+  for(let i=0;i<3;i++){const e=document.createElement('div');e.className='ley';e.innerHTML=`<s style="animation-delay:${-i*1.9}s"></s>`;boardEl.appendChild(e);dk.E.push(e)}}
+ dk.L=[];dk.h=[.12,.06];const free=[];LV.ore.forEach((v,k)=>{if(v!=='f'&&(k>>3)>0)free.push(k)});dk.E.forEach((e,i)=>{const k=free[Math.floor(Math.random()*free.length/3+i*free.length/3)];e._p=[(k%8+.5)/8,((k>>3)+.5)/8];e.style.left=(k%8*12.4+2.2)+'%';e.style.top=((k>>3)*12.4+4.6)+'%'});dkGo()}
+const dkGo=()=>{if(!dk.raf)dk.raf=requestAnimationFrame(dkDraw)};
+function dkAim(x,y){const G=drag.G,w=G.size*8+GAP*7+10;dk.h=[(x-G.x0+5)/w,(y-G.y0+5)/w];dkGo()}
+function dkDraw(t){dk.raf=0;const L=LV;if(!L||!L.k)return;const x=dk.x,n=128;let more=false;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,n,n);x.fillStyle=`rgba(5,7,12,${L.k})`;x.fillRect(0,0,n,n);x.globalCompositeOperation='destination-out';
+ const H=[[dk.h[0],dk.h[1],.27]];dk.L.forEach(l=>{if(!l[3])l[3]=t;const p=fxCalm()?1:Math.min(1,(t-l[3])/650);if(p<1)more=true;H.push([l[0],l[1],.44*(1-(1-p)**3)])});
+ H.forEach(([a,b,r])=>{if(r>0)x.drawImage(dk.s,(a-r)*n,(b-r)*n,2*r*n,2*r*n)});x.globalCompositeOperation='source-over';H.slice(1).forEach(([a,b,r])=>{if(r>0)x.drawImage(dk.w,(a-r)*n,(b-r)*n,2*r*n,2*r*n)});
+ dk.E.forEach(e=>{const v=H.some(([a,b,r])=>Math.hypot(a-e._p[0],b-e._p[1])<r+.05);if(e._v!==v){e._v=v;e.classList.toggle('off',v)}});if(more)dkGo()}
+/* фонарь загорелся: вспыхнул, растаял, а свет остался насовсем */
+function lvLit(ks){ks.forEach(k=>{dk.L.push([(k%8+.5)/8,((k>>3)+.5)/8,k,0]);const e=lvOreI(k);if(!e)return;e.classList.add('lit');try{e.animate([{transform:'none',opacity:1},{transform:'scale(1.45)',opacity:1,offset:.3},{transform:'scale(1.2)',opacity:1,offset:.6},{transform:'scale(1.3)',opacity:0}],{duration:900}).onfinish=()=>e.remove()}catch(q){e.remove()}});
+ sfx.lamp();if(LV.k)dkGo();if(!mo.busy&&!LV.over&&lvRest()>3)lvSay('Да будет свет!','happy')}
+/* --- Голем: удар — вспышка и «−N», трещины растут, перед обвалом злится, на нуле рассыпается --- */
+function golStart(){golEl=$('lvGol');if(!golEl.firstChild){const C=['M150 0l12 30l-22 24l14 26','M250 0l-18 40l26 30l-12 40l20 30M90 60l24 30','M200 0l-6 60l18 40l-26 60l16 70M320 130l-40 20l-10 40'],body='<path d="M-20 240L0 130L60 90H330L390 130L410 240Z" fill="#3f4757"/>';
+  golEl.innerHTML=`<div class="gw"><div class="gh">${golSvg(body+golHead(0)+`<g class="ge">${golEye('#ff9d2e',42)}</g><g class="ga">${golEye('#ff3d1e',58)}</g>`+C.map(d=>`<path class="gc" d="${d}" stroke="#12151d" stroke-width="6" fill="none" stroke-linejoin="round"/>`).join(''))}</div><div class="gf">${golSvg('<path d="M70 236L62 48L112 4L276 0L328 48L320 236Z" fill="#fff"/>')}</div></div>${[1,2,3].map(i=>`<div class="gp p${i}">${golSvg(body+golHead(0))}</div>`).join('')}<em></em>`;$('lvFist').innerHTML=fistSvg}
+ golEl.className='';golEl.querySelectorAll('*').forEach(e=>{if(e.getAnimations)e.getAnimations().forEach(a=>{if(a.effect.target===e&&!(a instanceof CSSTransition))a.cancel()})});golCr()}
+function golCr(){const q=LV.got.h/LV.goal.h;golEl.querySelectorAll('.gc').forEach((e,i)=>e.classList.toggle('on',q>=[.2,.5,.78][i]))}
+function golRoar(){moPlay('gw',()=>golEl.querySelector('.gw'),[0,-3,3,-3,2,-1,0].map(x=>({transform:`translate(${x}px,${-Math.abs(x)}px)`})),420)}
+function golSlam(d){try{$('lvFist').animate([{transform:'none',easing:'ease-out'},{transform:'translateY(-58%) rotate(-10deg)',offset:.55},{transform:'translateY(-62%) rotate(-12deg)',offset:.75,easing:'ease-in'},{transform:'translateY(14%)',offset:.97},{transform:'none'}],{duration:d})}catch(e){}}
+function golHit(o){const L=LV,n=L.hit,dead=L.got.h>=L.goal.h,ks=o?[...o.line,...o.smash]:[];if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);
+ cv.bolts(ks,mo.b/2,-mo.g*.5,430);const w=o&&o.barr.length?FUSE+60:360;
+ setTimeout(()=>{if(LV!==L)return;try{golCr();sfx.ghit();golRoar();const f=golEl.querySelector('.gf'),e=golEl.querySelector('em');f.animate([{opacity:.75},{opacity:0}],{duration:260});e.textContent='−'+n;e.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.25)',offset:.18},{opacity:1,transform:'translateY(-12px)',offset:.65},{opacity:0,transform:'translateY(-26px)'}],{duration:950});
+  if(dead){golEl.classList.add('dead');sfx.crumble();buzz('heavy');[[-1,-34],[0,-10],[1,34]].forEach(([d,r],i)=>golEl.querySelector('.p'+(i+1)).animate([{opacity:1,transform:'none',easing:'ease-in'},{opacity:1,transform:`translate(${d*26}px,24px) rotate(${r*.5}deg)`,offset:.5,easing:'ease-in'},{opacity:0,transform:`translate(${d*60}px,120px) rotate(${r}deg)`}],{duration:1250}));lvSay('ГОЛЕМ ПОВЕРЖЕН!','happy')}}catch(e){}},w);
+ return dead?w+1300:0}
 /* следующая руда, а крот ещё занят — сразу засчитать прошлую */
-function moFlush(){if(lvB)lvBoom();mo.T.forEach(clearTimeout);mo.T=[];mo.busy=false;LV.pend={g:0,d:0,r:0};moEl().classList.remove('bag');lvCount()}
+function moFlush(){if(lvB)lvBoom();mo.T.forEach(clearTimeout);mo.T=[];mo.busy=false;LV.pend={g:0,d:0,r:lvFP?LV.pend.r:0};moEl().classList.remove('bag');lvCount()}
 /* крот бежит под руду, ловит её и везёт в тележку */
 function lvFetch(ks){const L=LV;clearTimeout(lvSayT);if(!mo.w)moSize();if(!cellC||!cellC[0][2])cellC=cells.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]);
  const P=ks.map(k=>cellC[k]),off=(mo.w-mo.b)/2,cx=P.reduce((a,p)=>a+p[0],0)/P.length+off,x=Math.max(0,Math.min(moMax(),cx-mo.m/2)),run=Math.min(380,Math.abs(x-moPos())*2.2),fly=Math.max(420,run+60),end=moMax(),back=Math.min(480,Math.max(120,(end-x)*2)),els=ks.map(lvOreI),g=els.some(e=>e&&!e.innerHTML.includes('#5fd3ff'));
  mo.busy=true;moMood('happy');moGo(x,run);sfx.steps(run/1000);const tx=x+mo.m/2-off,ty=-8-mo.m*.55;
- els.forEach((e,i)=>{if(!e)return;const dx=tx-P[i][0],dy=ty-P[i][1];try{e.animate([{transform:'none',easing:'ease-out'},{transform:`translate(${dx*.35}px,${dy*.6-16}px) scale(1.35)`,offset:.5,easing:'ease-in'},{transform:`translate(${dx}px,${dy}px) scale(.7)`,offset:.97,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:0}],{duration:fly,fill:'forwards'}).onfinish=()=>e.remove()}catch(q){e.remove()}});
+ els.forEach((e,i)=>{if(!e)return;const dx=tx-P[i][0],dy=ty-P[i][1];e.classList.add('fly');try{e.animate([{transform:'none',easing:'ease-out'},{transform:`translate(${dx*.35}px,${dy*.6-16}px) scale(1.35)`,offset:.5,easing:'ease-in'},{transform:`translate(${dx}px,${dy}px) scale(.7)`,offset:.97,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:0}],{duration:fly,fill:'forwards'}).onfinish=()=>e.remove()}catch(q){e.remove()}});
  sfx.grab(fly/1000-.08);moLater(()=>moJump(),Math.max(0,fly-190));
  moLater(()=>{const e=moEl(),b=$('lvBag');if(b.dataset.g!==String(g)){b.dataset.g=String(g);b.innerHTML=oreSvg(g?'g':'d')}e.classList.add('bag');moGo(end,back);sfx.steps(back/1000)},fly+90);
  moLater(()=>{moEl().classList.remove('bag');mo.busy=false;L.pend.g=L.pend.d=0;if(LV!==L)return;lvCount();sfx.cart(0,ks.length);L.over&&!lvGoals()?lvSay('Ходы закончились','sad'):lvSay(L.over?'Уровень пройден!':'Есть! Руда наша!','happy')},fly+90+back);
@@ -2251,8 +2380,8 @@ function lvFetch(ks){const L=LV;clearTimeout(lvSayT);if(!mo.w)moSize();if(!cellC
 /* --- карта, пауза, итоги уровня (окна собираются один раз, когда режим включён) --- */
 function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;document.body.appendChild(e);return e};
  const top=document.createElement('div');top.id='lvTop';top.innerHTML=`<div class="lvh"><button class="snd" id="lvPauseB" aria-label="${LL('Пауза')}"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button><b id="lvN"></b><button class="snd" id="lvHomeB" aria-label="${LL('Главное меню')}">🏠</button></div>
-  <div class="lvp"><div class="lvg"><small id="lvWhat"></small><div id="lvGoals"></div></div><div class="lvm"><b id="lvLeft"></b><small>${LL('ходов')}</small></div></div>
-  <div id="lvRun"><div id="lvCart">${cartSvg}</div><div id="lvMole" data-m="idle"><div class="mw" id="lvMj"><div class="mw" id="lvMd"><div class="mb mw">${['idle','happy','sad','sleep'].map(m=>`<span class="m-${m}">${moleSvg(m,96)}</span>`).join('')}<i class="soot"></i><em id="lvBag">${oreSvg('g')}</em></div></div></div><u>z</u><u>z</u><u>z</u><div id="lvSay"></div></div></div>`;
+  <div class="lvp"><div class="lvg"><small id="lvWhat"></small><div id="lvGoals"></div></div><div class="lvcv" id="lvCv" hidden><b></b><small>${LL('до обвала')}</small></div><div class="lvm"><b id="lvLeft"></b><small>${LL('ходов')}</small></div></div>
+  <div id="lvRun"><div id="lvCart">${cartSvg}</div><div id="lvMole" data-m="idle"><div class="mw" id="lvMj"><div class="mw" id="lvMd"><div class="mb mw">${['idle','happy','sad','sleep','oops'].map(m=>`<span class="m-${m}">${moleSvg(m,96)}</span>`).join('')}<i class="soot"></i><em id="lvBag">${oreSvg('g')}</em></div></div></div><u>z</u><u>z</u><u>z</u><div id="lvSay"></div></div><div id="lvGol"></div><div id="lvFist"></div></div>`;
  document.querySelector('.app').insertBefore(top,document.querySelector('.rig'));
  add(`<div class="modal full" id="expMap" role="dialog" aria-modal="true" aria-label="${LL('Экспедиция')}"><div class="exh"><button class="xbtn" id="expX" aria-label="${LL('Закрыть')}">✕</button><b>${LL('Экспедиция')}</b><span class="exs">${starSvg(1,20)}<i id="expSum"></i></span></div><div class="exw" id="expW"></div><div class="exb"><button class="primary" id="expGo"></button></div></div>`);
  add(`<div class="modal" id="lvPause" role="dialog" aria-modal="true"><div class="card"><h2>${LL('Пауза')}</h2><p id="lvPs"></p><button class="primary" id="lvRes">${LL('Продолжить')}</button><button class="secondary" id="lvRe">${LL('Начать уровень заново')}</button><button class="secondary" id="lvMap">${LL('На карту')}</button><button class="secondary" id="lvMenu">${LL('В главное меню')}</button></div></div>`);
@@ -2262,24 +2391,26 @@ function expBuild(){if($('expMap'))return;const add=(h)=>{const d=document.creat
  $('expX').onclick=()=>hide('expMap');$('expGo').onclick=()=>expPlay(expNext());
  $('lvPauseB').onclick=lvPause;$('lvHomeB').onclick=()=>{if(!LV||anyModal())return;const b=$('lvHomeB');if(!LV.over&&st.moves&&!b.dataset.sure){b.dataset.sure='1';setTimeout(()=>{b.dataset.sure=''},3000);flash(LL('Нажми ещё раз — уровень придётся начать заново'));return}lvToHome()};$('lvMenu').onclick=lvToHome;$('lvRes').onclick=()=>hide('lvPause');$('lvRe').onclick=()=>{hide('lvPause');lvStart(LV.n)};$('lvMap').onclick=lvToMap;
  $('leRe').onclick=()=>{hide('lvEnd');lvStart(LV.n)};$('leMap').onclick=lvToMap;
- $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(LV.prize){const z=LV.prize;lvToMap();expSee(z)}else if(n<LEVELS.length){hide('lvEnd');lvGo(n+1)}else lvToMap()}}
-function expPlay(n){hide('expMap');hide('home');lvGo(n)}
+ $('leGo').onclick=()=>{const n=LV.n;if(!LV.win){hide('lvEnd');lvStart(n)}else if(LV.prize){const z=LV.prize;lvToMap();expSee(z)}else if(n<LEVELS.length){const go=()=>{hide('lvEnd');lvGo(n+1)};if(n===20)layIn(2,go);else go()}else lvToMap()}}
+function expPlay(n){const go=()=>{hide('expMap');hide('home');lvGo(n)};if(n>20)layIn(2,go);else go()}
+/* первый вход в слой — мини-видео (один раз, bm_exp_in — какой слой уже видели) */
+function layIn(k,go){let seen=0;try{seen=+localStorage.getItem('bm_exp_in')||0}catch(e){}if(seen>=k||fxCalm()||!document.body.animate)return go();const set=()=>{try{localStorage.setItem('bm_exp_in',String(k))}catch(e){}go()};if(k===2)expDig(set);else expIntro(set)}
 function lvPause(){if(!LV||LV.over||anyModal())return;$('lvPs').textContent=LL('Уровень {0}',LV.n)+' · '+LL('Осталось ходов: {0}',LV.left);show('lvPause')}
 function lvToHome(){$('lvHomeB').dataset.sure='';hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);document.querySelectorAll('.flash').forEach(e=>e.remove())}
 function lvToMap(){hide('lvPause');hide('lvEnd');lvExit();showHome(st.moves>0&&!st.over);expOpen()}
 /* дорожка карты: змейка сверху вниз, координаты x — в процентах ширины */
-const expXY=n=>[50+34*Math.sin((n-1)*.95+.9),56+(n-1)*88];
+const L2Y=172,expXY=n=>[50+34*Math.sin((n-1)*.95+.9),56+(n-1)*88+(n>20?L2Y:0)];
 const chestSvg=(open,w)=>`<svg viewBox="0 0 80 72" width="${w}" height="${Math.round(w*.9)}" aria-hidden="true"><ellipse cx="40" cy="67" rx="32" ry="4" fill="#000" opacity=".35"/>${open?'<path d="M10 30L15 8Q40 -3 65 8L70 30Z" fill="#7a4319" stroke="#4a260b" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 27l4-15q19-8 38 0l4 15z" fill="#3b1d08"/><g fill="#ffd23f" stroke="#c98a10" stroke-width="1.5"><circle cx="24" cy="30" r="7"/><circle cx="56" cy="30" r="7"/><circle cx="40" cy="27" r="8"/><circle cx="32" cy="33" r="7"/><circle cx="48" cy="33" r="7"/></g>':'<path d="M9 35V25Q9 9 25 9H55Q71 9 71 25V35Z" fill="#b5692c" stroke="#4a260b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 24q1-10 12-10h28" stroke="#e29a55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 10v25M60 10v25" stroke="#ffc53d" stroke-width="6"/>'}<path d="M9 34H71V60Q71 65 66 65H14Q9 65 9 60Z" fill="#9a5521" stroke="#4a260b" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 48h56" stroke="#7a4017" stroke-width="2"/><path d="M20 35v29M60 35v29" stroke="#ffc53d" stroke-width="6"/><path d="M9 35h62" stroke="#ffc53d" stroke-width="5"/><rect x="32" y="30" width="16" height="17" rx="4" fill="#ffe066" stroke="#a86f0c" stroke-width="2"/><circle cx="40" cy="37" r="2.6" fill="#5a3208"/><path d="M40 38v4.5" stroke="#5a3208" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 /* призы на карте: сундук между 10-м и 11-м, сундук у 20-го, внизу — карточка «60 звёзд» */
 function expPzHtml(){if(!expPay())return'';const c=(id,x,y)=>{const[a,b,g]=pzSt(id),r=!g&&a>=b;return `<button class="chs${r?' rdy':g?' got':''}" data-p="${id}" style="left:${x}%;top:${y}px" aria-label="${LL('Сундук')}">${r?'<u></u>':''}<span>${chestSvg(g,r?72:62)}</span><em>${g?'✓':r?LL('Забрать'):a+'/'+b}</em></button>`};
- const y20=expXY(20)[1],[a,b,g]=pzSt('s60'),r=!g&&a>=b;
- return c('c10',77,expXY(10)[1]+40)+c('c20',84,y20)+`<button class="p60${r?' rdy':g?' got':''}" data-p="s60" style="top:${y20+84}px"><span class="e60">${starSvg(1,30)}</span><span><b>${LL('Тема «Земля»')}</b><small>${g?LL('Приз получен ✓'):r?LL('Все 60 звёзд! Забирай'):LL('Собери все 60 звёзд')}</small><i class="b60"><s style="transform:scaleX(${(a/b).toFixed(3)})"></s></i></span><em>${g?'✓':r?LL('Забрать'):a+'/'+b}</em></button>`}
+ const card=(id,y,nm)=>{const[a,b,g]=pzSt(id),r=!g&&a>=b,two=id!=='s60';return `<button class="p60${two?' s2':''}${r?' rdy':g?' got':''}" data-p="${id}" style="top:${y}px"><span class="e60">${starSvg(1,30)}</span><span><b>${LL(nm)}</b><small>${g?LL('Приз получен ✓'):r?LL('Все 60 звёзд! Забирай'):LL(two?'Собери 60 звёзд этого слоя':'Собери все 60 звёзд')}</small><i class="b60"><s style="transform:scaleX(${(a/b).toFixed(3)})"></s></i></span><em>${g?'✓':r?LL('Забрать'):a+'/'+b}</em></button>`},sx=n=>expXY(n)[0]>50?23:77;
+ return c('c10',77,expXY(10)[1]+40)+c('c20',84,expXY(20)[1])+card('s60',expXY(20)[1]+84,'Тема «Земля»')+c('c30',sx(30),expXY(30)[1]+40)+c('c40',expXY(40)[0]>50?16:84,expXY(40)[1])+card('t60',expXY(40)[1]+84,'Тема «Камень»')}
 function expSee(id){try{const e=$('expW').querySelector(`[data-p="${id}"]`),w=$('expW');if(e)w.scrollTop=Math.max(0,e.offsetTop-w.clientHeight*.45)}catch(e){}}
 /* нажали на приз: ещё рано — подсказка, что осталось; готов — сервер выдаёт, показываем открытый сундук */
 let pzBusy=false;
-async function pzTap(id){if(pzBusy)return;const z=EXP_PZ[id],[a,b,g]=pzSt(id),w=id==='c10'?LL('100 монет'):id==='c20'?LL('аватар Пухляша'):LL('тема «Земля»');if(g){if(z.item)pzShow(id);return}
- if(a<b){let re=0;for(let n=1;n<=(z.lv||20);n++)if(expStars(n)>okS(n))re=1;
-  flash((z.lv?LL('Пройди уровни 1–{0} — внутри {1}',z.lv,w):LL('Собери все 60 звёзд — приз: {0}',w))+(re?'\n'+LL('Уровни с монеткой 🪙 пройди ещё раз'):''));return}
+async function pzTap(id){if(pzBusy)return;const z=EXP_PZ[id],[a,b,g]=pzSt(id),w=LL(z.coins?'100 монет':{c20:'аватар Пухляша',s60:'тема «Земля»',c40:'аватар Каменного Голема',t60:'тема «Камень»'}[id]);if(g){if(z.item)pzShow(id);return}
+ if(a<b){let re=0;for(let n=z.from||1;n<=(z.lv||(z.from||1)+19);n++)if(expStars(n)>okS(n))re=1;
+  flash((z.lv?LL('Пройди уровни {0}–{1} — внутри {2}',z.from||1,z.lv,w):LL(z.from?'Собери 60 звёзд этого слоя — приз: {0}':'Собери все 60 звёзд — приз: {0}',w))+(re?'\n'+LL('Уровни с монеткой 🪙 пройди ещё раз'):''));return}
  pzBusy=true;const e=$('expW').querySelector(`[data-p="${id}"]`);if(e)e.classList.add('wait');let r=null;
  try{for(let i=0;i<5;i++){let q=[];try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(x){}if(i||q.length){lvSend();await new Promise(k=>setTimeout(k,i?2300:900));try{q=JSON.parse(localStorage.getItem('bm_exp_q')||'[]')}catch(x){}}if(!q.length&&!lvSending)break}
   r=await post('/api/exp',Object.assign({prize:id},auth()))}catch(x){}
@@ -2288,26 +2419,26 @@ async function pzTap(id){if(pzBusy)return;const z=EXP_PZ[id],[a,b,g]=pzSt(id),w=
  else if(r&&r.error==='not yet'){expPaid(r);flash(LL('Сервер засчитал не все уровни — пройди отмеченные монеткой ещё раз'))}
  else flash(LL('Нет связи с сервером. Попробуй позже.'))}
 function pzShow(id){const z=EXP_PZ[id],key=z.item,k=key&&key.split(':'),on=key&&shopSt&&shopSt.equip&&shopSt.equip[k[0]]===k[1];
- $('pzP').innerHTML='';$('pzP').appendChild(id==='c20'?avEl('puh',118):id==='s60'?pvTheme('earth'):el('span','pzc','🪙 +'+z.coins));
- $('pzB').innerHTML=id==='s60'?'':chestSvg(1,150);$('pzT').textContent=id==='s60'?LL('Все 60 звёзд!'):LL('Сундук открыт!');
- $('pzH').textContent=id==='c10'?LL('Первая половина слоя пройдена. Так держать!'):id==='c20'?LL('Аватар Пухляша твой!'):LL('Тема «Земля» твоя!');
+ $('pzP').innerHTML='';$('pzP').appendChild(k&&k[0]==='avatar'?avEl(k[1],118):k?pvTheme(k[1]):el('span','pzc','🪙 +'+z.coins));
+ $('pzB').innerHTML=z.stars?'':chestSvg(1,150);$('pzT').textContent=z.stars?LL('Все 60 звёзд!'):LL('Сундук открыт!');
+ $('pzH').textContent=LL(z.coins?'Первая половина слоя пройдена. Так держать!':{c20:'Аватар Пухляша твой!',s60:'Тема «Земля» твоя!',c40:'Голем повержен! Его аватар твой!',t60:'Тема «Камень» твоя!'}[id]);
  const go=$('pzGo');go.textContent=!key||on?LL('Отлично!'):LL('Поставить сейчас');go.onclick=()=>{hide('expPz');if(key&&!on&&shopSt)shopEquip(key)};$('pzNo').hidden=!key||on;
  try{sfx.pickGet();buzz('ok')}catch(e){}show('expPz')}
-function expOpen(keep){expBuild();const cur=expNext(),all=expTotal(),pay=expPay(),H=56+LEVELS.length*88+110+(pay?60:0),sc=keep===true?$('expW').scrollTop:-1;$('expSum').textContent=all+'/'+LEVELS.length*3;
+function expOpen(keep){expBuild();const cur=expNext(),all=expTotal(),pay=expPay(),H=56+LEVELS.length*88+L2Y+110+(pay?60:0),Y2=expXY(21)[1]-88,sc=keep===true?$('expW').scrollTop:-1;$('expSum').textContent=all+'/'+LEVELS.length*3;
  $('expGo').textContent=expStars(cur)?LL('Все уровни пройдены!'):LL('Уровень {0}',cur);$('expGo').disabled=!!expStars(cur);
  const seg=(a,b)=>{let d='';for(let n=a;n<=b;n++){const[x,y]=expXY(n);if(n===a)d+=`M${x} ${y}`;else{const[px,py]=expXY(n-1),m=(py+y)/2;d+=`C${px} ${m} ${x} ${m} ${x} ${y}`}}return d};
- let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let rocks='';for(let i=0;i<70;i++)rocks+=`<i class="rk" style="left:${(r()*100).toFixed(1)}%;top:${(r()*H).toFixed(0)}px;width:${(10+r()*22).toFixed(0)}px;opacity:${(.1+r()*.14).toFixed(2)}"></i>`;
- $('expW').innerHTML=`<div class="exi" style="height:${H}px">${rocks}<svg class="exl" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path class="a" d="${seg(1,LEVELS.length)}"/><path class="b" d="${seg(1,LEVELS.length)}"/><path class="c" d="${seg(1,cur)}"/></svg><span class="plq" id="expPlq" role="button">${LL('Слой {0}',1)} · ${LL('Земля')}</span>`+
+ let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;let rocks='';for(let i=0;i<110;i++){const y=r()*H|0;rocks+=`<i class="rk" style="${y>Y2?'background:#8a95ab;':''}left:${(r()*100).toFixed(1)}%;top:${y}px;width:${(10+r()*22).toFixed(0)}px;opacity:${(.1+r()*.14).toFixed(2)}"></i>`}
+ $('expW').innerHTML=`<div class="exi" style="height:${H}px"><div class="ex2" style="top:${Y2}px"><svg viewBox="0 0 420 30" preserveAspectRatio="none"><path d="M0 0H420V8L392 22 360 10 322 26 284 12 246 24 208 10 170 27 128 12 92 22 52 9 20 24 0 12Z" fill="#3a2412"/></svg></div>${rocks}<svg class="exl" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path class="a" d="${seg(1,LEVELS.length)}"/><path class="b" d="${seg(1,LEVELS.length)}"/><path class="c" d="${seg(1,cur)}"/></svg><span class="plq" id="expPlq" role="button">${LL('Слой {0}',1)} · ${LL('Земля')}</span><span class="plq p2" id="expPlq2" role="button" style="top:${Y2+36}px">${LL('Слой {0}',2)} · ${LL('Камень')}</span>`+
   LEVELS.map((_,i)=>{const n=i+1,[x,y]=expXY(n),k=expStars(n),st=k?'done':n===cur?'cur':'lock';
-   return `<button class="nd ${st}${n===LEVELS.length?' boss':''}" data-n="${n}" style="left:${x}%;top:${y}px"${st==='lock'?' disabled':''} aria-label="${LL('Уровень {0}',n)}">${st==='lock'?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffffff88"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffffff88" stroke-width="2.6" fill="none"/></svg>':n}${pay&&k>okS(n)?'<i class="unp">🪙</i>':''}${k?`<span class="ss">${[1,2,3].map(q=>starSvg(q<=k,17)).join('')}</span>`:''}</button>`}).join('')+
-  expPzHtml()+(()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50||cur===10?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',2)} · ${LL('Камень')} — ${LL('скоро')}</span></div>`;
- $('expPlq').onclick=()=>expIntro(()=>{});
+   return `<button class="nd ${st}${n%20===0?' boss':''}" data-n="${n}" style="left:${x}%;top:${y}px"${st==='lock'?' disabled':''} aria-label="${LL('Уровень {0}',n)}">${st==='lock'?'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffffff88"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffffff88" stroke-width="2.6" fill="none"/></svg>':n}${pay&&k>okS(n)?'<i class="unp">🪙</i>':''}${k?`<span class="ss">${[1,2,3].map(q=>starSvg(q<=k,17)).join('')}</span>`:''}</button>`}).join('')+
+  expPzHtml()+(()=>{const[x,y]=expXY(cur);return `<div class="exm" style="left:${x>50||cur===10||cur===30&&x>50?x-31:x+31}%;top:${y-46}px">${moleSvg(expStars(cur)?'happy':'idle',84)}</div>`})()+`<span class="plq nxt" style="top:${H-64}px">${LL('Слой {0}',3)} · ${LL('Золотая жила')} — ${LL('скоро')}</span></div>`;
+ $('expPlq').onclick=()=>expIntro(()=>{});$('expPlq2').onclick=()=>expDig(()=>{});
  [...$('expW').querySelectorAll('.nd:not([disabled])')].forEach(b=>b.onclick=()=>expPlay(+b.dataset.n));
  [...$('expW').querySelectorAll('[data-p]')].forEach(b=>b.onclick=()=>pzTap(b.dataset.p));
  show('expMap');$('expW').scrollTop=sc>=0?sc:Math.max(0,expXY(cur)[1]-$('expW').clientHeight*.45);expHome()}
 const lvMoves=n=>LANG==='en'?n+(n===1?' move':' moves'):n+(n%10===1&&n%100!==11?' ход':n%10>1&&n%10<5&&(n%100<12||n%100>14)?' хода':' ходов');
 function lvEnd(win,why){const L=LV;if(!L)return;L.win=win;try{const k=win?L.stars:0,lim=LEVELS[L.n-1][3],last=L.n===LEVELS.length;
- $('leN').textContent=LL('Уровень {0}',L.n);$('leT').textContent=win?LL('Пройден!'):why==='stuck'?LL('Некуда поставить'):LL('Ходы закончились');$('lvEnd').classList.toggle('lose',!win);
+ $('leN').textContent=LL('Уровень {0}',L.n);$('leT').textContent=win?L.t==='h'?LL('Голем повержен!'):LL('Пройден!'):why==='stuck'?LL('Некуда поставить'):LL('Ходы закончились');$('lvEnd').classList.toggle('lose',!win);
  $('leS').innerHTML=win?[1,2,3].map(q=>starSvg(q<=k,q===2?92:70)).join(''):'';$('leM').innerHTML=moleSvg(win?'happy':'sad',190);
  $('leG').innerHTML=lvKinds(L).map(x=>`<span>${oreSvg(x,26)}<b>${Math.min(L.got[x],L.goal[x])}/${L.goal[x]}</b></span>`).join('');
  $('leH').textContent=!win?LL('Попробуй ещё раз — фигуры будут другие'):(k===3?LL('Лучший результат — три звезды!'):LL('Уровень пройден за {0}.',lvMoves(lim-L.left))+'\n'+LL('Для {0} звёзд нужно за {1}.',k+1,lim-(k===2?L.s3:L.s2)));
@@ -2450,7 +2581,7 @@ function expDig(done){if(introEnd)return;let fin=false;const el=document.createE
  Z(q('.dey'),[[0,{opacity:0,transform:'scaleY(.05)'}],[EY,{opacity:0,transform:'scaleY(.05)'}],[EY+120,{opacity:1,transform:'scaleY(.28)'}],[EY+240,{opacity:1,transform:'scaleY(.1)'}],[EY+430,{opacity:1,transform:'scaleY(1)'}],[EY+900,{opacity:.8,transform:'scaleY(1)'}],[EY+1300,{opacity:1,transform:'scaleY(1)'}]]);
  introEnd=()=>end(true);el.onclick=introEnd;stop=digSound();HD.forEach(t=>vb.push(setTimeout(()=>buzz('light'),t)));HC.concat(BK,LD,EY).forEach(t=>vb.push(setTimeout(()=>buzz('heavy'),t)));tm=setTimeout(()=>end(false),N)}catch(e){end(true)}}
 /* вход в экспедицию с главного: первый раз — спуск, потом сразу карта */
-function expEnter(){let seen=0;try{seen=+localStorage.getItem('bm_exp_in')||0}catch(e){}if(seen>=1||fxCalm()||!document.body.animate)return expOpen();expIntro(()=>{try{localStorage.setItem('bm_exp_in','1')}catch(e){}expOpen()})}
+function expEnter(){layIn(expNext()>20&&expStars(20)?2:1,expOpen)}
 
 /* кнопка на главном экране */
 function expHome(){const b=$('homeExp');if(!b)return;b.hidden=!EXP_ON;if(!EXP_ON)return;expBuild();const n=expNext();$('homeExpT').textContent=LL('Экспедиция');$('homeExpS').textContent=expStars(n)?LL('Все уровни пройдены!'):LL('Уровень {0}',n);if(!$('homeExpM').firstChild)$('homeExpM').innerHTML=moleSvg('idle',46)}

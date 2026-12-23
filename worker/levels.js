@@ -24,7 +24,27 @@ export const LEVELS = { 3: [
 ['o',0,'g#r..r#g ........ .#.gg.#. #..bb..# #..dd..# .#.gg.#. ........ g#r..r#g',26,6,12],
 ['r',0,'rr#..#r# #b....r# ........ ...##... ...##... ........ #r....b# #r#..#rr',22,4,9],
 ['or',0,'#d#..#d# #g....g# ##r..r## ..gbbg.. ..g##g.. ##r..r## #g....g# #d#..#d#',26,5,10],
-['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',24,1,8]
+['or',0,'g##..##g #dr..rd# ##g..g## #..bb..# #..dd..# ##g..g## #dr..rd# g##..##g',24,1,8],
+['l',6,'........ ........ ........ ........ ........ #......# ##....## ##....##',19,4,5,{f:[4,6,2]}],
+['o',0,'##.d.#.. ........ .....#d# ........ ...d#... #d#..... ........ ..#.d.##',26,4,12,{f:[4,6,3]}],
+['r',8,'........ ........ ........ ........ r......r #......# ##r..r## ##....##',23,4,7,{f:[3,5,3]}],
+['or',0,'#d....## ........ ..rb.d.. ......#. .#...... ..d.br.. ........ ##....d#',31,5,14,{f:[4,6,3]}],
+['l',9,'##....## #b....b# r......r ........ ........ r......r #b....b# ##....##',25,2,5,{f:[3,5,2]}],
+['or',0,'#d#..#d# #r....r# ........ ..dbbd.. ..rbbr.. ........ #r....r# #d#..#d#',17,2,7,{f:[3,4,4]}],
+['o',0,'........ .#d..#f. ........ ........ ........ #f....#d ##....## #d#..###',17,5,7,{k:.8}],
+['f',0,'##f..... ......#f ........ f##..... .....##f ........ f#...... .....f##',28,7,12,{k:.84}],
+['o',0,'##d..#.. ........ .d##.... ...f..#. .#..f... ....##d. ........ ..#..d##',28,6,11,{k:.88}],
+['or',0,'........ #d....d# ##f..### ..rbbr.. ..rbbr.. ###..f## #d....d# ........',13,1,4,{k:.9}],
+['of',0,'f##....d ........ ...##.d. #....f.. ..f....# .d.##... ........ d....##f',32,7,12,{k:.92}],
+['l',12,'##....## #f....r# ........ ..rbbr.. ..rbbr.. ........ #r....f# ##....##',31,2,5,{k:.92}],
+['or',0,'##d...#. ......df ###..r.. d.....## ##.....d ..r..### fd...... .#...d##',38,5,10,{k:.93}],
+['f',0,'##...f.. ........ f#.....# ........ ........ #.....#f ........ ..f...##',25,5,10,{k:.88,f:[4,6,2]}],
+['o',0,'##.d..#. ........ .....f## d##..... .....##d ##f..... ........ .#..d.##',37,6,16,{k:.9,f:[4,6,3]}],
+['r',12,'rr....rr r#f..#br ........ ........ ........ ........ rb#..f#r rr....rr',18,2,3,{k:.9,f:[3,5,3]}],
+['of',0,'##d..#f. ........ ..r.bd.. ......## ##...... ..db.r.. ........ .f#..d##',34,5,15,{k:.92,f:[3,5,3]}],
+['l',11,'##f..### #br..rb# ........ #......# #......# ........ #br..rb# ###..f##',30,2,5,{k:.92,f:[3,5,3]}],
+['or',0,'##.d..#f ........ ...br... d#....## ##....#d ...rb... ........ f#..d.##',33,6,17,{k:.93,f:[3,5,3]}],
+['h',16,'##....## #b....#r ........ ........ ........ ........ r#....b# ##....##',26,1,4,{f:[3,4,3]}]
 ] };
 const NINE = Array.from({ length: 64 }, (_, k) => { let lo = 0, hi = 0; const r = k >> 3, c = k & 7;
   for (let y = Math.max(0, r - 1); y <= Math.min(7, r + 1); y++) for (let x = Math.max(0, c - 1); x <= Math.min(7, c + 1); x++) { const j = y * 8 + x; if (j < 32) lo |= 1 << j; else hi |= 1 << (j - 32); }
@@ -70,17 +90,29 @@ export function levelStars(v, n, seed, mv) {
   const D = Object.prototype.hasOwnProperty.call(LEVELS, v) && LEVELS[v][n - 1];
   if (!D || !Number.isInteger(seed) || seed < 0 || seed > 4294967295 || typeof mv !== "string" || !mv || mv.length % 2 || mv.length > D[3] * 2 || !/^[0-9a-z]+$/.test(mv)) return 0;
   const [type, goalLines, map, limit, s2, s3] = D, m = map.replace(/\s/g, "");
+  const E = D[6] || {}, goal = type.slice(-1);
   const mask = (re) => { let lo = 0, hi = 0; for (let k = 0; k < 64; k++) if (re.test(m[k])) { if (k < 32) lo |= 1 << k; else hi |= 1 << (k - 32); } return [lo >>> 0, hi >>> 0]; };
-  const ore = mask(/[gd]/), st = mask(/r/); let b = [...mask(/[^.]/), ...st, ...mask(/b/), 0], lines = 0, tray; const R = mkRng(seed);
-  // пройдено: собрана вся руда и/или разбиты все камни. Клетка цели освободилась — дальше её может занять обычный блок, поэтому помним остаток
-  let ol = ore[0], oh = ore[1], rl = st[0], rh = st[1];
-  const won = () => (type === "l" ? lines >= goalLines : !(type.includes("o") && (ol | oh)) && !(type.includes("r") && (rl | rh)));
+  const ore = mask(/[gd]/), lamp = mask(/f/), st = mask(/r/), rocks = goal === "r" && goalLines ? goalLines : pop(st[0]) + pop(st[1]); let b = [...mask(/[^.]/), ...st, ...mask(/b/), 0], lines = 0, tray; const R = mkRng(seed);
+  // пройдено: собрана вся руда, зажжены фонари и/или разбито сколько нужно камней (отбитые блоком при обвале тоже считаются). Клетка цели освободилась — дальше её может занять обычный блок, поэтому помним остаток
+  let ol = ore[0], oh = ore[1], fl = lamp[0], fh = lamp[1], rl = st[0], rh = st[1], broke = 0, hits = 0, moves = 0;
+  const won = () => (type === "l" ? lines >= goalLines : type === "h" ? hits >= goalLines : !(type.includes("o") && (ol | oh)) && !(type.includes("f") && (fl | fh)) && !(type.includes("r") && broke < rocks));
+  // обвал (слой 2): за 2 хода — метки на случайных пустых клетках, потом камни; как lvMarks / lvFall в игре
+  const F = E.f, R2 = mkRng((seed ^ 0x5bd1e995) >>> 0), fallIn = (k) => (k < F[0] ? F[0] - k : F[1] - ((k - F[0]) % F[1])); let mk = [];
+  const has = (k) => (k < 32 ? b[0] >>> k : b[1] >>> (k - 32)) & 1;
+  const marks = () => { if (!F || mk.length || fallIn(moves) !== 2) return; const e = []; for (let k = 0; k < 64; k++) if (!has(k)) e.push(k); for (let i = 0; i < F[2] && e.length; i++) mk.push(e.splice(Math.floor(R2() * e.length), 1)[0]); };
+  const fall = () => { for (const k of mk) { const w = k < 32 ? 0 : 1, bit = (1 << (k & 31)) >>> 0;
+    if (has(k)) { b[w] = (b[w] & ~bit) >>> 0; b[w + 2] = (b[w + 2] & ~bit) >>> 0; b[w + 4] = (b[w + 4] & ~bit) >>> 0; if (w) { oh &= ~bit; fh &= ~bit; rh &= ~bit; } else { ol &= ~bit; fl &= ~bit; rl &= ~bit; } broke++; continue; }
+    if (full(w ? b[0] : (b[0] | bit) >>> 0, w ? (b[1] | bit) >>> 0 : b[1]) > 0) continue; // закрыл бы линию — рассыпался
+    b[w] = (b[w] | bit) >>> 0; b[w + 2] = (b[w + 2] | bit) >>> 0; if (w) rh = (rh | bit) >>> 0; else rl = (rl | bit) >>> 0; } mk = []; };
+  marks();
   tray = helperTray(b, R, true);
   for (let i = 0; i < mv.length; i += 2) {
     if (won()) return 0;
     const x = parseInt(mv.slice(i, i + 2), 36), slot = x >> 6; if (slot > 2 || tray[slot] == null) return 0;
     const q = SH[tray[slot]].byRC.get(x & 63); if (!q || (b[0] & q[0]) || (b[1] & q[1])) return 0;
-    b = put(b, q[0], q[1]); lines += b[6]; tray[slot] = null; ol &= b[0]; oh &= b[1]; rl &= b[0]; rh &= b[1];
+    const nb = pop(b[4]) + pop(b[5]); b = put(b, q[0], q[1]); lines += b[6]; hits += b[6] + 3 * (nb - pop(b[4]) - pop(b[5])); tray[slot] = null; moves++;
+    broke += pop((rl & ~b[0]) >>> 0) + pop((rh & ~b[1]) >>> 0); ol &= b[0]; oh &= b[1]; fl &= b[0]; fh &= b[1]; rl &= b[0]; rh &= b[1];
+    if (F && !won() && moves < limit) { if (mk.length && fallIn(moves - 1) === 1) fall(); marks(); }
     if (tray.every((p) => p == null) && !won()) tray = helperTray(b, R);
   }
   const left = limit - mv.length / 2;

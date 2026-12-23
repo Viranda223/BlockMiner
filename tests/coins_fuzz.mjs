@@ -101,12 +101,12 @@ const PL = 25, players = [];
 for (let i = 0; i < PL; i++) players.push({ id: 5000 + i, first_name: "Игрок" + i });
 fresh({ SHOP_OPEN: "1", MIN_GAME_GAP: "8", EXP_OPEN: "1" });
 // экспедиция: настоящие победы (tests/level_wins.json) вперемешку с подделками, гонками и сундуками
-const LW = JSON.parse(readFileSync(path.join(ROOT, "tests/level_wins.json"), "utf8")), PZ = { exp_c10: ["exp:c10", 100], exp_c20: ["exp:c20", 0, "avatar:puh"], exp_s60: ["exp:s60", 0, "theme:earth"] }, best = {}, fakeOk = [];
+const LW = JSON.parse(readFileSync(path.join(ROOT, "tests/level_wins.json"), "utf8")), PZ = { exp_c10: ["exp:c10", 100], exp_c20: ["exp:c20", 0, "avatar:puh"], exp_s60: ["exp:s60", 0, "theme:earth"], exp_c30: ["exp:c30", 100], exp_c40: ["exp:c40", 0, "avatar:stone"], exp_t60: ["exp:t60", 0, "theme:stone"] }, best = {}, fakeOk = [];
 const eR = mkRng(777); // свой генератор: у общего короткие повторы
-const expAct = async (u) => { const rnd = eR, pick = (a) => a[Math.floor(rnd() * a.length)]; const n = 1 + Math.floor(rnd() * 20), st = rnd() < 0.7 ? "3" : pick(Object.keys(LW.wins[n])), [sd, mv] = LW.wins[n][st], B = best[u.id] || (best[u.id] = Array(20).fill(0)), z = rnd(), send = (x) => call("/api/exp", { initData: initData(u), ...x });
+const expAct = async (u) => { const rnd = eR, pick = (a) => a[Math.floor(rnd() * a.length)]; const n = 1 + Math.floor(rnd() * 40), st = rnd() < 0.7 ? "3" : pick(Object.keys(LW.wins[n])), [sd, mv] = LW.wins[n][st], B = best[u.id] || (best[u.id] = Array(40).fill(0)), z = rnd(), send = (x) => call("/api/exp", { initData: initData(u), ...x });
   if (z < 0.55) { const a = [[n, "w", 3, 3, 20, sd, mv]]; if (rnd() < 0.3) await Promise.all([1, 2, 3].map(() => send({ v: LW.v, a }))); else await send({ v: LW.v, a }); B[n - 1] = Math.max(B[n - 1], +st); }
-  else if (z < 0.7) await send({ v: LW.v, a: [[n, "w", 3, 3, 20, sd + 1, mv], [n % 20 + 1, "w", 3, 3, 20, sd, mv], [n, "w", 9, 3, 20]], p: "3".repeat(20) });
-  else { const pz = pick(["c10", "c20", "s60", "xx"]); if (rnd() < 0.4) await Promise.all([1, 2, 3].map(() => send({ prize: pz }))); else await send({ prize: pz }); } };
+  else if (z < 0.7) await send({ v: LW.v, a: [[n, "w", 3, 3, 20, sd + 1, mv], [n % 40 + 1, "w", 3, 3, 20, sd, mv], [n, "w", 9, 3, 20]], p: "3".repeat(40) });
+  else { const pz = pick(["c10", "c20", "s60", "c30", "c40", "t60", "xx"]); if (rnd() < 0.4) await Promise.all([1, 2, 3].map(() => send({ prize: pz }))); else await send({ prize: pz }); } };
 const allItems = []; { const me = (await call("/api/me", { initData: initData(players[0]) })).j; for (const k of Object.keys(me.coinPrices || {})) allItems.push(k); }
 check("каталог: у всех предметов есть цена в монетах", allItems.length === 28 && allItems.includes("avatar:dragon") && !allItems.some((x) => x.startsWith("fx:")), allItems.length);
 const junk = ["avatar:constructor", "avatar:__proto__", "fx:tostring", "theme:valueof", "avatar:MINER", "avatar:", "skin:gold", "fx:bolt", "theme:classic", "fx:std", "avatar:miner", "avatar:dragon ", 123, null, { x: 1 }, "theme:gold;DROP TABLE players"];
@@ -170,7 +170,7 @@ for (let s = 0; s < N; s++) {
         if (log.filter((x) => x.reason === "exp:stars").reduce((x, y) => x + y.amount, 0) !== stars * 5) viol.push("монеты за звёзды не сходятся " + p.uid);
         [...ok].forEach((c, i) => { if (+c > (B[i] || 0)) viol.push(`звёзды без честной победы: уровень ${i + 1}`); });
         const done = q("SELECT id FROM ach WHERE uid=? AND id LIKE 'exp_%'", p.uid).map((x) => x.id); for (const id of Object.keys(PZ)) { const l = log.filter((x) => x.reason === PZ[id][0]); if (l.length !== (done.includes(id) ? 1 : 0) || l.some((x) => x.amount !== PZ[id][1])) viol.push("приз экспедиции выдан неверно " + id); }
-        if (done.includes("exp_c10") && !/^[1-3]{10}/.test(ok)) viol.push("сундук раньше времени"); if (done.includes("exp_s60") && stars < 60) viol.push("тема раньше времени"); prizes = Math.max(prizes, done.length); }
+        if (done.includes("exp_c10") && !/^[1-3]{10}/.test(ok)) viol.push("сундук раньше времени"); const sum20 = (a) => [...ok.slice(a, a + 20)].reduce((x, y) => x + +y, 0); if (done.includes("exp_c30") && !/^[1-3]{10}/.test(ok.slice(20)) || done.includes("exp_c40") && !/^[1-3]{20}/.test(ok.slice(20)) || done.includes("exp_t60") && sum20(20) < 60) viol.push("приз слоя 2 раньше времени"); if (done.includes("exp_s60") && sum20(0) < 60) viol.push("тема раньше времени"); prizes = Math.max(prizes, done.length); }
       const sp = {}; for (const x of log.filter((y) => y.reason === "spin" || y.reason.startsWith("spin:"))) { const d = new Date(x.ts * 1000).toISOString().slice(0, 10);
         if (sp[d]) viol.push("колесо дважды за день " + d); sp[d] = 1;
         if (x.reason === "spin" ? ![2, 5, 10, 25, 50, 100].includes(x.amount) : x.amount !== 0) viol.push("неверный приз колеса " + x.reason + " " + x.amount); }

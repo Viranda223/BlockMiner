@@ -832,15 +832,19 @@ fresh();
   clock += 2000; const race = await Promise.all([1, 2, 3].map(() => call("/api/exp", { prize: "c10", initData: ini() }))); clock += 2000; r = await Z("c10");
   check("сундук: +100 один раз", coins() === c2 + 100 && race.filter((x) => x.j.ok).length === 1 && r.status === 409 && r.j.error === "already" && r.j.ach.done.includes("exp_c10"), [coins(), race.map((x) => x.status), r.status]);
   check("приз: у обычного игрока темы нет", (await call("/api/shop", { action: "equip", item: "theme:earth", initData: ini() })).status === 403);
-  for (const it of ["theme:earth", "avatar:puh"]) for (const ac of ["buy", "coins", "claim"]) { clock += 11000; r = await call("/api/shop", { action: ac, item: it, initData: ini() }); check(`приз не продаётся: ${it} ${ac}`, r.status === 403 && r.j.error === "prize", r); }
+  for (const it of ["theme:earth", "avatar:puh", "theme:stone", "avatar:stone"]) for (const ac of ["buy", "coins", "claim"]) { clock += 11000; r = await call("/api/shop", { action: ac, item: it, initData: ini() }); check(`приз не продаётся: ${it} ${ac}`, r.status === 403 && r.j.error === "prize", r); }
   check("приз: цены в монетах нет", !("theme:earth" in r.j) && !JSON.stringify((await call("/api/me", { initData: ini() })).j.coinPrices).includes("earth"));
   await S([11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => row(n))); r = await Z("c20"); check("сундук 2: аватар Пухляша", r.j.ok && r.j.items.includes("avatar:puh"), r); r = await Z("s60"); check("60 звёзд: тема «Земля»", r.j.ok && r.j.items.includes("theme:earth"), r);
   check("награды: всего ровно 400 монет, журнал сходится", coins() === 400 && q("SELECT sum(amount) s FROM coin_log")[0].s === 400, [coins(), q("SELECT * FROM coin_log")]);
+  for (const z of ["c30", "c40", "t60"]) { r = await Z(z); check("слой 2: рано — отказ " + z, r.status === 409 && r.j.error === "not yet", r); }
+  for (let a = 21; a <= 40; a += 5) { clock += 3600e3; r = await S([0, 1, 2, 3, 4].map((k) => row(a + k))); check(`слой 2: победы ${a}–${a + 4} засчитаны`, r.j.got === 75, r); if (a === 26) { r = await Z("c30"); check("слой 2: сундук +100", r.j.ok && coins() === 400 + 150 + 100, r); r = await Z("c40"); check("слой 2: аватар рано", r.status === 409, r); } }
+  r = await Z("c40"); check("слой 2: аватар Голема", r.j.ok && r.j.items.includes("avatar:stone"), r); r = await Z("t60"); check("слой 2: тема «Камень»", r.j.ok && r.j.items.includes("theme:stone"), r);
+  for (const z of ["c30", "c40", "t60"]) { r = await Z(z); check("слой 2: второй раз нельзя " + z, r.status === 409 && r.j.error === "already", r); } check("слой 2: всего 800 монет, журнал сходится", coins() === 800 && q("SELECT sum(amount) s FROM coin_log")[0].s === 800, coins());
   clock += 11000; r = await call("/api/shop", { action: "equip", item: "avatar:puh", initData: ini() }); check("аватар-приз ставится", r.j.ok && r.j.equip.avatar === "puh", r);
   const A = await call("/api/app/register", {}, { "CF-Connecting-IP": "8.8.9.7" }); clock += 3000; r = await call("/api/exp", { v: LV, a: [row(1)], app: A.j.token }); check("награды: в приложении тоже", r.j.got === 15, r);
   const sec = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(TOKEN)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
   clock += 3000; r = await call("/api/app/link", { app: A.j.token }); await call("/", { message: { text: "/start link_" + /link_([0-9a-f]{32})$/.exec(r.j.url)[1], chat: { id: u.id }, from: u } }, { "X-Telegram-Bot-Api-Secret-Token": sec });
-  check("награды: после привязки проверенные звёзды склеены, повторно не платим", q("SELECT ok FROM exp_prog").map((x) => x.ok).join() === "3".repeat(20) && (await S([row(1)])).j.got === undefined && (await Z("c10")).status === 409, q("SELECT * FROM exp_prog")); }
+  check("награды: после привязки проверенные звёзды склеены, повторно не платим", q("SELECT ok FROM exp_prog").map((x) => x.ok).join() === "3".repeat(40) && (await S([row(1)])).j.got === undefined && (await Z("c10")).status === 409, q("SELECT * FROM exp_prog")); }
 
 // ---------- ночная очистка ----------
 fresh();

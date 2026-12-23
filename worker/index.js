@@ -617,8 +617,8 @@ async function getMe(req, env) {
    Предметы живут в ПРОФИЛЕ (общем для Telegram и привязанного приложения). Пока магазин видит только владелец
    (SHOP_BETA — uid профилей через запятую); для всех — SHOP_OPEN="1". Оплату подключим позже (Stars / Google Play). */
 const SHOP = {
-  theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300, earth: null },
-  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60, cat: 60, panda: 40, owl: 60, pirate: 90, astro: 100, ninja: 100, frog: 90, dragon: 150, puh: null },
+  theme: { classic: 0, gold: 150, dia: 250, neon: 100, ice: 200, lava: 250, space: 300, jungle: 150, candy: 100, retro: 150, matrix: 200, ocean: 120, sakura: 180, wood: 100, mine: 220, ruby: 300, earth: null, stone: null },
+  avatar: { miner: 0, gnome: 50, mole: 50, robot: 75, golem: 100, fox: 60, cat: 60, panda: 40, owl: 60, pirate: 90, astro: 100, ninja: 100, frog: 90, dragon: 150, puh: null, stone: null },
 };
 /* 18.12.2026 (решение владельца): эффект и фон — часть темы, отдельно эффекты не продаются; купленные вернули монетами (миграция 0016) */
 // null — не продаётся ни за звёзды, ни за монеты и не выпадает на колесе: только приз экспедиции (решение владельца 23.12)
@@ -639,10 +639,12 @@ const pickOn = (env, uid) => env.PICK_OPEN === "1" || String(env.PICK_BETA || ""
 // Вместе с ними p — звёзды по уровням («3210…»): хранятся в профиле, при встрече двух прогрессов берётся лучшее по каждому уровню.
 // p присылает сама игра, наград за него нет. НАГРАДЫ (23.12.2026) — только за звёзды, которые сервер проверил сам: к победе игра
 // прикладывает зерно и ходы ([…, зерно, ходы]), levelStars проходит уровень заново; проверенное хранится в exp_prog.ok, за каждую новую
-// звезду EXP_STAR монет (один раз, в дневной предел не входит). Призы — {prize:"c10"|"c20"|"s60"}, один раз (ach exp_*).
+// звезду EXP_STAR монет (один раз, в дневной предел не входит). Призы — {prize:"c10"|"c20"|"s60"|"c30"|"c40"|"t60"}, один раз (ach exp_*).
 const EXP_STAR = 5;
-const EXP_PRIZES = { c10: { lv: 10, coins: 100 }, c20: { lv: 20, item: "avatar:puh" }, s60: { stars: 60, item: "theme:earth" } };
-const expReady = (ok, z) => (z.lv ? /^[1-3]+$/.test(ok.slice(0, z.lv)) && ok.length >= z.lv : [...ok.slice(0, 20)].reduce((a, c) => a + +c, 0) >= z.stars);
+const EXP_PRIZES = { c10: { lv: 10, coins: 100 }, c20: { lv: 20, item: "avatar:puh" }, s60: { stars: 60, item: "theme:earth" },
+  c30: { from: 21, lv: 30, coins: 100 }, c40: { from: 21, lv: 40, item: "avatar:stone" }, t60: { from: 21, stars: 60, item: "theme:stone" } }; // слой 2 «Камень» (23.12)
+const expReady = (ok, z) => { const a = (z.from || 1) - 1; // from — с какого уровня считаем (слой)
+  return z.lv ? ok.length >= z.lv && /^[1-3]+$/.test(ok.slice(a, z.lv)) : [...ok.slice(a, a + 20)].reduce((x, c) => x + +c, 0) >= z.stars; };
 const ensurePlayer = (env, user, d, t) => env.DB.prepare("INSERT INTO players(uid,name,first_ts,last_ts,src,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO NOTHING")
   .bind(user.uid, user.name, t, t, user.src, pickLang(d, user.langCode));
 // записать проверенные звёзды и заплатить за новые: «сравни и замени» по прежнему ok — параллельные запросы не заплатят дважды
