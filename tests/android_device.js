@@ -5,12 +5,14 @@ const PKG = "com.blockminer.puzzle", apk = process.argv[2], sh = (c) => execSync
 let bad = 0; const ok = (n, v, x) => { if (!v) bad++; console.log((v ? "ok   " : "FAIL ") + n + " " + (x === undefined ? "" : JSON.stringify(x))); };
 (async () => {
   sh(`adb install -r ${apk}`);
-  const run = async () => { sh(`adb shell am force-stop ${PKG}`); await zz(1500); sh(`adb shell monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await zz(14000);
-    const [d] = await _android.devices(); const p = await (await d.webView({ pkg: PKG }, { timeout: 60000 })).page();
-    const r = await p.evaluate(() => { const css = document.documentElement.style.cssText; return { src: window.__bmSrc, ok: window.__bmOk, url: location.href, native: !!(window.Capacitor && Capacitor.isNativePlatform()), plugins: Object.keys(Capacitor.Plugins || {}), css, home: document.querySelector("#homePlay")?.offsetHeight || 0, w: innerWidth, h: innerHeight, up: localStorage.bm_up, proba: localStorage.proba || "", ver: (() => { document.querySelector("#homeSet").click(); const v = document.querySelector("#setVer").textContent; document.querySelector("#setClose").click(); return v; })() }; });
-    return { d, p, r }; };
-  const shot = (n) => { try { console.log("SHOT " + n + " " + sh(`adb exec-out screencap -p > /tmp/${n}.png; python3 -c "import base64,io;from PIL import Image;i=Image.open('/tmp/${n}.png').convert('RGB');i.thumbnail((270,600));b=io.BytesIO();i.save(b,'JPEG',quality=60);print(base64.b64encode(b.getvalue()).decode())"`).trim()); } catch (e) { console.log("нет снимка", String(e).slice(0, 200)); } };
+  // подсказка Android «вы в полноэкранном режиме» на новом телефоне забирает все нажатия — на виртуальном отключаем заранее
+  sh("adb shell settings put secure immersive_mode_confirmations confirmed"); let last = null;
   const focus = () => sh("adb shell dumpsys window").split("\n").filter((l) => /mCurrentFocus/.test(l)).map((l) => l.trim()).join(" | ");
+  const run = async () => { if (last) await last.close().catch(() => {}); sh(`adb shell am force-stop ${PKG}`); await zz(1500); sh(`adb shell monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`); await zz(14000);
+    let p = null; for (let k = 0; !p; k++) { const [d] = await _android.devices(); last = d; try { p = await (await d.webView({ pkg: PKG }, { timeout: 20000 })).page(); } catch (e) { console.log("подключение не вышло, ещё раз", focus()); await d.close().catch(() => {}); if (k >= 3) throw e; await zz(2000); } }
+    const r = await p.evaluate(() => { const css = document.documentElement.style.cssText; return { src: window.__bmSrc, ok: window.__bmOk, url: location.href, native: !!(window.Capacitor && Capacitor.isNativePlatform()), plugins: Object.keys(Capacitor.Plugins || {}), css, home: document.querySelector("#homePlay")?.offsetHeight || 0, w: innerWidth, h: innerHeight, up: localStorage.bm_up, proba: localStorage.proba || "", ver: (() => { document.querySelector("#homeSet").click(); const v = document.querySelector("#setVer").textContent; document.querySelector("#setClose").click(); return v; })() }; });
+    return { p, r }; };
+  const shot = (n) => { try { console.log("SHOT " + n + " " + sh(`adb exec-out screencap -p > /tmp/${n}.png; python3 -c "import base64,io;from PIL import Image;i=Image.open('/tmp/${n}.png').convert('RGB');i.thumbnail((270,600));b=io.BytesIO();i.save(b,'JPEG',quality=60);print(base64.b64encode(b.getvalue()).decode())"`).trim()); } catch (e) { console.log("нет снимка", String(e).slice(0, 200)); } };
   let a = await run(); console.log(JSON.stringify(a.r)); shot("s1");
   ok("первый запуск с интернетом: игра открылась (" + (a.r.src === "net" ? "сразу свежая" : "встроенная, свежая докачана") + ")", a.r.home > 0 && a.r.ok === 1 && !!JSON.parse(a.r.up).h, [a.r.src, a.r.up]);
   ok("в версии видна дата игры", a.r.src !== "net" || /1\.0\.99 · \d\d\.\d\d$/.test(a.r.ver), a.r.ver);
@@ -19,8 +21,6 @@ let bad = 0; const ok = (n, v, x) => { if (!v) bad++; console.log((v ? "ok   " :
   const back = async (p) => { sh("adb shell input keyevent 4"); await zz(1500); };
   await a.p.evaluate(() => { localStorage.proba = "777"; window.__bk = 0; Capacitor.Plugins.App.addListener("backButton", () => window.__bk++); document.querySelector("#homePlay").click(); }); await zz(1500);
   console.log("окно Android:", focus()); shot("s2");
-  // при первом полноэкранном показе Android выводит свою подсказку «Got it» и сам забирает нажатия — закрываем её
-  if (/ImmersiveModeConfirmation/.test(focus())) { sh("adb shell input keyevent 4"); await zz(800); sh("adb shell input tap 900 500"); await zz(1200); console.log("закрыли подсказку Android:", focus()); await a.p.evaluate(() => { if (document.querySelector("#home").classList.contains("show")) document.querySelector("#homePlay").click(); }); await zz(500); }
   const see = () => a.p.evaluate(() => ({ home: document.querySelector("#home").classList.contains("show"), exit: document.querySelector("#exitAsk").classList.contains("show"), bk: window.__bk }));
   await back(); let v = await see(); shot("s4"); ok("кнопка «Назад» телефона: из игры на главный", v.home && !v.exit, [v, focus()]);
   await back(); v = await see(); shot("s5"); ok("ещё раз «Назад»: вопрос «Выйти из игры?»", v.exit, [v, focus()]);
