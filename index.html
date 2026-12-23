@@ -510,6 +510,7 @@ body.th-retro .cell{border-radius:0}
       <div class="scell"><b id="s-lines">0</b><span>линии</span><i id="b-lines"></i></div>
       <div class="scell"><b id="s-combo">×0</b><span>лучшее комбо</span><i id="b-combo"></i></div>
       <div class="scell"><b id="s-time">0:00</b><span>время</span><i></i></div>
+      <div class="scell"><b id="s-best">0</b><span>рекорд</span><i></i></div>
     </div>
     <div class="cgain" id="cgain" hidden></div>
     <button class="primary" id="restart">Майнить заново</button>
@@ -749,7 +750,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 '📖 Как играть':'📖 How to play','Как играть':'How to play','Понятно':'Got it','Разреши боту писать тебе':'Allow the bot to message you','Разрешить':'Allow',
 'ДВОЙНОЙ БЛОК!':'DOUBLE BLOCK!','ТРОЙНОЙ БЛОК!':'TRIPLE BLOCK!','×4 БЛОКА!':'×4 BLOCKS!','×5 БЛОКОВ!':'×5 BLOCKS!','×6 БЛОКОВ!':'×6 BLOCKS!',
 'КОМБО ×{0}!':'COMBO ×{0}!','НОВЫЙ РЕКОРД!':'NEW RECORD!','Мульти-блок ×{0}! +{1}':'Multi-block ×{0}! +{1}','Блок добыт! +{0}':'Block mined! +{0}',
-'Комбо ×{0}':'Combo ×{0}',' · рекорд ':' · best ','Новый рекорд!':'New record!','лучшее!':'best!','Некуда поставить':'No room left',
+'Комбо ×{0}':'Combo ×{0}','рекорд':'best score','Новый рекорд!':'New record!','лучшее!':'best!','Некуда поставить':'No room left',
 'Второй шанс!':'Second chance!','Партия ждёт тебя. Продолжим?':'You stopped here. Continue?','блоков · ':'blocks · ','блоков · 0:00':'blocks · 0:00',
 'Нажми ещё раз — текущая партия будет потеряна':'Tap again — the current game will be lost','Нажми ещё раз — партия будет потеряна':'Tap again — the game will be lost',
 'Игрок':'Player','ты':'you','Ты':'You','Загрузка…':'Loading…','Не удалось загрузить рейтинг. Проверь интернет.':"Couldn't load the ranking. Check your connection.",
@@ -1457,7 +1458,7 @@ let lastResult=null;
 function gameOver(){if(LV){lvStuck();return}clearSave();try{$('cgain').hidden=true;$('cgain').textContent=''}catch(e){}const rp=report('no_moves');if(rp)rp.then(()=>prefetchStats());sfx.over();buzz('err');
  const dur=st.active,isRec=score>startBest&&score>0;
  $('final').textContent=score.toLocaleString(LOC);
- $('finsub').textContent=LL('блоков добыто')+(isRec?'':LL(' · рекорд ')+best.toLocaleString(LOC));
+ $('s-best').textContent=Math.max(best,score).toLocaleString(LOC);
  $('newrec').textContent=isRec?LL('Новый рекорд!'):'';
  $('s-lines').textContent=st.lines;$('s-combo').textContent='×'+st.maxCombo;$('s-time').textContent=fmtTime(dur);
  const bl=st.lines>pb.lines&&pb.lines>0,bc=st.maxCombo>pb.combo&&pb.combo>0&&st.maxCombo>1;
