@@ -1255,27 +1255,27 @@ const cv=(()=>{
  /* --- осколки: те же случайные числа в том же порядке, что у прежних осколков --- */
  /* запас готовых осколков: рисуются заранее, в свободное время, с теми же случайными размерами — при сгорании только берутся */
  let pool={},pKey='',need={},pT=0;
- const pCheck=()=>{const k=curTheme+'|'+fxKind+'|'+S+'|'+!!shopSt;if(k!==pKey){pKey=k;pool={}}};
+ const pCheck=()=>{const k=curTheme+'|'+fxKind+'|'+S+'|'+!!shopSt;if(k!==pKey){pKey=k;pool={};need={}}};
  function pTake(pk){pCheck();const a=pool[pk];return a&&a.length?a.pop():null}
  function szGen(){const nx=!!shopSt,fire=fxKind==='fire'||fxKind==='bubbles';return nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7}
  function pFill(list,delay){clearTimeout(pT);pT=setTimeout(function step(){try{pCheck();const t=performance.now();
    for(const it of list){const a=pool[it.kind+'|'+it.col]||(pool[it.kind+'|'+it.col]=[]);while(a.length<it.n){const sz=szGen();a.push({sz,sp:spr(it.kind,it.col,sz),coin:it.kind==='gold'?spr('coin',it.col,sz):null});if(performance.now()-t>4){pT=setTimeout(step,50);return}}}}catch(e){}},delay)}
  function pWarm(){try{pCheck();const nx=!!shopSt,P=fxPal||FXPAL[fxKind],cols=P?P:COLORS.map(c=>tcol(c)).concat(curTheme==='earth'||curTheme==='stone'?[ROCK]:[]),L=[];
    cols.forEach(col=>{L.push({kind:nx?fxKind:'plain',col,n:6});if(nx&&(fxKind==='gold'||fxKind==='dia'))L.push({kind:'star',col,n:3})});pFill(L,200)}catch(e){}}
- function shards(del,cols){ensure();need={};let made=0;const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
+ function shards(del,cols){ensure();pCheck();const used={};let made=0;/* need — сколько осколков каждого цвета держать готовыми: копится, второй залп (камни обвала) не стирает первый */const nx=!!shopSt,max=nx?40:32,per=del.length>16?1:2;
   del.forEach((k,j)=>{const P=cellC[k];if(!P)return;const x=P[0],y=P[1];
    for(let q=0;q<per&&made<max;q++,made++){
     const star=(fxKind==='gold'||fxKind==='dia')&&made%3===2,fire=fxKind==='fire'||fxKind==='bubbles',fall=fxKind==='sakura'||fxKind==='snow';
     const a=Math.random()*Math.PI*2,r=40+Math.random()*70,sz=nx?(fxKind==='std'?8:10)+Math.random()*(fire?12:9):5+Math.random()*7;
     const dx=fire?(Math.random()-.5)*50:fall?(Math.random()-.5)*110:Math.cos(a)*r,dy=fire?-50-Math.random()*70:fall?30+Math.random()*70:Math.sin(a)*r-25,rot=fire?0:fxKind==='pixel'?0:(Math.random()*540-270)|0;
     const col=fxCol(cols[j],q),kind=!nx?'plain':star?'star':fxKind,pk=kind+'|'+col,pe=pTake(pk),z=pe?pe.sz:sz,sp=pe?pe.sp:spr(kind,col,z),cy=kind==='confetti'?y-z/2+z*.225:y,
-     dur=nx?(fall?1100:800):650,coin=kind==='gold'?(pe?pe.coin:spr('coin',col,z)):null;need[pk]={kind,col,n:((need[pk]||{}).n||0)+1};
+     dur=nx?(fall?1100:800):650,coin=kind==='gold'?(pe?pe.coin:spr('coin',col,z)):null;used[pk]=(used[pk]||0)+1;need[pk]={kind,col,n:Math.max(used[pk],(need[pk]||{}).n||0)};
     add({L:2,dur,d:el=>{const p=el/dur;let f,s,o;
      if(nx){f=seg([[0,0,E],[.15,.2,E],[1,1]],p);s=seg([[0,.5,E],[.15,1.25,E],[1,.45]],p);o=seg([[0,1,E],[.65,1,E],[1,0]],p)}
      else{const e=E(p);f=e;s=1+(.3-1)*e;o=1-e}
      X.translate(x+dx*f,cy+dy*f);X.rotate(rot*f*Math.PI/180);X.scale(s,s);X.globalAlpha=Math.max(0,o);blit(sp);
      if(coin){const ph=(el%300)/300,sx=ph<.5?1-.85*ph/.5:.15+.85*(ph-.5)/.5;X.scale(sx,1);blit(coin)}}})}});
-   pFill(Object.values(need).map(o=>({kind:o.kind,col:o.col,n:Math.min(12,o.n+2)})),1300)}
+   pFill(Object.values(need).map(o=>({kind:o.kind,col:o.col,n:Math.min(12,o.n+2)})),650)}
  /* --- надписи --- */
  let fam='',FB=0,FI=0,FT=0,TH=0,BTC='#f7931a';const txC={};
  function probe(){if(FB)return;try{fam=getComputedStyle(document.body).fontFamily;
@@ -1792,9 +1792,10 @@ function svgEl(inner,vb,w,h){const k='_'+(++svgN),d=document.createElement('div'
  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${inner.replace(/id="(\w+)"/g,'id="$1'+k+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+k+')')}</svg>`;return d.firstChild}
 function avSvg(id,px){return svgEl(AVS[id]||AVS.miner,'0 0 100 100',px,px)}
 function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return d}
-function applyEquip(){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?lvTheme(LV.n):e.theme==='earth'||e.theme==='stone'?e.theme:TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
+/* lv — вход в уровень: поле и фигуры сразу после этого рисует сам lvStart, второй раз не нужно */
+function applyEquip(lv){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?lvTheme(LV.n):e.theme==='earth'||e.theme==='stone'?e.theme:TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme);
- try{drawBoard();drawTray()}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}
+ try{if(lv!==true){drawBoard();drawTray()}}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}if(lv===true)return;
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
 /* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
 let coinSt=null;
@@ -2171,7 +2172,7 @@ function lvStart(n){const D=LEVELS[n-1];if(!D)return;if(LV&&!LV.over)lvRep(LV,'q
   return COLORS[((i%N>>1)*3+(i>>4)*5+n)%COLORS.length]});
  if(D[1])goal[D[0].slice(-1)]=D[1];
  LV={n,seed,t:D[0],left:D[3],s2:D[4],s3:D[5],goal,got:{g:0,d:0,f:0,r:0,h:0,l:0},pend:{g:0,d:0,r:0},ore,ob,over:false,m:0,f:E.f||null,k:E.k||0,mk:[],fr:mkRng((seed^0x5bd1e995)>>>0)};
- lvMarks();tray=helperTray(true);boardVer++;document.body.classList.add('lv');/* до смены темы: одна раскладка вместо двух */if(curTheme!==lvTheme(n))applyEquip();drawBoard();drawTray();lvUi(true)}
+ lvMarks();tray=helperTray(true);boardVer++;document.body.classList.add('lv');/* до смены темы: одна раскладка вместо двух */if(curTheme!==lvTheme(n))applyEquip(true);drawBoard();lvUi(true);/* фигуры — после шапки: им нужен размер клетки, а раскладка тогда одна на всё */drawTray()}
 function lvExit(){if(!LV)return;if(!LV.over)lvRep(LV,'q');LV=null;lvB=null;lvHold=null;clearTimeout(lvBT);lvFOff();moStop();const h=HOLD;HOLD=null;({grid,tray,score,combo,startBest,st,grng,revived}=h);
  boardVer++;applyEquip();pickSet(false);setScore(score);$('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';drawBoard();drawTray();
  try{lvOreEl.textContent='';document.body.classList.remove('lv','lvdk','lvboss');fx.glow(combo)}catch(e){}pickUi()}
@@ -2286,7 +2287,7 @@ function lvUi(first,cnt,o){try{const L=LV;document.body.classList.add('lv');$('l
   lvOreEl.innerHTML=L.ore.map((v,i)=>{const b=L.ob[i];return v||b?`<i data-k="${i}"${b?` class="ob${b===1?' cr':''}"`:v==='f'?' class="ob lamp"':''} style="grid-area:${(i>>3)+1}/${i%8+1}">${b==='b'?barrSvg:b?rockSvg:v==='f'?lampSvg:oreSvg(v)}</i>`:''}).join('');
   $('lvWhat').textContent=lvAim(L);$('lvGoals').innerHTML=lvKinds(L).map(k=>`<span id="lvG_${k}">${oreSvg(k,24)}${k==='h'?'<i class="hpb"><s></s></i>':''}<b></b></span>`).join('');
   $('lvCart').style.visibility=L.goal.g+L.goal.d?'':'hidden';mo.n=-1;lvSt2();moEl().classList.remove('bag','dirty');moMood('idle');moSize();moPut(Math.min(8,moMax()));mo.last=performance.now();moTick();L.rest=lvRest();lvSay(lvHint(),'idle');
-  try{if(!muted&&ac)nzPrep();cv.blWarm(LL('БУМ!'))}catch(e){}}
+  try{setTimeout(()=>{if(!muted&&ac)nzPrep()},400);cv.blWarm(LL('БУМ!'))}catch(e){}}
  lvCount();
  if(!first){if(L.over){if(!lvB&&!mo.busy&&!(L.t==='h'&&lvGoals()))lvGoals()?lvSay('Уровень пройден!','happy'):lvSay('Ходы закончились','sad')}
   else if(lvB);else if(lvRest()<L.rest&&lvRest()<=3)lvLeftSay();else if(o&&o.smash.length)lvSay('Вдребезги!','happy');else if(o&&o.crack.length)lvSay('Треснул! Ещё разок!','happy');else if(cnt>1||cnt&&combo>1)lvSay('Отлично копаем!','happy');
