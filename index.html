@@ -257,7 +257,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tcard i{font-style:normal;font-size:24px}.tcard .tx{flex:1;display:block;min-width:0}.tcard b{display:block;font-size:14px;color:#9ff0cf}.tcard #htSub{display:block;font-size:12px;font-weight:400}
 .tcard .pb{display:block;height:5px;background:#262d42;border-radius:3px;margin-top:6px;overflow:hidden}.tcard .pb s{display:block;height:100%;width:0;background:#2ee6a6}
 .tcard .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
-.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .pmbtn{padding:11px 24px}.home.tight .hnew{margin-top:6px;padding:9px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .tile{font-size:11px}.home.tight .tile .tsub{font-size:10px;margin-top:0}.home.tight .tile .wi{width:22px;height:22px}.home.tight .tile .wi svg{width:22px;height:22px}.home.tight .tile>.dot{top:4px;right:4px}.home.tighter .hsub{display:none}.home.tighter .htitle{font-size:24px;margin-top:2px}.home.tighter .tile{padding:5px 2px}.home.tighter .hrow{gap:6px;margin-top:6px}.home.tight .linkbtn{margin-top:2px}
+.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .pmbtn{padding:11px 24px}.home.tight .hnew{margin-top:6px;padding:9px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .tile{font-size:11px}.home.tight .tile .tsub{font-size:10px;margin-top:0}.home.tight .tile .wi{width:22px;height:22px}.home.tight .tile .wi svg{width:22px;height:22px}.home.tight .tile>.dot{top:4px;right:4px}.home.tighter:not(.hasg) .hsub{display:none}.home.nologo.hasg .htitle{display:none}.home.tighter.hasg .hsub{margin:0 0 8px}.home.tighter .htitle{font-size:24px;margin-top:2px}.home.tighter .tile{padding:5px 2px}.home.tighter .hrow{gap:6px;margin-top:6px}.home.tight .linkbtn{margin-top:2px}
 .hcoin b,.scoin b{color:#ffcf4d}.hcoin .dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
 .scoin{margin:0 8px 0 auto;width:auto;min-height:30px;padding:4px 10px;font-size:13px;border-radius:10px;background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}
 .shc button+button{margin-top:6px}.shc button.cn{background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}.shc button.cn:disabled{opacity:.55}
@@ -1646,16 +1646,16 @@ function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.d
  btn.dataset.sure='';hint.textContent='';if(st.moves>0){report('quit');clearSave()}start();done()}
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  $('homePlay').textContent=resume?LL('▶ Продолжить'):LL('▶ Играть');$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent=LL('Новая игра');
- $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Майни блоки, а не нервы');
+ $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Майни блоки, а не нервы');$('home').classList.toggle('hasg',!!resume);
  $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}show('home');fitHome()}
 /* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
 function fitHome(){fitHome0();expAlign()}
-function fitHome0(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter');
+function fitHome0(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter','nologo');
  const items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0),cs=getComputedStyle(h);
  const over=()=>{const r=h.getBoundingClientRect(),f=items[0].getBoundingClientRect(),l=items[items.length-1].getBoundingClientRect();
   return f.top<r.top+parseFloat(cs.paddingTop)-1||l.bottom>r.bottom-parseFloat(cs.paddingBottom)+1};
  let sz=Math.min(220,innerHeight/ZM*.28);const set=()=>{a.style.width=a.style.height=sz+'px'};set();
- while(over()&&sz>150){sz-=10;set()}if(over()){h.classList.add('tight');while(over()&&sz>90){sz-=10;set()}if(over()){h.classList.add('tighter');while(over()&&sz>60){sz-=10;set()}}}}
+ while(over()&&sz>150){sz-=10;set()}if(over()){h.classList.add('tight');while(over()&&sz>90){sz-=10;set()}if(over()){h.classList.add('tighter');while(over()&&sz>60){sz-=10;set()}while(over()&&sz>40){sz-=5;set()}if(over())h.classList.add('nologo')/* самый маленький экран: число блоков важнее названия */}}}
 window.addEventListener('resize',()=>{try{fitHome()}catch(e){}});
 let homePrep=false,homeRaf=0;const homeRefit=()=>{if(homeRaf)return;homeRaf=requestAnimationFrame(()=>{homeRaf=0;try{fitHome()}catch(e){}})};
 $('homePlay').onclick=()=>hide('home');
