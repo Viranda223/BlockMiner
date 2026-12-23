@@ -194,7 +194,7 @@ for (let s = 0; s < N; s++) {
 }
 check("случайная жизнь " + N + " действий: ни одного нарушения правил", viol.length === 0, viol.slice(0, 5));
 check("задания дня: боты их выполняли", N < 5000 || taskPaid > 0, taskPaid);
-check("экспедиция: боты дошли до всех трёх призов", N < 5000 || prizes === 3, prizes);
+check("экспедиция: боты дошли до всех шести призов", N < 5000 || prizes === 6, prizes);
 const tot = q("SELECT sum(coins) c, count(*) n FROM players")[0], ii = q("SELECT count(*) c FROM items")[0].c, gv = q("SELECT vr, flag, count(*) n FROM games GROUP BY vr, flag");
 console.log("действия:", JSON.stringify(stat), "| монет у всех:", tot.c, "| куплено предметов:", ii, "| партии (vr,flag,n):", JSON.stringify(gv));
 check("поддельные партии не дали ни одной монеты и не попали в рейтинг", q("SELECT count(*) c FROM games WHERE flag<>0 AND uid IN (SELECT uid FROM players)")[0].c > 0);
