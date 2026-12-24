@@ -62,6 +62,10 @@ async function run(b, [lang, w, h, phone]) {
     for (const t of ["neon", "matrix", "classic"]) { await T((t) => __T.setShop({ equip: { theme: t }, items: [], coins: 0 }), t); await wait(60); const a = await th(); await T(() => __T.lvStart(7)); await wait(60); const m = await th();
       await T((t) => __T.setShop({ equip: { theme: t }, items: [], coins: 1 }), t); const m2 = await th(); if (t === "neon") await shot("4earth"); await T(() => __T.lvExit()); await wait(60); const z = await th();
       ok(`${N}: в уровне «Земля», потом снова ${t}`, /^th-earth\|/.test(m) && m === m2 && a === z && a !== m, { a, m, m2, z }); }
+    // свои кубики «Земли» и «Камня» — только в бесконечной игре, в уровнях обычные яркие (24.12)
+    for (const [t, n] of [["earth", 7], ["stone", 23]]) { const kub = () => T(() => { const d = document.createElement("div"); d.className = "cell blk"; ["--c", "--hi", "--lo", "--g"].forEach((v) => d.style.setProperty(v, "#888")); document.getElementById("board").append(d); const L = getComputedStyle(d).backgroundImage.split(/gradient\(|url\(/).length - 1; d.remove(); return L; }), col = () => T(() => { const e = document.querySelector("#tray .blk"); return e ? e.style.getPropertyValue("--c") : ""; });
+      await T((t) => __T.setShop({ equip: { theme: t }, items: ["theme:" + t], coins: 0 }), t); await wait(60); const a = await kub(), ca = await col(); await T((n) => __T.lvStart(n), n); await wait(60); const m = await kub(), cm = await col(), cls = await T(() => document.body.className); await T(() => __T.lvExit()); await wait(60);
+      ok(`${N}: «${t}» — свои кубики в игре, обычные в уровне`, a > 1 && m === 1 && (await kub()) === a && (await col()) === ca && ca !== cm && /^#(f7931a|2ee6a6|5b8cff|b86bff|ff5c8a|ffd23f)$/.test(cm) && !/^#(f7931a|2ee6a6|5b8cff|b86bff|ff5c8a|ffd23f)$/.test(ca) && cls.includes("th-" + t), [a, m, ca, cm, cls]); }
     await T(() => __T.setShop(null)); await T(() => { fitHome(); }); }
  await al(); if (lang === "ru") { await al("▶ Играть", true); await shot("1play"); } await shot("1home");
   await p.click("#homeExp"); await wait(300);
