@@ -1561,7 +1561,7 @@ function secondChance(){revived=true;st.seed=null;st.over=false;st.quit=false;$(
  setTimeout(()=>{del.forEach(k=>grid[k]=null);drawBoard();tray=fittingPieces();drawTray()},340)}
 /* ---------- статистика партий (уходит на наш сервер, без имён) ---------- */
 const STATS_URL='https://blockminer-bot.borzzz7007.workers.dev/api/game',GAME_VER='2026-12-13-replay';
-const APP_VER='1.0.11'; // версия игры для Настроек (как в Android: 1.0.N). Сборка android-build.yml подставляет свой номер; после сборки APK — поставить здесь тот же номер
+const APP_VER='1.0.12'; // версия игры для Настроек (как в Android: 1.0.N). Сборка android-build.yml подставляет свой номер; после сборки APK — поставить здесь тот же номер
 let st={};
 function statsReset(){st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),active:0,moves:0,lines:0,maxCombo:0,over:false,quit:false,mv:'',seed:null,po:PICK_ON?1:0,pk:0,pe:0}}
 function report(reason){if(LV)return;
