@@ -461,7 +461,7 @@ async function claimFunNick(env, uid, lang) {
     const name = funNick(i === 0 ? 0 : i < 4 ? 98 : 998, lang);
     try { await env.DB.batch(nickStmts(env, uid, nickKey(name))); return name; } catch (e) { if (!isUnique(e)) throw e; }
   }
-  const name = (lang === "en" ? "Miner" : "Майнер") + randHex(3);
+  const name = (lang === "en" ? "Miner" : "Шахтёр") + randHex(3);
   await env.DB.batch(nickStmts(env, uid, nickKey(name)));
   return name;
 }
@@ -627,7 +627,7 @@ const SHOP_DEFAULT = { theme: "classic", avatar: "miner" };
 const SHOP_NAMES = {
   "theme:gold": ["Тема «Золото»", "Gold theme"], "theme:dia": ["Тема «Алмаз»", "Diamond theme"], "theme:neon": ["Тема «Неон»", "Neon theme"],
   "theme:ice": ["Тема «Ледник»", "Glacier theme"], "theme:lava": ["Тема «Лава»", "Lava theme"], "theme:space": ["Тема «Космос»", "Space theme"], "theme:jungle": ["Тема «Изумрудные джунгли»", "Emerald Jungle theme"], "theme:candy": ["Тема «Сладости»", "Candy theme"], "theme:retro": ["Тема «Ретро 8-бит»", "Retro 8-bit theme"], "theme:matrix": ["Тема «Матрица»", "Matrix theme"], "theme:ocean": ["Тема «Океан»", "Ocean theme"], "theme:sakura": ["Тема «Сакура»", "Sakura theme"], "theme:wood": ["Тема «Деревянная мастерская»", "Woodshop theme"], "theme:mine": ["Тема «Штольня»", "Old Tunnel theme"], "theme:ruby": ["Тема «Рубин»", "Ruby theme"],
-  "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-майнер»", "Robot Miner avatar"],
+  "avatar:gnome": ["Аватар «Золотой гном»", "Golden Gnome avatar"], "avatar:mole": ["Аватар «Крот»", "Mole avatar"], "avatar:robot": ["Аватар «Робот-шахтёр»", "Robot Miner avatar"],
   "avatar:golem": ["Аватар «Алмазный голем»", "Diamond Golem avatar"], "avatar:fox": ["Аватар «Лис»", "Fox avatar"],
   "avatar:cat": ["Аватар «Кот-шахтёр»", "Miner Cat avatar"], "avatar:panda": ["Аватар «Панда»", "Panda avatar"], "avatar:owl": ["Аватар «Сова-мудрец»", "Wise Owl avatar"], "avatar:pirate": ["Аватар «Пират-кладоискатель»", "Treasure Pirate avatar"], "avatar:astro": ["Аватар «Космонавт»", "Astronaut avatar"], "avatar:ninja": ["Аватар «Ниндзя»", "Ninja avatar"], "avatar:frog": ["Аватар «Король-лягушка»", "Frog King avatar"], "avatar:dragon": ["Аватар «Дракон-хранитель»", "Guardian Dragon avatar"],
 };
@@ -1239,7 +1239,7 @@ async function userInfo(env, initData) {
   }
 }
 
-/* ---------- Оповещение «Рейтинг майнеров обновился» (вариант C, без имён — решение владельца 08.12.2026) ----------
+/* ---------- Оповещение «Рейтинг шахтёров обновился» (вариант C, без имён — решение владельца 08.12.2026) ----------
    Новый лидер ставит рассылку в meta; каждую минуту cron отправляет её следующей порции (до TOP_NEWS_BATCH),
    так укладываемся в лимит запросов бесплатного плана Cloudflare. Каждому — не чаще раза в сутки;
    самому лидеру не шлём. Если пока идёт рассылка лидер сменился снова — дальше уходит новое число. */
@@ -1248,7 +1248,7 @@ const topNewsText = (score, lang) => {
   if (lang === "en") return `🏆 <b>The miner ranking has changed!</b>\n\n` +
     `The new leader mined <b>${f(score)} blocks</b> and took 1st place.\n` +
     `To become first, you need <b>${f(score + 1)}</b>. Up for it?`;
-  return `🏆 <b>Рейтинг майнеров обновился!</b>\n\n` +
+  return `🏆 <b>Рейтинг шахтёров обновился!</b>\n\n` +
     `Новый лидер добыл <b>${f(score)} блоков</b> и вырвался на 1-е место.\n` +
     `Чтобы стать первым, нужно <b>${f(score + 1)}</b>. Попробуешь?`;
 };
@@ -1297,7 +1297,7 @@ const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<"
 
 async function welcome(env, msg) {
   const en = langOf(msg.from && msg.from.language_code) === "en";
-  const name = esc(msg.from && msg.from.first_name) || (en ? "miner" : "майнер");
+  const name = esc(msg.from && msg.from.first_name) || (en ? "miner" : "шахтёр");
   const caption = en ?
     `Hi, <b>${name}</b>! ⛏\n\n` +
     `Welcome to <b>Block Miner</b> — place pieces, complete lines and mine blocks.\n\n` +

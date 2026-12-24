@@ -534,7 +534,7 @@ body.th-retro .cell{border-radius:0}
     <button class="primary" id="restart">Играть ещё раз</button>
     <button class="secondary" id="share">Пригласить друга</button>
     <div class="hint" id="sharehint"></div>
-    <button class="linkbtn" id="toRating">🏆 Рейтинг майнеров</button>
+    <button class="linkbtn" id="toRating">🏆 Рейтинг шахтёров</button>
     <button class="secondary" id="revive" hidden>▶ Второй шанс</button>
     <div class="hint" id="revhint" hidden></div>
   </div>
@@ -569,7 +569,7 @@ body.th-retro .cell{border-radius:0}
       <div class="pcell"><b id="p-avg">0</b><span>средний счёт</span></div>
       <div class="pcell"><b id="p-combo">×0</b><span>лучшее комбо</span></div>
     </div>
-    <div class="ssec" id="rtitle">Рейтинг майнеров</div>
+    <div class="ssec" id="rtitle">Рейтинг шахтёров</div>
     <div class="tabs" id="rtabs" hidden>
       <button class="tab" data-p="day">Сегодня</button><button class="tab" data-p="week">Неделя</button><button class="tab" data-p="all">Всё время</button>
     </div>
@@ -586,7 +586,7 @@ body.th-retro .cell{border-radius:0}
     <button class="mrow" id="mNew"><span>🔄 Новая игра</span><span>›</span></button>
     <div class="hint" id="mNewHint" style="margin:0 4px 6px"></div>
     <button class="mrow" id="mShop" hidden><span>🛒 Магазин</span><span>›</span></button>
-    <button class="mrow" id="mRate"><span>🏆 Рейтинг майнеров</span><span>›</span></button>
+    <button class="mrow" id="mRate"><span>🏆 Рейтинг шахтёров</span><span>›</span></button>
     <button class="mrow" id="mInvite"><span>👥 Пригласить друга</span><span>›</span></button>
     <button class="mrow" id="mSet"><span>⚙️ Настройки</span><span>›</span></button>
   </div>
@@ -734,7 +734,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Шахтёр':'Miner',
 'Золотой гном':'Golden Gnome',
 'Крот':'Mole',
-'Робот-майнер':'Robot Miner',
+'Робот-шахтёр':'Robot Miner',
 'Алмазный голем':'Diamond Golem',
 'Лис':'Fox',
 'Бесплатно':'Free',
@@ -756,11 +756,11 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Ломай блоки, а не голову':'Break blocks, not your brain','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
 'лучшее комбо':'best combo','время':'time','Играть ещё раз':'Play again','Пригласить друга':'Invite a friend',
-'🏆 Рейтинг майнеров':'🏆 Miner ranking','▶ Второй шанс':'▶ Second chance','▶ Второй шанс за рекламу':'▶ Second chance (ad)',
+'🏆 Рейтинг шахтёров':'🏆 Miner ranking','▶ Второй шанс':'▶ Second chance','▶ Второй шанс за рекламу':'▶ Second chance (ad)',
 '1 раз за игру':'once per game','Партия сохранена — можно закрыть игру и вернуться позже':'Game saved — you can close it and come back later',
 '▶ Продолжить':'▶ Continue','Начать заново':'Start over','Статистика':'Statistics','Закрыть':'Close',
 'Твои показатели за всё время':'Your all-time stats','рекорд':'best','сыграно партий':'games played','средний счёт':'average score',
-'Рейтинг майнеров':'Miner ranking','Рейтинг майнеров · за всё время':'Miner ranking · all time','Сегодня':'Today','Неделя':'Week','Всё время':'All time',
+'Рейтинг шахтёров':'Miner ranking','Рейтинг шахтёров · за всё время':'Miner ranking · all time','Сегодня':'Today','Неделя':'Week','Всё время':'All time',
 '🔄 Новая игра':'🔄 New game','👥 Пригласить друга':'👥 Invite a friend','⚙️ Настройки':'⚙️ Settings','Игра':'Game',
 '🎵 Музыка':'🎵 Music','🔔 Звуки игры':'🔔 Game sounds','📳 Вибрация':'📳 Vibration','🌐 Язык':'🌐 Language',
 'Показывать меня в рейтинге':'Show me in the ranking','Рейтинг доступен при игре через Telegram.':'The ranking is available when playing via Telegram.',
@@ -1667,7 +1667,7 @@ function renderRating(d){const list=$('rlist'),init=canAuth();list.textContent='
  if(d.personal){fillPersonal(d.personal);$('showMe').checked=!d.personal.hidden}
  $('rtabs').hidden=d.mode!=='periods';ratingPeriod=d.period;
  document.querySelectorAll('#rtabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.p===d.period));
- $('rtitle').textContent=d.mode==='periods'?LL('Рейтинг майнеров'):LL('Рейтинг майнеров · за всё время');
+ $('rtitle').textContent=d.mode==='periods'?LL('Рейтинг шахтёров'):LL('Рейтинг шахтёров · за всё время');
  if(!d.top.length)list.append(el('div','dots',d.period==='day'?LL('Сегодня ещё никто не играл — будь первым!'):LL('Пока пусто — сыграй партию!')));
  d.top.forEach((r,i)=>list.append(rrow(i+1,shortName(r.name),r.score,(i<3?'top'+(i+1):'')+(r.me?' me':''),r.me,r.av||'')));
  const hidden=d.personal&&d.personal.hidden;
@@ -1757,7 +1757,7 @@ $('setClose').onclick=()=>hide('settings');
    Тема меняет поле и блоки (класс th-* на body, цвета через tcol), эффект — осколки при сгорании линии, аватар — в рейтинге. ===== */
 const SHOP_ITEMS={
  theme:[['classic','Шахта',0,'','c'],['gold','Золото',150,'ХИТ','e'],['dia','Алмаз',250,'','l'],['neon','Неон',100,'','r'],['ice','Ледник',200,'NEW','r'],['lava','Лава',250,'','e'],['space','Космос',300,'','l'],['jungle','Изумрудные джунгли',150,'','r'],['candy','Сладости',100,'','c'],['retro','Ретро 8-бит',150,'','r'],['matrix','Матрица',200,'','e'],['ocean','Океан',120,'','c'],['sakura','Сакура',180,'','r'],['wood','Деревянная мастерская',100,'','c'],['mine','Штольня',220,'','e'],['ruby','Рубин',300,'','l'],['earth','Земля',0,'','l','Собери 60 звёзд'],['stone','Камень',0,'','l','Собери 60 звёзд слоя 2']],
- avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-майнер',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l'],['puh','Пухляш',0,'','l','Пройди 20 уровней'],['stone','Каменный Голем',0,'','l','Победи Голема']]};
+ avatar:[['miner','Шахтёр',0,'','c'],['gnome','Золотой гном',50,'','r'],['mole','Крот',50,'','c'],['robot','Робот-шахтёр',75,'','e'],['golem','Алмазный голем',100,'','l'],['fox','Лис',60,'','r'],['cat','Кот-шахтёр',60,'','r'],['panda','Панда',40,'','c'],['owl','Сова-мудрец',60,'','r'],['pirate','Пират-кладоискатель',90,'','e'],['astro','Космонавт',100,'','e'],['ninja','Ниндзя',100,'','e'],['frog','Король-лягушка',90,'','e'],['dragon','Дракон-хранитель',150,'NEW','l'],['puh','Пухляш',0,'','l','Пройди 20 уровней'],['stone','Каменный Голем',0,'','l','Победи Голема']]};
 const TPAL={gold:['#f5c542','#e8a93a','#ffd76a','#d4a02c','#f0b84a','#ffcf4d'],dia:['#6fd3ff','#9ad8ff','#4aa8ff','#b9f0ff','#7fb8ff','#5fe0f0'],neon:['#ff3df2','#3dfff2','#fff23d','#7d5cff','#3dff7a','#ff7a3d'],ice:['#bfefff', '#8fd8ff', '#d9f6ff', '#9fd0ff', '#e6fbff', '#7fc8ff'],lava:['#ff6a00', '#ff3d00', '#ffb000', '#ff8a00', '#e8360f', '#ffcf3d'],space:['#7d5cff', '#3dc8ff', '#ff5ca8', '#ffb84d', '#5cffb0', '#c08cff'],jungle:['#2ee6a6', '#7be05a', '#16b37a', '#b6f27a', '#3ccf8e', '#a0e8c0'],candy:['#ff9ecf', '#9ee7ff', '#ffe29e', '#c9a7ff', '#a7ffcf', '#ffb89e'],retro:['#ff4040', '#40c0ff', '#ffd040', '#60e060', '#d060ff', '#ff9040'],matrix:['#3dff7a', '#2ee66a', '#6bff9a', '#22c95a', '#8dffb0', '#52f08a'],ocean:['#3db8ff', '#2ee6d6', '#5b8cff', '#7fd8ff', '#21a0c8', '#6ff0e0'],sakura:['#ffb3d1', '#ff8fbf', '#ffd6e6', '#f47aa8', '#ffc7dc', '#e86a9a'],wood:['#c98a4b', '#a86a32', '#e0a868', '#8a5428', '#d69a5a', '#b47a40'],mine:['#8a8178', '#a59a8e', '#6f665e', '#b8935a', '#7a8590', '#9c8a70'],ruby:['#ff2d55', '#e0103a', '#ff6a85', '#c0002a', '#ff4d6d', '#ff8098']};
 const FXPAL={gold:['#ffd76a','#f5c542','#fff3b0'],dia:['#bff0ff','#6fd3ff','#ffffff'],fire:['#ff3d00','#ff9100','#ffd23f'],bolt:['#c9f3ff','#5fd0ff','#ffffff'],confetti:['#ff5c6c','#ffcf4d','#2ee6a6','#5b8cff','#b86bff','#ff9f43'],stars:['#ffe066','#fff3b0','#ffb02e'],bubbles:['#bff0ff','#9fe8ff','#e6fbff'],sakura:['#ffc1d9','#ff9fc4','#ffe0ec'],pixel:['#2ee6a6','#5b8cff','#ff5c6c','#ffcf4d','#b86bff'],snow:['#ffffff','#e6f7ff','#cfeeff']};
 let shopSt=null,curTheme='classic',fxKind='std',fxPal=null,shopTab='theme';

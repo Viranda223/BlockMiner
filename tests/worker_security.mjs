@@ -252,7 +252,7 @@ check("в карточке объяснение игры и приглашени
 r = await call("/api/share", { initData: initData(alice) });
 check("частые нажатия «Поделиться» ограничены", r.status === 429, r);
 
-// ---------- оповещение «Рейтинг майнеров обновился» ----------
+// ---------- оповещение «Рейтинг шахтёров обновился» ----------
 {
   fresh({ TOP_NEWS_BATCH: "2" });
   const pmU = (id, name) => ({ id, first_name: name, allows_write_to_pm: true });
@@ -275,7 +275,7 @@ check("частые нажатия «Поделиться» ограничены
   let s1 = sends();
   check("оповещения: за минуту — одна порция (лимит TOP_NEWS_BATCH)", s1.length === 2, s1.length);
   check("оповещения: текст варианта C без имён, с числом и кнопкой «Принять вызов»",
-    s1[0]?.body.text.includes("Рейтинг майнеров обновился") && s1[0].body.text.includes("2 450") && s1[0].body.text.includes("2 451")
+    s1[0]?.body.text.includes("Рейтинг шахтёров обновился") && s1[0].body.text.includes("2 450") && s1[0].body.text.includes("2 451")
     && !/Иван|Наталья/.test(s1[0].body.text) && s1[0].body.reply_markup.inline_keyboard[0][0].text === "⛏ Принять вызов"
     && s1[0].body.reply_markup.inline_keyboard[0][0].web_app?.url === "https://x/", s1[0]?.body);
   tgCalls.length = 0;
@@ -459,7 +459,7 @@ check("частые нажатия «Поделиться» ограничены
   const sm = tgCalls.filter((c) => c.url.includes("/sendMessage"));
   const to = (id) => sm.find((c) => c.body.chat_id === id)?.body;
   check("язык: оповещение на английском игроку с английским", to(4002)?.text.includes("The miner ranking has changed") && to(4002).text.includes("2,501") && to(4002).reply_markup.inline_keyboard[0][0].text === "⛏ Accept the challenge", to(4002));
-  check("язык: оповещение на русском остальным", to(4003)?.text.includes("Рейтинг майнеров обновился") && to(4001)?.text.includes("Рейтинг майнеров обновился"), [to(4003), to(4001)]);
+  check("язык: оповещение на русском остальным", to(4003)?.text.includes("Рейтинг шахтёров обновился") && to(4001)?.text.includes("Рейтинг шахтёров обновился"), [to(4003), to(4001)]);
   tgCalls.length = 0;
   await call("/api/share", { initData: initData(pm(4002, "Tom")), lang: "en" });
   const card = tgCalls.find((c) => c.url.includes("savePreparedInlineMessage"));

@@ -1,2 +1,2 @@
 # BlockMiner
-Крипто-головоломка для Telegram
+Блочная головоломка для Telegram
