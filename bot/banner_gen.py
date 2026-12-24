@@ -24,7 +24,7 @@ svg='''<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox=
 <g filter="url(#sh)">ART</g>
 <text x="330" y="150" font-family="Archivo Black" font-size="50" fill="#ffffff">Block</text>
 <text x="330" y="204" font-family="Archivo Black" font-size="50" fill="#f7931a">Miner</text>
-<text x="332" y="248" font-family="Fira Sans" font-weight="500" font-size="21" fill="#d9cbb5">Майни блоки, а не нервы</text>
+<text x="332" y="248" font-family="Fira Sans" font-weight="500" font-size="21" fill="#d9cbb5">Ломай блоки, а не голову</text>
 <text x="332" y="300" font-family="Fira Sans" font-size="17" fill="#8a91a6">Головоломка в Telegram</text>
 </svg>'''.replace('ART',art)
 open('banner.svg','w').write(svg)

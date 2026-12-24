@@ -1,5 +1,5 @@
 # Проверка игры в настоящем браузере (Chrome): реальное перетаскивание мышью, разные экраны,
-# конец игры, «Майнить заново», пауза + восстановление после перезагрузки, рейтинг при недоступном сервере,
+# конец игры, «Играть ещё раз», пауза + восстановление после перезагрузки, рейтинг при недоступном сервере,
 # ошибки JavaScript в консоли. Запуск: python3 tests/browser_e2e.py
 import json, re, sys, random, pathlib
 from playwright.sync_api import sync_playwright
@@ -70,7 +70,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(600)
             over = pg.is_visible("#over")
             final = pg.inner_text("#final") if over else None
-            # «Майнить заново»
+            # «Играть ещё раз»
             ok_restart = False
             if over:
                 pg.click("#restart"); pg.wait_for_timeout(200)

@@ -503,7 +503,7 @@ body.th-retro .cell{border-radius:0}
     <rect x="30" y="128" width="166" height="46" rx="11" fill="none" stroke="#ffe3b0" stroke-width="2.5" opacity=".9"/>
     </svg>
   <div class="htitle">Block<span>Miner</span></div>
-  <div class="hsub" id="hsub">Майни блоки, а не нервы</div>
+  <div class="hsub" id="hsub">Ломай блоки, а не голову</div>
   <button class="pmbtn" id="homePlay">▶ Играть</button>
   <button class="hnew" id="homeNew" hidden>Новая игра</button>
   <button class="hexp" id="homeExp" hidden><span class="hx"><span id="homeExpM"></span><b id="homeExpT">Экспедиция</b><small id="homeExpS"></small></span></button>
@@ -531,7 +531,7 @@ body.th-retro .cell{border-radius:0}
       <div class="scell"><b id="s-best">0</b><span>рекорд</span><i></i></div>
     </div>
     <div class="cgain" id="cgain" hidden></div>
-    <button class="primary" id="restart">Майнить заново</button>
+    <button class="primary" id="restart">Играть ещё раз</button>
     <button class="secondary" id="share">Пригласить друга</button>
     <div class="hint" id="sharehint"></div>
     <button class="linkbtn" id="toRating">🏆 Рейтинг майнеров</button>
@@ -753,9 +753,9 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'Готово! В рейтинге снова имя из Telegram.':'Done! The ranking shows your Telegram name again.',
 'Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата — и здесь, и в Telegram':'Tap again: your nickname, best score and stats will be deleted for good — both here and in Telegram',
 'Пауза':'Pause','Главное меню':'Main menu','🏠 Главное меню':'🏠 Main menu','Меню':'Menu','Звук':'Sound','Рекорд':'Best','блоков добыто':'blocks mined','Главный экран':'Home',
-'Майни блоки, а не нервы':'Mine blocks, not your nerves','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
+'Ломай блоки, а не голову':'Break blocks, not your brain','▶ Играть':'▶ Play','Новая игра':'New game','Рейтинг':'Ranking',
 'Пригласить':'Invite','Настройки':'Settings','Выйти из игры':'Exit game','Итоги партии':'Game over','линии':'lines',
-'лучшее комбо':'best combo','время':'time','Майнить заново':'Mine again','Пригласить друга':'Invite a friend',
+'лучшее комбо':'best combo','время':'time','Играть ещё раз':'Play again','Пригласить друга':'Invite a friend',
 '🏆 Рейтинг майнеров':'🏆 Miner ranking','▶ Второй шанс':'▶ Second chance','▶ Второй шанс за рекламу':'▶ Second chance (ad)',
 '1 раз за игру':'once per game','Партия сохранена — можно закрыть игру и вернуться позже':'Game saved — you can close it and come back later',
 '▶ Продолжить':'▶ Continue','Начать заново':'Start over','Статистика':'Statistics','Закрыть':'Close',
@@ -1691,7 +1691,7 @@ function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.d
  btn.dataset.sure='';hint.textContent='';if(st.moves>0){report('quit');clearSave()}start();done()}
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  $('homePlay').textContent=resume?LL('▶ Продолжить'):LL('▶ Играть');$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent=LL('Новая игра');
- $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Майни блоки, а не нервы');$('home').classList.toggle('hasg',!!resume);
+ $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Ломай блоки, а не голову');$('home').classList.toggle('hasg',!!resume);
  $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}show('home');fitHome()}
 /* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
 function fitHome(){fitHome0();expAlign()}
