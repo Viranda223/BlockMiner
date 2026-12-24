@@ -646,7 +646,7 @@ body.th-retro .cell{border-radius:0}
     <div class="hint" id="nickHint" hidden></div>
     <button class="mrow" id="nickReset" hidden><span>↩ Вернуть имя из Telegram</span><span>›</span></button>
     <button class="mrow" id="linkTg" hidden><span id="linkTxt">🔗 Привязать Telegram</span><span id="linkArr">›</span></button>
-    <div class="hint" id="linkHint" hidden>Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.</div>
+    <div class="hint" id="linkHint" hidden>Рекорд, статистика, монеты и предметы станут общими для приложения и Telegram.</div>
     <button class="mrow" id="delAcc" hidden><span>🗑 Удалить аккаунт и данные</span><span>›</span></button>
     <div class="hint" id="delHint" hidden></div>
     <div class="ssec">Об игре</div>
@@ -715,7 +715,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 'ХИТ':'HOT',
 'Магазин':'Shop',
 '🛒 Магазин':'🛒 Shop',
-'Темы работают в бесконечной игре. В экспедиции у каждого слоя своё оформление.':'Themes work in the endless game. In Expedition every layer has its own look.','⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','🪙 Игровые монеты':'🪙 Game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Purchases stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
+'Темы работают в бесконечной игре. В экспедиции у каждого слоя своё оформление.':'Themes work in the endless game. In Expedition every layer has its own look.','⭐ Звёзды Telegram или 🪙 игровые монеты':'⭐ Telegram Stars or 🪙 game coins','🪙 Игровые монеты':'🪙 Game coins','Монеты дают за партии, задания и места в рейтинге. Купленное остаётся в профиле навсегда.':'Earn coins for games, tasks and leaderboard places. Your items stay in your profile forever.','Купленное остаётся в профиле навсегда — и в Telegram, и в привязанном приложении.':'Purchases stay in your profile forever — in Telegram and in the linked app.','Купить':'Buy','Покупка — в Telegram':'Buy in Telegram','Есть':'Owned','Оплата отменена':'Payment cancelled','Проверяем оплату…':'Checking the payment…','Готово! Предмет твой.':'Done! The item is yours.','Оплата прошла — предмет появится через минуту.':'Payment received — the item will appear in a minute.','Этот предмет уже у тебя':'You already own this item','Оплата не прошла':'Payment failed','Пока пусто — купи что-нибудь в магазине':'Nothing here yet — buy something in the shop',
 'Всё бесплатно, пока не подключили оплату. Забирай, что нравится!':'Everything is free until payments are switched on. Grab what you like!',
 'Темы':'Themes',
 'Эффекты':'Effects',
@@ -748,7 +748,7 @@ const EN={'Задания':'Tasks','Тема':'Theme','Эффект':'Effect','�
 '↩ Вернуть имя из Telegram':'↩ Use my Telegram name',
 '🔗 Привязать Telegram':'🔗 Link Telegram',
 '✅ Telegram привязан':'✅ Telegram linked',
-'Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.':'Your best score, stats and future purchases will be shared between the app and Telegram.',
+'Рекорд, статистика, монеты и предметы станут общими для приложения и Telegram.':'Your best score, stats, coins and items will be shared between the app and Telegram.',
 'Рекорд и статистика общие с Telegram. Ник можно сменить здесь или в Telegram.':'Your best score and stats are shared with Telegram. You can change your nickname here or in Telegram.',
 'Готово! Профиль теперь общий с Telegram.':'Done! Your profile is now shared with Telegram.',
 'Открываю Telegram…':'Opening Telegram…',
@@ -1821,12 +1821,13 @@ const fmtN=n=>Number(n||0).toLocaleString(LOC);
 function setCoins(d){if(!d||d.coins==null){coinSt=null}else coinSt={coins:d.coins,coinPrices:d.coinPrices||{},daily:d.daily||{},spin:d.spin||{},tasks:d.tasks||null,ach:d.ach||{done:[]}};
  /* запоминаем — при следующем открытии главный экран сразу полный, без «прыжка» (просьба владельца 13.12) */
  try{if(coinSt)localStorage.setItem('bm_coins',JSON.stringify(coinSt));else localStorage.removeItem('bm_coins')}catch(e){}
- const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=$('homeWheel').hidden=!on;$('home').classList.toggle('hastask',on);try{fitHome()}catch(e){}if(!on)return;
+ const on=!!(coinSt&&shopSt);$('hcoin').hidden=$('scoin').hidden=$('homeTasks').hidden=$('homeWheel').hidden=!on;$('home').classList.toggle('hastask',on);if(!on){try{fitHome()}catch(e){}return}
  $('hcoin').querySelector('b').textContent=$('scoin').querySelector('b').textContent=fmtN(coinSt.coins);
  $('hcoin').querySelector('.dot').hidden=!(coinSt.daily.ready||coinSt.spin.ready);$('hwDot').hidden=!coinSt.spin.ready;$('hwIco').classList.toggle('go',!!coinSt.spin.ready);
  try{const dl=coinSt.daily,vis=dayList(),done=vis.filter(x=>x.done).length,rw=(dl.rewards||[])[dl.day-1]||0;$('htDot').hidden=!dl.ready;
   $('htSub').textContent=dl.ready?'+'+rw+' 🪙 '+LL('за вход'):vis.length?LL('Выполнено')+' '+done+' '+LL('из')+' '+vis.length:'';
   $('htBar').style.width=Math.round(done/(vis.length||1)*100)+'%'}catch(e){}
+ try{fitHome()}catch(e){} /* после подписей на плитках: строка «+15 за вход» добавляет высоту (24.12: низ меню уходил за экран) */
  if($('tasks').classList.contains('show'))renderTasks()}
 function renderTasks(){if(!coinSt)return;const c=coinSt,dl=c.daily,R_=dl.rewards||[5,10,15,20,25,30,60];$('tbal').textContent=fmtN(c.coins);
  const days=$('tdays');days.textContent='';R_.forEach((v,i)=>{const n=i+1,got=dl.ready?n<dl.day:n<=dl.day,d=el('div',got?'got':(dl.ready&&n===dl.day?'now':''));
@@ -2011,7 +2012,7 @@ let linkPoll=0;
 function updLink(){const on=IS_APP&&!!appAcc,ok=on&&!!appAcc.linked;$('linkTg').hidden=!on;if(!on){$('linkHint').hidden=true;return}
  $('linkTxt').textContent=ok?LL('✅ Telegram привязан'):LL('🔗 Привязать Telegram');$('linkArr').textContent=ok?'':'›';$('linkTg').disabled=ok;
  $('linkHint').hidden=false;if(ok)$('linkHint').textContent=LL('Рекорд и статистика общие с Telegram. Ник можно сменить здесь или в Telegram.');
- else if(!linkPoll)$('linkHint').textContent=LL('Рекорд, статистика и будущие покупки станут общими для приложения и Telegram.')}
+ else if(!linkPoll)$('linkHint').textContent=LL('Рекорд, статистика, монеты и предметы станут общими для приложения и Telegram.')}
 function checkLink(){if(!appAcc||appAcc.linked)return;post('/api/app/link',{app:appAcc.token,check:true}).then(d=>{if(d&&d.linked){
   appAcc.linked=true;if(d.name)appAcc.name=String(d.name);saveAcc();clearInterval(linkPoll);linkPoll=0;ratingCache={};try{localStorage.removeItem('bm_rc')}catch(e){}
   $('nickName').textContent=appAcc.name;updLink();$('linkHint').textContent=LL('Готово! Профиль теперь общий с Telegram.');loadMe()}}).catch(()=>{})}
