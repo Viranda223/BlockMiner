@@ -1,0 +1,22 @@
+#!/bin/bash
+# Готовый подписанный APK (тот же, что уходит в Play) на виртуальном телефоне: старая версия → обновление поверх → запуск,
+# данные на месте, 3000 случайных нажатий, без интернета. Вылет или пропавшие данные = ошибка. Вызов: android_release.sh <старый.apk> <новый.apk>
+P=com.blockminer.puzzle; bad=0; OLD=$1; NEW=$2
+say(){ if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1 $3"; bad=1; fi; }
+shot(){ adb exec-out screencap -p > /tmp/$1.png; echo "SHOT $1 $(python3 -c "import base64,io;from PIL import Image;i=Image.open('/tmp/$1.png').convert('RGB');i.thumbnail((360,800));b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())")"; }
+go(){ adb shell am start -W -n $P/.MainActivity >/dev/null; sleep ${1:-14}; }
+alive(){ [ -n "$(adb shell pidof $P)" ] && adb shell dumpsys window | grep mCurrentFocus | grep -q $P && echo 1 || echo 0; }
+crash(){ adb logcat -b crash -d | grep -c "$P"; }
+data(){ adb root >/dev/null 2>&1; sleep 2; adb wait-for-device; adb shell "strings -a /data/data/$P/app_webview/Default/Local\ Storage/leveldb/* 2>/dev/null || cat /data/data/$P/app_webview/Default/Local\ Storage/leveldb/*" | tr -d '\000' | grep -aoE 'a1\.[0-9a-f]{64}|"token":"[^"]{20,}"' | sort -u | md5sum | cut -c1-12; }
+adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -b crash -c
+adb install "$OLD" | tail -1; go 16; say "старая версия 1.0.11 работает" "$(alive)"; shot old
+adb shell am force-stop $P; sleep 2; D1=$(data)
+R=$(adb install -r "$NEW" | tail -1); say "1.0.12 встала поверх старой" "$([ "$R" = Success ] && echo 1)" "$R"
+adb shell dumpsys package $P | grep -E "versionName|versionCode" | head -2
+go 16; say "после обновления открылась" "$(alive)"; shot new; adb shell am force-stop $P; sleep 2; D2=$(data)
+say "аккаунт игрока после обновления тот же" "$([ "$D1" = "$D2" ] && [ "$D1" != d41d8cd98f00 ] && echo 1)" "$D1 $D2"
+go 10; adb shell monkey -p $P --pct-syskeys 0 --pct-appswitch 0 --pct-anyevent 0 --throttle 60 -s 7 3000 2>&1 | grep -iE "crash|ANR|Events injected" ; sleep 3; shot monkey
+say "3000 случайных нажатий без вылета" "$([ "$(crash)" = 0 ] && echo 1)" "$(adb logcat -b crash -d | tail -30)"
+say "не зависала" "$([ "$(adb logcat -d | grep -c "ANR in $P")" = 0 ] && echo 1)"
+adb shell am force-stop $P; adb shell cmd connectivity airplane-mode enable; sleep 4; go 12; say "без интернета открывается" "$(alive)"; shot offline
+[ $bad = 0 ] && echo "ГОТОВЫЙ ФАЙЛ ПРОВЕРЕН" || echo "ЕСТЬ ОШИБКИ"; exit $bad
