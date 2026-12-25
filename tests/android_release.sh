@@ -1,6 +1,6 @@
 #!/bin/bash
 # Готовый подписанный APK (тот же, что уходит в Play) на виртуальном телефоне: старая версия → обновление поверх → запуск,
-# данные на месте, 3000 случайных нажатий, без интернета. Вылет или пропавшие данные = ошибка. Вызов: android_release.sh <старый.apk> <новый.apk>
+# данные на месте, 3000 случайных нажатий, без интернета. Вылет или пропавшие данные = ошибка. Вызов: android_release.sh <старый.apk> <новый.apk> [quick — только обновление и аккаунт]
 P=com.blockminer.puzzle; bad=0; OLD=$1; NEW=$2
 say(){ if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1 $3"; bad=1; fi; }
 shot(){ adb exec-out screencap -p > /tmp/$1.png; echo "SHOT $1 $(python3 -c "import base64,io;from PIL import Image;i=Image.open('/tmp/$1.png').convert('RGB');i.thumbnail((360,800));b=io.BytesIO();i.save(b,'JPEG',quality=70);print(base64.b64encode(b.getvalue()).decode())")"; }
@@ -12,12 +12,15 @@ data(){ adb root >/dev/null 2>&1; sleep 2; adb wait-for-device; adb shell "strin
 calm(){ for i in $(seq 40); do L=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "$L" -lt 3 ] && break; sleep 6; done; echo "нагрузка телефона: $(adb shell cat /proc/loadavg)"; }
 adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -b crash -c
 calm
-adb install "$OLD" | tail -1; go 16; say "старая версия 1.0.11 работает" "$(alive)"; shot old
-adb shell am force-stop $P; sleep 2; D1=$(data)
-R=$(adb install -r "$NEW" | tail -1); say "1.0.12 встала поверх старой" "$([ "$R" = Success ] && echo 1)" "$R"
+adb install "$OLD" | tail -1; go 16; say "старая версия работает" "$(alive)"
+# на медленном эмуляторе игра грузится дольше: ждём, пока у игрока появится аккаунт (до ~2,5 мин), иначе сравнивать не с чем
+for i in $(seq 10); do D1=$(data); [ "$D1" != d41d8cd98f00 ] && break; sleep 13; done; shot old
+adb shell am force-stop $P; sleep 2; D1=$(data); say "у старой версии есть аккаунт" "$([ "$D1" != d41d8cd98f00 ] && echo 1)"
+R=$(adb install -r "$NEW" | tail -1); say "новая встала поверх старой" "$([ "$R" = Success ] && echo 1)" "$R"
 adb shell dumpsys package $P | grep -E "versionName|versionCode" | head -2
 go 16; say "после обновления открылась" "$(alive)"; shot new; adb shell am force-stop $P; sleep 2; D2=$(data)
 say "аккаунт игрока после обновления тот же" "$([ "$D1" = "$D2" ] && [ "$D1" != d41d8cd98f00 ] && echo 1)" "$D1 $D2"
+[ "$3" = quick ] && { [ $bad = 0 ] && echo "ОБНОВЛЕНИЕ ПРОВЕРЕНО" || echo "ЕСТЬ ОШИБКИ"; exit $bad; }
 # случайные нажатия: SEEDS раз по 1000. При зависании печатаем причину Android и чем был занят главный поток приложения
 press(){ local anr=0; adb logcat -c; for s in 7 21 99; do adb shell am force-stop $P; sleep 1; calm; go 10; adb shell monkey -p $P --pct-syskeys 0 --pct-appswitch 0 --pct-anyevent 0 --throttle 150 -s $s 1000 2>&1 | grep -E "^// CRASH|^ANR|Events injected"; done
   adb logcat -d | grep -A9 "ANR in $P" | cut -c1-220; anr=$(adb logcat -d | grep -c "ANR in $P")
