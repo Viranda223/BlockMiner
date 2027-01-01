@@ -123,6 +123,7 @@ body.dbg-boom .cell.boom,body.dbg-boom .cell.boom::before{animation:none!importa
 .hbar>*{position:relative;flex:none;min-height:0;width:auto;margin:0;padding:0 10px;background:none;border:0;border-left:1px solid #39425a;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;font-weight:500;line-height:1.25;color:#8b93a7;box-shadow:none}
 .hbar b{font-size:16px;font-weight:700;color:#ffc06b}
 
+.home .pmart{margin-top:auto}.home #homeRow{margin-bottom:auto}/* «Выйти из игры» — в самом низу, остальное по центру (просьба владельца 01.01.2027) */
 .home .pmart{overflow:visible;width:min(220px,calc(var(--vh1,1vh)*28));height:min(220px,calc(var(--vh1,1vh)*28))}
 .htitle{font-size:clamp(32px,calc(var(--vw1,1vw)*10),40px);font-weight:700;line-height:1;margin-top:4px}.htitle span{color:var(--btc)}
 .hsub{color:var(--muted);font-size:15px;margin:8px 0 14px;text-align:center}
@@ -263,7 +264,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tcard i{font-style:normal;font-size:24px}.tcard .tx{flex:1;display:block;min-width:0}.tcard b{display:block;font-size:14px;color:#9ff0cf}.tcard #htSub{display:block;font-size:12px;font-weight:400}
 .tcard .pb{display:block;height:5px;background:#262d42;border-radius:3px;margin-top:6px;overflow:hidden}.tcard .pb s{display:block;height:100%;width:0;background:#2ee6a6}
 .tcard .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
-.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .tile{font-size:11px}.home.tight .tile .tsub{font-size:10px;margin-top:0}.home.tight .tile .wi{width:22px;height:22px}.home.tight .tile .wi svg{width:22px;height:22px}.home.tight .tile>.dot{top:4px;right:4px}.home.tighter .hsub{display:none}.home.nologo .htitle{display:none}.home.tighter .htitle{font-size:24px;margin-top:2px}.home.tighter .tile{padding:5px 2px}.home.tighter .hrow{gap:6px;margin-top:6px}.home.tight .linkbtn{margin-top:2px}.home.tighter .mcard+.mcard{margin-top:6px}
+.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .tile{font-size:11px}.home.tight .tile .tsub{font-size:10px;margin-top:0}.home.tight .tile .wi{width:22px;height:22px}.home.tight .tile .wi svg{width:22px;height:22px}.home.tight .tile>.dot{top:4px;right:4px}.home.nosub .hsub{display:none}.home.nologo .htitle{display:none}.home.nosub .htitle{font-size:24px;margin-top:2px}.home.tighter .tile{padding:5px 2px}.home.tighter .hrow{gap:6px;margin-top:6px}.home.tight .linkbtn{margin-top:2px}.home.tighter .mcard+.mcard{margin-top:6px}
 /* раздел «Новости» (30.12.2026) */
 .hbar .hnews{width:44px;padding:0;font-size:19px}
 .hnews i{font-style:normal;position:absolute;right:1px;top:-5px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#ff4d5e;color:#fff;font:700 11px/18px sans-serif;text-align:center}
@@ -435,7 +436,7 @@ body.th-retro .cell{border-radius:0}
 @media (max-width:330px){.mcard .mi{width:36px}.mcard .mi svg{width:36px}.mcard .mgo{width:78px;font-size:13px}.mcard .mt b{font-size:14px}.mcard small{font-size:11px}.hbar{left:8px;right:8px}.hbar>*{padding:0 6px}.hbar .hme{font-size:12.5px;gap:5px}.hbar .hme.lng{font-size:11px}}
 @media (max-width:300px){.hbar .hme span{display:none}.mcard{gap:6px}.mcard .mi{width:32px}.mcard .mi svg{width:32px}.mcard .mgo{width:66px;font-size:12px;border-radius:10px}.mcard small{font-size:10.5px}}
 .home.tighter .mcard{min-height:62px;padding-top:5px;padding-bottom:5px}.home.nologo .mcard{min-height:54px}.home.nologo .mcard .mi svg{height:42px;width:auto}.home.nologo .mcard .mgo{height:38px}
-.home.tighter .htitle{margin-bottom:8px}.home.tighter .mcard.e:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .mcard.e:not([hidden])~#homeRow .tsub{display:none}
+.home.nosub .htitle{margin-bottom:8px}.home.tighter .mcard.e:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .mcard.e:not([hidden])~#homeRow .tsub{display:none}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
 .lvp{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
@@ -1801,13 +1802,16 @@ function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  /* кнопка всегда «Играть»: есть незаконченная партия — сразу попадаешь в неё, начать заново — в ☰ или на паузе (решение владельца 01.01.2027) */
  $('homeEndS').textContent=resume?minedTxt(score):LL('Играй на рекорд');
  $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}nwBadge();show('home');fitHome()}
-/* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
-function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter','nologo');
- const items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0),cs=getComputedStyle(h);
+/* главный экран НЕ прокручивается (просьба владельца 13.12). Ступени от просторной к плотной: для каждой ищем самую большую картинку, какая влезает;
+   берём первую, где картинка не мельче нужного. Слоган прячем только если без этого совсем никак (жалоба владельца 01.01.2027: место было, а слоган пропал и картинка осталась мелкой). */
+function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart'),all=['tight','tighter','nosub','nologo'];
+ const cs=getComputedStyle(h),top=Math.min(170,innerHeight/ZM*.28);let items;
  const over=()=>{const r=h.getBoundingClientRect(),f=items[0].getBoundingClientRect(),l=items[items.length-1].getBoundingClientRect();
-  return f.top<r.top+parseFloat(cs.paddingTop)-1||l.bottom>r.bottom-parseFloat(cs.paddingBottom)+1};
- let sz=Math.min(220,innerHeight/ZM*.28);const set=()=>{a.style.width=a.style.height=sz+'px'};set();
- while(over()&&sz>150){sz-=10;set()}if(over()){h.classList.add('tight');while(over()&&sz>90){sz-=10;set()}if(over()){h.classList.add('tighter');while(over()&&sz>60){sz-=10;set()}while(over()&&sz>40){sz-=5;set()}if(over())h.classList.add('nologo')/* самый маленький экран: число блоков важнее названия */}}}
+  return f.top<r.top+parseFloat(cs.paddingTop)*ZM-1||l.bottom>r.bottom-parseFloat(cs.paddingBottom)*ZM+1};
+ const fits=z=>{a.style.width=a.style.height=z+'px';return !over()};
+ for(const [n,min] of [[0,135],[1,135],[2,90],[3,42],[4,30]]){all.forEach((c,i)=>h.classList.toggle(c,i<n));
+  items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0);
+  const m=Math.min(min,top);if(!fits(m))continue;let lo=m,hi=top;if(fits(hi))return;while(hi-lo>3){const z=(lo+hi)/2;if(fits(z))lo=z;else hi=z}fits(Math.floor(lo));return}}
 window.addEventListener('resize',()=>{try{fitHome()}catch(e){}});
 let homePrep=false,homeRaf=0;const homeRefit=()=>{if(homeRaf)return;homeRaf=requestAnimationFrame(()=>{homeRaf=0;try{fitHome()}catch(e){}})};
 $('homeEnd').onclick=()=>hide('home');
