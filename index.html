@@ -116,17 +116,19 @@ body.dbg-boom .cell.boom,body.dbg-boom .cell.boom::before{animation:none!importa
 
 /* стартовый экран, меню ☰, настройки */
 .home{z-index:19;flex-direction:column;backdrop-filter:none;background:radial-gradient(120% 70% at 50% 0%,#3a2410 0%,#171a24 55%,#0b0d14 100%);
- padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 100px) 22px calc(var(--tg-safe-area-inset-bottom,0px) + 14px);overflow:hidden;justify-content:center}
+ padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 80px) 22px calc(var(--tg-safe-area-inset-bottom,0px) + 14px);overflow:hidden;justify-content:center}
 .home>*{flex:none;transition:opacity .18s}.home.prep>*{opacity:0}
-.hchip{position:absolute;right:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 14px);background:#222734;border-radius:12px;padding:6px 12px;font-size:12px;color:var(--muted);text-align:right;line-height:1.2}
-.hchip b{display:block;font-size:17px;color:#ffc06b}
-.home .pmart{width:min(220px,calc(var(--vh1,1vh)*28));height:min(220px,calc(var(--vh1,1vh)*28))}
+/* верхняя плашка: аватар и имя | рекорд | монеты | новости (вариант Б владельца 01.01.2027) */
+.hbar{position:absolute;left:16px;right:16px;max-width:440px;margin:0 auto;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px);display:flex;align-items:stretch;height:60px;background:rgba(34,39,52,.82);border:1px solid #333b50;border-radius:18px;padding:9px 4px 9px 10px}
+.hbar>*{position:relative;flex:none;min-height:0;width:auto;margin:0;padding:0 10px;background:none;border:0;border-left:1px solid #39425a;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;font-weight:500;line-height:1.25;color:#8b93a7;box-shadow:none}
+.hbar b{font-size:16px;font-weight:700;color:#ffc06b}
+
+.home .pmart{overflow:visible;width:min(220px,calc(var(--vh1,1vh)*28));height:min(220px,calc(var(--vh1,1vh)*28))}
 .htitle{font-size:clamp(32px,calc(var(--vw1,1vw)*10),40px);font-weight:700;line-height:1;margin-top:4px}.htitle span{color:var(--btc)}
-.hsub{color:var(--muted);font-size:15px;margin:8px 0 22px;text-align:center}
+.hsub{color:var(--muted);font-size:15px;margin:8px 0 14px;text-align:center}
 .home .pmbtn{margin:0;width:100%;max-width:300px;box-shadow:0 6px 18px rgba(247,147,26,.28)}
 .home .pmbtn:active{transform:scale(.97);box-shadow:0 3px 10px rgba(247,147,26,.25)}/* плоская кнопка на главном (просьба владельца 13.12) */
-.hnew{width:100%;max-width:300px;margin-top:10px;background:#1a1d27;border:1px solid #2a2f3d;color:#e1e6f2;font-weight:600}
-.hrow{display:flex;gap:10px;width:100%;max-width:300px;margin-top:14px}
+.hrow{display:flex;gap:10px;width:100%;max-width:330px;margin-top:14px}
 .tile{flex:1;min-height:0;margin:0;padding:12px 2px;background:#1a1d27;border:1px solid #2a2f3d;border-radius:14px;font-size:12px;font-weight:600;color:#c9cfdf}
 .tile i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
 .sheet{align-items:flex-end}
@@ -238,7 +240,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 .tile.shopt{border-color:#6b4a12;background:linear-gradient(160deg,#2a1e08,#1a1d27);color:#ffd9a0;position:relative}
 .tile .newb{position:absolute;top:-7px;right:-5px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:7px;padding:1px 6px}
-.hme{position:absolute;left:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cfdf;max-width:52%}
+.hbar .hme{flex:1;min-width:0;flex-direction:row;justify-content:flex-start;gap:9px;padding:0 6px 0 0;border:0;font-size:15px;font-weight:700;color:#fff}.hbar .hme[hidden]{display:none}.hbar .hme[hidden]+.hchip{flex:1;border:0;align-items:flex-start}.hbar .hme.lng{font-size:13px}
 .hme span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avb{flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2a3048,#151925)}
 .avb svg{display:block}
@@ -256,15 +258,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .shc .rar,.shc .pr{margin-bottom:7px}
 /* кнопка всегда внизу карточки — на одной высоте у соседних карточек (просьба владельца 13.12) */
 .shc button{margin:auto 0 0;width:100%;min-height:36px;font-size:13px;border-radius:10px;background:var(--btc);color:#241300}
-.hcoin{position:absolute;right:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 62px);background:#2a2210;border:1px solid #6b4a12;border-radius:12px;padding:5px 11px;font-size:13px;color:#ffd27a;width:auto;min-height:0;margin:0}
+.hbar .hcoin[hidden]{display:none}.hbar .hcoin b{color:#ffcf4d}
 .tcard{display:flex;align-items:center;gap:10px;width:100%;max-width:300px;margin:12px 0 0;padding:9px 12px;min-height:0;border-radius:14px;background:linear-gradient(160deg,#0d2a20,#1a1d27);border:1px solid #1f6b52;text-align:left;position:relative;color:#a3aac0}
 .tcard i{font-style:normal;font-size:24px}.tcard .tx{flex:1;display:block;min-width:0}.tcard b{display:block;font-size:14px;color:#9ff0cf}.tcard #htSub{display:block;font-size:12px;font-weight:400}
 .tcard .pb{display:block;height:5px;background:#262d42;border-radius:3px;margin-top:6px;overflow:hidden}.tcard .pb s{display:block;height:100%;width:0;background:#2ee6a6}
 .tcard .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
-.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .pmbtn{padding:11px 24px}.home.tight .hnew{margin-top:6px;padding:9px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .tile{font-size:11px}.home.tight .tile .tsub{font-size:10px;margin-top:0}.home.tight .tile .wi{width:22px;height:22px}.home.tight .tile .wi svg{width:22px;height:22px}.home.tight .tile>.dot{top:4px;right:4px}.home.tighter:not(.hasg) .hsub{display:none}.home.nologo.hasg .htitle{display:none}.home.tighter.hasg .hsub{margin:0 0 8px}.home.tighter .htitle{font-size:24px;margin-top:2px}.home.tighter .tile{padding:5px 2px}.home.tighter .hrow{gap:6px;margin-top:6px}.home.tight .linkbtn{margin-top:2px}
+.home.tight .htitle{font-size:28px}.home.tight .hsub{margin:4px 0 10px}.home.tight .tcard{margin-top:8px;padding:6px 12px}.home.tight .hrow{margin-top:8px;gap:8px}.home.tight .tile{padding:7px 2px}.home.tight .tile i{font-size:18px;margin-bottom:1px}.home.tight .tile{font-size:11px}.home.tight .tile .tsub{font-size:10px;margin-top:0}.home.tight .tile .wi{width:22px;height:22px}.home.tight .tile .wi svg{width:22px;height:22px}.home.tight .tile>.dot{top:4px;right:4px}.home.tighter .hsub{display:none}.home.nologo .htitle{display:none}.home.tighter .htitle{font-size:24px;margin-top:2px}.home.tighter .tile{padding:5px 2px}.home.tighter .hrow{gap:6px;margin-top:6px}.home.tight .linkbtn{margin-top:2px}.home.tighter .mcard+.mcard{margin-top:6px}
 /* раздел «Новости» (30.12.2026) */
-.hnews{position:absolute;left:16px;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 62px);background:#222734;border:1px solid #39425a;border-radius:12px;padding:5px 11px 5px 8px;font-size:13px;color:#dfe4f0;width:auto;min-height:0;margin:0;font-weight:600}
-.hnews i{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#ff4d5e;color:#fff;font:700 12px/20px sans-serif;text-align:center}
+.hbar .hnews{width:44px;padding:0;font-size:19px}
+.hnews i{font-style:normal;position:absolute;right:1px;top:-5px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#ff4d5e;color:#fff;font:700 11px/18px sans-serif;text-align:center}
 .modal.nwm{background:linear-gradient(#171c2b,#0d1018);backdrop-filter:none;align-items:stretch;z-index:21}
 .nwin{width:100%;max-width:480px;box-sizing:border-box;padding:14px 16px 16px;display:flex;flex-direction:column;min-height:0;text-align:left}
 .nwhd{flex:none;display:flex;align-items:center;gap:12px;margin-bottom:6px}.nwhd h2{margin:0;font-size:22px;flex:1;min-width:0}.nwhd .xbtn{flex:none}
@@ -276,7 +278,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .nwart{height:min(190px,calc(var(--vh1,1vh)*26));border-radius:20px;display:flex;align-items:flex-end;justify-content:center;gap:4px;overflow:hidden}.nwart svg{height:88%;width:auto}.nwart svg:nth-last-child(2),.nwart svg:nth-child(2){height:74%;margin-bottom:8px}
 .nwsc h3{font-size:24px;line-height:1.15;margin:16px 0 4px}.nwli{display:flex;gap:11px;margin-top:13px;font-size:16px;line-height:1.35;color:#d3d9e6}.nwli em{flex:none;width:26px;text-align:center;font-style:normal;font-size:20px}
 .nwbig{font-size:34px;font-weight:700;color:#ffcf4d;margin-top:14px}#npGo{flex:none;margin:8px 0 0}#npHint{flex:none}
-.hcoin b,.scoin b{color:#ffcf4d}.hcoin .dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
+.hcoin b,.scoin b{color:#ffcf4d}.hcoin .dot{position:absolute;top:-3px;right:3px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid #0b0d14}
 .scoin{margin:0 8px 0 auto;width:auto;min-height:30px;padding:4px 10px;font-size:13px;border-radius:10px;background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}
 .shc button+button{margin-top:6px}.shc button.cn{background:#2a2210;border:1px solid #6b4a12;color:#ffd27a}.shc button.cn:disabled{opacity:.55}
 .cgain{margin:4px 0 10px;font-size:14px;color:#ffd27a;line-height:1.5}
@@ -424,9 +426,16 @@ body.th-retro .cell{border-radius:0}
 .dpk{left:226px;top:404px;transform-origin:50% 60%}.dbg{left:180px;top:300px;font-size:54px;line-height:1;font-weight:900;color:#ffd23f;-webkit-text-stroke:2px #5a2c00}.dey{left:0;top:190px;transform-origin:50% 51%}.dlb{left:0}
 .dcl,.dsp,.dst{left:0;top:0;opacity:0;border-radius:35% 50% 40% 45%;background:#8b5a32}.dsp{border-radius:50%;background:#ffe27a}.dst{background:#6d778c;border-radius:22% 40% 18% 34%}.ddu{left:182px;top:500px;width:28px;height:28px;border-radius:50%;background:#a9b3c6}
 /* ЭКСПЕДИЦИЯ (22.12.2026): кнопка на главном, карта, шапка уровня, итоги */
-.hexp{width:100%;max-width:300px;margin-top:10px;padding:5px 14px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;background:linear-gradient(90deg,#3a2822,#4a2d18 50%,#3a2822);border:1.5px solid #d99a55;color:#ffe2b8;line-height:1.15}
-.hexp[hidden]{display:none}.hx{position:relative}#homeExpM{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px}.hexp small{display:block;font-size:12.5px;font-weight:600;color:#ffb84d;margin-top:2px}.hexp svg{display:block}.home.tight .hexp{margin-top:6px;min-height:46px;padding:2px 12px}
-.home.tighter .htitle{margin-bottom:8px}.home.tighter .hexp:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .hexp:not([hidden])~#homeRow .tsub{display:none}
+/* два режима — две одинаковые карточки, у каждой своя кнопка «Играть» (решение владельца 01.01.2027) */
+.mcard{width:100%;max-width:330px;box-sizing:border-box;min-height:74px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:18px;cursor:pointer;-webkit-tap-highlight-color:transparent}.mcard[hidden]{display:none}.mcard+.mcard{margin-top:9px}
+.mcard.n{background:linear-gradient(90deg,#26304e,#171c2d);border:1.5px solid #5670b8}.mcard.e{background:linear-gradient(90deg,#4a2e1b,#2a1a12);border:1.5px solid #c98d4b}
+.mcard .mi{flex:none;width:52px;display:flex;justify-content:center}.mcard .mi svg{display:block}.mcard .mt{flex:1;min-width:0;line-height:1.25}.mcard .mt b{display:block;font-size:16.5px;color:#fff}.mcard small{display:block;font-size:12.5px;color:#b9bfd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcard.e small{color:#e2bd93}
+.mcard .mgo{flex:none;width:100px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;font-size:15px;font-weight:700;color:#1b1206;background:linear-gradient(#ffb54d,#f7931a);box-shadow:none}.mcard:active .mgo{transform:scale(.96)}
+@media (max-width:370px){.mcard{gap:8px;padding:8px}.mcard .mi{width:46px}.mcard .mi svg{width:46px;height:auto}.mcard .mt b{font-size:15.5px}.mcard small{font-size:12px}.mcard .mgo{width:92px;font-size:14.5px}.hbar>*{padding:0 8px}.hbar b{font-size:15px}.hbar .hme{font-size:14px;gap:7px}.hbar .hnews{width:40px}}
+@media (max-width:330px){.mcard .mi{width:36px}.mcard .mi svg{width:36px}.mcard .mgo{width:78px;font-size:13px}.mcard .mt b{font-size:14px}.mcard small{font-size:11px}.hbar{left:8px;right:8px}.hbar>*{padding:0 6px}.hbar .hme{font-size:12.5px;gap:5px}.hbar .hme.lng{font-size:11px}}
+@media (max-width:300px){.hbar .hme span{display:none}.mcard{gap:6px}.mcard .mi{width:32px}.mcard .mi svg{width:32px}.mcard .mgo{width:66px;font-size:12px;border-radius:10px}.mcard small{font-size:10.5px}}
+.home.tighter .mcard{min-height:62px;padding-top:5px;padding-bottom:5px}.home.nologo .mcard{min-height:54px}.home.nologo .mcard .mi svg{height:42px;width:auto}.home.nologo .mcard .mgo{height:38px}
+.home.tighter .htitle{margin-bottom:8px}.home.tighter .mcard.e:not([hidden])~#homeRow{grid-template-columns:repeat(3,minmax(0,1fr))}.home.tighter .mcard.e:not([hidden])~#homeRow .tsub{display:none}
 #lvTop{display:none}body.lv #lvTop{display:block;width:100%;max-width:calc(var(--bw) + 18px)}body.lv .app>header,body.lv .app>.score{display:none}
 .lvh{display:flex;justify-content:space-between;align-items:center}.lvh b{font-size:19px}
 .lvp{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1.5px solid #ffb02e77;border-radius:15px;padding:6px 12px}
@@ -462,6 +471,7 @@ body.lvtm .lvm{position:relative;min-width:66px}body.lvtm .lvm b{font-variant-nu
 #lvSay{position:absolute;left:calc(100% + 4px);bottom:34%;width:max-content;background:#fff;color:#2a1c10;font-size:12.5px;font-weight:700;border-radius:12px;padding:5px 10px;line-height:1.2;opacity:0;transition:opacity .15s;pointer-events:none}#lvSay.on{opacity:1}#lvSay.l{left:auto;right:calc(100% + 4px)}
 #lvOre{position:absolute;inset:0;padding:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;pointer-events:none}
 #lvOre i{display:grid;place-items:center;position:relative;z-index:2}#lvOre i.fly{z-index:5}#lvOre i.pre{opacity:0}#lvOre .ob svg{width:100%;height:100%;padding:0;background:none;border-radius:0}.ob .ck{visibility:hidden}.ob.cr .ck{visibility:visible}#lvOre i:not(.ob) svg{width:78%;height:78%;padding:8%;background:rgba(10,12,20,.62);border-radius:24%;overflow:visible}
+@media (max-height:450px){.lgm{display:none}}/* телефон боком: кнопка «Поехали!» видна без прокрутки */
 @media (max-height:760px){#lvRun{--gh:100px}}@media (max-height:660px) and (max-width:300px),(max-height:600px){body #lvRun{--gh:52px}body.lvboss #lvSay{display:none}}@media (max-width:360px){.lvp.cave #lvWhat{font-size:11.5px!important}.lvp.cave .lvcv small{font-size:10px}}@media (max-height:700px){#lvRun{--gh:78px}#lvWhat{font-size:14px;line-height:1.1}.lgm{height:92px}.lgc h2{font-size:23px;margin:4px 0 9px}.lve #leM svg{max-height:142px}.lvp{margin-top:4px;padding:4px 12px}.lvg{min-width:0}#lvGoals{margin-top:1px}#lvRun{height:54px;--mw:54px;margin-top:2px}#lvSay{padding:4px 9px;font-size:12px}}
 @media (max-height:600px){body.lv .app{gap:6px}body.lv{--bw:min(calc(var(--vw1,1vw)*70),222px)}body.lv .tray{min-height:90px}#leS .st{width:52px;height:52px}.lve #leM svg{max-height:120px}.lve h2{font-size:27px}.lve button{margin-top:7px;min-height:44px}.lep{padding:7px 10px}}
 @media (max-width:340px){#lvWhat{font-size:12.5px;line-height:1.1}#lgK{gap:6px}#lgK span{min-width:62px;padding:7px 8px}#lgK svg{width:38px;height:38px}#lvRun{height:50px;--mw:50px}.lvp{padding:5px 8px;gap:5px}#lvGoals{gap:7px}#lvGoals span{font-size:14px;gap:3px}#lvGoals svg{width:18px;height:18px}.lvm{padding-left:7px}.lvm b{font-size:21px}#lvSay{font-size:11px}}
@@ -512,11 +522,13 @@ body.lvtm .lvm{position:relative;min-width:66px}body.lvtm .lvm b{font-variant-nu
 <div id="float"></div>
 <div id="endBlock" aria-hidden="true"></div>
 <div class="modal home" id="home" role="dialog" aria-modal="true" aria-label="Главный экран">
-  <div class="hchip">Рекорд<b id="hbest">0</b></div>
-  <div class="hme" id="hme" hidden></div>
-  <button class="hcoin" id="hcoin" hidden aria-label="Монеты">🪙 <b>0</b><i class="dot" hidden></i></button>
-  <button class="hnews" id="homeNews" aria-label="Новости">🔔 <span>Новости</span><i id="hnN" hidden></i></button>
-  <svg class="pmart" viewBox="0 0 240 240" aria-hidden="true">
+  <div class="hbar">
+    <div class="hme" id="hme" hidden></div>
+    <div class="hchip"><span>Рекорд</span><b id="hbest">0</b></div>
+    <button class="hcoin" id="hcoin" hidden aria-label="Монеты"><span>Монеты</span><b>0</b><i class="dot" hidden></i></button>
+    <button class="hnews" id="homeNews" aria-label="Новости">🔔<i id="hnN" hidden></i></button>
+  </div>
+  <svg class="pmart" viewBox="24 42 178 178" aria-hidden="true">
     <defs>
       <linearGradient id="hgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878"/><stop offset="1" stop-color="#f7931a"/></linearGradient>
       <linearGradient id="hgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7af5cd"/><stop offset="1" stop-color="#1fc98f"/></linearGradient>
@@ -538,9 +550,8 @@ body.lvtm .lvm{position:relative;min-width:66px}body.lvtm .lvm b{font-variant-nu
     </svg>
   <div class="htitle">Block<span>Miner</span></div>
   <div class="hsub" id="hsub">Ломай блоки, а не голову</div>
-  <button class="pmbtn" id="homePlay">▶ Играть</button>
-  <button class="hnew" id="homeNew" hidden>Новая игра</button>
-  <button class="hexp" id="homeExp" hidden><span class="hx"><span id="homeExpM"></span><b id="homeExpT">Экспедиция</b><small id="homeExpS"></small></span></button>
+  <div class="mcard n" id="homeEnd"><span class="mi"><svg viewBox="0 0 100 100" width="52" height="52" aria-hidden="true"><defs><linearGradient id="hko" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878"/><stop offset="1" stop-color="#f7931a"/></linearGradient><linearGradient id="hkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7af5cd"/><stop offset="1" stop-color="#1fc98f"/></linearGradient><linearGradient id="hkb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb0ff"/><stop offset="1" stop-color="#4a79f0"/></linearGradient><linearGradient id="hkp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d09bff"/><stop offset="1" stop-color="#9a55f0"/></linearGradient><linearGradient id="hkr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fae"/><stop offset="1" stop-color="#f0446f"/></linearGradient><linearGradient id="hky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f5b81f"/></linearGradient></defs><rect x="8" y="69" width="26" height="26" rx="6.24" fill="url(#hkb)" stroke="#0b0d14" stroke-width="2.4" /><rect x="13.2" y="73.16" width="15.6" height="4.16" rx="2.08" fill="#fff" opacity=".35" /><rect x="37" y="69" width="26" height="26" rx="6.24" fill="url(#hkp)" stroke="#0b0d14" stroke-width="2.4" /><rect x="42.2" y="73.16" width="15.6" height="4.16" rx="2.08" fill="#fff" opacity=".35" /><rect x="66" y="69" width="26" height="26" rx="6.24" fill="url(#hkg)" stroke="#0b0d14" stroke-width="2.4" /><rect x="71.2" y="73.16" width="15.6" height="4.16" rx="2.08" fill="#fff" opacity=".35" /><rect x="22.5" y="42" width="26" height="26" rx="6.24" fill="url(#hko)" stroke="#0b0d14" stroke-width="2.4" /><rect x="27.7" y="46.16" width="15.6" height="4.16" rx="2.08" fill="#fff" opacity=".35" /><rect x="51.5" y="42" width="26" height="26" rx="6.24" fill="url(#hkr)" stroke="#0b0d14" stroke-width="2.4" /><rect x="56.7" y="46.16" width="15.6" height="4.16" rx="2.08" fill="#fff" opacity=".35" /><path d="M27 38 L23 12 L38 23 L50 6 L62 23 L77 12 L73 38 Z" fill="url(#hky)" stroke="#0b0d14" stroke-width="2.6" stroke-linejoin="round"/><circle cx="50" cy="29" r="4" fill="#f0446f"/><circle cx="36" cy="31" r="2.8" fill="#4a79f0"/><circle cx="64" cy="31" r="2.8" fill="#1fc98f"/></svg></span><span class="mt"><b>Бесконечная</b><small id="homeEndS">Играй на рекорд</small></span><button class="mgo" id="homePlay">▶ Играть</button></div>
+  <div class="mcard e" id="homeExp" hidden><span class="mi" id="homeExpM"></span><span class="mt"><b id="homeExpT">Экспедиция</b><small id="homeExpS"></small></span><button class="mgo" id="homeExpGo">▶ Играть</button></div>
   <div class="hrow" id="homeRow">
     <button class="tile tk" id="homeTasks" hidden><em class="dot" id="htDot" hidden></em><i>🎯</i>Задания<span class="tsub" id="htSub"></span><s id="htBar" hidden></s></button>
     <button class="tile wt" id="homeWheel" hidden><em class="dot" id="hwDot" hidden></em><i class="wi" id="hwIco"></i>Колесо фортуны</button>
@@ -830,7 +841,7 @@ const EN={'Новости':'News','Уровень теперь сохраняе�
 'Нет связи с сервером — ты появишься в рейтинге позже.':"No connection to the server — you'll appear in the ranking later.",
 'Открой игру через Telegram-бота, чтобы попасть в рейтинг.':'Open the game via the Telegram bot to get into the ranking.',
 'Сыграй партию — и ты в рейтинге.':"Play a game and you're in the ranking.",'Обнуляется каждый день.':'Resets every day.','Обнуляется по понедельникам.':'Resets every Monday.',
-'Не удалось сохранить. Проверь интернет.':"Couldn't save. Check your connection.",'Партия не закончена: {0} блоков':'Unfinished game: {0} blocks','Версия ':'Version ',
+'Не удалось сохранить. Проверь интернет.':"Couldn't save. Check your connection.",'Добыт {0} блок':'{0} block mined','Добыто {0} блока':'{0} blocks mined','Добыто {0} блоков':'{0} blocks mined','Бесконечная':'Endless','Играй на рекорд':'Beat your best','Версия ':'Version ',
 'Нет связи с сервером — ник и рейтинг появятся, когда будет интернет.':'No connection to the server — your nickname and ranking will appear once you are online.',
 'Нажми ещё раз: ник, рекорд и статистика будут удалены без возврата':'Tap again: your nickname, best score and stats will be deleted for good',
 'Не удалось удалить. Проверь интернет и попробуй снова.':"Couldn't delete. Check your connection and try again.",
@@ -1744,8 +1755,11 @@ async function openStats(){$('stats').classList.add('show');fillPersonal(localPe
 let ratingCache={};try{ratingCache=JSON.parse(localStorage.getItem('bm_rc')||'{}')||{}}catch(e){}
 function cacheRating(req,d){ratingCache[req]=d;ratingCache[d.period]=d;try{localStorage.setItem('bm_rc',JSON.stringify(ratingCache))}catch(e){}}
 let prefetching=null;
+/* ответ сервера без таблицы мест (сбой, чужая страница) — не показываем и не запоминаем: иначе рейтинг ломался и после перезапуска */
+const okRating=d=>!!(d&&!d.error&&Array.isArray(d.top));
+for(const k in ratingCache)if(!okRating(ratingCache[k]))delete ratingCache[k];
 function prefetchStats(){if(!canAuth())return Promise.resolve(null);
- const req=ratingPeriod;prefetching=post('/api/stats',Object.assign({period:req},auth())).then(d=>{if(d&&!d.error){cacheRating(req,d);syncRecord(d);return d}return null}).catch(()=>null).finally(()=>{prefetching=null});return prefetching}
+ const req=ratingPeriod;prefetching=post('/api/stats',Object.assign({period:req},auth())).then(d=>{if(okRating(d)){cacheRating(req,d);syncRecord(d);return d}return null}).catch(()=>null).finally(()=>{prefetching=null});return prefetching}
 function syncRecord(d){if(!d||!d.personal)return;const sb=d.personal.best||0;
  if(sb>best){best=sb;try{localStorage.setItem('bm_best',best)}catch(e){}}if(score===0)startBest=best;$('best').textContent=best.toLocaleString(LOC);
  if((d.personal.bestCombo||0)>pb.combo)pb.combo=d.personal.bestCombo}
@@ -1754,7 +1768,7 @@ async function loadRating(){const id=++statsReq,list=$('rlist'),init=canAuth();$
  if(cached)renderRating(cached);else{list.textContent='';list.append(el('div','dots',LL('Загрузка…')));$('rnote').textContent=''}
  const req=ratingPeriod;let d;try{d=await post('/api/stats',Object.assign({period:req},auth()))}catch(e){d=null}
  if(id!==statsReq||!$('stats').classList.contains('show'))return;
- if(!d||d.error){if(!cached){list.textContent='';list.append(el('div','dots',LL('Не удалось загрузить рейтинг. Проверь интернет.')))}return}
+ if(!okRating(d)){if(!cached){list.textContent='';list.append(el('div','dots',LL('Не удалось загрузить рейтинг. Проверь интернет.')))}return}
  cacheRating(req,d);syncRecord(d);renderRating(d)}
 function renderRating(d){const list=$('rlist'),init=canAuth();list.textContent='';
  if(d.personal){fillPersonal(d.personal);$('showMe').checked=!d.personal.hidden}
@@ -1782,13 +1796,13 @@ $('showMe').onchange=async e=>{const want=e.target.checked;let ok=false;try{cons
 const show=id=>$(id).classList.add('show'),hide=id=>$(id).classList.remove('show');
 function newGameFlow(btn,hint,done){if(st.moves>0&&btn.dataset.sure!=='1'){btn.dataset.sure='1';hint.textContent=LL('Нажми ещё раз — текущая партия будет потеряна');return}
  btn.dataset.sure='';hint.textContent='';if(st.moves>0){report('quit');clearSave()}start();done()}
+function minedTxt(n){const a=n%100,b=n%10,v=n.toLocaleString(LOC);return b===1&&a!==11?LL('Добыт {0} блок',v):b>1&&b<5&&(a<12||a>14)?LL('Добыто {0} блока',v):LL('Добыто {0} блоков',v)}
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
- $('homePlay').textContent=resume?LL('▶ Продолжить'):LL('▶ Играть');$('homeNew').hidden=!resume;$('homeNew').dataset.sure='';$('homeNew').textContent=LL('Новая игра');
- $('hsub').textContent=resume?LL('Партия не закончена: {0} блоков',score.toLocaleString(LOC)):LL('Ломай блоки, а не голову');$('home').classList.toggle('hasg',!!resume);
+ /* кнопка всегда «Играть»: есть незаконченная партия — сразу попадаешь в неё, начать заново — в ☰ или на паузе (решение владельца 01.01.2027) */
+ $('homeEndS').textContent=resume?minedTxt(score):LL('Играй на рекорд');
  $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}nwBadge();show('home');fitHome()}
 /* главный экран НЕ прокручивается (просьба владельца 13.12): если всё не помещается — уменьшаем картинку, потом отступы */
-function fitHome(){fitHome0();expAlign()}
-function fitHome0(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter','nologo');
+function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart');h.classList.remove('tight','tighter','nologo');
  const items=[...h.children].filter(e=>!e.hidden&&getComputedStyle(e).position!=='absolute'&&e.offsetHeight>0),cs=getComputedStyle(h);
  const over=()=>{const r=h.getBoundingClientRect(),f=items[0].getBoundingClientRect(),l=items[items.length-1].getBoundingClientRect();
   return f.top<r.top+parseFloat(cs.paddingTop)-1||l.bottom>r.bottom-parseFloat(cs.paddingBottom)+1};
@@ -1796,9 +1810,7 @@ function fitHome0(){const h=$('home');if(!h.classList.contains('show'))return;co
  while(over()&&sz>150){sz-=10;set()}if(over()){h.classList.add('tight');while(over()&&sz>90){sz-=10;set()}if(over()){h.classList.add('tighter');while(over()&&sz>60){sz-=10;set()}while(over()&&sz>40){sz-=5;set()}if(over())h.classList.add('nologo')/* самый маленький экран: число блоков важнее названия */}}}
 window.addEventListener('resize',()=>{try{fitHome()}catch(e){}});
 let homePrep=false,homeRaf=0;const homeRefit=()=>{if(homeRaf)return;homeRaf=requestAnimationFrame(()=>{homeRaf=0;try{fitHome()}catch(e){}})};
-$('homePlay').onclick=()=>hide('home');
-$('homeNew').onclick=()=>{const b=$('homeNew');if(st.moves>0&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=LL('Нажми ещё раз — партия будет потеряна');return}
- b.dataset.sure='';if(st.moves>0){report('quit');clearSave()}start();hide('home')};
+$('homeEnd').onclick=()=>hide('home');
 $('homeRate').onclick=openStats;
 $('homeInvite').onclick=()=>invite(flash);
 $('homeSet').onclick=()=>openSettings();
@@ -1889,7 +1901,7 @@ function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return 
 function applyEquip(lv){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?lvTheme(LV.n):TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme.replace(/^lv/,''));
  try{if(lv!==true){drawBoard();drawTray()}}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}if(lv===true)return;
- const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';h.append(a,el('span','',shortName(myName()||LL('Игрок'))))}}
+ const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';const nm=shortName(myName()||LL('Игрок'));h.classList.toggle('lng',nm.length>9);h.append(a,el('span','',nm))}}
 /* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
 let coinSt=null;
 /* достижения — четыре лесенки ступеней (решение владельца 23.12): видна только следующая невыполненная ступень, выполненное исчезает.
@@ -2907,11 +2919,7 @@ function expRide(done){if(introEnd)return;let fin=false;const el=document.create
 function expEnter(){{const n=expNext();layIn(n>40&&expStars(40)?3:n>20&&expStars(20)?2:1,expOpen)}}
 
 /* кнопка на главном экране */
-function expHome(){const b=$('homeExp');if(!b)return;b.hidden=!EXP_ON;if(!EXP_ON)return;expBuild();const n=expNext();$('homeExpT').textContent=LL('Экспедиция');$('homeExpS').textContent=expStars(n)?LL('Все уровни пройдены!'):LL('Уровень {0}',n);if(!$('homeExpM').firstChild)$('homeExpM').innerHTML=moleSvg('idle',46)}
-/* слова кнопки — ровно под словом «Играть» (без значка ▶): «Экспедиция» по его центру, «Уровень» начинается под буквой «И» (просьба владельца 22.12) */
-function expAlign(){try{const h=$('homeExp'),x=h.querySelector('.hx'),sm=$('homeExpS');if(h.hidden)return;x.style.transform=sm.style.transform='';const w=document.createTreeWalker($('homePlay'),NodeFilter.SHOW_TEXT);let n=null,t;while(t=w.nextNode())if(/\p{L}/u.test(t.nodeValue))n=t;if(!n)return;
- const v=n.nodeValue,R=(nd,a,b)=>{const r=document.createRange();r.setStart(nd,a);r.setEnd(nd,b);return r.getBoundingClientRect()},p=R(n,v.search(/\p{L}/u),v.trimEnd().length);if(!p.width)return;const e=$('homeExpT').getBoundingClientRect(),dx=((p.left+p.right)-(e.left+e.right))/2/ZM;x.style.transform=`translateX(${dx.toFixed(2)}px)`;
- const f=sm.firstChild;if(f){const d=(p.left-R(f,0,1).left)/ZM;if(Math.abs(d)<14)sm.style.transform=`translateX(${d.toFixed(2)}px)`}}catch(e){}}
+function expHome(){const b=$('homeExp');if(!b)return;b.hidden=!EXP_ON;if(!EXP_ON)return;expBuild();const n=expNext();$('homeExpT').textContent=LL('Экспедиция');$('homeExpS').textContent=expStars(n)?LL('Все уровни пройдены!'):LL('Уровень {0}',n);if(!$('homeExpM').firstChild)$('homeExpM').innerHTML=moleSvg('idle',52)}
 function setExp(on){const v=!!on;if(v===EXP_ON&&!$('homeExp').hidden===v)return;EXP_ON=v;try{localStorage.setItem('bm_exp_on',v?'1':'0')}catch(e){}expHome();try{fitHome()}catch(e){}}
 $('homeExp').onclick=expEnter;try{expHome()}catch(e){}
 
