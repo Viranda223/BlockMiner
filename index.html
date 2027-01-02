@@ -6,6 +6,50 @@
 <title>Block Miner</title>
 <!--bm-shell:1-->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>/* ОТЧЁТЫ С ТЕЛЕФОНОВ (02.01.2027): игра сама сообщает об ошибках и о том, как она выглядит на экране игрока. Отдельный скрипт перед игрой: работает, даже если сама игра не запустилась.
+   Без имён и кодов игрока: текст ошибки, модель телефона, версия системы, размеры экрана, что не поместилось. Каждая ошибка — раз в день, каждый экран — один раз на телефон.
+   Чтобы перемерить экраны после крупной переделки вида — SCR+1. В приложении выключено (APP=false), пока в Google Play не обновлена анкета «Безопасность данных». */
+(()=>{'use strict';const URL_='https://blockminer-bot.borzzz7007.workers.dev/api/diag',KEY='bm_diag',SCR=1,APP=false;
+const isApp=()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}},W=()=>{try{return window.Telegram&&Telegram.WebApp||{}}catch(e){return{}}};
+const auth=()=>{if(isApp()){if(!APP)return null;try{const a=JSON.parse(localStorage.getItem('bm_app')||'null');return a&&a.token?{app:a.token}:null}catch(e){return null}}const i=W().initData;return i?{initData:i}:null};
+let M={};try{M=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}if(typeof M!=='object'||Array.isArray(M))M={};if(!Array.isArray(M.q))M.q=[];if(!M.e||typeof M.e!=='object')M.e={};if(!Array.isArray(M.s))M.s=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+const clean=s=>String(s||'').slice(0,3000).replace(/(https?|file|capacitor):\/\/[^\s)]*?(?=(:\d+){1,2}|[\s)]|$)/g,'').replace(/[\w%=&.+-]{24,}/g,'…');
+const ctx=()=>{try{return window.__bmCtx?window.__bmCtx():{}}catch(e){return{}}};
+const top=()=>{const l=[...document.querySelectorAll('.modal.show')].filter(e=>e.id);if(l.length)return l.sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)).pop().id;return ctx().n?'level':'game'};
+let fs_=0;const dev=()=>{const u=navigator.userAgent,c=ctx(),g=(r,i=1)=>{const m=r.exec(u);return m?m[i]:''},cs=getComputedStyle(document.documentElement),px=n=>parseInt(cs.getPropertyValue(n))||0;
+ if(!fs_)try{const e=document.createElement('div');e.style.cssText='position:fixed;left:-999px;top:0;font:100px/1 sans-serif;visibility:hidden';e.textContent='X';document.body.appendChild(e);fs_=Math.round(parseFloat(getComputedStyle(e).fontSize))/100;if(Math.abs(e.offsetHeight/(c.z||1)/100-fs_)>.03)fs_=Math.round(e.offsetHeight/(c.z||1))/100;e.remove()}catch(e){fs_=1}
+ const a=g(/Android ([\d.]+)/),i=g(/OS (\d+[_\d]*) like Mac/).replace(/_/g,'.');
+ return{m:i?(/iPad/.test(u)?'iPad':'iPhone'):g(/Telegram-Android\/\S+ \(([^;)]+);/)||g(/Android [\d.]+; ([^;)]+?)(?: Build|\)|;)/),o:a?'Android '+a:i?'iOS '+i:g(/(Windows|Macintosh|Linux)/),b:g(/Chrome\/(\d+)/)?'Chrome '+g(/Chrome\/(\d+)/):g(/Version\/([\d.]+)/)?'Safari '+g(/Version\/([\d.]+)/):'',
+  p:isApp()?'app':'tg',l:document.documentElement.lang==='en'||c.l==='en'?'en':'ru',d:window.devicePixelRatio||1,f:fs_||1,z:c.z||1,i:[px('--tg-safe-area-inset-top'),px('--tg-content-safe-area-inset-top'),px('--tg-safe-area-inset-bottom'),px('--tg-content-safe-area-inset-bottom')]}};
+const post=o=>{const a=auth();if(!a)return Promise.resolve(0);let sg;try{sg=AbortSignal.timeout(15000)}catch(e){}return fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({v:ctx().v||'не запустилась',d:dev()},o,a)),signal:sg}).then(r=>r.status).catch(()=>0)};
+/* --- ошибки --- */
+let busy=0,cnt=0,tm=0;const flush=()=>{if(busy||!M.q.length)return;busy=1;const l=M.q.slice(0,5);post({e:l}).then(s=>{busy=0;if(s===200||s===400){M.q.splice(0,l.length);save()}})};
+const bad=(m,stk)=>{try{m=clean(m).slice(0,200);if(!m||cnt>=5||/^Script error|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|AbortError|TimeoutError|aborted|timed out|network connection/i.test(m))return;
+ if(isApp()&&!APP)return;const k=m.slice(0,80),t=Date.now();if(M.e[k]&&t-M.e[k]<864e5)return;cnt++;for(const q of Object.keys(M.e))if(!(t-M.e[q]<864e5))delete M.e[q];M.e[k]=t;const c=ctx();
+ M.q.push({m,s:clean(stk).slice(0,500),w:top()+(c.n?' '+c.n:'')+(c.t?' '+c.t:'')});M.q=M.q.slice(-5);save();clearTimeout(tm);tm=setTimeout(flush,1500)}catch(e){}};
+window.__bmErr=e=>bad(e&&e.message?(e.name||'Error')+': '+e.message:e,e&&e.stack);
+addEventListener('error',e=>{if(e.target&&e.target!==window&&!e.message)return;bad(e.message,(e.error&&e.error.stack)||(e.filename||'')+':'+e.lineno+':'+e.colno)});
+addEventListener('unhandledrejection',e=>{const r=e.reason;bad(r&&r.message?(r.name||'Error')+': '+r.message:'Promise: '+r,r&&r.stack)});
+/* --- вид экрана: что вылезло за край, что обрезано, какую кнопку закрыли; и где стоят главные части --- */
+const BOX={home:['.hbar','.pmart','.htitle','#hsub','#homeEnd','#homeExp','#homeRow','#homeExit'],game:['header','.score','#board','#tray'],level:['#lvGoals','#lvLeft','#lvRun','#board','#tray']};
+const WANT=['home','game','level','expMap','lvGoal','lvEnd','over','pause','shop','tasks','stats','settings','wheel','news'];
+const nm=e=>(e.id||String(e.className&&e.className.baseVal===undefined?e.className:'').split(' ')[0]||e.tagName).slice(0,30);
+const look=id=>{const w=innerWidth,h=innerHeight,z=ctx().z||1,R=document.getElementById(id)||document.querySelector('.app'),out=[],add=s=>{if(out.length<8&&!out.includes(s))out.push(s)};
+ const full=!document.getElementById(id)||id==='home',els=[...R.querySelectorAll('*')].filter(e=>!e.closest('svg,canvas,#board,#tray,.shard,#whRot,.wrot')||e.id==='board'||e.id==='tray').slice(0,900);
+ const sc=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x);if(/auto|scroll/.test(o.overflowY+o.overflowX)&&(x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1))return true}return false};
+ for(const e of els){const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0||s.pointerEvents==='none')continue;
+  if((r.left<-2||r.right>w+2)&&!sc(e))add('за краем: '+nm(e));
+  if(!e.children.length&&e.textContent.trim()&&(s.overflowX==='hidden'||s.textOverflow==='ellipsis')&&e.scrollWidth>e.clientWidth+2&&!e.closest('.rname,.nm,.pname,.hme'))add('обрезан текст: '+nm(e));
+  const btn=e.tagName==='BUTTON';if((btn||e.classList.contains('mgo'))&&e.scrollWidth>e.clientWidth+2)add('тесно: '+nm(e));const key=btn||e.id==='board'||e.id==='tray';if(!key)continue;
+  if(r.bottom>h+(e.id==='tray'?12:2)||r.top<-2){if(!sc(e))add('не видно целиком: '+nm(e));continue}
+  if(btn&&!sc(e)){const c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(c&&c!==e&&!e.contains(c)&&!c.contains(e)&&R.contains(c))add('закрыта: '+nm(e)+' ← '+nm(c))}}
+ if(id==='home'){const q=document.getElementById('hsub');if(q&&!q.offsetHeight)add('спрятан слоган')}
+ const k=(BOX[id]||[]).map(q=>{const e=document.querySelector(q);if(!e)return 0;const r=e.getBoundingClientRect();return[q.replace(/[^a-z0-9]/gi,''),r.left,r.top,r.width,r.height].map(x=>typeof x==='number'?Math.round(x):x)}).filter(Boolean);
+ return{n:id,v:SCR,w,h,b:out,k}};
+let last='',n=0;const tick=()=>{if(++n>200||!auth())return;setTimeout(tick,3000);try{if(document.hidden||!window.__bmOk||!document.body)return;const id=top(),t=SCR+'|'+id+'|'+innerWidth+'x'+innerHeight;if(!WANT.includes(id)||M.s.includes(t)||((document.getElementById('float')||{}).offsetHeight>0)){last='';return}
+  if(last!==t){last=t;return}last='';const go=()=>{try{if(top()!==id||document.hidden)return;const o=look(id);M.s.push(t);M.s=M.s.slice(-60);save();post({s:[o]}).then(s=>{if(s!==200&&s!==400&&s!==429){M.s=M.s.filter(x=>x!==t);save();n=999/* сервер не отвечает — попробуем в следующий запуск, не долбим */}})}catch(e){bad('look: '+e.message,e.stack)}};window.requestIdleCallback?requestIdleCallback(go,{timeout:3000}):setTimeout(go,50)}catch(e){}};
+window.__bmLook=look;window.__bmDev=dev;setTimeout(()=>{flush();tick()},4000)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- шрифт грузится НЕ блокируя игру (17.12): если Google Fonts медленный или недоступен, игра открывается сразу обычным шрифтом,
@@ -240,7 +284,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #whSpin:disabled{background:#2a3040;color:#8d94a8;opacity:1}.whres{min-height:28px;font-size:18px;font-weight:700;color:#ffcf4d;margin-top:6px}
 
 .tile.shopt{border-color:#6b4a12;background:linear-gradient(160deg,#2a1e08,#1a1d27);color:#ffd9a0;position:relative}
-.tile .newb{position:absolute;top:-7px;right:-5px;font-size:10px;font-weight:700;background:#ff5c8a;color:#fff;border-radius:7px;padding:1px 6px}
 .hbar .hme{flex:1;min-width:0;flex-direction:row;justify-content:flex-start;gap:9px;padding:0 6px 0 0;border:0;font-size:15px;font-weight:700;color:#fff}.hbar .hme[hidden]{display:none}.hbar .hme[hidden]+.hchip{flex:1;border:0;align-items:flex-start}.hbar .hme.lng{font-size:13px}
 .hme span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avb{flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2a3048,#151925)}
@@ -556,7 +599,7 @@ body.lvtm .lvm{position:relative;min-width:66px}body.lvtm .lvm b{font-variant-nu
   <div class="hrow" id="homeRow">
     <button class="tile tk" id="homeTasks" hidden><em class="dot" id="htDot" hidden></em><i>🎯</i>Задания<span class="tsub" id="htSub"></span><s id="htBar" hidden></s></button>
     <button class="tile wt" id="homeWheel" hidden><em class="dot" id="hwDot" hidden></em><i class="wi" id="hwIco"></i>Колесо фортуны</button>
-    <button class="tile shopt" id="homeShop" hidden><span class="newb">NEW</span><i>🛒</i>Магазин</button>
+    <button class="tile shopt" id="homeShop" hidden><i>🛒</i>Магазин</button>
     <button class="tile" id="homeRate"><i>🏆</i>Рейтинг</button>
     <button class="tile" id="homeInvite"><i>👥</i>Пригласить</button>
     <button class="tile" id="homeSet"><i>⚙️</i>Настройки</button>
@@ -892,6 +935,7 @@ const $=id=>document.getElementById(id);
    Касания и getBoundingClientRect приходят в экранных точках — делим на ZM (geom, move, end, fitHome).
    В CSS вместо vw/vh — --vw1/--vh1 (и --vhz для высоты окна), они учитывают увеличение. Телефоны: ZM=1, всё как раньше. */
 let ZM=1;
+const oops=e=>{try{window.__bmErr(e)}catch(_){}}; /* ошибку проглотили, чтобы игра не встала, но нам о ней сообщить */
 function applyZoom(){const W=innerWidth,H=innerHeight,r=document.documentElement;let z=1;
  if(Math.min(W,H)>=600)z=Math.max(1,Math.min(2,W/480,H/880));z=Math.floor(z*20)/20;ZM=z;r.style.zoom=z>1?String(z):'';
  r.style.setProperty('--vw1',(W/z/100)+'px');r.style.setProperty('--vh1',(H/z/100)+'px');
@@ -1493,10 +1537,10 @@ function place(i,r,c){const T0=performance.now();if(lvB)lvBoom();if(lvFP)lvLand(
      не видела «ещё не сгоревшие» линии, если игрок быстро ставит следующую фигуру */
   const fxDel=ob?[...vis,...ob.smash,...ob.bug,...ob.egg]:[...del],fxCols=fxDel.map(k=>grid[k]);lvDel=ob;if(ob)lvTake(ob);else del.forEach(k=>grid[k]=null);const v=++boardVer;setTimeout(()=>{if(v===boardVer)drawBoard()},320);
   toast(cnt>1?LL('Мульти-блок ×{0}! +{1}',cnt,gain):LL('Блок добыт! +{0}',gain));sfx.drop();sfx.clear(cnt,combo);
-  if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){}fx.haptic(cnt,combo)}else buzz('heavy');
+  if(FX){try{fx.shards(fxDel,fxCols);fx.big(cnt,combo);fx.glow(combo);if(combo>=2)fx.sparkle(combo)}catch(e){oops(e)}fx.haptic(cnt,combo)}else buzz('heavy');
  }else{combo=0;boardVer++;drawBoard();sfx.drop();buzz();if(FX)try{fx.glow(0)}catch(e){}}
  $('combo').textContent=combo>1?LL('Комбо ×{0}',combo):'';setScore(score+gain,1);pickAward();if(LV)lvMove(cnt,cnt?lvDel:null);
- if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){}},cnt?450:0)}
+ if(FX&&!st.recFx&&startBest>0&&score>startBest){st.recFx=1;setTimeout(()=>{try{fx.record()}catch(e){oops(e)}},cnt?450:0)}
  /* при сгорании сохранение — чуть позже, чтобы не мешать первому кадру эффекта (при сворачивании игра всё равно сохраняется) */
  after();mvCs=0;if(cnt)setTimeout(saveGame,LV?900:150);else saveGame();if(cnt)dbgMeasure(performance.now()-T0,cnt)}
 let lvDel=null,boardVer=0,cellC=null;window.addEventListener('resize',()=>{cellC=null});
@@ -1801,7 +1845,7 @@ function minedTxt(n){const a=n%100,b=n%10,v=n.toLocaleString(LOC);return b===1&&
 function showHome(resume){$('hbest').textContent=best.toLocaleString(LOC);
  /* кнопка всегда «Играть»: есть незаконченная партия — сразу попадаешь в неё, начать заново — в ☰ или на паузе (решение владельца 01.01.2027) */
  $('homeEndS').textContent=resume?minedTxt(score):LL('Играй на рекорд');
- $('homeExit').hidden=!tgInit();try{expHome()}catch(e){}nwBadge();show('home');fitHome()}
+ $('homeExit').hidden=!tgInit();try{expHome()}catch(e){oops(e)}nwBadge();show('home');fitHome()}
 /* главный экран НЕ прокручивается (просьба владельца 13.12). Ступени от просторной к плотной: для каждой ищем самую большую картинку, какая влезает;
    берём первую, где картинка не мельче нужного. Слоган прячем только если без этого совсем никак (жалоба владельца 01.01.2027: место было, а слоган пропал и картинка осталась мелкой). */
 function fitHome(){const h=$('home');if(!h.classList.contains('show'))return;const a=h.querySelector('.pmart'),all=['tight','tighter','nosub','nologo'];
@@ -1904,7 +1948,7 @@ function avEl(id,px){const d=el('div','avb');d.appendChild(avSvg(id,px));return 
 /* lv — вход в уровень: поле и фигуры сразу после этого рисует сам lvStart, второй раз не нужно */
 function applyEquip(lv){cellC=null;const e=(shopSt&&shopSt.equip)||{};curTheme=LV?lvTheme(LV.n):TPAL[e.theme]?e.theme:'classic';const ts=TSET[curTheme]||TSET.classic;fxKind=ts.fx;fxPal=ts.pal?TPAL[curTheme]:null;
  [...document.body.classList].filter(c=>c.startsWith('th-')).forEach(c=>document.body.classList.remove(c));if(curTheme!=='classic')document.body.classList.add('th-'+curTheme.replace(/^lv/,''));
- try{if(lv!==true){drawBoard();drawTray()}}catch(e){}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}if(lv===true)return;
+ try{if(lv!==true){drawBoard();drawTray()}}catch(e){oops(e)}bgSet();try{cv.reset()}catch(e){}try{bd.sync()}catch(e){}if(lv===true)return;
  const h=$('hme');h.hidden=!shopSt;h.textContent='';if(shopSt){const a=avEl(e.avatar||'miner',30);a.style.cssText='width:38px;height:38px';const nm=shortName(myName()||LL('Игрок'));h.classList.toggle('lng',nm.length>9);h.append(a,el('span','',nm))}}
 /* ---------- ИГРОВЫЕ МОНЕТЫ (13.12.2026): начисляет только сервер; здесь — показ и покупка ---------- */
 let coinSt=null;
@@ -2054,7 +2098,7 @@ async function shopCoins(key,btn){const h=$('shopHint');if(btn.disabled)return;b
  btn.disabled=false;h.textContent=r&&r.error==='no coins'?LL('Не хватает монет'):r&&r.error==='owned'?LL('Этот предмет уже у тебя'):r&&r.error==='too often'?LL('Подожди немного и попробуй снова'):LL('Нет связи с сервером. Попробуй позже.');
  if(r&&r.coins!=null)setCoins(r);renderShop()}
 function setShop(v){shopSt=v;$('homeShop').hidden=$('mShop').hidden=!v;$('homeRow').classList.toggle('four',!!v);
- try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip()}
+ try{if(v)localStorage.setItem('bm_shop',JSON.stringify(v));else localStorage.removeItem('bm_shop')}catch(e){}applyEquip();homeRefit()/* на главном прибавилась плитка */}
 function pvTheme(id){const w=el('div','pv '+id),b=el('div','bd'),P=TPAL[id]||COLORS;w.appendChild(b);
  w.style.backgroundImage=id==='classic'?'linear-gradient('+LAYERS.map(l=>l.b[0]).join(',')+')':themeArt(id);
  '1100011011000111011111111'.split('').forEach((v,i)=>{const c=el('i');if(v==='1'){const col=P[i%P.length];c.className='b';c.style.cssText=`--c:${col};--hi:${shade(col,.35)};--lo:${shade(col,-.35)};--g:${rgba(col,.35)}`}b.appendChild(c)});return w}
@@ -2322,7 +2366,7 @@ function lvPlan(b){const L=LV,nb=lvNb(b.k),has=L.ore[b.k];if(!has){const s=nb.fi
  if(!has){const seen=new Set([b.k,...fr]);let q=fr.map(k=>[k,k]);while(q.length){const z=[];for(const[k,f]of q){if(lvNb(k).some(j=>L.ore[j]&&L.ob[j]!=='j'))return{t:'m',k:f};lvNb(k).forEach(j=>{if(!grid[j]&&!seen.has(j)){seen.add(j);z.push([j,f])}})}q=z}}
  const w=fr.length>1?fr.filter(k=>k!==b.p):fr;return{t:'m',k:w[(b.n+b.k)%w.length]}}
 /* после каждого хода: яйца зреют, запертые жуки пойманы, раз в L.j ходов все жуки шагают */
-function lvBugs(){const L=LV,o={steal:[],go:[],trap:[],hatch:[],ore:[],kind:[]};L.eg=L.eg.filter(e=>{if(e.m!==L.m)e.t--;if(e.t>0)return true;L.ob[e.k]='j';grid[e.k]=BUGC;L.bg.push({k:e.k,p:-1,n:0,m:L.m});o.hatch.push(e.k);return false});
+function lvBugs(){const L=LV,o={steal:[],go:[],trap:[],hatch:[],ore:[],kind:[]};L.eg=L.eg.filter(e=>{if(e.m!==L.m)e.t--;if(e.t>0)return true;L.ob[e.k]='j';grid[e.k]=BUGC;L.bg.push({k:e.k,p:-1,n:0,m:L.m,h:e.k});o.hatch.push(e.k);return false});
  const step=L.m%L.j===0;L.bg=L.bg.filter(b=>{const q=lvPlan(b);
   if(q.t==='x'){grid[b.k]=null;L.ob[b.k]=0;L.got.j++;L.got.q=L.got.h+=2;L.hit+=2;if(L.ore[b.k]){o.kind.push(L.ore[b.k]);L.got[L.ore[b.k]]++;L.ore[b.k]=0;o.ore.push(b.k)}o.trap.push(b.k);return false}
   if(!step||b.m===L.m)return true;b.n++;
@@ -2598,7 +2642,7 @@ function lvArr(){const L=LV,S=new Set(L.bg.map(b=>b.g));lvOreEl.querySelectorAll
 function lvCatch(o){if(o.bug.length){lvGone(o.bug,o.bug.map(k=>o.bk&&o.bk[k]));sfx.caught()}o.egg.forEach(k=>{const e=lvOreI(k);if(e)e.remove()});if(o.egg.length)sfx.squish();lvArr();
  if(o.vein.length){lvVein();sfx.vein(o.vein.length);if(cellC&&mo.w)cv.bolts(o.vein,mo.b+(mo.w-mo.b)/2-mo.c*.5,-mo.c*.5,430)}}
 function lvGold(o,b,f){const L=LV;let T=o&&o.vein.length?500:0;lvArr();if(!lvB)lvVein();
- if(b){const w=(mvCs||cellSize())+GAP;b.hatch.forEach(k=>{const e=lvOreEl.querySelector(`.egg[data-k="${k}"]`);if(e)e.remove();const q=L.bg.find(x=>x.k===k&&!x.e)||L.bg.find(x=>!x.e&&x.p===k);if(q)try{lvBugAdd(q).animate([{transform:'scale(.2)'},{transform:'scale(1.25)',offset:.6},{transform:'none'}],{duration:380})}catch(z){}});if(b.hatch.length)sfx.hatch();
+ if(b){const w=(mvCs||cellSize())+GAP;b.hatch.forEach(k=>{const e=lvOreEl.querySelector(`.egg[data-k="${k}"]`);if(e)e.remove();const q=L.bg.find(x=>x.k===k&&!x.e)||L.bg.find(x=>!x.e&&x.h===k);if(q)try{lvBugAdd(q).animate([{transform:'scale(.2)'},{transform:'scale(1.25)',offset:.6},{transform:'none'}],{duration:380})}catch(z){}});if(b.hatch.length)sfx.hatch();
   if(b.trap.length){if(b.ore.length){moFlush();b.ore.forEach((k,i)=>L.pend[b.kind[i]]++)}lvGone(b.trap,b.trap.map(k=>{const i=b.ore.indexOf(k);return i<0?0:b.kind[i]}));sfx.caught();T=600;if(b.ore.length)T=lvFetch(b.ore);else if(!L.over)setTimeout(()=>{if(LV===L&&!mo.busy)lvSay('Попался, воришка!','happy')},60)}
   b.go.forEach(([a,z],i)=>{const q=L.bg.find(x=>x.k===z);if(!q||!q.e)return;const dx=(a%8-z%8)*w,dy=((a>>3)-(z>>3))*w;q.e.dataset.k=z;q.e.style.gridArea=lvGA(z);try{q.e.animate([{transform:`translate(${dx}px,${dy}px)`,easing:'ease-in-out'},{transform:`translate(${dx*.5}px,${dy*.5-7}px) rotate(${i%2?7:-7}deg)`,easing:'ease-in-out'},{transform:'none'}],{duration:300})}catch(z){}});
   if(b.go.length&&!b.steal.length)sfx.scut();
@@ -2959,6 +3003,7 @@ function appFunNick(){if(!appAcc||!/^user\d+$/i.test(appAcc.name))return Promise
 try{const c=JSON.parse(localStorage.getItem('bm_shop')||'null');if(c&&c.equip&&canAuth()){setShop(c);const k=JSON.parse(localStorage.getItem('bm_coins')||'null');if(k&&k.coins!=null)setCoins(k)}}catch(e){}
 if(IS_APP)appRegister().then(appFunNick).then(()=>{flushPending();prefetchStats();fetchSeed();if(canAuth())loadMe()});else{prefetchStats();fetchSeed();if(canAuth())loadMe()}
 setTimeout(flushPending,3000);
+window.__bmCtx=()=>({v:APP_VER+' '+GAME_VER,t:curTheme,n:LV?LV.n:0,z:ZM,l:LANG});
 window.__bmOk=1;/* для запускателя Android (android-app/loader.html): игра дошла до конца запуска */
 }
 </script>
